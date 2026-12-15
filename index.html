@@ -2,15 +2,1653 @@
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Arcane Deck</title>
-    <link rel="icon" href="assets/icons/arcana.png" />
-    <link rel="stylesheet" href="css/style.css" />
-    <link rel="stylesheet" href="css/map.css" />
-    <link rel="stylesheet" href="css/forest.css" />
-    <link rel="stylesheet" href="css/update.css" />
-    <link rel="stylesheet" href="css/economy.css" />
-  </head>
+    <link rel="icon" id="arcane-favicon">
+    <style>
+:root{--pw:min(22vw,300px,calc((100vh - 230px)/1.4))}*{box-sizing:border-box}body{margin:0;background:#120c1c;color:#f1e6c8;font-family:Georgia,serif;height:100vh;overflow:hidden}
+.screen{display:none;height:100vh}.screen.on{display:flex}
+#menu{flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(#3b2560,#120c1c)}
+h1{font-size:64px;margin:0;color:#e8c26a;letter-spacing:6px;text-shadow:0 0 20px #8a4fd0}.sub{margin:0 0 20px;opacity:.7}
+button{background:linear-gradient(#5a3a8c,#3a2260);color:#f6e2a8;border:2px solid #c9a24a;border-radius:8px;padding:10px 18px;font:inherit;cursor:pointer;margin:3px}button:hover{filter:brightness(1.3)}
+#game{--cw:min(7.4vw,9.4vh);--ch:calc(var(--cw)*1.4);--hcw:min(12.5vw,20vh)}
+aside{order:-1;width:230px;padding:8px;display:flex;flex-direction:column;gap:6px;font-size:13px;background:linear-gradient(90deg,#0a0612,#0a061200);z-index:5}
+#status{font-size:12px;opacity:.9}#log{flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+#log div{background:#e9e1cfee;color:#2a2438;font-style:italic;border-radius:12px;padding:6px 10px;margin:4px 0;font-size:12px;text-align:center;box-shadow:0 2px 4px #0008}
+#board{flex:1;min-width:0;overflow:hidden;position:relative;display:flex;flex-direction:column;perspective:1500px;background:#0b0714}
+#table{position:relative;flex:1;margin:34px 10px 0;transform:rotateX(14deg);transform-origin:50% 100%;border-radius:14px;background:linear-gradient(#000a,#000c),var(--arc-img-0) center/cover;box-shadow:0 0 30px #000;border:2px solid #c9a24a55}
+#ehand{position:absolute;top:0;left:50%;transform:translate(-50%,-52%);display:flex;z-index:3;--cw:calc(var(--hcw)*.55);--ch:calc(var(--cw)*1.4)}#ehand .card{margin:0 -1.2vw}
+#hand{--cw:var(--hcw);--ch:calc(var(--cw)*1.4);height:calc(var(--ch)*.42);display:flex;justify-content:center;align-items:flex-start;padding:0 20px;z-index:6;position:relative}
+#hand>div{flex:0 1 var(--cw);min-width:0;position:relative}#hand>div:hover{z-index:9}#hand .card{transition:transform .15s;box-shadow:0 4px 10px #000a}
+#hand>div:hover .card,#hand .card.sel{transform:translateY(-38%)}#hand .card.sel{outline:4px solid gold;border-radius:5%/3.5%}
+.slot{width:var(--cw);height:var(--ch);position:absolute;transform:translate(-50%,-50%);border-radius:8px;font-size:10px;text-align:center}
+.slot::before{content:'';position:absolute;inset:0;background:var(--ic) center/100% 100% no-repeat;opacity:.28;pointer-events:none}
+.slot[data-s^=b]{--ic:var(--arc-img-78)}.slot[data-s=a]{--ic:var(--arc-img-77)}.slot[data-s=a]::before{inset:-14% -24%;background-size:contain}
+.slot[data-s=k],.slot[data-s=deck],.slot[data-s=disc],.slot[data-s=sc]{--ic:var(--arc-img-79)}.slot[data-s=disc],.slot[data-p][data-s=disc]{cursor:pointer}
+.slot>i{position:absolute;inset:auto 0 3px;opacity:.55;font-style:normal;font-size:9px}
+.slot.ok{outline:3px solid #6f6;box-shadow:0 0 14px #6f6;cursor:pointer}.slot.tgt{outline:3px solid #f55;box-shadow:0 0 16px #f33;cursor:crosshair}.slot.sel{outline:3px solid gold;box-shadow:0 0 14px gold}
+.cr{position:absolute;inset:0}.ens{position:absolute;top:-9px;left:4px;z-index:0;display:flex}.ens .chip{width:calc(var(--cw)*.24);height:calc(var(--cw)*.24);margin-right:-4px}
+.chip{display:inline-block;width:18px;height:18px;border-radius:50%;background:center/cover no-repeat;vertical-align:middle}
+.kb{position:absolute;top:2px;left:4px;font-size:15px;z-index:3}.pop{animation:pop .5s}
+.card{position:relative;flex:none;width:var(--cw);height:var(--ch);background:center/100% 100% no-repeat;border-radius:5%/3.5%;container-type:size;cursor:pointer;color:#20182c;z-index:1}
+.card>*{position:absolute}.t-energy img{width:100%;height:100%;border-radius:5%/3.5%;display:block}
+.ttl{left:7%;top:4.4%;width:60%;height:6.3%;display:flex;align-items:center;font:italic bold 5.4cqw Georgia;color:#1a1224;white-space:nowrap;overflow:hidden}
+.hpv{left:66%;top:4.4%;width:21%;height:6.3%;display:flex;align-items:center;font:bold 4.6cqw Georgia;color:#a0101e}.el{left:87%;top:5.1%}.el .chip{width:6.6cqw;height:6.6cqw}
+.artw{left:6%;top:14.9%;width:88%;height:40.5%;background:center/cover}
+.tipo{left:7%;top:56%;width:86%;height:5.2%;display:flex;align-items:center;font:bold 3.6cqw Georgia;color:#d8b86a}
+.box{left:6.6%;width:86.8%;overflow:hidden;padding:1.6cqw 2.4cqw;font-size:4cqw;line-height:1.25}.b1{top:61.9%;height:19.3%}.b2{top:61.9%;height:27.3%}
+.mvr{display:flex;justify-content:space-between;align-items:center;font-weight:bold}.abr{font-size:3.1cqw;margin-top:.6cqw}.abr.big{font-size:4.4cqw}
+.rec{left:6.6%;top:86.8%;width:43.5%;height:7.4%;display:flex;align-items:center;padding:0 2cqw;font:bold 3.1cqw Georgia;gap:.6cqw}.rec.sp{top:90.3%;width:56%;height:5.4%;font-size:2.6cqw;line-height:1.1}
+.card .chip{width:5cqw;height:5cqw}
+.card.back{background:radial-gradient(circle at 50% 45%,#7a4ab8 0,#2a1650 38%,#10182a 72%);border:2px solid #c9a24a;box-sizing:border-box}.card.back::after{content:'REINO DAS CARTAS';position:absolute;bottom:8%;left:0;right:0;text-align:center;font:bold 8cqw Georgia;color:#e8c26a}
+.cnt{left:0;right:0;top:36%;text-align:center;font:bold 22cqw Georgia;color:#fff;text-shadow:0 0 8px #000}
+.float{position:absolute;left:30%;top:20%;font-size:30px;font-weight:bold;color:#ff4;text-shadow:0 0 6px #f00,0 0 3px #000;z-index:9;pointer-events:none;animation:fl 1s .22s both}.hit .card{animation:hit .4s .22s}
+.pass{position:absolute;left:1.5%;top:48%;transform:translateY(-50%);background:#e9e1cf;color:#222;border-radius:4px;font-size:15px;padding:12px 18px}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#a22;padding:8px 16px;border-radius:8px;opacity:0;transition:.3s;pointer-events:none;z-index:99}#toast.on{opacity:1}
+#modal{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;z-index:50;text-align:center}#modal.on{display:flex}#modal .row{flex-wrap:wrap;justify-content:center;gap:12px}
+.pick{--cw:150px;--ch:210px;max-width:94vw;max-height:66vh;overflow:auto;padding:14px}#modal button:disabled{cursor:not-allowed}
+#pop{position:fixed;right:14px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:6px;width:var(--pw);z-index:70;pointer-events:none}#pop.pin{pointer-events:auto}
+#pop .bigc{--cw:var(--pw);--ch:calc(var(--pw)*1.4);filter:drop-shadow(0 0 14px #000)}#pop button{display:block;width:100%;text-align:left;margin:0;font-size:12px;padding:7px 10px}
+.pst{background:#1b1230f2;border:2px solid #c9a24a;border-radius:8px;padding:6px 8px;font-size:12px}.hint{font-size:11px;opacity:.75;margin-top:3px}
+#col{flex-direction:column}.bar{padding:8px}input,select{padding:6px;background:#2a1a40;color:#fff;border:1px solid #c9a24a}#grid{flex:1;overflow:auto;display:flex;flex-wrap:wrap;gap:14px;padding:14px;--cw:170px;--ch:238px}.lock{filter:grayscale(1) brightness(.4)}
+@keyframes pop{from{transform:scale(1.6);opacity:0}}@keyframes hit{25%{transform:translateX(-6px);filter:brightness(2) sepia(1) hue-rotate(-40deg)}60%{transform:translateX(6px)}}@keyframes fl{0%{opacity:0}10%{opacity:1}100%{transform:translateY(-40px);opacity:0}}
+.row{display:flex;gap:8px}#pop>.hint{background:#1b1230f2;border-radius:6px;padding:4px 8px;margin:0}
+#hand{height:calc(var(--ch)*.55)!important}
+#ed{flex:1;display:flex;min-height:0}#dpane{width:50%;display:flex;flex-direction:column;border-right:2px solid #c9a24a;background:#0e0a18}#kslot{display:flex;align-items:center;gap:12px;padding:8px 14px;--cw:110px;--ch:154px;border-bottom:1px solid #c9a24a55}
+#dgrid,#grid{--cw:104px;--ch:146px;display:flex;flex-wrap:wrap;gap:10px;padding:12px;align-content:flex-start;overflow:auto}#dgrid{flex:1}#cpane{flex:1;min-width:0;display:flex}#grid{flex:1}.ci{position:relative}.bdg{position:absolute;right:3px;top:3px;background:#000d;color:#fff;border-radius:10px;padding:1px 7px;font-size:13px;z-index:5;border:1px solid gold;pointer-events:none}
+.track{display:flex;align-items:center;gap:10px}.mn{padding:6px 12px;border:2px solid #666;border-radius:20px;opacity:.6}.mn.done{border-color:#7f7;opacity:1}.mn.next{border-color:gold;opacity:1}.mp{color:#c9a24a}
+.path{width:230px;padding:18px;border:2px solid #c9a24a;border-radius:12px;background:linear-gradient(#3a2260,#1b1230);cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:.15s}.path:hover{filter:brightness(1.3);transform:translateY(-4px)}
+
+</style>
+    <style>
+#map{flex-direction:column;align-items:center;background:linear-gradient(#120c1ce6,#120c1cf2),var(--arc-img-0) center/cover;padding:10px 12px;gap:6px}
+#mapTop{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 22px;width:100%;max-width:900px}
+#mapTop .kh{min-width:170px}.hpb{height:10px;border:1px solid #c9a24a;border-radius:6px;background:#2a1650;overflow:hidden;margin-top:4px}.hpb i{display:block;height:100%;background:linear-gradient(#e0507a,#a02450);transition:width .6s}
+#map .track{flex-wrap:wrap;justify-content:center;gap:6px;font-size:13px}
+#mapBox{position:relative;flex:1;width:100%;max-width:820px;min-height:380px;--ns:clamp(46px,min(11vw,9.5vh),76px)}
+#mapBox svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#mapBox line{stroke-width:3;vector-effect:non-scaling-stroke;stroke-linecap:round}
+#mapBox line.dim{stroke:#5a4a7a;stroke-dasharray:4 7;opacity:.55}#mapBox line.taken{stroke:#e8c26a;filter:drop-shadow(0 0 4px #e8c26a)}
+#mapBox line.open{stroke:#b68cff;stroke-dasharray:8 6;animation:march 1s linear infinite;filter:drop-shadow(0 0 4px #8a4fd0)}
+@keyframes march{to{stroke-dashoffset:-14}}
+.nd{position:absolute;transform:translate(-50%,-50%);width:var(--ns);height:var(--ns);padding:0;margin:0;border-radius:50%;border:3px solid #6b5a8a;background:radial-gradient(circle at 35% 30%,#4a2f78,#1b1230);color:#f6e2a8;display:flex;align-items:center;justify-content:center;transition:transform .15s,filter .15s}
+.nd .ic{font-size:calc(var(--ns)*.46);line-height:1}
+.nd small{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(var(--ns)*2.1);font-size:clamp(10px,1.7vh,13px);line-height:1.15;text-align:center;text-shadow:0 1px 3px #000,0 0 6px #000;pointer-events:none}
+.nd:disabled{cursor:default}.nd.lock{opacity:.5;filter:grayscale(.6)}.nd.done{border-color:#7fcf8a;background:radial-gradient(circle at 35% 30%,#2e5a3a,#12241a);opacity:.85}
+.nd.cur{border-color:#e8c26a;box-shadow:0 0 0 4px #e8c26a55,0 0 18px #e8c26a}
+.nd.av{border-color:#e8c26a;cursor:pointer;animation:pulse 1.5s ease-in-out infinite}.nd.av:hover{filter:brightness(1.35);transform:translate(-50%,-50%) scale(1.12)}
+@keyframes pulse{50%{box-shadow:0 0 0 7px #e8c26a44,0 0 22px #e8c26a}}
+.nd.boss{width:calc(var(--ns)*1.3);height:calc(var(--ns)*1.3);border-color:#d0405a;background:radial-gradient(circle at 35% 30%,#7a2040,#240a14);box-shadow:0 0 22px #d0405a88}.nd.boss.av{border-color:#ff6a85}
+.nd.heal{border-color:#ff9a4a}.nd.start{border-style:dashed}
+#mapHint{margin:0;font-size:13px;opacity:.75;min-height:16px}
+#modal h1.boss{color:#ff6a85;text-shadow:0 0 20px #d0405a}.pickc{cursor:pointer;transition:transform .15s}.pickc:hover{transform:translateY(-8px);filter:drop-shadow(0 0 10px gold)}
+.victory{display:flex;flex-direction:column;align-items:center;gap:10px;padding:30px 50px;border:3px solid #e8c26a;border-radius:16px;background:radial-gradient(#4a2f78,#1b1230);box-shadow:0 0 60px #e8c26a66,inset 0 0 40px #8a4fd055;animation:vic .8s ease-out}
+.victory h1{font-size:clamp(36px,8vw,72px)}.victory h2{margin:0;color:#e8c26a}.victory p{margin:0}
+@keyframes vic{from{transform:scale(.7);opacity:0}}
+@media (prefers-reduced-motion:reduce){.nd.av,#mapBox line.open,.victory{animation:none}}
+
+#log{overflow-y:auto;justify-content:flex-start;min-height:0;padding-right:4px;scrollbar-width:thin;scrollbar-color:#c9a24a #1b1230}#log>div:first-child{margin-top:auto}
+#log::-webkit-scrollbar{width:8px}#log::-webkit-scrollbar-thumb{background:#c9a24a;border-radius:6px}#log::-webkit-scrollbar-track{background:#1b1230}
+.khp{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);background:#1b1230f2;border:2px solid #c9a24a;border-radius:12px;padding:1px 9px;font:bold 15px Georgia;color:#ff8da1;z-index:4;white-space:nowrap;pointer-events:none}.khp.low{color:#fff;background:#a02450}
+.slot.act .card{outline:2px dashed gold;outline-offset:2px}
+
+</style>
+    <style>
+/* Artes da expansão e detalhes das molduras originais */
+.ttl.long {
+  font-size: 4.65cqw;
+}
+.t-king .hpv {
+  color: #320617;
+}
+.card:not(.t-creature):not(.t-king) .ttl {
+  width: 86%;
+}
+.card .el .chip {
+  width: 6.7cqw;
+  height: 6.7cqw;
+}
+.card .mvr > span:last-child {
+  display: flex;
+  gap: 0.25cqw;
+  white-space: nowrap;
+}
+.card .mvr {
+  font-size: 3.75cqw;
+  line-height: 1.35;
+}
+.card .abr {
+  font-size: 3.37cqw;
+  line-height: 1.16;
+}
+.card .abr.big {
+  font-size: 4.05cqw;
+  line-height: 1.25;
+}
+.card .b1 {
+  height: 19.5%;
+  padding: 1.2cqw 2.2cqw;
+}
+.card .tipo {
+  justify-content: space-between;
+  font-size: 3.46cqw;
+  white-space: nowrap;
+  color: #f5d790;
+}
+.rec {
+  font-size: 3.55cqw;
+}
+.rec.sp {
+  font-size: 3.3cqw;
+}
+.titleBadge {
+  bottom: 45.7%;
+  right: 6%;
+  padding: 1cqw 2.4cqw;
+  background: #211434ee;
+  border: 1px solid #d9ba68;
+  border-radius: 3cqw 0 0 3cqw;
+  color: #ffe1a6;
+  font: bold 4cqw Georgia;
+}
+.classIcon::before {
+  content: '✧';
+  margin-right: 0.2em;
+  color: #dbb5ff;
+}
+.classIcon.paw::before {
+  content: '';
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-bottom: -0.15em;
+  background:
+    radial-gradient(ellipse 35% 30% at 50% 70%, #f1c779 85%, transparent 90%),
+    radial-gradient(circle at 12% 41%, #f1c779 11%, transparent 13%),
+    radial-gradient(circle at 37% 19%, #f1c779 11%, transparent 13%),
+    radial-gradient(circle at 66% 19%, #f1c779 11%, transparent 13%),
+    radial-gradient(circle at 90% 41%, #f1c779 11%, transparent 13%);
+}
+.bonus {
+  position: absolute;
+  z-index: 3;
+  right: -6px;
+  bottom: 7px;
+  font: bold 14px Georgia;
+  color: #ffedaf;
+  background: linear-gradient(#ab390e, #5a190f);
+  padding: 3px 6px;
+  border: 1px solid #ffb354;
+  border-radius: 10px;
+  box-shadow: 0 0 9px #f75410;
+}
+.fire {
+  color: #ffba63;
+}
+.ens {
+  z-index: 2;
+}
+.slot {
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.58;
+  cursor: default;
+  filter: saturate(0.4);
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid #ffe0a1;
+  outline-offset: 3px;
+}
+button:not(:disabled):hover {
+  border-color: #ffe2a3;
+}
+#menu {
+  isolation: isolate;
+  position: relative;
+  align-items: flex-start;
+  overflow: auto;
+  padding: 4vh 0 4vh 6%;
+  background: #100918;
+  justify-content: safe center;
+}
+.menuArt {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 100%;
+  z-index: -3;
+  background: var(--arc-img-70) 50% 20% / cover no-repeat;
+}
+#menu::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #100918 5%, #170d23fa 16%, #190e27e3 28%, #1e0f30a8 39%, #160c241a 62%),
+    linear-gradient(0deg, #0b0615f7 0%, #110919a6 13%, transparent 39%),
+    linear-gradient(180deg, #0b06156b, transparent 28%);
+  pointer-events: none;
+}
+#menu::after {
+  content: '';
+  position: absolute;
+  inset: 14px;
+  z-index: -1;
+  border: 1px solid #d3a35f59;
+  pointer-events: none;
+}
+.menuPanel {
+  width: clamp(350px, 34vw, 510px);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1.25vh, 15px);
+  align-items: center;
+}
+.menuPanel h1,
+.forestCaption h2 {
+  text-transform: uppercase;
+  font-weight: 400;
+  font-size: clamp(38px, 4.1vw, 66px);
+  letter-spacing: 0.055em;
+  white-space: nowrap;
+  color: #ffe9a9;
+  line-height: 1.1;
+  text-shadow:
+    0 2px 2px #1d0d0e,
+    0 0 35px #ceb7ff6b;
+}
+.menuPanel .sub,
+.forestCaption small,
+.decision > small {
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.36em;
+  opacity: 1;
+  margin: 0;
+  color: #e4bc77;
+}
+.divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88%;
+  gap: 13px;
+  margin: 1vh 0 2.4vh;
+}
+.divider:before,
+.divider:after {
+  content: '';
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ebc279);
+  flex: 1;
+}
+.divider:after {
+  transform: rotate(180deg);
+}
+.divider i {
+  display: block;
+  width: 10px;
+  height: 10px;
+  transform: rotate(45deg);
+  border: 1px solid #e7bc6b;
+  box-shadow:
+    0 0 0 3px #2b1a3a,
+    0 0 0 4px #af8345;
+  background: #f8d583;
+}
+.menuPanel > button,
+.menuRow,
+.saves {
+  width: 82%;
+  margin: 0;
+}
+.menuPanel button,
+.decision button:not(.cardChoice) {
+  border: 1px solid #ae874f;
+  border-radius: 5px;
+  background: linear-gradient(#3e2859f5, #241635f5);
+  font-size: clamp(15px, 2.1vh, 20px);
+  letter-spacing: 0.03em;
+  box-shadow:
+    inset 0 0 0 3px #1a102340,
+    0 3px 12px #08031155;
+  padding: clamp(10px, 1.5vh, 16px);
+}
+.menuPanel button.primary,
+.menuPanel #resume,
+.decision button#invoke {
+  color: #281225;
+  font-weight: bold;
+  background: linear-gradient(#ffdfa2, #c48c47);
+  border-color: #ffe7ab;
+}
+.menuPanel #resume {
+  background: linear-gradient(#735299, #462967);
+  color: #fff0c8;
+}
+.menuRow {
+  display: flex;
+  gap: 10px;
+}
+.menuRow button {
+  flex: 1;
+  margin: 0;
+  font-size: clamp(14px, 1.9vh, 18px);
+  padding-inline: 4px;
+}
+#kingSwitch {
+  margin-top: 1.6vh;
+  display: flex;
+  gap: 14px;
+  text-align: left;
+  align-items: center;
+  justify-content: flex-start;
+  background: linear-gradient(110deg, #141120ec, #241439dc);
+  border: 1px solid #826441;
+  padding: 9px 13px;
+  border-radius: 6px;
+}
+#kingSwitch > span:nth-child(2) {
+  flex: 1;
+}
+#kingSwitch small,
+#kingSwitch em {
+  display: block;
+  font-size: 12px;
+  color: #d0bfd7;
+  font-weight: normal;
+}
+#kingSwitch small {
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: #e0b577;
+}
+#kingSwitch strong {
+  display: block;
+  font-size: 18px;
+  margin: 2px 0;
+  font-weight: normal;
+}
+#kingSwitch > span:last-child {
+  font-size: 24px;
+}
+#activeKingArt {
+  display: block;
+  width: 76px;
+  height: 62px;
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid #bb8d5e;
+}
+#activeKingArt .artw {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+#stats,
+.saves button {
+  font: 13px/1.4 Georgia;
+  color: #dacde7;
+  margin: 0;
+}
+.saves {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+.saves button {
+  color: #c6accd;
+  padding: 2px 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 12px;
+}
+#saveWarn {
+  color: #ffbe84;
+}
+.forestCaption {
+  text-align: right;
+  position: absolute;
+  bottom: 6%;
+  right: 6%;
+  max-width: 40%;
+  text-shadow: 0 1px 5px #11071b;
+}
+.forestCaption h2 {
+  font-size: clamp(32px, 4vw, 62px);
+  margin: 10px 0;
+  color: #ffedc0;
+}
+.forestCaption p {
+  font-size: 16px;
+  color: #eee1ef;
+  margin: 0;
+}
+/* O painel de inspeção fica sobre o histórico, longe dos alvos e da mão. */
+#game {
+  --cw: min(7.4vw, 9.2vh);
+  --hcw: min(11.5vw, 18vh);
+}
+#game.on ~ #pop {
+  --pw: min(21vw, 265px, calc((100vh - 270px) / 1.4));
+  left: 6px !important;
+  right: auto !important;
+}
+#pop {
+  max-height: 97vh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#pop .pst {
+  line-height: 1.4;
+  font-size: 13px;
+  background: #1b112bfa;
+}
+#pop > .hint {
+  font-size: 12px;
+  opacity: 1;
+  line-height: 1.3;
+}
+body:has(#modal.on) #pop.pin {
+  display: none !important;
+}
+#status {
+  line-height: 1.46;
+  color: #f8dfae;
+}
+#game aside {
+  width: clamp(154px, 18vw, 230px);
+}
+#game:has(~ #pop.pin[style*='display: flex']) aside {
+  z-index: 0;
+}
+#hand {
+  padding-right: var(--cw);
+  padding-left: var(--cw);
+}
+#hand > div:last-child {
+  flex-shrink: 0;
+}
+#hand > div:hover {
+  z-index: 12;
+}
+#hand .card.sel {
+  z-index: 10;
+}
+#hand > div:has(.sel) {
+  z-index: 7;
+}
+#cpane {
+  flex-direction: column;
+}
+.colCaption {
+  padding: 14px 14px 5px;
+  color: #ebc78b;
+  font-size: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.colCaption small {
+  color: #c2afcc;
+  font-size: 13px;
+}
+#grid,
+#dgrid {
+  --cw: clamp(104px, 9.2vw, 150px);
+  --ch: calc(var(--cw) * 1.4);
+  gap: 14px 10px;
+  scrollbar-color: #9776b6 #180e25;
+}
+#grid .bdg,
+#dgrid .bdg {
+  bottom: -4px;
+  top: auto;
+  color: #ffefbd;
+  font-size: 12px;
+  background: #1a102af5;
+  border-color: #b98c46;
+}
+#grid .lock {
+  filter: none;
+}
+#grid .lock .card {
+  filter: grayscale(0.85) brightness(0.56);
+}
+#grid .lock .bdg {
+  color: #eee;
+  border-color: #aa94b7;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  background: #20142e;
+  border-bottom: 1px solid #a97d4e;
+}
+.bar #dcount {
+  margin-right: auto;
+}
+.bar button {
+  font-size: 14px;
+  padding: 8px 12px;
+}
+.bar input,
+.bar select {
+  border-radius: 4px;
+}
+#edForest {
+  background: linear-gradient(#275044, #18352f);
+}
+/* Escolhas de efeito */
+.decision {
+  background: radial-gradient(ellipse at top, #352149, #170f25 68%);
+  border: 1px solid #dbb46d;
+  box-shadow:
+    inset 0 0 0 5px #170e23,
+    inset 0 0 0 6px #9f734652,
+    0 22px 80px #000;
+  border-radius: 12px;
+  max-width: 94vw;
+  width: max-content;
+  max-height: 94vh;
+  overflow: auto;
+  padding: clamp(16px, 3vw, 38px);
+}
+.decision h2 {
+  margin: 8px 0 20px;
+  font-size: clamp(24px, 3vw, 38px);
+  font-weight: normal;
+  color: #ffe1a5;
+}
+.decision h3 {
+  color: #e2c190;
+  margin: 10px 0;
+  font-size: 18px;
+}
+.decision p,
+.manual {
+  line-height: 1.5;
+  color: #e0d2e4;
+}
+.decision strong,
+.decision b,
+.unlocked,
+.manual b {
+  color: #ffe0a8;
+}
+.decision button:not(.cardChoice) {
+  padding: 10px 14px;
+  font-size: 16px;
+}
+.decision .cardChoice {
+  background: none;
+  padding: 0;
+  border: 0;
+  margin: 5px;
+  border-radius: 6px;
+  transition: 0.15s;
+}
+.decision button[aria-pressed='true'] {
+  box-shadow: 0 0 16px #fad88688;
+  outline: 3px solid #ffdc88;
+  background: #684324;
+}
+.manual {
+  max-width: 650px;
+  max-height: 58vh;
+  overflow: auto;
+  text-align: left;
+  padding-right: 14px;
+}
+.ceremony {
+  display: flex;
+  gap: 32px;
+  align-items: center;
+  margin: 10px 0 20px;
+}
+.summoned {
+  --cw: clamp(180px, min(25vw, 35vh), 300px);
+  --ch: calc(var(--cw) * 1.4);
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 10px;
+}
+.rites {
+  width: min(48vw, 510px);
+  text-align: left;
+}
+.rites p {
+  margin: 8px 0;
+}
+.rites #tributes {
+  float: right;
+}
+.rites #afterPay {
+  color: #ffcc8c;
+}
+#modal .tribute {
+  --cw: clamp(76px, 8vw, 108px);
+  --ch: calc(var(--cw) * 1.4);
+  gap: 6px;
+  justify-content: flex-start;
+  overflow: auto;
+  max-height: 32vh;
+  padding: 6px;
+}
+.tribute button > span:not(.chip) {
+  font-size: 12px;
+}
+#modal .payments {
+  justify-content: flex-start;
+  gap: 2px;
+}
+#modal .water {
+  max-width: 540px;
+  max-height: 40vh;
+}
+#modal h1 {
+  font-size: clamp(26px, 4vw, 54px);
+}
+#modal p {
+  max-width: 90vw;
+}
+#modal .pick {
+  max-height: 58vh;
+}
+#modal .decision .pick {
+  max-width: 82vw;
+  max-height: 48vh;
+}
+#modal .row:not(.pick, .tribute, .payments) {
+  max-height: 58vh;
+  overflow: auto;
+  padding: 10px;
+}
+#modal button:disabled {
+  opacity: 0.5;
+}
+#toast {
+  max-width: 90vw;
+  text-align: center;
+}
+.unlocked {
+  border: 1px solid #b28a4e;
+  background: #20162d;
+  padding: 15px 30px;
+  line-height: 1.6;
+  border-radius: 8px;
+}
+@media (max-width: 900px) {
+  #menu {
+    padding-left: 4%;
+  }
+  .forestCaption {
+    right: 4%;
+  }
+  .menuPanel {
+    width: 340px;
+  }
+  #game aside {
+    width: 135px;
+  }
+  #game.on ~ #pop {
+    --pw: 175px;
+  }
+  #pop .pst {
+    font-size: 11px;
+  }
+  #game .pass {
+    font-size: 12px;
+    padding: 9px;
+  }
+  .colCaption {
+    flex-wrap: wrap;
+  }
+  #grid,
+  #dgrid {
+    --cw: 94px;
+  }
+  #kslot {
+    --cw: 75px;
+    --ch: 105px;
+  }
+}
+@media (max-width: 690px), (max-height: 540px) {
+  #menu {
+    align-items: center;
+    padding: 24px 8px;
+    justify-content: safe center;
+  }
+  #menu::before {
+    background: #100918c9;
+  }
+  .menuPanel {
+    width: min(94vw, 380px);
+  }
+  .forestCaption {
+    display: none;
+  }
+  .ceremony {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .rites {
+    width: 100%;
+  }
+  .summoned .card {
+    display: none;
+  }
+  #menu .sub {
+    margin: 0;
+  }
+  .menuArt {
+    width: 100%;
+    height: auto;
+  }
+  #map,
+  #modal {
+    overflow: auto;
+    justify-content: safe center;
+  }
+  .decision {
+    padding: 16px;
+  }
+  .menuPanel h1 {
+    font-size: clamp(28px, 9vw, 46px);
+  }
+  .bar input {
+    width: 110px;
+  }
+  .bar button {
+    padding: 4px;
+  }
+  .colCaption small {
+    display: none;
+  }
+  .bar #dcount {
+    font-size: 13px;
+  }
+  #kslot {
+    padding: 6px;
+    font-size: 11px;
+    gap: 4px;
+  }
+  #game aside {
+    width: 102px;
+    font-size: 10px;
+  }
+  #game aside button {
+    padding: 6px;
+  }
+  #status,
+  #log div {
+    font-size: 10px;
+  }
+  #game.on ~ #pop {
+    --pw: 132px;
+  }
+  #pop {
+    --pw: 165px;
+  }
+  .khp {
+    font-size: 10px;
+    padding: 1px;
+  }
+  .decision p {
+    font-size: 14px;
+  }
+}
+#game.on ~ #pop.pin {
+  background: #150e21fa;
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 5px #150e21f2,
+    0 0 14px #0f071a;
+}
+#game .pass {
+  left: 8%;
+}
+#hand .card {
+  max-width: none;
+}
+#pop .hint {
+  color: #f1d9ad;
+}
+#pop button:disabled {
+  opacity: 0.72;
+}
+@media (min-aspect-ratio: 2/1) {
+  .menuArt {
+    background-size: auto 100%;
+    background-position: right;
+  }
+  .forestCaption {
+    right: 8%;
+  }
+}
+
+</style>
+    <style>
+/* A mesma moldura e o mesmo conteúdo em todas as escalas. */
+.card.t-creature .formLine {
+  top: 10.9%;
+  left: 6.5%;
+  width: 87%;
+  height: 6.1%;
+  display: flex;
+  align-items: center;
+  color: #ffdfa1;
+  background: #141a26;
+  font: 3.95cqw Georgia;
+  text-align: left;
+  white-space: nowrap;
+}
+.formLine span {
+  margin-left: 2cqw;
+  border-left: 0.3cqw solid #ac8956;
+  padding-left: 2cqw;
+  color: #f3eada;
+  font-size: 3.75cqw;
+}
+.card.t-creature .artw {
+  top: 17%;
+  height: 38.6%;
+  border-top: 0.35cqw solid #c7a051;
+}
+.artw .titleBadge {
+  position: absolute;
+  bottom: 2%;
+  right: 1%;
+  font-size: 4cqw;
+  line-height: 1.1;
+  border-width: 0.35cqw;
+  border-radius: 2cqw;
+}
+.card.t-creature .tipo {
+  justify-content: flex-start;
+  text-align: left;
+  gap: 2.4cqw;
+  font-size: 3.86cqw;
+}
+.card.t-creature .box {
+  text-align: left;
+}
+.card.t-creature .rec {
+  white-space: nowrap;
+  padding: 0 1.3cqw;
+  font-size: 3.15cqw;
+  gap: 0.45cqw;
+}
+.t-creature .rec .chip {
+  width: 4.55cqw;
+  height: 4.55cqw;
+  flex: none;
+}
+.card .artw {
+  background-repeat: no-repeat;
+}
+.slot:is([data-s='a'], [data-s^='b'])::before {
+  inset: 0;
+  background: var(--arc-img-40) center/contain no-repeat;
+  opacity: 0;
+}
+.slot:is([data-s='a'], [data-s^='b']):has(> i)::before {
+  opacity: 0.58;
+}
+.slot > i {
+  font: bold 11px Georgia;
+  opacity: 0.96;
+  text-shadow: 0 1px 3px black;
+}
+#map {
+  background:
+    linear-gradient(125deg, #2614328a, #0e0a1b50),
+    var(--arc-img-39) center/cover;
+}
+.marks {
+  position: absolute;
+  top: 12%;
+  left: calc(100% + 1px);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  z-index: 6;
+  pointer-events: none;
+}
+.mark {
+  width: clamp(14px, min(2vw, 2.9vh), 28px);
+  aspect-ratio: 1;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: #150d23c9;
+  border-radius: 50%;
+  pointer-events: auto;
+}
+.mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 1px 2px #0009);
+}
+button.mark:hover {
+  outline: 1px solid gold;
+}
+.cr .bonus {
+  bottom: 3%;
+  right: 4%;
+  font-size: clamp(10px, 1.6vh, 14px);
+  padding: 2px 4px;
+}
+#inspect,
+.rewardSummary {
+  background: radial-gradient(ellipse at 50% 0%, #38274d, #180f27 72%);
+  color: #f5e6cb;
+  text-align: center;
+  max-height: 94vh;
+  max-width: 96vw;
+  overflow: auto;
+  padding: clamp(16px, 3vh, 32px) clamp(14px, 3vw, 48px);
+  border: 1px solid #cfaa69;
+  border-radius: 13px;
+  box-shadow:
+    0 22px 82px #000b,
+    inset 0 0 0 4px #180e24,
+    inset 0 0 0 5px #906f4859;
+}
+#inspect::backdrop {
+  background: #090412d9;
+}
+#inspect h2,
+.rewardSummary h2 {
+  font: normal clamp(22px, 4vh, 38px) Georgia;
+  color: #ffdda0;
+  letter-spacing: 0.025em;
+  margin: 0 0 10px;
+}
+#inspect p,
+.rewardSummary p {
+  margin: 10px auto 16px;
+  max-width: min(550px, 78vw);
+  line-height: 1.45;
+  color: #efdfed;
+}
+.pileGrid,
+.received {
+  --cw: clamp(110px, min(15vw, 25vh), 210px);
+  --ch: calc(var(--cw) * 1.4);
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  max-width: 80vw;
+  max-height: 59vh;
+  overflow: auto;
+  padding: 10px;
+}
+.pileGrid {
+  --cw: clamp(106px, 11vw, 160px);
+}
+.largeView {
+  --cw: min(76vw, 43vh, 415px);
+  --ch: calc(var(--cw) * 1.4);
+  margin: 12px auto;
+  width: var(--cw);
+}
+.largeView .box,
+.viewCard .box {
+  text-align: left;
+}
+.viewCard {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 6px;
+  cursor: zoom-in;
+  transition: transform 0.18s;
+}
+.viewCard:hover,
+.viewCard:focus-visible {
+  outline: 2px solid #e8c26a;
+  transform: translateY(-4px);
+  filter: none;
+}
+.viewCard .card {
+  cursor: zoom-in;
+}
+.rewardSummary small {
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.23em;
+  color: #dbb278;
+  display: block;
+  margin-bottom: 9px;
+}
+.rewardSummary #continueReward {
+  font-size: 17px;
+  padding: 10px 48px;
+  background: linear-gradient(#ffe5aa, #d9a457);
+  color: #26152f;
+  font-weight: bold;
+}
+.received {
+  margin: 8px auto 15px;
+}
+.received .viewCard {
+  animation: reveal 0.36s ease-out backwards;
+  animation-delay: var(--delay);
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: perspective(600px) rotateY(70deg) translateY(16px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .received .viewCard {
+    animation: none;
+  }
+}
+.healInfo {
+  font: 24px Georgia;
+  color: #a7e7b1;
+  padding: 20px;
+}
+#mapTop,
+#mapHint {
+  background: #120b20a6;
+  border-radius: 12px;
+}
+#mapHint {
+  padding: 6px 18px;
+}
+@media (max-aspect-ratio: 3/2) {
+  #game {
+    --cw: min(6.4vw, 9.2vh);
+  }
+  .mark {
+    width: 2vw;
+  }
+}
+@media (min-width: 691px) {
+  .menuArt {
+    width: 87%;
+    background-position: center top;
+  }
+}
+.card .el {
+  display: flex;
+  top: 4.9%;
+  line-height: 1;
+}
+.t-energy .energyName {
+  top: 4.6%;
+  left: 8%;
+  font: bold 5.2cqw Georgia;
+  color: #150e21;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.t-energy .energyRule {
+  left: 8%;
+  right: 8%;
+  bottom: 5.6%;
+  text-align: left;
+  color: white;
+  font: 3.5cqw Georgia;
+  text-shadow: 0 1px 3px #000;
+}
+.classIcon.other::before {
+  content: none;
+}
+#table .ens {
+  top: auto;
+  bottom: 98%;
+  max-width: 100%;
+  pointer-events: none;
+}
+#table .ens .chip {
+  flex: 0 1 calc(var(--cw) * 0.24);
+  background-size: contain;
+}
+#game .slot > .cr:has(.mark:focus-visible) {
+  z-index: 8;
+}
+
+</style>
+    <style>
+/* Moedas e disponibilidade */
+.coin,
+.purse,
+#openShop,
+.buy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+}
+.coin {
+  color: #ffe19b;
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+  white-space: nowrap;
+  font-weight: bold;
+}
+.coin img {
+  width: 1.45em;
+  height: 1.45em;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 2px #10071588);
+}
+#openShop {
+  justify-content: space-between;
+  padding: 0.5em 1.1em;
+}
+#openShop .coin {
+  display: flex;
+}
+#grid .lock .card {
+  cursor: zoom-in;
+}
+#grid .lock .bdg {
+  background: #17111e;
+}
+#clearDeck:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#modal .foxTop {
+  --cw: clamp(106px, min(21vw, 24vh), 200px);
+  --ch: calc(var(--cw) * 1.4);
+  padding: 10px;
+}
+#modal .foxTop .lock {
+  filter: none;
+  opacity: 1;
+  color: #b8a6c5;
+}
+.foxTop .lock .card {
+  filter: grayscale(0.85) brightness(0.56);
+  cursor: not-allowed;
+}
+.foxTop button > span {
+  display: block;
+  margin: 6px;
+  font-size: 13px;
+}
+.foxTop .box {
+  text-align: left;
+}
+#map {
+  overflow: auto;
+}
+#mapTop {
+  max-width: 1120px;
+  padding: 4px 10px;
+}
+#mapHint {
+  opacity: 1;
+  text-align: center;
+}
+#mapHint b {
+  color: #f6cf87;
+}
+#map .nd.wild {
+  border-color: #93d692;
+}
+#map .nd.wild small {
+  max-width: calc(var(--ns) * 2.6);
+}
+/* Loja */
+.shopScreen {
+  background:
+    linear-gradient(180deg, #130d21d4 0%, #190f25a8 38%, #0f081af0 95%),
+    var(--arc-img-39) center/cover;
+  overflow: auto;
+  text-align: center;
+}
+.shopWrap {
+  width: min(1090px, 94%);
+  margin: auto;
+  padding: 18px 0 28px;
+}
+.shopWrap header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0 12px;
+  border-bottom: 1px solid #a2814b72;
+}
+.shopWrap header button,
+.purse {
+  border: 1px solid #9b7854;
+  border-radius: 6px;
+  background: #191226cc;
+  padding: 9px 20px;
+  color: #f7deaf;
+  font-size: 17px;
+}
+.purse {
+  gap: 16px;
+  padding: 7px 20px;
+}
+.shopIntro {
+  margin: clamp(17px, 3.8vh, 48px) 0;
+}
+.shopIntro small {
+  color: #ecc985;
+  letter-spacing: 0.36em;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+.shopIntro h1 {
+  font: normal clamp(30px, min(6vw, 7vh), 62px) Georgia;
+  letter-spacing: 0.035em;
+  color: #ffe2ab;
+  margin: 7px 0;
+  text-shadow: 0 3px 19px #000;
+}
+.shopWrap p {
+  margin: 9px 0 0;
+  line-height: 1.45;
+  font-size: clamp(14px, 1.95vh, 18px);
+  color: #eee3ef;
+}
+.shopShelf {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(16px, 2.3vw, 34px);
+  max-width: 940px;
+  margin: 0 auto;
+}
+.pack {
+  border: 1px solid #c9a36a;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(#261d3c, #1c142b);
+  box-shadow:
+    0 12px 32px #06031494,
+    inset 0 0 0 4px #171022,
+    inset 0 0 0 5px #ae915843;
+}
+.pack.wild {
+  background: linear-gradient(#17372f, #0c211e);
+}
+.packArt {
+  height: clamp(175px, 31vh, 320px);
+  background:
+    linear-gradient(transparent 30%, #211834 100%),
+    var(--arc-img-23) center 30% / cover;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 12px;
+}
+.wild .packArt {
+  background-image:
+    linear-gradient(transparent 30%, #102622 100%),
+    var(--arc-img-70);
+  background-position: center 15%;
+}
+.packArt h2 {
+  font: normal clamp(22px, 2.05vw, 31px) Georgia;
+  color: #ffe5ac;
+  text-shadow: 0 3px 8px #000;
+  margin: 0;
+}
+.packInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 10px 21px;
+  gap: 4px;
+}
+.packInfo > span {
+  font-size: 14px;
+  color: #ddcfe3;
+}
+.catalog {
+  background: transparent;
+  color: #fff7ed;
+  border: none;
+  font-size: 16px;
+  margin: 0 0 6px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #f9dc9377;
+}
+.buy,
+#finishLoss,
+.keep[aria-pressed='true'] {
+  background: linear-gradient(#ffe6b1, #d29b4d);
+  border: 1px solid #f4d196;
+  color: #251629;
+  font-weight: bold;
+  font-size: 18px;
+}
+.buy {
+  width: min(245px, 90%);
+  padding-block: 9px;
+}
+.buy .coin {
+  color: inherit;
+}
+.buy:disabled {
+  background: #19132070;
+  border-color: #947d60;
+  color: #ddceb1;
+  cursor: not-allowed;
+  filter: none;
+}
+.odds {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 36px;
+  margin-top: clamp(22px, 4vh, 40px);
+}
+.tier {
+  font: normal 16px Georgia;
+  letter-spacing: 0.04em;
+}
+.tier::before {
+  content: '◆';
+  font-size: 0.7em;
+  margin-right: 0.55em;
+  vertical-align: 2px;
+}
+.tier.t0 {
+  color: #e2d6ee;
+}
+.tier.t1 {
+  color: #8fd6ff;
+}
+.tier.t2 {
+  color: #ffd178;
+}
+.catalogList {
+  max-height: 55vh;
+  overflow: auto;
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+#modal .catalogList button {
+  display: block;
+  width: 100%;
+  margin: 4px 0;
+  text-align: left;
+  padding: 6px 12px;
+  font-size: 15px;
+}
+.catalogList b {
+  margin-left: 12px;
+  float: right;
+}
+/* Recibos e seleção de cartas */
+.rewardTile {
+  width: var(--cw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: #dfcee9;
+}
+.rewardTile strong {
+  color: #ffdf9f;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  font-weight: normal;
+  font-size: 16px;
+}
+.rewardTile .tier {
+  font-size: 14px;
+}
+.rewardTile .exchange {
+  color: #ffdc91;
+}
+.rewardTile:has(.exchange) .card {
+  filter: saturate(0.65);
+}
+.lootPanel .received {
+  --cw: clamp(114px, min(12vw, 18vh), 167px);
+  max-height: 49vh;
+}
+#modal .lootPanel h1 {
+  font: normal clamp(27px, 5vh, 50px) Georgia;
+  letter-spacing: 0.04em;
+}
+#modal .lootPanel h2 {
+  font-size: 24px;
+}
+.lootPanel .keep {
+  margin-top: 10px;
+  font-size: 15px;
+  padding: 8px 13px;
+}
+.lootPanel .received > div:has(.keep[aria-pressed='true']) .card {
+  outline: 2px solid #f9c863;
+  box-shadow: 0 0 13px #e9b44c99;
+}
+@media (max-height: 810px) {
+  .menuPanel {
+    gap: 6px;
+  }
+  .menuPanel #kingSwitch {
+    margin-top: 3px;
+  }
+  .menuPanel .sub {
+    margin: 0;
+  }
+  .menuPanel > button:not(#kingSwitch) {
+    padding-block: 8px;
+  }
+}
+@media (max-width: 700px) {
+  .shopShelf {
+    grid-template-columns: 1fr;
+    max-width: 460px;
+  }
+  .packArt {
+    height: 190px;
+  }
+  .odds {
+    gap: 10px;
+  }
+  .tier {
+    font-size: 14px;
+  }
+  .shopWrap header button,
+  .purse {
+    font-size: 15px;
+    padding: 7px 12px;
+  }
+  .rewardSummary #continueReward {
+    padding-inline: 20px;
+  }
+  .catalogList > div {
+    width: 95%;
+  }
+}
+
+.lootPanel .received {
+  scrollbar-color: #a98052 #211630;
+  scrollbar-width: thin;
+}
+.lootPanel .received > div:has(.keep) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+.lootPanel .rewardTile strong {
+  min-height: 2.4em;
+  font-size: 15px;
+}
+.lootPanel .rewardTile > span:empty {
+  display: none;
+}
+.lootPanel .received:empty {
+  display: none;
+}
+#col .colCaption {
+  flex-wrap: wrap;
+}
+@media (min-width: 1050px) and (min-height: 600px) {
+  .lootPanel .received:has(> div:nth-child(8)) {
+    --cw: min(9vw - 13px, 17vh);
+    max-width: 84vw;
+    gap: 10px;
+  }
+  .lootPanel .received:has(> div:nth-child(8)) .keep {
+    padding-inline: 7px;
+    font-size: 14px;
+  }
+}
+@media (max-height: 760px) {
+  .shopIntro {
+    margin: 16px 0;
+  }
+  .odds {
+    margin-top: 19px;
+  }
+  .packArt {
+    height: 29vh;
+  }
+}
+
+</style>
+    <style>
+/* Camada de interface móvel; não modifica as regras nem os saves. */
+#rotateNotice { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; padding: 24px; background: radial-gradient(ellipse at 50% 35%, #38274d, #100918 75%); color: #f8e4b5; text-align: center; }
+#rotateNotice[open] { display: grid; place-items: center; }
+#rotateNotice::backdrop { background: #100918; }
+#rotateNotice svg { width: 100px; height: 100px; margin-bottom: 12px; color: #e8c26a; }
+#rotateNotice h2 { font-size: 28px; font-weight: normal; margin: 0 0 12px; }
+#rotateNotice p { max-width: 300px; line-height: 1.5; margin: 0 auto; }
+.mobileOnly { display: none !important; }
+.touchDragGhost { position: fixed; z-index: 110; pointer-events: none; opacity: .88; transform: translate(-50%, -60%) rotate(-4deg); filter: drop-shadow(0 4px 10px #000); }
+.touchDrop { outline: 3px solid #ffe19b !important; box-shadow: 0 0 16px #ffe19b !important; }
+html.mobileDevice #hand { touch-action: none; }
+html.mobileDevice #hand *, html.mobileDevice .slot, html.mobileDevice [data-ed] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+html.mobileDevice .mobileOnly:not([hidden]) { display: inline-flex !important; align-items: center; justify-content: center; }
+html.mobileDevice button { touch-action: manipulation; -webkit-tap-highlight-color: #e8c26a33; }
+html.mobileDevice #game .card:not(.sel) { transform: none; }
+@media (orientation: landscape) {
+  html.mobileDevice body { height: 100vh; height: 100dvh; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  html.mobileDevice .screen { height: 100%; }
+  html.mobileDevice #menu { padding: 8px 3%; align-items: flex-start; justify-content: flex-start; }
+  html.mobileDevice #menu::before { background: linear-gradient(90deg,#100918f5 0%,#100918e8 37%,#10091820 90%); }
+  html.mobileDevice .menuArt { width: 100%; height: 100%; background-position: right center; background-size: cover; }
+  html.mobileDevice .menuPanel { width: min(55%, 420px); gap: 5px; margin-block: auto; }
+  html.mobileDevice .menuPanel h1 { font-size: clamp(26px, 4.6vw, 44px); }
+  html.mobileDevice .menuPanel .divider { margin: 2px 0 4px; }
+  html.mobileDevice .menuPanel > button, html.mobileDevice .menuRow, html.mobileDevice .saves { width: 100%; }
+  html.mobileDevice .menuPanel button { min-height: 38px; font-size: 14px; padding: 5px 9px; }
+  html.mobileDevice #kingSwitch { margin-top: 2px; }
+  html.mobileDevice #activeKingArt { width: 49px; height: 40px; flex-shrink: 0; }
+  html.mobileDevice #kingSwitch strong { font-size: 15px; }
+  html.mobileDevice .saves button { font-size: 11px; }
+  html.mobileDevice .forestCaption { display: block; right: 4%; max-width: 36%; bottom: 5%; }
+  html.mobileDevice .forestCaption h2 { font-size: clamp(22px, 4vw, 40px); }
+  html.mobileDevice #game { --cw: min(8.2vw, 10.4dvh); --hcw: min(12vw, 21dvh); }
+  html.mobileDevice #game aside { width: clamp(114px, 18vw, 180px); flex: none; padding: 5px; gap: 3px; }
+  html.mobileDevice #status { font-size: clamp(10px, 2.8dvh, 14px); }
+  html.mobileDevice #log div { font-size: 10px; padding: 4px; margin: 2px 0; }
+  html.mobileDevice #game aside button { font-size: 12px; min-height: 36px; margin: 0; padding: 4px; }
+  html.mobileDevice #table { transform: none; margin: 22px 3px 0; }
+  html.mobileDevice #ehand { transform: translate(-50%, -65%); --cw: calc(var(--hcw)*.42); }
+  html.mobileDevice #hand { height: calc(var(--ch)*.58) !important; padding-inline: 4px; }
+  html.mobileDevice #hand .card.sel { transform: translateY(-32%); }
+  html.mobileDevice #game .pass { left: 2%; font-size: 11px; min-height: 40px; max-width: 80px; padding: 5px; white-space: normal; }
+  html.mobileDevice #game.on ~ #pop { --pw: min(clamp(105px, 16vw, 170px), 34dvh); width: clamp(114px, 18vw, 180px); left: calc(env(safe-area-inset-left) + 2px) !important; max-height: calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); padding: 4px; }
+  html.mobileDevice #pop .bigc { align-self: center; }
+  html.mobileDevice #pop .pst, html.mobileDevice #pop .hint { font-size: 10px; line-height: 1.2; padding: 4px; }
+  html.mobileDevice #pop button { min-height: 36px; padding: 5px; font-size: 11px; flex-shrink: 0; }
+  html.mobileDevice #game.on ~ #pop.pin { box-shadow: 0 0 6px #000; }
+  html.mobileDevice .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; padding: 4px; }
+  html.mobileDevice .bar input, html.mobileDevice .bar select, html.mobileDevice .bar button { min-height: 35px; font-size: 12px; margin: 0; padding: 4px 6px; }
+  html.mobileDevice .bar input { width: 130px; }
+  html.mobileDevice #grid, html.mobileDevice #dgrid { --cw: clamp(78px, 11vw, 112px); padding: 7px; gap: 10px 7px; }
+  html.mobileDevice #kslot { --cw: 56px; --ch: 78.4px; padding: 4px 8px; }
+  html.mobileDevice .colCaption { padding: 6px 8px; font-size: 15px; }
+  html.mobileDevice .colCaption small { display: none; }
+  html.mobileDevice #map { justify-content: flex-start; padding: 4px; }
+  html.mobileDevice #mapBox { min-height: 245px; flex: 1 0 245px; --ns: clamp(36px, 10dvh, 55px); }
+  html.mobileDevice #mapTop { gap: 4px 9px; padding: 2px; }
+  html.mobileDevice #mapTop button { min-height: 35px; font-size: 12px; padding: 4px 8px; }
+  html.mobileDevice #modal { padding: 6px max(6px, env(safe-area-inset-right)) 6px max(6px, env(safe-area-inset-left)); gap: 5px; justify-content: safe center; }
+  html.mobileDevice #modal h2, html.mobileDevice #inspect h2 { font-size: 19px; margin: 4px 0; }
+  html.mobileDevice #modal button:not(.cardChoice):not(.viewCard), html.mobileDevice #inspect button:not(.viewCard) { min-height: 38px; padding: 5px 10px; font-size: 13px; }
+  html.mobileDevice #modal .pick { --cw: min(21vw, 29dvh); --ch: calc(var(--cw)*1.4); }
+  html.mobileDevice .decision, html.mobileDevice .rewardSummary, html.mobileDevice #inspect { max-height: 95dvh; padding: 10px 14px; }
+  html.mobileDevice #inspect .largeView { --cw: min(42vw, 58dvh, 350px); margin: 6px auto; }
+  html.mobileDevice .shopWrap { margin: 0 auto; padding-top: 5px; }
+}
+
+</style>
+  <script>
+const ARCANE_IMAGE_CHUNKS = [];
+</script>
+<script src="assets-bundle-00.js"></script>
+<script src="assets-bundle-01.js"></script>
+<script src="assets-bundle-02.js"></script>
+<script src="assets-bundle-03.js"></script>
+<script src="assets-bundle-04.js"></script>
+<script src="assets-bundle-05.js"></script>
+<script src="assets-bundle-06.js"></script>
+<script src="assets-bundle-07.js"></script>
+<script src="assets-bundle-08.js"></script>
+<script src="assets-bundle-09.js"></script>
+<script src="assets-bundle-10.js"></script>
+<script src="assets-bundle-11.js"></script>
+<script src="assets-bundle-12.js"></script>
+<script src="assets-bundle-13.js"></script>
+<script src="assets-bundle-14.js"></script>
+<script src="assets-bundle-15.js"></script>
+<script src="assets-bundle-16.js"></script>
+<script src="assets-bundle-17.js"></script>
+<script src="assets-bundle-18.js"></script>
+<script src="assets-bundle-19.js"></script>
+<script src="assets-bundle-20.js"></script>
+<script src="assets-bundle-21.js"></script>
+<script>
+const ARCANE_IMAGES = JSON.parse(ARCANE_IMAGE_CHUNKS.join("")); ARCANE_IMAGE_CHUNKS.length = 0;
+const ARCANE_URLS = Object.create(null);
+function arcaneAsset(path) {
+  if (!ARCANE_URLS[path]) {
+    const uri = ARCANE_IMAGES[path];
+    if (!uri) { console.warn('Imagem ausente:', path); return path; }
+    const comma=uri.indexOf(',');
+    const bytes=Uint8Array.from(atob(uri.slice(comma+1)),c=>c.charCodeAt(0));
+    ARCANE_URLS[path]=URL.createObjectURL(new Blob([bytes],{type:uri.slice(5,uri.indexOf(';'))}));
+  }
+  return ARCANE_URLS[path];
+}
+for (const [path,prop] of Object.entries({"assets/ui/ativo.png": "--arc-img-77", "assets/backgrounds/bg.jpg": "--arc-img-0", "assets/ui/banco.png": "--arc-img-78", "assets/cards/r1.jpg": "--arc-img-23", "assets/referencias/Trocar Imagens das cartas/Caipora .png": "--arc-img-70", "assets/referencias/Campo/Banco e Ativo Slot.png": "--arc-img-40", "assets/ui/outros.png": "--arc-img-79", "assets/referencias/BackGround/BackGround.png": "--arc-img-39"})) document.documentElement.style.setProperty(prop,'url("'+arcaneAsset(path)+'")');
+document.getElementById('arcane-favicon').href=arcaneAsset('assets/icons/arcana.png');
+</script>
+</head>
   <body>
     <div id="menu" class="screen on">
       <div class="menuArt"></div>
@@ -40,6 +1678,7 @@
             ><small>Rei equipado</small><strong id="activeKing"></strong><em id="kingAbility"></em></span
           ><span aria-hidden="true">›</span>
         </button>
+        <button class="mobileOnly" data-fullscreen hidden>Tela cheia</button>
         <p id="stats"></p>
         <div id="saveWarn" hidden>
           Gravação indisponível. O save anterior foi preservado. Exporte seu progresso antes de sair.
@@ -63,6 +1702,7 @@
       <aside>
         <div id="status"></div>
         <div id="log" role="log"></div>
+        <button class="mobileOnly" data-fullscreen hidden>Tela cheia</button>
         <button id="abandon" onclick="abandonRun()">Abandonar Run</button>
       </aside>
     </div>
@@ -111,16 +1751,3508 @@
     <div id="pop"></div>
     <div id="modal" role="dialog" aria-modal="true"></div>
     <div id="toast" role="status"></div>
-    <script src="js/traits.js"></script>
-    <script src="js/cards.js"></script>
-    <script src="js/caipora.js"></script>
-    <script src="js/save.js"></script>
-    <script src="js/game.js"></script>
-    <script src="js/forest.js"></script>
-    <script src="js/choices.js"></script>
-    <script src="js/inspection.js"></script>
-    <script src="js/ai.js"></script>
-    <script src="js/economy.js"></script>
-    <script src="js/run.js"></script>
+    <dialog id="rotateNotice" aria-labelledby="rotateTitle">
+      <div>
+        <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><rect x="35" y="8" width="35" height="58" rx="6" transform="rotate(42 52.5 37)"/><path d="M15 50a35 35 0 0 0 55 30m-14-2 14 2-3 14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h2 id="rotateTitle">Gire seu celular</h2>
+        <p>Arcane Deck foi preparado para jogar na horizontal. Seu jogo continua de onde parou ao girar a tela.</p>
+      </div>
+    </dialog>
+    <script>
+// Independentes do elemento e dos títulos. Aceita definições ou instâncias em campo.
+const CLASSES = ['Fera', 'Mágica', 'Guerreiro', 'Dragão'];
+const FORMA = { basic: 'Básica', evolution: 'Evolução', ritual: 'Ritual' };
+const TITULOS = {
+  Defensor: 'Protege o Rei contra ataques diretos enquanto estiver no Ativo ou no Banco.',
+  Voar: 'Pode atacar o Rei mesmo diante de um Defensor. As demais proteções continuam valendo.',
+  Mergulhar:
+    'Só pode receber ataques de criaturas com Mergulhar. Magias e outras habilidades continuam válidas.',
+  Pulo: 'Volta à mão do proprietário no fim da rodada, sem passar pelo descarte.',
+};
+function traits(card) {
+  const c = typeof card === 'string' ? CARDS[card] : (card?.c ?? card);
+  return c?.type === 'creature' ? c : null;
+}
+const hasClass = (card, name) => !!traits(card)?.classifications.includes(name);
+const hasAny = (card, names) => names.some((name) => hasClass(card, name));
+const hasAll = (card, names) => names.every((name) => hasClass(card, name));
+const hasTitle = (card, title) => !!traits(card)?.titles.includes(title);
+const basicCreature = (card) => traits(card)?.kind === 'basic';
+const forestBasic = (card) => basicCreature(card) && hasAny(card, ['Fera', 'Mágica']);
+const fireAlly = (card) => hasAll(card, ['Fera', 'Mágica']);
+
+function defineCreature(id, name, el, hp, ret, moves, options = {}) {
+  const kind = options.kind ?? (options.prev ? 'evolution' : 'basic');
+  const classifications = [...new Set(options.classifications ?? ['Fera'])];
+  const titles = [...new Set(options.titles ?? [])];
+  if (
+    !FORMA[kind] ||
+    (kind === 'evolution') !== !!options.prev ||
+    classifications.length > 3 ||
+    classifications.some((name) => !CLASSES.includes(name)) ||
+    !Number.isInteger(ret) ||
+    ret < 0 ||
+    ret > 5 ||
+    titles.some((t) => !TITULOS[t])
+  ) {
+    throw new Error('Verifique o cadastro da criatura ' + name);
+  }
+  CARDS[id] = {
+    id,
+    name,
+    type: 'creature',
+    rar: 'comum',
+    art: id,
+    el,
+    hp,
+    ret,
+    moves,
+    basic: kind === 'basic' ? 1 : 0,
+    ...options,
+    kind,
+    classifications,
+    titles,
+  };
+}
+
+</script>
+    <script>
+const EL = ['inc', 'chama', 'mares', 'terra', 'ar', 'arcana'];
+const ENN = {
+  inc: 'Incolor',
+  chama: 'Chamas',
+  mares: 'Mares',
+  terra: 'Terra',
+  ar: 'Ar',
+  arcana: 'Arcana',
+};
+const CARDS = {},
+  M = (n, d, c) => ({ n, d, cost: c.split(',') });
+const cr = defineCreature;
+cr('c1', 'Raposa Lunar', 'ar', 5, 1, [M('Salto de Névoa', 2, 'ar'), M('Calda da Lua', 4, 'ar,inc')]);
+cr('c2', 'Cão de Caça', 'terra', 5, 1, [M('Farejar', 1, 'inc'), M('Bote de Caça', 3, 'inc,terra')]);
+cr('c3', 'Lobo Jovem', 'inc', 3, 1, [M('Mordida Curta', 1, 'inc')]);
+cr('c4', 'Chacal Selvagem', 'arcana', 5, 1, [M('Mordida Cruel', 3, 'arcana')]);
+cr('c5', 'Lobo Cinzento', 'inc', 6, 1, [M('Arranhão', 2, 'inc'), M('Investida de Caça', 4, 'inc,inc')]);
+cr('c6', 'Lobo da Alcateia', 'inc', 5, 1, [M('Mordida', 1, 'inc')], {
+  rar: 'raro',
+  ab: {
+    n: 'Instinto da Matilha',
+    d: 'Outras Feras Básicas que você controla ganham +2 de dano nos golpes para cada Fera Básica de nome diferente que você controla.',
+  },
+});
+cr(
+  'c7',
+  'Lobo Ancião',
+  'terra',
+  9,
+  2,
+  [M('Patada Pesada', 4, 'inc,terra'), M('Rugido Bestial', 6, 'inc,terra,terra')],
+  { rar: 'raro', basic: 0, prev: 'c6', d: 'Evolui do Lobo da Alcateia (jogue sobre ele).' },
+);
+cr('c8', 'Raposa do Mato', 'ar', 4, 0, [M('Mordida Rápida', 1, 'inc')], {
+  rar: 'incomum',
+  basic: 0,
+  ab: {
+    act: 1,
+    n: 'Astúcia',
+    d: '1x por turno (inclusive no Banco): olhe as 3 cartas do topo do Deck; se houver Fera Básica, pegue uma e embaralhe o Deck.',
+  },
+});
+cr('c9', 'Cão Guardião', 'terra', 8, 2, [M('Cabeçada', 2, 'terra')], {
+  rar: 'incomum',
+  basic: 0,
+  escudo: 1,
+  titles: ['Defensor'],
+  ab: {
+    n: 'Proteção do Bando',
+    d: '1x por turno, quando outra Fera sua receber dano, reduza esse dano em 1.',
+  },
+  d: 'Defensor: enquanto em campo (Ativo ou Banco), o Rei não pode ser atacado.',
+});
+const O = (id, name, type, art, rar, d, x = {}) => (CARDS[id] = { id, name, type, art, rar, d, ...x });
+O(
+  'k1',
+  'Rei Lobsomem',
+  'king',
+  'r1',
+  'raro',
+  'Uivo do Alfa: 1x por turno, descarte 1 carta da mão e convoque uma Fera Básica do Deck ou Descarte para um espaço livre.',
+  { hp: 30 },
+);
+O(
+  'm1',
+  'Ressurgimento Lunar',
+  'spell',
+  'm1',
+  'comum',
+  'Escolha uma Fera Básica no seu Descarte e convoque-a para um espaço livre. (1 magia por turno)',
+  {
+    pick: (i) =>
+      G.p[i].disc.map((id, n) => ({ id, ref: n, ok: isB(id), tag: 'Descarte' })).filter((x) => x.ok),
+    pickNo: 'Sem Fera Básica no Descarte.',
+    fx: (i, _, pk) => {
+      const p = G.p[i],
+        s = freeSlot(p),
+        k = pk !== undefined ? pk : p.disc.findIndex(isB);
+      if (!s) return 'Sem espaço livre.';
+      if (!Number.isInteger(k) || !isB(p.disc[k])) return 'Sem Fera Básica no Descarte.';
+      const c = CARDS[p.disc.splice(k, 1)[0]];
+      const n = mkCr(c);
+      put(p, s, n);
+      NEW.add(n.uid);
+    },
+  },
+);
+O(
+  'm2',
+  'Retirada Inesperada',
+  'spell',
+  'm2',
+  'incomum',
+  'Force a Criatura Ativa adversária a recuar para um espaço vazio do Banco, sem pagar o custo. (1 magia por turno)',
+  {
+    fx: (i) => {
+      const d = G.p[1 - i],
+        s = SIDE.find((x) => !d.bench[+x[1]]);
+      if (!d.act) return 'O adversário não tem criatura no Ativo.';
+      if (!s) return 'O Banco inimigo está cheio.';
+      put(d, s, d.act);
+      d.act = null;
+    },
+  },
+);
+O('i1', 'Carcaça Fresca', 'item', 'i1', 'comum', 'Cure 2 HP de 1 fera sua.', {
+  tgt: 1,
+  fx: (i, s) => {
+    const c = s && get(G.p[i], s);
+    if (!c) return 'Escolha uma criatura sua.';
+    if (!hasClass(c, 'Fera')) return 'Escolha uma Fera.';
+    if (c.hp >= c.c.hp) return 'A criatura já está com vida cheia.';
+    c.hp = Math.min(c.c.hp, c.hp + 2);
+    FXQ.push({ pi: i, s, t: '+2' });
+  },
+});
+O(
+  'i2',
+  'Drink Energético',
+  'item',
+  'i2',
+  'incomum',
+  'Ligue uma Energia da mão a uma Criatura no Campo (não conta no limite do turno).',
+  {
+    tgt: 1,
+    fx: (i, s) => {
+      const p = G.p[i],
+        c = s && get(p, s),
+        k = p.hand.findIndex((id) => CARDS[id].type == 'energy');
+      if (!c) return 'Escolha uma criatura sua.';
+      if (k < 0) return 'Sem Energia na mão.';
+      c.en.push(CARDS[p.hand.splice(k, 1)[0]].e);
+    },
+  },
+);
+O(
+  'a1',
+  'Emboscada da Alcateia',
+  'trap',
+  't2',
+  'incomum',
+  'Posicione virada para baixo. Quando o Adversário declarar um ataque, se você controlar 3 ou mais Feras, cause 3 de dano à criatura atacante.',
+  { dmg: 3 },
+);
+O(
+  'f1',
+  'Presa de Ferro',
+  'tool',
+  't1',
+  'incomum',
+  'Anexe a uma Fera. Ela recebe +2 de dano no primeiro golpe usado em cada turno.',
+  {
+    tgt: 1,
+    fx: (i, s) => {
+      const c = s && get(G.p[i], s);
+      if (!c) return 'Escolha uma criatura sua.';
+      if (!hasClass(c, 'Fera')) return 'Escolha uma Fera.';
+      if (c.tool) return 'Já possui Ferramenta.';
+      c.tool = 'f1';
+    },
+  },
+);
+O(
+  's1',
+  'Floresta da Lua Cheia',
+  'scenario',
+  'cen',
+  'incomum',
+  'Enquanto em campo, as Feras Incolor de quem o jogou recebem +1 de dano nos golpes. Substitui o Cenário anterior.',
+  {
+    fx: (i) => {
+      if (G.scen) G.p[G.scen.o].disc.push(G.scen.id);
+      G.scen = { id: 's1', o: i };
+    },
+  },
+);
+O(
+  's2',
+  'Campos Abertos',
+  'scenario',
+  'cen2',
+  'incomum',
+  'Enquanto em campo: 1x por turno, descarte 1 carta da mão para adicionar à sua mão 1 Criatura Incolor do seu Deck (embaralhe o Deck). Substitui o Cenário anterior.',
+  {
+    camp: 1,
+    fx: (i) => {
+      if (G.scen) G.p[G.scen.o].disc.push(G.scen.id);
+      G.scen = { id: 's2', o: i, camp: 1 };
+    },
+  },
+);
+O(
+  'm3',
+  'Recicladora de Energias',
+  'spell',
+  'm3',
+  'incomum',
+  'Escolha até 3 Energias no seu Descarte e adicione-as à sua mão. (1 magia por turno)',
+  {
+    enp: 1,
+    fx: (i, _, pk) => {
+      const p = G.p[i],
+        idx =
+          pk ||
+          p.disc
+            .map((id, n) => (CARDS[id].type == 'energy' ? n : -1))
+            .filter((n) => n >= 0)
+            .slice(-3);
+      if (!validIndices(idx, p.disc, (id) => CARDS[id].type === 'energy', 1, 3))
+        return 'Selecione de uma a três energias do descarte.';
+      [...idx].sort((a, b) => b - a).forEach((n) => p.hand.push(p.disc.splice(n, 1)[0]));
+    },
+  },
+);
+EL.forEach(
+  (e) =>
+    (CARDS['e_' + e] = {
+      id: 'e_' + e,
+      name: 'Energia ' + (e == 'inc' ? 'Incolor' : e == 'mares' ? 'de Mares' : ENN[e]),
+      type: 'energy',
+      e,
+      rar: 'comum',
+      d: 'Anexe a uma criatura (1 por turno). Incolor serve como coringa.',
+    }),
+);
+
+</script>
+    <script>
+// Cartas da Caipora. Os IDs fazem parte do formato do save.
+const FOREST_SET = new Set(['javali', 'cuca', 'boto', 'rasga', 'boitata', 'chamado']);
+const wild = { classifications: ['Fera', 'Mágica'] };
+const fromBoar = { ...wild, prev: 'javali', rar: 'incomum' };
+O(
+  'caipora',
+  'Caipora',
+  'king',
+  'caipora',
+  'raro',
+  'Guardiã da Floresta • Uma vez por rodada, escolha uma criatura Básica do seu deck com a classificação Fera ou Mágica e leve-a para a mão.',
+  { hp: 30 },
+);
+cr(
+  'javali',
+  'Javali',
+  'inc',
+  4,
+  1,
+  [M('Investida', 1, 'inc'), M('Estouro da Vara', 5, 'inc,inc,inc,inc,inc')],
+  wild,
+);
+cr('cuca', 'Cuca', 'mares', 12, 1, [{ ...M('Feitiço', 0, 'mares,mares'), perHand: true }], {
+  ...fromBoar,
+  ab: {
+    act: 1,
+    n: 'Ataque Extra',
+    d: 'Depois de atacar, descarte 1 carta da mão para atacar de novo. Uma vez por rodada.',
+  },
+});
+cr('boto', 'Boto Rosa', 'mares', 8, 0, [M('Redemoinho', 3, 'mares')], {
+  ...fromBoar,
+  ab: {
+    n: 'Retorno às Águas',
+    d: 'Ao ir do campo ao descarte, recupere até 2 energias Mares do seu descarte para a mão.',
+  },
+});
+cr('rasga', 'Rasga Mortal', 'arcana', 6, 1, [M('Voo Sombrio', 4, 'arcana,arcana,arcana')], {
+  ...fromBoar,
+  titles: ['Voar'],
+});
+cr('boitata', 'Boitatá | Cobra de Fogo', 'chama', 10, 4, [], {
+  ...wild,
+  kind: 'ritual',
+  rar: 'raro',
+  ab: {
+    n: 'Sopro da Cobra de Fogo',
+    d: 'Ao entrar, pode sacrificar 5, 10 ou 15 HP do Rei. Enquanto ficar em campo, aliadas com Fera E Mágica somam esse valor ao dano.',
+  },
+});
+O(
+  'chamado',
+  'Chamado da Selva',
+  'spell',
+  'chamado',
+  'raro',
+  'Descarte exatamente 3 Javalis da sua mão e convoque Boitatá | Cobra de Fogo da sua mão para um espaço livre.',
+  { ritualTarget: 'boitata' },
+);
+
+</script>
+    <script>
+// A chave antiga permanece intocada inclusive depois da primeira gravação.
+const SAVE = {
+  legacy: 'arcane_deck_save',
+  previous: 'arcane_deck_save_v3',
+  k: 'arcane_deck_save_v4',
+  blocked: false,
+  def() {
+    const pool = Object.values(CARDS).filter((c) => c.type === 'creature');
+    const col = {};
+    for (let i = 0; i < 10; i++) {
+      const [card] = pool.splice(Math.floor(Math.random() * pool.length), 1);
+      col[card.id] = 2;
+    }
+    return { version: 4, col, wins: 0, runs: 0, best: 0, gold: 0 };
+  },
+  migrate(input) {
+    if (
+      !input ||
+      typeof input !== 'object' ||
+      !input.col ||
+      Array.isArray(input.col) ||
+      typeof input.col !== 'object' ||
+      input.version > 4
+    )
+      throw Error('Save inválido ou mais recente.');
+    // Mantenha a ordem das propriedades para que uma segunda leitura não altere o save.
+    const data = { ...input, version: 4, col: { ...input.col } };
+    for (const key of ['wins', 'runs', 'best', 'gold']) {
+      if (!Object.hasOwn(data, key)) data[key] = 0;
+      if (!Number.isSafeInteger(data[key]) || data[key] < 0) throw Error('Estatísticas inválidas.');
+    }
+    function validate(cards, collection = false) {
+      if (!cards || typeof cards !== 'object' || Array.isArray(cards))
+        throw Error('Lista de cartas inválida.');
+      for (const [id, n] of Object.entries(cards)) {
+        if (
+          !Object.hasOwn(CARDS, id) ||
+          !Number.isSafeInteger(n) ||
+          n < 0 ||
+          (!collection && (CARDS[id].type === 'king' || n > 1000))
+        )
+          throw Error('Carta ou quantidade incompatível.');
+      }
+    }
+    validate(data.col, true);
+    if (data.deck) {
+      validate(data.deck.cards);
+      if (CARDS[data.deck.king]?.type !== 'king') throw Error('Rei inválido.');
+    }
+    const validLoot = (list) =>
+      Array.isArray(list) &&
+      list.every(
+        (item) =>
+          item &&
+          Object.hasOwn(CARDS, item.id) &&
+          !['energy', 'king'].includes(CARDS[item.id].type) &&
+          typeof item.converted === 'boolean',
+      );
+    if (
+      data.purchase &&
+      (!Object.hasOwn(PACKS, data.purchase.pack) ||
+        !validLoot(data.purchase.loot) ||
+        data.purchase.loot.length !== 3)
+    )
+      throw Error('Compra incompatível.');
+    if (
+      data.loss &&
+      (data.run ||
+        !validLoot(data.loss.loot) ||
+        !Number.isSafeInteger(data.loss.gold) ||
+        data.loss.gold < 0)
+    )
+      throw Error('Resultado incompatível.');
+    if (
+      data.purchase?.adjusted &&
+      (!Array.isArray(data.purchase.adjusted) ||
+        !data.purchase.adjusted.every((id) => Object.hasOwn(CARDS, id)))
+    )
+      throw Error('Conversões incompatíveis.');
+    if (data.loss?.picks) {
+      const picks = data.loss.picks;
+      if (
+        !Array.isArray(picks) ||
+        picks.length > 3 ||
+        picks.some((i) => !Number.isInteger(i) || data.loss.loot[i]?.converted !== false)
+      )
+        throw Error('Seleção de cartas inválida.');
+    }
+    if (data.run) {
+      const r = data.run;
+      validate(r.deck);
+      // As versões anteriores já tinham creditado as ofertas aceitas na coleção.
+      r.gold ??= 0;
+      r.loot ??= [];
+      if (!validLoot(r.loot) || !Number.isSafeInteger(r.gold) || r.gold < 0)
+        throw Error('Recompensas incompatíveis.');
+      if (Array.isArray(r.map))
+        for (const row of r.map) for (const n of row) if (n.t === 'arcane') n.t = 'wild';
+      if (r.offer?.t === 'arcane') r.offer.t = 'wild';
+      if (r.receipt) {
+        const { t, ids, gain } = r.receipt;
+        if (
+          !['card', 'item', 'beast', 'howl', 'wild', 'arcane', 'heal'].includes(t) ||
+          !Array.isArray(ids) ||
+          !ids.every((id) => Object.hasOwn(CARDS, id)) ||
+          !Number.isInteger(gain) ||
+          gain < 0 ||
+          gain > 10 ||
+          (r.receipt.start !== undefined &&
+            (!Number.isInteger(r.receipt.start) ||
+              r.receipt.start < 0 ||
+              ids.some((id, i) => id !== r.loot[r.receipt.start + i]?.id))) ||
+          r.phase !== 'battle'
+        )
+          throw Error('Recompensa inválida.');
+      }
+      if (
+        CARDS[r.king]?.type !== 'king' ||
+        !Array.isArray(r.map) ||
+        r.map.length !== 5 ||
+        !Array.isArray(r.path) ||
+        !['map', 'event', 'battle'].includes(r.phase) ||
+        ![0, 1, 2, 3].includes(r.lvl) ||
+        !Number.isFinite(r.kingHp) ||
+        !Number.isFinite(r.kingMax) ||
+        !r.map.every(
+          (row) =>
+            Array.isArray(row) && row.every((n) => Number.isFinite(n.x) && Object.hasOwn(NODES, n.t)),
+        ) ||
+        !r.path.every(([l, i]) => Number.isInteger(l) && Number.isInteger(i) && r.map[l]?.[i]) ||
+        (r.offer &&
+          (!Object.hasOwn(NODES, r.offer.t) || r.offer.ids?.some((id) => !Object.hasOwn(CARDS, id))))
+      )
+        throw Error('Run incompatível.');
+    }
+    return data;
+  },
+  load() {
+    try {
+      this.last = localStorage.getItem(this.k);
+      const raw = this.last ?? localStorage.getItem(this.previous) ?? localStorage.getItem(this.legacy);
+      return raw === null ? this.def() : this.migrate(JSON.parse(raw));
+    } catch (e) {
+      // Não substituir um arquivo ilegível com uma conta vazia.
+      this.blocked = true;
+      return this.def();
+    }
+  },
+  store(data) {
+    if (this.blocked) return false;
+    try {
+      // Não substituir um resultado confirmado por uma aba desatualizada.
+      if (this.last !== undefined && localStorage.getItem(this.k) !== this.last) {
+        this.blocked = true;
+        toast('O progresso mudou em outra aba. Recarregue para continuar.');
+        return false;
+      }
+      const text = JSON.stringify(data);
+      if (text !== this.last) localStorage.setItem(this.k, text);
+      this.last = text;
+      return true;
+    } catch {
+      this.blocked = true;
+      toast('Não foi possível salvar. Exporte uma cópia pelo menu.');
+      return false;
+    }
+  },
+};
+function exportSave() {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(D, null, 2)], { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'ArcaneDeck-save.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+async function importSave(input) {
+  const file = input.files[0];
+  input.value = '';
+  if (!file) return;
+  let data;
+  try {
+    data = SAVE.migrate(JSON.parse(await file.text()));
+  } catch {
+    toast('Não foi possível ler esse save. Seu progresso foi mantido.');
+    return;
+  }
+  if (
+    !confirm(
+      'Carregar este save no lugar do progresso atual? Uma cópia local do save anterior será preservada.',
+    )
+  )
+    return;
+  try {
+    const old = localStorage.getItem(SAVE.k);
+    SAVE.last = old;
+    if (old !== null) localStorage.setItem(SAVE.k + '_backup_' + Date.now(), old);
+  } catch {
+    return toast('Falha ao salvar a cópia anterior. Importação cancelada.');
+  }
+  SAVE.blocked = false;
+  D = data;
+  initDeck();
+  toMenu();
+}
+
+</script>
+    <script>
+let G = null,
+  UI = { sel: null, mv: null },
+  RUN = null,
+  busy = false,
+  D,
+  EDR = false;
+const FXQ = [],
+  NEW = new Set(),
+  ANIMQ = [];
+const deckObj = () => (EDR ? { king: RUN.king, cards: RUN.deck } : D.deck);
+const $ = (s) => document.querySelector(s),
+  sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let uid = 1;
+const shuf = (a) => {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = (Math.random() * (i + 1)) | 0;
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+const SIDE = ['b0', 'b1', 'b2', 'b3', 'b4'],
+  raw = (p, s) => (s == 'a' ? p.act : p.bench[+s[1]]),
+  get = (p, s) => {
+    const r = raw(p, s);
+    return r && r.c ? r : null;
+  },
+  benchFree = (p) => SIDE.find((x) => !p.bench[+x[1]]),
+  put = (p, s, v) => {
+    if (v?.c && v.owner == null) v.owner = G.p.indexOf(p);
+    if (s == 'a') p.act = v;
+    else p.bench[+s[1]] = v;
+  },
+  crs = (p) => ['a', ...SIDE].filter((s) => get(p, s));
+const freeSlot = (p) => (!p.act ? 'a' : SIDE.find((x) => !p.bench[+x[1]])),
+  mkCr = (c, owner) => ({
+    uid: uid++,
+    owner,
+    c,
+    attacks: 0,
+    hp: c.hp,
+    en: [],
+    att: false,
+    tool: null,
+    hit: false,
+    gd: false,
+    ab: false,
+  });
+const no = (msg) => ({ ok: false, msg }),
+  ok = { ok: true };
+// Os efeitos da Alcateia mantêm o filtro legado de Básicas.
+const isB = (id) => basicCreature(id) && !!CARDS[id].basic && hasClass(id, 'Fera');
+function toast(m) {
+  const t = $('#toast');
+  t.textContent = m;
+  t.classList.add('on');
+  clearTimeout(t.h);
+  t.h = setTimeout(() => t.classList.remove('on'), 2400);
+}
+function log(m) {
+  const l = $('#log');
+  l.insertAdjacentHTML('beforeend', `<div>${m}</div>`);
+  while (l.children.length > 300) l.firstChild.remove();
+  l.scrollTop = l.scrollHeight;
+}
+const chip = (e) =>
+  `<span class="chip" style="background-image:url(${arcaneAsset('assets/icons/'+e+'.png')})" title="${ENN[e]}"></span>`;
+function show(id) {
+  document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id == id));
+}
+function toMenu() {
+  G = null;
+  UI = {};
+  $('#saveWarn').hidden = !SAVE.blocked;
+  menuKing();
+  RUN = null;
+  $('#pop').style.display = 'none';
+  busy = false;
+  EDR = false;
+  $('#modal').classList.remove('on');
+  $('#stats').textContent =
+    `Runs: ${D.runs} · Vitórias: ${D.wins} · Melhor: ${D.best}/4 · Cartas: ${Object.keys(D.col).filter((id) => CARDS[id].type !== 'energy' && D.col[id] > 0).length} · Deck: ${dsize(D.deck.cards)}`;
+  $('#resume').style.display = D.run ? '' : 'none';
+  $('#wallet').innerHTML = coin(D.gold);
+  $('#collection').textContent = dsize(D.deck.cards) < 40 ? 'Coleção e deck' : 'Coleção';
+  show('menu');
+  if (D.loss) showLoss();
+  else if (D.purchase) openShop();
+}
+function resetSave() {
+  if (confirm('Apagar coleção e progresso?')) {
+    D = SAVE.def();
+    SAVE.blocked = false;
+    initDeck();
+    toMenu();
+  }
+}
+// ---------- decks
+function energies() {
+  const d = ['e_inc', 'e_inc', 'e_inc', 'e_inc', 'e_inc', 'e_inc'];
+  EL.slice(1).forEach((e) => d.push('e_' + e, 'e_' + e));
+  return d;
+}
+function playerDeck() {
+  const d = [];
+  for (const id in RUN.deck) for (let k = 0; k < RUN.deck[id]; k++) d.push(id);
+  return d;
+}
+function enemyDeck(l, boss) {
+  const cs = Object.values(CARDS)
+      .filter((c) => c.type == 'creature' && !FOREST_SET.has(c.id))
+      .sort((a, b) => a.hp - b.hp)
+      .slice(0, Math.min(9, 5 + 2 * l)),
+    o = Object.values(CARDS).filter(
+      (c) => !c.ritualTarget && ['spell', 'item', 'trap', 'tool', 'scenario'].includes(c.type),
+    ),
+    d = energies();
+  if (boss) d.push(...energies());
+  for (let k = 0; k < 14 + 3 * l; k++) d.push(cs[(Math.random() * cs.length) | 0].id);
+  d.push('c3', 'c5', 'c9');
+  if (l >= 2) d.push('c9', 'c6');
+  if (boss) d.push('c7', 'c7', 'c6', 'c6', 'c9', 'c9', 'c8', 'c5');
+  for (let k = 0; k < 5 + l; k++) d.push(o[(Math.random() * o.length) | 0].id);
+  return d;
+}
+function mkP(name, hp, deck, max, king = 'k1') {
+  const p = {
+    name,
+    king,
+    hp,
+    max: max || hp,
+    deck: shuf(deck.slice()),
+    hand: [],
+    disc: [],
+    act: null,
+    bench: [null, null, null, null, null],
+    trap: null,
+    attached: 0,
+    maxAtt: 1,
+    spell: false,
+    alfa: false,
+  };
+  for (let t = 0; t < 30; t++) {
+    p.deck.push(...p.hand.splice(0));
+    shuf(p.deck);
+    p.hand = p.deck.splice(0, 5);
+    if (p.hand.some(isB)) break;
+  }
+  return p;
+}
+// ---------- run
+function draw(i) {
+  const p = G.p[i];
+  if (G.over) return false;
+  if (!p.deck.length) {
+    endGame(1 - i, `${p.name} não tem cartas para comprar!`);
+    return false;
+  }
+  p.hand.push(p.deck.shift());
+  ANIMQ.push({ t: 'draw', pi: i });
+  return true;
+}
+function startTurn(i) {
+  if (!G || G.over) return;
+  finishRound();
+  const p = G.p[i];
+  G.tn++;
+  G.followUp = null;
+  G.cur = i;
+  p.attached = 0;
+  p.maxAtt = 1;
+  p.spell = false;
+  p.alfa = p.sc = false;
+  crs(p).forEach((s) => {
+    const c = get(p, s);
+    c.attacks = 0;
+    c.att = c.gd = c.ab = c.hit = false;
+  });
+  UI = { sel: null, mv: null };
+  if (!draw(i)) return render();
+  log(`— Turno: ${p.name}`);
+  render();
+  if (i == 1) runAI();
+}
+function endTurn() {
+  if (!G || busy || $('#modal').classList.contains('on') || G.over || G.cur != 0) return;
+  startTurn(1);
+}
+// ---------- regras
+function canPay(cr, cost) {
+  const pool = cr.en.slice();
+  for (const r of cost.filter((x) => x != 'inc')) {
+    let k = pool.indexOf(r);
+    if (k < 0) k = pool.indexOf('inc');
+    if (k < 0) return false;
+    pool.splice(k, 1);
+  }
+  return pool.length >= cost.filter((x) => x == 'inc').length;
+}
+function power(i, a, m) {
+  const p = G.p[i];
+  let d = m.perHand ? p.hand.length : m.d;
+  d += fireBonus(i, a);
+  if (a.tool && !a.hit) d += 2;
+  if (G.scen && G.scen.o == i && a.c.el == 'inc' && hasClass(a, 'Fera')) d++;
+  if (isB(a.c.id) && crs(p).some((s) => get(p, s) !== a && get(p, s).c.id == 'c6')) {
+    const n = new Set(
+      crs(p)
+        .map((s) => get(p, s).c)
+        .filter((c) => isB(c.id) && c.name != a.c.name)
+        .map((c) => c.name),
+    );
+    d += 2 * n.size;
+  }
+  return d;
+}
+// Usado tanto para a prévia da IA quanto para a resolução real.
+function damagePreview(p, c, n) {
+  const guard =
+    c && n > 0 && hasClass(c, 'Fera')
+      ? crs(p)
+          .map((x) => get(p, x))
+          .find((x) => x.c.id === 'c9' && x !== c && !x.gd)
+      : null;
+  return { guard, amount: Math.max(0, n - (guard ? 1 : 0)) };
+}
+function dmg(pi, s, n) {
+  const p = G.p[pi];
+  if (s == 'k') {
+    p.hp = Math.max(0, p.hp - n);
+    FXQ.push({ pi, s, t: '-' + n });
+    log(`Rei de ${p.name} sofre ${n}.`);
+    if (p.hp <= 0) endGame(1 - pi, `O Rei de ${p.name} caiu!`);
+    return;
+  }
+  const c = get(p, s);
+  if (!c) return;
+  const { guard, amount } = damagePreview(p, c, n);
+  n = amount;
+  if (guard) {
+    guard.gd = true;
+    log('🛡 Proteção do Bando reduz 1 de dano.');
+  }
+  c.hp -= n;
+  FXQ.push({ pi, s, t: '-' + n });
+  log(`${c.c.name} (${p.name}) sofre ${n}.`);
+  if (c.hp <= 0) leaveField(pi, s, 'destroy');
+}
+function targets(i, a = G.p[i].act) {
+  const p = G.p[1 - i],
+    slots = crs(p);
+  const list = slots.filter((s) => !hasTitle(get(p, s), 'Mergulhar') || hasTitle(a, 'Mergulhar'));
+  if (hasTitle(a, 'Voar') || !slots.some((s) => hasTitle(get(p, s), 'Defensor'))) list.push('k');
+  return list;
+}
+function doAttack(i, tg, mi, use) {
+  const p = G.p[i],
+    d = G.p[1 - i],
+    a = p.act,
+    m = a && a.c.moves[mi];
+  if (G.over || G.cur != i) return no('Não é seu turno.');
+  if (!a) return no('Sem criatura no Ativo.');
+  if (G.tn <= 1) return no('Não é possível atacar no primeiro turno.');
+  if (!mayAttack(a)) return no('Essa criatura já atacou neste turno.');
+  if (!m) return no('Escolha um golpe.');
+  if (!canPay(a, m.cost)) return no('Energias insuficientes para esse golpe.');
+  if (!targets(i).includes(tg))
+    return no(tg == 'k' ? 'Um Defensor protege o Rei. Só Voar ignora essa proteção.' : 'Alvo inválido.');
+  const ts = SIDE.find((x) => d.bench[+x[1]] && d.bench[+x[1]].trap),
+    rdy = ts && crs(d).filter((s) => hasClass(get(d, s), 'Fera')).length >= 3;
+  if (rdy && use === undefined && 1 - i == 0) return { ok: false, trap: d.bench[+ts[1]].trap };
+  a.att = true;
+  a.attacks++;
+  log(`⚔ ${a.c.name} usa ${m.n}!`);
+  ANIMQ.push({ t: 'atk', pi: i, tg });
+  const n = power(i, a, m);
+  a.hit = true;
+  if (rdy && use !== false) {
+    const t = CARDS[d.bench[+ts[1]].trap];
+    d.disc.push(t.id);
+    d.bench[+ts[1]] = null;
+    log(`🪤 ${t.name} ativada!`);
+    dmg(i, 'a', t.dmg);
+  }
+  if (p.act === a && !G.over) dmg(1 - i, tg, n);
+  return ok;
+}
+function move(i, from, to, idx) {
+  const p = G.p[i];
+  if (G.over || G.cur != i) return no('Não é seu turno.');
+  if (G.followUp || !fieldSlots.includes(from) || !fieldSlots.includes(to))
+    return no('Movimento indisponível.');
+  const c = get(p, from);
+  if (!c) return no('Nada para mover.');
+  if (raw(p, to)) return no('Espaço ocupado.');
+  if (from === 'a' && usedRetreat(c)) return no('Boto Rosa já recuou nesta rodada.');
+  const cost = p.act ? p.act.c.ret : 0;
+  if (cost > c.en.length)
+    return no(`Custo de movimentação ${cost}: a criatura só tem ${c.en.length} energia(s).`);
+  if (cost && (!idx || idx.length != cost)) return { ok: false, ask: cost };
+  if (cost && !validIndices(idx, c.en, () => true, cost, cost))
+    return no('Escolha energias diferentes.');
+  if (from === 'a') c.retreated = roundNo();
+  const fr = rectOf(`[data-p="${i}"][data-s="${from}"]`);
+  if (cost) [...idx].sort((a, b) => b - a).forEach((k) => p.disc.push('e_' + c.en.splice(k, 1)[0]));
+  put(p, from, null);
+  put(p, to, c);
+  ANIMQ.push({ t: 'move', pi: i, s: to, from: fr });
+  log(`${c.c.name} movida.`);
+  return ok;
+}
+function play(i, k, s, pick) {
+  const p = G.p[i],
+    id = p.hand[k],
+    c = CARDS[id];
+  if (G.over || G.cur != i) return no('Não é seu turno.');
+  if (!c || !Number.isInteger(k) || G.followUp) return no('Jogada indisponível.');
+  let r, tsl;
+  if (s !== undefined && !['a', ...SIDE].includes(s)) s = undefined;
+  const fr = i
+    ? { left: innerWidth / 2 - 30, top: -90, width: 60, height: 84 }
+    : rectOf(`[data-h="${k}"]`);
+  if (['spell', 'item', 'trap'].includes(c.type) && !benchFree(p))
+    return no('Sem slot livre no Banco: magias, itens e armadilhas ocupam um slot.');
+  if (c.type == 'creature') {
+    if (c.kind === 'ritual') return no('Boitatá só pode ser convocado com Chamado da Selva.');
+    if (!s) return no('Escolha um espaço.');
+    const o = get(p, s);
+    if (c.prev) {
+      if (!o || o.c.id != c.prev) return no(`${c.name} evolui apenas sobre ${CARDS[c.prev].name}.`);
+      const n = mkCr(c, i);
+      n.en = o.en;
+      n.tool = o.tool;
+      n.att = o.att;
+      n.hit = o.hit;
+      n.attacks = o.attacks;
+      n.hp = Math.max(1, c.hp - (o.c.hp - o.hp));
+      leaveField(i, s, 'evolve');
+      put(p, s, n);
+      NEW.add(n.uid);
+      log(`${o.c.name} evolui para ${c.name}!`);
+    } else {
+      if (raw(p, s)) return no('Espaço ocupado.');
+      const n = mkCr(c);
+      put(p, s, n);
+      NEW.add(n.uid);
+      log(`${p.name} invoca ${c.name}.`);
+    }
+  } else if (c.type == 'energy') {
+    if (p.attached >= p.maxAtt) return no('Limite de anexação de energia deste turno.');
+    const cr = s && get(p, s);
+    if (!cr) return no('Anexe a uma criatura.');
+    cr.en.push(c.e);
+    p.attached++;
+    log(`${p.name} anexa ${ENN[c.e]} a ${cr.c.name}.`);
+  } else if (c.type == 'spell') {
+    if (p.spell) return no('Só uma magia por rodada.');
+    if (c.enp && i == 0 && pick === undefined) {
+      const l = discEn(p);
+      if (!l.length) return no('Sem Energia no Descarte.');
+      return {
+        ok: false,
+        enpick: { title: c.name + ': escolha as Energias', list: l, n: Math.min(3, l.length) },
+      };
+    }
+    if (c.pick && i == 0 && pick === undefined) {
+      const l = c.pick(i);
+      if (!l.length) return no(c.pickNo);
+      return { ok: false, choose: { title: c.name + ': escolha uma carta', list: l } };
+    }
+    if (c.ritualTarget) {
+      const result = ritual(i, c, s, pick);
+      if (!result.ok) return result;
+    } else if ((r = c.fx(i, s, pick))) return no(r);
+    p.spell = true;
+    log(`✨ ${p.name} usa ${c.name}.`);
+  } else if (c.type == 'trap') {
+    if (i == 0 && (!s || s == 'a' || raw(p, s)))
+      return no('Escolha um espaço livre do Banco para a armadilha.');
+    tsl = i == 0 ? s : benchFree(p);
+    p.bench[+tsl[1]] = { trap: id };
+    log(`${p.name} posiciona uma armadilha.`);
+  } else {
+    if ((r = c.fx(i, s))) return no(r);
+    log(`${p.name} usa ${c.name}.`);
+  }
+  p.hand.splice(p.hand.indexOf(id), 1);
+  if (c.type == 'spell' || c.type == 'item') p.disc.push(id);
+  ANIMQ.push({
+    t: 'play',
+    pi: i,
+    s: c.type == 'scenario' ? 'sc' : c.type == 'trap' ? tsl : s,
+    type: c.type,
+    id,
+    from: fr,
+  });
+  return ok;
+}
+function ability(i, s, pick) {
+  const p = G.p[i],
+    c = get(p, s);
+  if (G.over || G.cur != i) return no('Não é seu turno.');
+  if (!c || !c.c.ab || !c.c.ab.act) return no('Sem habilidade ativa.');
+  if (c.ab) return no('Habilidade já usada neste turno.');
+  if (c.c.id === 'cuca') return extraAttack(i, c, pick);
+  if (G.followUp) return no('Conclua o ataque da Cuca.');
+  const top = p.deck.slice(0, 3);
+  let j;
+  if (i == 0) {
+    if (pick === undefined) {
+      const list = top.map((id, n) => ({ id, ref: n, ok: isB(id) }));
+      return { fox: list };
+    }
+    if (pick === null) {
+      if (top.some(isB)) return no('Escolha uma Fera Básica.');
+      pick = undefined;
+    } else if (!Number.isInteger(pick) || !isB(top[pick])) return no('Básica inválida.');
+    j = pick;
+  } else
+    j = top
+      .map((x, n) => n)
+      .filter((n) => isB(top[n]))
+      .sort((a, b) => CARDS[top[b]].hp - CARDS[top[a]].hp)[0];
+  c.ab = true;
+  if (j !== undefined) {
+    const id = p.deck.splice(j, 1)[0];
+    p.hand.push(id);
+    log(`🦊 Astúcia encontra ${CARDS[id].name}.`);
+    if (i === 0) {
+      toast(CARDS[id].name + ' foi para a mão.');
+      ANIMQ.push({ t: 'draw', pi: i });
+    }
+  } else log('🦊 Astúcia: nenhuma Fera Básica nas 3 cartas.');
+  shuf(p.deck);
+  return ok;
+}
+function alfa(k, pick) {
+  const p = G.p[0];
+  if (G.over || G.cur != 0 || busy) return;
+  if (p.king !== 'k1' || G.followUp) return;
+  if (p.alfa) return toast('Uivo do Alfa já usado neste turno.');
+  if (k == null || k < 0) return;
+  const s = freeSlot(p);
+  if (!s) return toast('Sem espaço livre.');
+  if (!pick) {
+    const l = [
+      ...p.deck.map((id, n) => ({ id, ref: { src: 'deck', n }, ok: isB(id), tag: 'Deck' })),
+      ...p.disc.map((id, n) => ({ id, ref: { src: 'disc', n }, ok: isB(id), tag: 'Descarte' })),
+    ].filter((x) => x.ok);
+    if (!l.length) return toast('Sem Fera Básica no Deck ou Descarte.');
+    return chooser('Uivo do Alfa: escolha uma Fera Básica', l, (r) => alfa(k, r));
+  }
+  if (!invokeAlpha(0, k, pick)) return toast('Escolha inválida.');
+  UI.sel = null;
+  render();
+}
+function invokeAlpha(i, k, pick) {
+  const p = G.p[i],
+    s = freeSlot(p);
+  if (
+    G.cur !== i ||
+    G.over ||
+    G.followUp ||
+    p.king !== 'k1' ||
+    p.alfa ||
+    !s ||
+    !Number.isInteger(k) ||
+    !p.hand[k] ||
+    !['deck', 'disc'].includes(pick.src) ||
+    !Number.isInteger(pick.n) ||
+    !isB(p[pick.src][pick.n])
+  )
+    return false;
+  p.disc.push(p.hand.splice(k, 1)[0]);
+  const c = CARDS[p[pick.src].splice(pick.n, 1)[0]];
+  if (pick.src === 'deck') shuf(p.deck);
+  const n = mkCr(c, i);
+  put(p, s, n);
+  NEW.add(n.uid);
+  p.alfa = true;
+  log(`🐺 Uivo do Alfa de ${p.name} convoca ${c.name}.`);
+  return true;
+}
+// ---------- IA
+async function runAI() {
+  const match = G;
+  busy = true;
+  const cancelled = {};
+  try {
+    const me = G.p[1],
+      H = (id) => me.hand.indexOf(id);
+    const wait = async (ms) => {
+      await sleep(ms);
+      while (inspector.open || window.arcaneMobile?.paused) {
+        if (window.arcaneMobile?.paused) await window.arcaneMobile.resume();
+        else await new Promise((resolve) => inspector.addEventListener('close', resolve, { once: true }));
+        if (G !== match || G.over) throw cancelled;
+      }
+      if (G !== match || G.over) throw cancelled;
+    };
+    const step = async () => {
+      render();
+      await wait(550);
+    };
+    await wait(600);
+    if (me.king === 'caipora') {
+      const r = guardian(1);
+      if (r.choose) {
+        const pick = r.choose.list.find((x) => x.id === 'javali') || r.choose.list[0];
+        guardian(1, pick.ref);
+        await step();
+      }
+    }
+    // Evita gastar os tributos antes da Magia. Prefere o Banco para quem não ataca.
+    const summon = async () => {
+      if (
+        H('chamado') < 0 ||
+        H('boitata') < 0 ||
+        handRefs(me, 'javali').length < 3 ||
+        !benchFree(me) ||
+        me.spell
+      )
+        return;
+      // Não sacrifica os últimos Javalis sem um aliado capaz de aproveitar o Sopro.
+      if (
+        handRefs(me, 'javali').length === 3 &&
+        !crs(me).some((s) => fireAlly(get(me, s)) && get(me, s).c.moves.length)
+      )
+        return;
+      const threat = G.p[0].act;
+      const reserve = threat
+        ? Math.max(
+            0,
+            ...threat.c.moves.filter((m) => canPay(threat, m.cost)).map((m) => power(0, threat, m)),
+          )
+        : 0;
+      const hp = [15, 10, 5].find((n) => me.hp - n > reserve) ?? 0;
+      if (!hp) return;
+      if (
+        play(1, H('chamado'), undefined, {
+          indices: handRefs(me, 'javali').slice(0, 3),
+          to: benchFree(me),
+          hp,
+        }).ok
+      )
+        await step();
+    };
+    await summon();
+    for (let n = 0; n < 8 && !G.over; n++) {
+      const evo = aiEvolution(me);
+      if (evo && play(1, evo.k, evo.s).ok) {
+        await step();
+        continue;
+      }
+      const wantsRitual = ['chamado', 'boitata'].every((id) => H(id) >= 0 || me.deck.includes(id));
+      const saveBoars =
+        wantsRitual &&
+        me.act &&
+        crs(me).some((s) => fireAlly(get(me, s))) &&
+        handRefs(me, 'javali').length <= 3;
+      let k = me.hand.findIndex((id) => basicCreature(id) && !(saveBoars && id === 'javali'));
+      if (
+        me.act &&
+        SIDE.filter((x) => !raw(me, x)).length === 1 &&
+        (wantsRitual || (!aiAttack(me.act) && SIDE.some((x) => aiAttack(get(me, x)))))
+      )
+        break;
+      const shield = me.hand.findIndex((id) => hasTitle(id, 'Defensor')),
+        s = freeSlot(me);
+      if (shield >= 0) k = shield;
+      if (k < 0 || !s) break;
+      play(1, k, s);
+      await step();
+    }
+    if (!me.act && aiSwitch()) await step();
+    if (aiHowl()) await step();
+    for (const s of crs(me))
+      if (get(me, s).c.id == 'c8' && !get(me, s).ab) {
+        ability(1, s);
+        await step();
+      }
+    const attach = async () => {
+      const pick = aiEnergy();
+      if (pick && play(1, pick.k, pick.s).ok) await step();
+    };
+    await attach();
+    if (aiSwitch()) await step();
+    for (const id of ['s1', 's2', 'm3', 'i2', 'm1', 'i1', 'f1', 'm2', 'a1']) {
+      if (aiSupport(id)?.ok) await step();
+    }
+    aiCampos(me);
+    await summon();
+    await attach();
+    if (!me.act && aiSwitch()) await step();
+    for (let pass = 0; pass < 2 && me.act && !G.over && G.tn > 1; pass++) {
+      const a = me.act;
+      if (pass === 1) {
+        if (
+          !extraReady(1, a) ||
+          !aiAttack(a, { discard: 1, extra: true }) ||
+          !ability(1, 'a', aiDiscard(me)).ok
+        )
+          break;
+        await step();
+      }
+      const plan = aiAttack(a);
+      if (!plan) break;
+      render();
+      let r = doAttack(1, plan.tg, plan.mi);
+      if (r.trap) {
+        const u = await askTrap(CARDS[r.trap], me.act);
+        if (G !== match) return;
+        await wait(0);
+        r = doAttack(1, plan.tg, plan.mi, u);
+      }
+      if (!r.ok) break;
+      await step();
+      await resolveWater();
+      if (match !== G) return;
+      await wait(0);
+    }
+  } catch (e) {
+    if (e !== cancelled) console.error(e);
+  } finally {
+    if (G === match) busy = false;
+  }
+  if (G === match && !G.over) startTurn(0);
+}
+// ---------- UI
+const POS = {
+    b0: [24, 9],
+    b1: [35, 9],
+    b2: [46, 9],
+    b3: [57, 9],
+    b4: [68, 9],
+    deck: [11, 13],
+    disc: [80, 7],
+    k: [82, 24],
+    t: [10, 31],
+    a: [46, 31],
+  },
+  pos = (pi, s) => (pi ? POS[s] : POS[s].map((v) => 100 - v));
+const TIPO = {
+  creature: 'Criatura',
+  king: 'Rei',
+  spell: 'Magia',
+  item: 'Item',
+  trap: 'Armadilha',
+  tool: 'Ferramenta',
+  scenario: 'Cenário',
+  energy: 'Energia',
+};
+const artFiles = {
+  cuca: 'Cuca',
+  chamado: 'Chamado da Selva',
+  boitata: 'Boitata',
+  m3: 'Reciclador de Energias',
+  s2: 'Campos Abertos ART',
+  javali: 'Javalis',
+  caipora: 'Caipora ',
+  rasga: 'Rasga Mortal',
+  boto: 'Boto Rosa',
+};
+const energyFiles = {
+  inc: '1 Incolor',
+  chama: '2 Chamas',
+  mares: '3 Agua',
+  terra: '4 Terra',
+  ar: '5 Ar',
+  arcana: '6 Arcana',
+};
+function artHTML(c) {
+  const path = artFiles[c.id]
+    ? 'referencias/Trocar Imagens das cartas/' + artFiles[c.id] + '.png'
+    : 'cards/' + c.art + '.jpg';
+  const badge = c.titles?.length ? `<span class="titleBadge">${c.titles.join(' · ')}</span>` : '';
+  return `<div class="artw" style="background-image:url('${arcaneAsset('assets/'+path)}')">${badge}</div>`;
+}
+function dmgTxt(c, cr, pi, m) {
+  if (!cr?.c || pi === undefined || !G) return m.perHand ? '1 por carta na mão' : m.d;
+  const d = m.perHand ? G.p[pi].hand.length : m.d;
+  const v = power(pi, cr, m);
+  return v > d ? `<b style="color:#0a7a2a">${v}</b>` : v;
+}
+function classNames(c) {
+  return c.classifications
+    .map(
+      (t) =>
+        `<span class="classIcon ${t === 'Fera' ? 'paw' : t === 'Mágica' ? 'magic' : 'other'}">${t}</span>`,
+    )
+    .join(' ');
+}
+function cardHTML(c, cr, pi) {
+  if (c.type == 'energy')
+    return `<div class="card t-energy" data-cid="${c.id}" style=""><img alt="${c.name}" draggable="false" src="${arcaneAsset('assets/referencias/Cartas de energia/'+energyFiles[c.e]+' Card.png')}"><span class="energyName">${c.name}</span><span class="energyRule">${c.d}</span></div>`;
+  const hp = cr ? cr.hp : c.hp,
+    cre = c.type == 'creature',
+    king = c.type === 'king';
+  const detail = cre
+    ? c.moves
+        .map(
+          (m) =>
+            `<div class="mvr"><span>${m.n} · ${dmgTxt(c, cr, pi, m)}</span><span>${m.cost.map(chip).join('')}</span></div>`,
+        )
+        .join('') +
+      (c.ab ? `<div class="abr"><b>${c.ab.n}</b> · ${c.ab.d}</div>` : '') +
+      (c.id === 'rasga'
+        ? '<div class="abr"><b>Voar</b> · Pode atacar o Rei mesmo diante de Defensor.</div>'
+        : '')
+    : `<div class="abr big">${c.d || ''}</div>`;
+  const type = cre ? classNames(c) : c.ritualTarget ? 'Magia de Ritual' : TIPO[c.type];
+  const requirement = c.prev
+    ? 'Evolui de ' + CARDS[c.prev].name
+    : c.kind === 'ritual'
+      ? 'Requer ' + Object.values(CARDS).find((m) => m.ritualTarget === c.id).name
+      : '';
+  return `<div class="card t-${c.type}" data-cid="${c.id}" style="background-image:url(${arcaneAsset('assets/frames/'+c.type+'.png')})">
+ <div class="ttl ${c.name.length > 18 ? 'long' : ''}">${c.name}</div>
+ ${cre || king ? `<div class="hpv">HP ${hp}</div>` : ''}${cre ? `<span class="el">${chip(c.el)}</span>` : ''}
+ ${cre ? `<div class="formLine"><b>${FORMA[c.kind]}</b>${requirement ? `<span>${requirement}</span>` : ''}</div>` : ''}
+ ${artHTML(c)}
+ <div class="tipo">${type}</div><div class="box ${cre ? 'b1' : 'b2'}">${detail}</div>
+ ${cre ? `<div class="rec">Recuo ${c.ret ? Array(c.ret).fill(chip('inc')).join('') : 0}</div>` : ''}
+ ${c.type === 'spell' ? '<div class="rec sp">Uma magia por turno</div>' : ''}</div>`;
+}
+function validSlots() {
+  const s = UI.sel;
+  if (!s || G.cur != 0) return {};
+  const me = G.p[0],
+    o = {};
+  if (s.t == 'h') {
+    const c = CARDS[me.hand[s.i]];
+    ['a', ...SIDE].forEach((x) => {
+      const e = get(me, x);
+      if (
+        c.ritualTarget &&
+        !raw(me, x) &&
+        !me.spell &&
+        benchFree(me) &&
+        me.hand.includes(c.ritualTarget) &&
+        handRefs(me, 'javali').length >= 3
+      )
+        o[x + 0] = 'ok';
+      if (c.type == 'creature' && c.kind !== 'ritual' && (c.prev ? e && e.c.id == c.prev : !raw(me, x)))
+        o[x + 0] = 'ok';
+      if ((c.type == 'energy' || c.tgt) && e) o[x + 0] = 'ok';
+      if (c.type == 'trap' && x != 'a' && !raw(me, x)) o[x + 0] = 'ok';
+    });
+  } else if (s.t == 'c') {
+    const cr = get(me, s.s);
+    if (cr) {
+      if (s.s == 'a' && UI.mv != null && G.tn > 1 && mayAttack(cr) && canPay(cr, cr.c.moves[UI.mv].cost))
+        targets(0).forEach((x) => (o[x + 1] = 'tgt'));
+      ['a', ...SIDE].forEach((x) => {
+        if (!G.followUp && !(s.s === 'a' && usedRetreat(cr)) && !raw(me, x)) o[x + 0] = 'ok';
+      });
+    }
+  }
+  return o;
+}
+const stack = (n) =>
+  Array.from(
+    { length: Math.min(7, Math.ceil(n / 5)) },
+    (_, k) => `${(k + 1) * 2}px ${(k + 1) * 2}px 0 #2a1650`,
+  ).join(',') || 'none';
+function slotHTML(pi, s, lbl, v) {
+  const p = G.p[pi],
+    [x, y] = s == 'sc' ? [40, 50] : pos(pi, s),
+    c = get(p, s),
+    sel = UI.sel && UI.sel.t == 'c' && pi == 0 && UI.sel.s == s,
+    cl =
+      (v[s + pi] || '') +
+      (sel ? ' sel' : '') +
+      (s == 'sc' && G.scen && G.scen.camp && G.scen.o == 0 && !p.sc && G.cur == 0 ? ' act' : '');
+  let h = '';
+  if (s == 'k')
+    h =
+      cardHTML(CARDS[p.king], { hp: p.hp }) +
+      `<span class="khp ${p.hp <= p.max * 0.3 ? 'low' : ''}">❤ ${p.hp}/${p.max}</span>`;
+  else if (s == 'sc') h = G.scen ? cardHTML(CARDS[G.scen.id]) : '';
+  else if (s == 'deck')
+    h = p.deck.length
+      ? `<div class="card back" style="box-shadow:${stack(p.deck.length)}"><div class="cnt">${p.deck.length}</div></div>`
+      : '';
+  else if (s == 'disc')
+    h = p.disc.length
+      ? cardHTML(CARDS[p.disc[p.disc.length - 1]]).replace(
+          'style="',
+          'style="box-shadow:' + stack(p.disc.length) + ';',
+        ) +
+        `<div class="kb" style="top:auto;bottom:2px;font-size:13px;background:#000b;border-radius:8px;padding:0 5px">${p.disc.length}</div>`
+      : '';
+  else if (raw(p, s) && raw(p, s).trap)
+    h = pi ? `<div class="card back"></div>` : cardHTML(CARDS[raw(p, s).trap]);
+  else if (c) {
+    const bonus = fireBonus(pi, c);
+    h = `<div class="cr"><div class="ens">${c.en.map(chip).join('')}</div><div class="${NEW.has(c.uid) ? 'pop' : ''}">${cardHTML(c.c, c, pi)}</div>${indicators(c, pi)}${bonus ? `<span class="bonus" title="Sopro da Cobra de Fogo">+${bonus}</span>` : ''}</div>`;
+  }
+  return `<div class="slot ${cl}" data-p="${pi}" data-s="${s}" style="left:${x}%;top:${y}%">${h || `<i>${lbl}</i>`}</div>`;
+}
+function side(pi, v) {
+  return [
+    ...SIDE.map((s) => [s, 'Banco']),
+    ['a', 'Ativo'],
+    ['k', 'Rei'],
+    ['deck', 'Deck'],
+    ['disc', 'Descarte'],
+  ]
+    .map((x) => slotHTML(pi, x[0], x[1], v))
+    .join('');
+}
+function render() {
+  if (!G) return;
+  const v = validSlots(),
+    me = G.p[0];
+  $('#board').innerHTML =
+    `<div id="ehand">${'<div class="card back"></div>'.repeat(Math.min(G.p[1].hand.length, 9))}</div><div id="table">${side(1, v)}${slotHTML(0, 'sc', 'Cenário', v)}${side(0, v)}<button class="pass" ${G.cur || G.over ? 'disabled' : ''} onclick="endTurn()">Passar Turno</button></div><div id="hand">${me.hand.map((id, i) => `<div data-h="${i}" draggable="true">${cardHTML(CARDS[id]).replace('class="card', 'class="card' + (UI.sel && UI.sel.t == 'h' && UI.sel.i == i ? ' sel' : ''))}</div>`).join('')}</div>`;
+  $('#status').innerHTML =
+    `${encLabel()} · Rodada ${roundNo()}<br> ${G.over ? 'fim' : G.cur == 0 ? 'seu turno' : 'turno inimigo…'}<br>Energia: ${me.attached}/${me.maxAtt} · Magia: ${me.spell ? 'usada' : 'livre'}<br>${me.king === 'caipora' ? 'Guardiã da Floresta' : 'Uivo do Alfa'} · ${me.alfa ? 'usado' : 'livre'}${G.scen && G.scen.camp && G.scen.o == 0 ? ` · Campos: ${me.sc ? 'usado' : 'livre'}` : ''}<br>Mão inimiga: ${G.p[1].hand.length}`;
+  pop();
+  FXQ.splice(0).forEach((f) => {
+    const e = document.querySelector(`[data-p="${f.pi}"][data-s="${f.s}"]`);
+    if (e) {
+      const x = document.createElement('span');
+      x.className = 'float';
+      x.textContent = f.t;
+      e.appendChild(x);
+      if (f.t[0] == '-') e.classList.add('hit');
+    }
+  });
+  NEW.clear();
+  runAnims();
+}
+function res(r) {
+  if (r && !r.ok && r.msg) toast(r.msg);
+  UI.sel = null;
+  UI.mv = null;
+  render();
+}
+function askEnergies(c, cost, done) {
+  const m = $('#modal');
+  let pick = [];
+  m.classList.add('on');
+  m.dataset.v = 1;
+  const dr = () => {
+    m.innerHTML = `<h2>Descarte ${cost} energia(s) para mover</h2><div class="row" style="font-size:30px">${c.en.map((e, i) => `<span onclick="pk(${i})" style="${pick.includes(i) ? 'outline:3px solid gold;border-radius:50%' : ''}">${chip(e)}</span>`).join('')}</div><button onclick="cf()">Confirmar</button><button onclick="cc()">Cancelar</button>`;
+  };
+  window.pk = (i) => {
+    pick = pick.includes(i) ? pick.filter((x) => x != i) : [...pick, i];
+    dr();
+  };
+  window.cf = () => {
+    if (pick.length != cost) return toast(`Escolha exatamente ${cost}.`);
+    m.classList.remove('on');
+    done(pick);
+  };
+  window.cc = () => m.classList.remove('on');
+  dr();
+}
+document.addEventListener('click', (e) => {
+  if (G && !G.over && $('#game').classList.contains('on') && !$('#modal').classList.contains('on')) {
+    const icon = e.target.closest('[data-equipment]');
+    if (icon) return inspectCard(icon.dataset.equipment);
+    const d = e.target.closest('.slot[data-s="disc"]');
+    if (d) return viewPile(+d.dataset.p);
+  }
+  if (!G || !$('#game').classList.contains('on') || busy || G.over || G.cur != 0) return;
+  const me = G.p[0],
+    q = (x) => e.target.closest(x),
+    mvb = q('[data-mv]'),
+    abb = q('[data-ab]'),
+    use = q('[data-use]');
+  if (q('#modal') || $('#modal').classList.contains('on')) return;
+  if (G.followUp) {
+    const t = q('.slot[data-p="1"]');
+    if (t) humanAttack(t.dataset.s);
+    return;
+  }
+  if (q('[data-guardian]')) return go((pk) => guardian(0, pk));
+  if (mvb) {
+    UI.mv = +mvb.dataset.mv;
+    return render();
+  }
+  if (abb) return go((pk) => ability(0, abb.dataset.ab, pk));
+  if (use) return go((pk) => play(0, +use.dataset.use, undefined, pk));
+  if (q('[data-alfa]')) {
+    UI.alfa = 1;
+    return toast('Clique na carta da mão que deseja descartar.');
+  }
+  if (q('[data-sc]')) {
+    UI.sc = 1;
+    return toast('Clique na carta da mão que deseja descartar.');
+  }
+  if (q('#pop')) return;
+  const h = q('[data-h]'),
+    sl = q('.slot'),
+    sel = UI.sel;
+  if (h) {
+    const k = +h.dataset.h;
+    if (UI.alfa) {
+      UI.alfa = 0;
+      return alfa(k);
+    }
+    if (UI.sc) {
+      UI.sc = 0;
+      return campos(k);
+    }
+    UI.mv = null;
+    UI.sel = sel && sel.t == 'h' && sel.i == k ? null : { t: 'h', i: k };
+    return render();
+  }
+  if (!sl) {
+    if (q('button')) return;
+    UI.alfa = UI.sc = 0;
+    UI.sel = null;
+    UI.mv = null;
+    return render();
+  }
+  const pi = +sl.dataset.p,
+    s = sl.dataset.s;
+  UI.alfa = UI.sc = 0;
+  if (s == 'sc') {
+    if (G.scen && G.scen.camp && G.scen.o == 0) {
+      UI.sel = { t: 'sc' };
+      UI.mv = null;
+      render();
+    }
+    return;
+  }
+  if (['deck', 'disc'].includes(s)) return;
+  if (s == 'k' && pi == 0) {
+    UI.sel = { t: 'k' };
+    UI.mv = null;
+    return render();
+  }
+  if (sel && sel.t == 'h') {
+    if (pi != 0) return toast('Escolha um espaço do seu lado.');
+    return go((pk) => play(0, sel.i, s, pk));
+  }
+  if (sel && sel.t == 'c') {
+    if (pi == 1) {
+      if (sel.s != 'a') return toast('Só a criatura no Ativo ataca.');
+      if (UI.mv == null) return toast('Escolha um golpe no pop-in da carta.');
+      return humanAttack(s);
+    }
+    if (!raw(me, s)) return mv(sel.s, s);
+    if (s == sel.s) {
+      UI.sel = null;
+      UI.mv = null;
+      return render();
+    }
+  }
+  if (pi == 0 && get(me, s)) {
+    UI.sel = { t: 'c', s };
+    UI.mv = null;
+    render();
+  } else if (sel) toast('Este alvo não pode ser atacado agora.');
+});
+function mv(f, t) {
+  const r = move(0, f, t);
+  if (r.ask) {
+    const c = get(G.p[0], f);
+    return askEnergies(c, r.ask, (idx) => res(move(0, f, t, idx)));
+  }
+  res(r);
+}
+function infoHTML(c, cr, pi) {
+  let lines = $('#col').classList.contains('on') ? [rarityTag(c.id)] : [];
+  if (c.type === 'energy') lines.push(c.e === 'mares' ? 'Energia Mares · Água' : c.name);
+  if (cr?.max) lines.push(`Vida · ${cr.hp}/${cr.max}`);
+  if (c.type === 'creature') {
+    lines.push(`<strong>${FORMA[c.kind]} · ${ENN[c.el]}</strong> · ${classNames(c)}`);
+    if (c.prev) lines.push('Evolui de ' + CARDS[c.prev].name + '.');
+    if (c.kind === 'ritual') lines.push('Só pode ser convocado por Chamado da Selva.');
+    if (c.id === 'javali') lines.push('Evolui para Cuca, Boto Rosa ou Rasga Mortal.');
+    if (c.id === 'cuca') lines.push('Feitiço · 1 dano por carta na mão, sem limite.');
+    for (const title of c.titles) lines.push(`<strong>${title}</strong> · ${TITULOS[title]}`);
+    if (cr?.c) {
+      lines.push(
+        `Vida · ${cr.hp}/${c.hp} · Energias ${cr.en.map(chip).join('') || '—'}${cr.tool ? ' · Presa de Ferro' : ''}`,
+      );
+      const bonus = fireBonus(pi, cr);
+      if (bonus) lines.push(`<b class="fire">Sopro ativo · +${bonus} de dano</b>`);
+      if (c.id === 'boitata' && !cr.breath) lines.push('Sem Sopro ativo.');
+      if (c.id === 'boto')
+        lines.push(usedRetreat(cr) ? 'Recuo já usado.' : 'Recuo gratuito disponível.');
+      if (c.id === 'cuca')
+        lines.push(
+          cr.ab
+            ? 'Ataque Extra usado.'
+            : !G.p[pi].hand.length
+              ? 'Sem carta para descartar.'
+              : 'Ataque Extra disponível após o primeiro golpe.',
+        );
+      if (c.id === 'c9')
+        lines.push(cr.gd ? 'Proteção do Bando usada.' : 'Proteção do Bando disponível.');
+    }
+  }
+  if (['spell', 'item', 'trap'].includes(c.type)) lines.push('Requer espaço livre no Banco.');
+  return `<div class="bigc">${cardHTML(c, cr, pi)}</div>${lines.length ? `<div class="pst">${lines.join('<br>')}</div>` : ''}`;
+}
+function place(h, el, pin) {
+  const P = $('#pop');
+  P.innerHTML = h;
+  P.className = pin ? 'pin' : '';
+  P.style.display = 'flex';
+  const L =
+    ($('#game').classList.contains('on') && !$('#modal').classList.contains('on')) ||
+    (el && el.getBoundingClientRect().left > innerWidth / 2);
+  P.style.left = L ? '14px' : 'auto';
+  P.style.right = L ? 'auto' : '14px';
+}
+function pop() {
+  const P = $('#pop'),
+    s = UI.sel;
+  if (!G || !s || G.cur != 0 || G.over) {
+    P.style.display = 'none';
+    return;
+  }
+  const me = G.p[0];
+  let el, h;
+  if (s.t == 'h') {
+    const id = me.hand[s.i];
+    if (!id) {
+      UI.sel = null;
+      P.style.display = 'none';
+      return;
+    }
+    const c = CARDS[id],
+      im = ['spell', 'scenario'].includes(c.type) || (c.type == 'item' && !c.tgt);
+    el = document.querySelector(`[data-h="${s.i}"]`);
+    h =
+      infoHTML(c) +
+      (c.kind === 'ritual'
+        ? '<div class="hint">Use Chamado da Selva na mão.</div>'
+        : im
+          ? `<button data-use="${s.i}">${c.type == 'trap' ? '🪤 Posicionar' : '✨ Usar'}</button>`
+          : '<div class="hint">Clique num espaço destacado (ou arraste).</div>');
+  } else if (s.t == 'sc') {
+    el = document.querySelector('[data-s="sc"]');
+    if (!G.scen || !G.scen.camp || G.scen.o != 0) {
+      UI.sel = null;
+      P.style.display = 'none';
+      return;
+    }
+    h =
+      infoHTML(CARDS[G.scen.id]) +
+      (me.sc
+        ? '<div class="hint">Campos Abertos já usado neste turno.</div>'
+        : '<button data-sc>🌾 Campos Abertos (descartar 1 carta)</button>');
+  } else if (s.t == 'k') {
+    el = document.querySelector('[data-p="0"][data-s="k"]');
+    const caipora = me.king === 'caipora';
+    h =
+      infoHTML(CARDS[me.king], { hp: me.hp, max: me.max }) +
+      (me.alfa
+        ? '<div class="hint">Habilidade do Rei já usada.</div>'
+        : caipora
+          ? `<button data-guardian ${me.deck.some(forestBasic) ? '' : 'disabled'}>Guardiã da Floresta · ${me.deck.some(forestBasic) ? 'Buscar Básica' : 'Sem alvos'}</button>`
+          : '<button data-alfa>Uivo do Alfa · Descartar 1 carta</button>');
+  } else {
+    const c = get(me, s.s);
+    if (!c) {
+      UI.sel = null;
+      P.style.display = 'none';
+      return;
+    }
+    el = document.querySelector(`[data-p="0"][data-s="${s.s}"]`);
+    h = infoHTML(c.c, c, 0);
+    if (s.s == 'a')
+      c.c.moves.forEach((m, i) => {
+        const o = G.tn > 1 && canPay(c, m.cost) && mayAttack(c);
+        h += `<button data-mv="${i}" ${o ? '' : 'disabled'} style="${UI.mv == i ? 'outline:2px solid gold;' : ''}${o ? '' : 'opacity:.5'}">⚔ ${m.n} — ${power(0, c, m)} ${m.cost.map(chip).join('')}</button>`;
+      });
+    if (c.c.ab?.act && c.c.id !== 'cuca')
+      h += `<button data-ab="${s.s}" ${c.ab ? 'disabled' : ''}>★ ${c.c.ab.n}${c.ab ? ' · Usada' : ''}</button>`;
+    h += `<div class="hint">${G.followUp ? 'Ataque Extra • Escolha outro alvo ou ataque o mesmo.' : (s.s == 'a' && c.c.moves.length ? (G.tn === 1 ? 'Não se ataca no primeiro turno. ' : !c.c.moves.some((m) => canPay(c, m.cost)) ? 'Faltam energias para atacar. ' : 'Escolha o golpe e o alvo vermelho. ') : '') + (s.s === 'a' && usedRetreat(c) ? '' : 'Clique num espaço vazio para mover.')}</div>`;
+  }
+  if (window.arcaneMobile?.enabled) {
+    const id = s.t === 'h' ? me.hand[s.i] : s.t === 'k' ? me.king : s.t === 'sc' ? G.scen?.id : get(me, s.s)?.c.id;
+    if (id) h += `<button data-mobile-inspect="${id}">🔍 Ampliar carta</button>`;
+  }
+  place(h, el, true);
+}
+document.addEventListener('mouseover', (e) => {
+  if (window.arcaneMobile?.touchInput || e.sourceCapabilities?.firesTouchEvents) return;
+  if (e.target.closest('#inspect,.rewardSummary,.shopScreen,.lootPanel') || (G && UI.sel)) return;
+  if (e.target.closest('.decision')) {
+    $('#pop').style.display = 'none';
+    return;
+  }
+  const ce = e.target.closest && e.target.closest('[data-cid]');
+  if (!ce) {
+    $('#pop').style.display = 'none';
+    return;
+  }
+  const sl = ce.closest('.slot'),
+    pi = sl ? +sl.dataset.p : 0,
+    cr =
+      G &&
+      sl &&
+      (/^[ab]/.test(sl.dataset.s)
+        ? get(G.p[pi], sl.dataset.s)
+        : sl.dataset.s == 'k'
+          ? { hp: G.p[pi].hp, max: G.p[pi].max }
+          : null);
+  place(infoHTML(CARDS[ce.dataset.cid], cr || null, pi), ce, false);
+});
+document.addEventListener('dragstart', (e) => {
+  const h = e.target.closest && e.target.closest('[data-h]');
+  if (h && G && G.cur == 0 && !busy && !G.followUp) {
+    UI.sel = { t: 'h', i: +h.dataset.h };
+    e.dataTransfer.setData('text', 'x');
+  }
+});
+document.addEventListener('dragover', (e) => {
+  if (e.target.closest && e.target.closest('.slot')) e.preventDefault();
+});
+document.addEventListener('drop', (e) => {
+  const sl = e.target.closest('.slot');
+  if (!G || G.followUp || !sl || !UI.sel || UI.sel.t != 'h' || busy || G.cur != 0) return;
+  e.preventDefault();
+  if (sl.dataset.p != '0') return toast('Solte no seu lado do campo.');
+  go((pk) => play(0, UI.sel.i, sl.dataset.s, pk));
+});
+// ---------- coleção
+const TORD = ['king', 'creature', 'spell', 'item', 'tool', 'scenario', 'trap', 'energy'],
+  dsize = (c) => Object.values(c).reduce((a, b) => a + b, 0);
+const owned = (id) =>
+  CARDS[id].type == 'energy'
+    ? Infinity
+    : CARDS[id].type == 'king'
+      ? 1
+      : (D.col[id] || 0) + (EDR ? pendingCount(RUN, id) : 0);
+function available(id, d = deckObj()) {
+  if (CARDS[id].type === 'king') return d.king === id ? 0 : 1;
+  if (CARDS[id].type === 'energy') return Infinity;
+  return Math.max(0, Math.min(4, owned(id)) - (d.cards[id] || 0));
+}
+function initDeck() {
+  if (!D.deck?.cards) D.deck = { king: 'k1', cards: {} };
+  SAVE.store(D);
+}
+function clearDeck() {
+  const d = deckObj();
+  if (
+    dsize(d.cards) &&
+    confirm('Retirar todas as cartas do deck? Elas ficarão disponíveis no inventário.')
+  ) {
+    for (const id of Object.keys(d.cards)) delete d.cards[id];
+    SAVE.store(D);
+    edRender();
+  }
+}
+function menuKing() {
+  const c = CARDS[D.deck.king];
+  $('#activeKing').textContent = c.name;
+  $('#kingAbility').textContent = c.id === 'caipora' ? 'Guardiã da Floresta' : 'Uivo do Alfa';
+  $('#activeKingArt').innerHTML = artHTML(c);
+  $('#setStatus').textContent =
+    dsize(D.deck.cards) < 40
+      ? 'Monte um deck de 40 a 60 cartas para começar.'
+      : 'Ganhe cartas no mapa ou abra pacotes na loja.';
+}
+function showCol(f) {
+  if (!f) {
+    $('#pop').style.display = 'none';
+    show('col');
+  }
+  edRender();
+}
+function edRender() {
+  const q = $('#fq').value.toLowerCase(),
+    t = $('#ft').value,
+    r = $('#fr').value,
+    d = deckObj(),
+    n = dsize(d.cards);
+  $('#clearDeck').disabled = !n;
+  $('.colCaption').innerHTML =
+    `${EDR ? 'Inventário da Run' : 'Coleção'} <small>Disponíveis / total · Clique para adicionar ou inspecionar</small>`;
+  $('#dcount').innerHTML =
+    `${EDR ? 'Deck da Run' : 'Deck'}: <b style="color:${n < 40 || n > 60 ? '#f66' : '#7f7'}">${n}</b>/60 <small>(mín. 40)</small>`;
+  $('#kslot').innerHTML =
+    `<div class="ci" data-ed="king" data-id="${d.king}">${cardHTML(CARDS[d.king])}</div><div><b>Carta de Rei</b><br><small>Fica fora do deck.<br>${EDR ? 'Fixo durante esta Run.' : 'Clique num Rei da coleção para trocar.'}</small></div>`;
+  const srt = (a, b) =>
+    TORD.indexOf(CARDS[a].type) - TORD.indexOf(CARDS[b].type) ||
+    CARDS[a].name.localeCompare(CARDS[b].name);
+  $('#dgrid').innerHTML =
+    Object.keys(d.cards)
+      .sort(srt)
+      .map(
+        (id) =>
+          `<div class="ci" draggable="true" data-ed="deck" data-id="${id}">${cardHTML(CARDS[id])}<span class="bdg">×${d.cards[id]}</span></div>`,
+      )
+      .join('') || '<p>Deck vazio. Clique ou arraste cartas da coleção.</p>';
+  $('#grid').innerHTML = Object.keys(CARDS)
+    .filter((id) => {
+      const c = CARDS[id];
+      const terms = [
+        c.name,
+        FORMA[c.kind],
+        ENN[c.el],
+        ...(c.classifications || []),
+        ...(c.titles || []),
+        ...(Object.hasOwn(artFiles, id) ? ['caipora'] : []),
+      ]
+        .join(' ')
+        .toLowerCase();
+      return (!q || terms.includes(q)) && (!t || c.type == t) && (!r || c.rar == r);
+    })
+    .sort(srt)
+    .map((id) => {
+      const c = CARDS[id],
+        o = owned(id),
+        av = available(id, d);
+      return `<div class="ci ${av <= 0 ? 'lock' : ''}" draggable="${av > 0}" data-ed="col" data-id="${id}" title="${av ? 'Adicionar' : 'Inspecionar'} · ${c.name}${o > 4 && Number.isFinite(o) ? ' · Máximo de 4 no deck' : ''}">${cardHTML(c)}<span class="bdg">${c.type == 'energy' ? '∞' : c.type == 'king' ? (d.king == id ? 'equipado' : 'Rei') : !o ? 'Bloqueada' : av + '/' + o}</span></div>`;
+    })
+    .join('');
+}
+function edAdd(id) {
+  const c = CARDS[id],
+    d = deckObj();
+  if (!c) return;
+  if (!owned(id)) return toast('Ganhe esta carta na Run ou na loja.');
+  if (c.type == 'king') {
+    if (EDR) return toast('O Rei não pode ser trocado durante a Run.');
+    d.king = id;
+  } else {
+    if (dsize(d.cards) >= 60) return toast('Deck cheio: máximo de 60 cartas.');
+    if (!available(id, d)) return toast('Você não tem mais cópias desta carta.');
+    d.cards[id] = (d.cards[id] || 0) + 1;
+  }
+  SAVE.store(D);
+  edRender();
+}
+function edRem(id) {
+  const d = deckObj();
+  if (!d.cards[id]) return;
+  if (--d.cards[id] <= 0) delete d.cards[id];
+  SAVE.store(D);
+  edRender();
+}
+document.addEventListener('click', (e) => {
+  const c = e.target.closest('[data-ed]');
+  if (!c || !$('#col').classList.contains('on')) return;
+  if (c.dataset.ed === 'col' && !available(c.dataset.id)) inspectCard(c.dataset.id);
+  else if (c.dataset.ed == 'col') edAdd(c.dataset.id);
+  else if (c.dataset.ed == 'deck') edRem(c.dataset.id);
+});
+document.addEventListener('dragstart', (e) => {
+  const c = e.target.closest && e.target.closest('[data-ed]');
+  if (c && c.dataset.ed != 'king') e.dataTransfer.setData('text', c.dataset.ed + '|' + c.dataset.id);
+});
+document.addEventListener('dragover', (e) => {
+  if (e.target.closest && e.target.closest('#dpane,#cpane')) e.preventDefault();
+});
+document.addEventListener('drop', (e) => {
+  const z = e.target.closest && e.target.closest('#dpane,#cpane');
+  if (!z) return;
+  e.preventDefault();
+  const [a, id] = (e.dataTransfer.getData('text') || '').split('|');
+  if (z.id == 'dpane' && a == 'col') edAdd(id);
+  if (z.id == 'cpane' && a == 'deck') edRem(id);
+});
+
+function go(fn) {
+  const r = fn();
+  if (r?.fox) return showFox(r.fox, (pk) => res(fn(pk)));
+  if (r?.ritual) return ritualChoice(r.ritual, (pk) => res(fn(pk)));
+  if (r && r.enpick) return enPick(r.enpick, (pk) => res(fn(pk)));
+  if (r && r.choose) return chooser(r.choose.title, r.choose.list, (pk) => res(fn(pk)));
+  res(r);
+}
+function chooser(title, list, cb) {
+  const m = $('#modal');
+  let sel = -1;
+  m.classList.add('on');
+  m.dataset.v = 1;
+  const dr = () => {
+    m.innerHTML = `<h2>${title}</h2><div class="row pick">${list.map((x, i) => `<div onclick="pkSel(${i})" class="${x.ok === false ? 'lock' : ''}" style="${sel == i ? 'outline:4px solid gold;border-radius:8px;transform:translateY(-8px)' : ''}">${cardHTML(CARDS[x.id])}<div style="text-align:center;font-size:11px">${x.tag || ''}</div></div>`).join('')}</div><div><button onclick="pkOk()" ${sel < 0 ? 'disabled style="opacity:.4"' : ''}>✔ Confirmar</button><button onclick="pkNo()">Cancelar</button></div>`;
+  };
+  window.pkSel = (i) => {
+    if (list[i].ok === false) return;
+    sel = i;
+    dr();
+  };
+  window.pkOk = () => {
+    if (sel < 0) return;
+    m.classList.remove('on');
+    cb(list[sel].ref);
+  };
+  window.pkNo = () => m.classList.remove('on');
+  dr();
+}
+function rectOf(q) {
+  const e = document.querySelector(q);
+  return e ? e.getBoundingClientRect() : null;
+}
+function fly(c, from, to, o = {}) {
+  c.style.cssText += `;position:fixed;left:${to.left}px;top:${to.top}px;width:${to.width}px;height:${to.height}px;margin:0;z-index:60;pointer-events:none;--cw:${to.width}px;--ch:${to.height}px`;
+  document.body.appendChild(c);
+  const t0 = `translate(${from.left - to.left}px,${from.top - to.top}px) scale(${from.width / to.width})`,
+    k = o.fade
+      ? [
+          { transform: t0, opacity: 1 },
+          { transform: 'none', opacity: 1, offset: 0.7 },
+          { transform: 'none', opacity: 0 },
+        ]
+      : [{ transform: t0 }, { transform: 'none' }];
+  c.animate(k, { duration: o.ms || 450, easing: 'ease-out' }).onfinish = () => {
+    c.remove();
+    o.done && o.done();
+  };
+}
+function runAnims() {
+  ANIMQ.splice(0).forEach((a) => {
+    try {
+      if (a.t == 'draw') {
+        const dk = rectOf(`[data-p="${a.pi}"][data-s="deck"]`);
+        if (!dk) return;
+        const c = document.createElement('div');
+        c.className = 'card back';
+        let h = null,
+          to;
+        if (a.pi) {
+          to = { left: innerWidth / 2 - dk.width / 2, top: 4, width: dk.width, height: dk.height };
+        } else {
+          h = document.querySelector('#hand > div:last-child');
+          if (!h) return;
+          to = h.getBoundingClientRect();
+          h.style.visibility = 'hidden';
+        }
+        fly(c, dk, to, {
+          ms: 500,
+          done: () => {
+            if (h) h.style.visibility = '';
+          },
+        });
+      } else if (a.t == 'play' || a.t == 'move') {
+        const sq = a.s == 'sc' ? '[data-s="sc"]' : `[data-p="${a.pi}"][data-s="${a.s}"]`,
+          d = a.s ? document.querySelector(sq) : null,
+          inner = d && d.firstElementChild;
+        if (!a.from) return;
+        if (a.t == 'move' || ['creature', 'trap'].includes(a.type) || (a.type == 'scenario' && inner)) {
+          if (!inner) return;
+          const cl = inner.cloneNode(true);
+          inner.style.visibility = 'hidden';
+          fly(cl, a.from, d.getBoundingClientRect(), { done: () => (inner.style.visibility = '') });
+        } else {
+          const w = document.createElement('div');
+          w.innerHTML = cardHTML(CARDS[a.id]);
+          let to;
+          const dk = rectOf('[data-p="0"][data-s="deck"]');
+          if (d) to = d.getBoundingClientRect();
+          else {
+            const t = rectOf('#table');
+            to = {
+              left: t.left + t.width / 2 - dk.width / 2,
+              top: t.top + t.height / 2 - dk.height / 2,
+              width: dk.width,
+              height: dk.height,
+            };
+          }
+          fly(w.firstElementChild, a.from, to, { fade: 1, ms: 650 });
+        }
+      } else if (a.t == 'atk') {
+        const at = document.querySelector(`[data-p="${a.pi}"][data-s="a"]`),
+          tg = document.querySelector(`[data-p="${1 - a.pi}"][data-s="${a.tg}"]`);
+        if (!at || !tg) return;
+        const x = at.getBoundingClientRect(),
+          y = tg.getBoundingClientRect(),
+          dx = y.left - x.left,
+          dy = y.top - x.top;
+        at.style.zIndex = 30;
+        at.animate(
+          [
+            { transform: 'translate(-50%,-50%)' },
+            {
+              transform: `translate(calc(-50% + ${dx * 0.9}px),calc(-50% + ${dy * 0.9}px)) scale(1.18)`,
+              offset: 0.35,
+            },
+            { transform: 'translate(-50%,-50%)' },
+          ],
+          { duration: 450, easing: 'ease-in-out' },
+        ).onfinish = () => (at.style.zIndex = '');
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  });
+}
+
+document.addEventListener('keydown', (e) => {
+  if ($('#inspect').open) return;
+  const m = $('#modal');
+  if (e.key === 'Escape' && m.classList.contains('on') && m.escape) return m.escape();
+  if (e.key == 'Escape' && m.classList.contains('on') && m.dataset.v) {
+    m.classList.remove('on');
+    m.dataset.v = '';
+  }
+});
+
+function edBack() {
+  $('#pop').style.display = 'none';
+  if (EDR) {
+    if (!validDeck(RUN.deck)) return;
+    EDR = false;
+    SAVE.store(D);
+    if (RUN.receipt) showReceipt();
+    else if (RUN.phase === 'battle') battle();
+    else showMap();
+  } else toMenu();
+}
+function editRunDeck() {
+  if (!RUN || !['map', 'battle'].includes(RUN.phase)) return;
+  closeChoice();
+  EDR = true;
+  showCol();
+}
+// ---------- novas cartas: Campos Abertos, Recicladora, armadilha opcional
+const discEn = (p) => p.disc.map((id, n) => ({ id, n })).filter((x) => CARDS[x.id].type == 'energy');
+function campos(k, pick) {
+  const p = G.p[0];
+  if (G.over || G.cur != 0 || busy || !G.scen || !G.scen.camp || G.scen.o != 0) return;
+  if (p.sc) return toast('Campos Abertos já usado neste turno.');
+  if (k == null || k < 0) return;
+  if (pick === undefined) {
+    const l = p.deck
+      .map((id, n) => ({
+        id,
+        ref: n,
+        ok: CARDS[id].type == 'creature' && CARDS[id].el == 'inc',
+        tag: 'Deck',
+      }))
+      .filter((x) => x.ok);
+    if (!l.length) return toast('Sem criatura Incolor no Deck.');
+    return chooser('Campos Abertos: escolha uma criatura Incolor', l, (r) => campos(k, r));
+  }
+  p.disc.push(p.hand.splice(k, 1)[0]);
+  const id = p.deck.splice(pick, 1)[0];
+  p.hand.push(id);
+  shuf(p.deck);
+  p.sc = true;
+  log(`🌾 Campos Abertos: ${CARDS[id].name} vai para a mão.`);
+  UI.sel = null;
+  render();
+}
+function aiCampos(me) {
+  if (!G.scen || !G.scen.camp || G.scen.o != 1 || me.sc) return;
+  const dk = me.hand.findIndex((id, n) => CARDS[id].type == 'energy' && me.hand.indexOf(id) != n),
+    j = me.deck
+      .map((id, n) => n)
+      .filter((n) => {
+        const c = CARDS[me.deck[n]];
+        return c.type == 'creature' && c.el == 'inc';
+      })
+      .sort((a, b) => CARDS[me.deck[b]].hp - CARDS[me.deck[a]].hp)[0];
+  if (dk < 0 || j === undefined) return;
+  me.disc.push(me.hand.splice(dk, 1)[0]);
+  me.hand.push(me.deck.splice(j, 1)[0]);
+  shuf(me.deck);
+  me.sc = true;
+  log('🌾 Campos Abertos: o adversário busca uma criatura Incolor.');
+}
+function enPick(o, cb) {
+  const m = $('#modal');
+  let pk = [];
+  m.classList.add('on');
+  m.dataset.v = 1;
+  const dr = () => {
+    m.innerHTML = `<h2>${o.title}</h2><p style="margin:0">Selecionadas: ${pk.length}/${o.n}</p><div class="row" style="font-size:34px;flex-wrap:wrap;max-width:80vw;max-height:50vh;overflow:auto;justify-content:center">${o.list.map((x) => `<span onclick="epk(${x.n})" style="cursor:pointer;padding:3px;${pk.includes(x.n) ? 'outline:3px solid gold;border-radius:50%' : ''}">${chip(CARDS[x.id].e)}</span>`).join('')}</div><div><button onclick="epo()">✔ Confirmar</button><button onclick="epc()">Cancelar</button></div>`;
+  };
+  window.epk = (n) => {
+    pk = pk.includes(n) ? pk.filter((x) => x != n) : pk.length < o.n ? [...pk, n] : pk;
+    dr();
+  };
+  window.epo = () => {
+    if (pk.length !== o.n) return toast(`Escolha exatamente ${o.n}.`);
+    m.classList.remove('on');
+    cb(pk);
+  };
+  window.epc = () => m.classList.remove('on');
+  dr();
+}
+function askTrap(c, a) {
+  return new Promise((res) => {
+    const m = $('#modal');
+    m.classList.add('on');
+    m.dataset.v = '';
+    m.innerHTML = `<h2>🪤 Armadilha disponível</h2><p style="margin:0">${a.c.name} do adversário vai atacar. Usar <b>${c.name}</b> agora?</p><div class="row" style="--cw:150px;--ch:210px">${cardHTML(c)}</div><div><button id="ty">✔ Usar agora</button><button id="tn">Não usar</button></div>`;
+    $('#ty').onclick = () => {
+      m.classList.remove('on');
+      res(true);
+    };
+    $('#tn').onclick = () => {
+      m.classList.remove('on');
+      res(false);
+    };
+  });
+}
+
+</script>
+    <script>
+const fieldSlots = ['a', ...SIDE];
+const validIndices = (indices, zone, allows, min, max) =>
+  Array.isArray(indices) &&
+  indices.length >= min &&
+  indices.length <= max &&
+  new Set(indices).size === indices.length &&
+  indices.every((n) => Number.isInteger(n) && n >= 0 && n < zone.length && allows(zone[n]));
+const handRefs = (p, id) => p.hand.flatMap((v, n) => (v === id ? [n] : []));
+const roundNo = () => Math.ceil(G.tn / 2);
+const usedRetreat = (unit) => unit.c.id === 'boto' && unit.retreated === roundNo();
+
+function guardian(i, pick) {
+  const p = G.p[i];
+  if (G.over || G.cur !== i || p.king !== 'caipora' || p.alfa || G.followUp)
+    return no('Guardiã da Floresta indisponível.');
+  const list = p.deck.flatMap((id, ref) => (forestBasic(id) ? [{ id, ref, tag: 'Deck' }] : []));
+  if (!list.length) return no('Não há Fera ou Mágica Básica no seu deck.');
+  if (pick === undefined) return { choose: { title: 'Guardiã da Floresta • Escolha uma Básica', list } };
+  if (!list.some((x) => x.ref === pick)) return no('Escolha uma Básica válida no deck.');
+  const [id] = p.deck.splice(pick, 1);
+  p.hand.push(id);
+  shuf(p.deck);
+  p.alfa = true;
+  ANIMQ.push({ t: 'draw', pi: i });
+  log(`Guardiã da Floresta leva ${CARDS[id].name} à mão de ${p.name}.`);
+  return ok;
+}
+
+// Bônus é derivado das fontes vivas. Nenhum valor é escrito no golpe ou no aliado.
+function fireBonus(i, unit) {
+  if (!G || G.over || !fireAlly(unit)) return 0;
+  const p = G.p[i],
+    units = crs(p).map((s) => get(p, s));
+  if (!units.includes(unit)) return 0;
+  return units.reduce(
+    (n, x) => n + (x.c.id === 'boitata' && x.summoner === i && x.hp > 0 ? x.breath || 0 : 0),
+    0,
+  );
+}
+function stopBreath(unit) {
+  if (!unit.breath) return;
+  log(`Sopro da Cobra de Fogo terminou. Bônus de +${unit.breath} removido.`);
+  unit.breath = 0;
+}
+function ritual(i, spell, slot, pick) {
+  const p = G.p[i],
+    id = spell.ritualTarget;
+  if (
+    G.over ||
+    G.cur !== i ||
+    p.spell ||
+    !p.hand.includes(spell.id) ||
+    !benchFree(p) ||
+    spell.type !== 'spell' ||
+    spell.id !== 'chamado' ||
+    id !== 'boitata' ||
+    CARDS[id].kind !== 'ritual'
+  )
+    return no('Magia de Ritual incompatível.');
+  const snake = p.hand.indexOf(id),
+    boars = handRefs(p, 'javali');
+  const slots = fieldSlots.filter((s) => !raw(p, s));
+  if (snake < 0 || boars.length < 3) return no('Chamado da Selva exige Boitatá e 3 Javalis na sua mão.');
+  if (!slots.length || (slot && !slots.includes(slot))) return no('Escolha um espaço livre.');
+  if (pick === undefined)
+    return { ritual: { slots, slot: slot || benchFree(p) || slots[0], boars, snake, hp: p.hp } };
+  const { indices, hp, to } = pick || {};
+  if (!slots.includes(to) || !validIndices(indices, p.hand, (x) => x === 'javali', 3, 3))
+    return no('Selecione exatamente 3 Javalis e um espaço livre.');
+  if (![0, 5, 10, 15].includes(hp) || hp >= p.hp) return no('O Rei deve conservar ao menos 1 HP.');
+  // Só altera o estado após validar todas as escolhas, inclusive o espaço e o HP.
+  const from = i ? null : rectOf(`[data-h="${snake}"]`);
+  for (const k of [...indices, snake].sort((a, b) => b - a)) {
+    const [card] = p.hand.splice(k, 1);
+    if (k !== snake) p.disc.push(card);
+  }
+  const unit = mkCr(CARDS[id], i);
+  unit.breath = hp;
+  unit.summoner = i;
+  p.hp -= hp;
+  put(p, to, unit);
+  NEW.add(unit.uid);
+  ANIMQ.push({ t: 'play', pi: i, s: to, type: 'creature', id, from });
+  log(`${p.name} descarta 3 Javalis e convoca ${unit.c.name}.`);
+  if (hp) {
+    FXQ.push({ pi: i, s: 'k', t: '-' + hp });
+    log(`Sopro da Cobra de Fogo • −${hp} HP do Rei. +${hp} de dano para Fera E Mágica.`);
+  }
+  return ok;
+}
+
+function extraReady(i, a) {
+  return (
+    a?.c.id === 'cuca' &&
+    a === G.p[i].act &&
+    a.attacks === 1 &&
+    !a.ab &&
+    G.p[i].hand.length > 0 &&
+    !G.over &&
+    G.cur === i
+  );
+}
+function extraAttack(i, a, k) {
+  const p = G.p[i];
+  if (!extraReady(i, a)) return no('Ataque Extra indisponível.');
+  if (!validIndices([k], p.hand, () => true, 1, 1)) return no('Descarte uma carta da mão.');
+  const [discard] = p.hand.splice(k, 1);
+  p.disc.push(discard);
+  a.ab = true;
+  log(`Ataque Extra • ${p.name} descarta ${CARDS[discard].name}.`);
+  return ok;
+}
+function mayAttack(a) {
+  return !a.att || (a.c.id === 'cuca' && a.ab && a.attacks === 1);
+}
+
+// Sair, evoluir e mover são operações distintas. O proprietário acompanha a instância.
+function leaveField(i, slot, reason) {
+  const p = G.p[i],
+    unit = get(p, slot);
+  if (!unit) return;
+  const owner = unit.owner ?? i,
+    home = G.p[owner];
+  put(p, slot, null);
+  stopBreath(unit);
+  const attachments = unit.en.map((e) => 'e_' + e);
+  if (unit.tool) attachments.push(unit.tool);
+  if (reason === 'jump') {
+    home.hand.push(unit.c.id, ...attachments);
+    log(`Pulo • ${unit.c.name} volta à mão de ${home.name} com seus anexos.`);
+    return;
+  }
+  if (reason === 'evolve') {
+    home.disc.push(unit.c.id);
+    return;
+  }
+  if (reason !== 'destroy' && reason !== 'discard') return unit;
+  home.disc.push(unit.c.id, ...attachments);
+  log(
+    `${unit.c.name} ${reason === 'destroy' ? 'foi derrotada' : 'saiu do campo'} e foi para o descarte.`,
+  );
+  if (unit.c.id === 'boto' && home.disc.includes('e_mares')) G.pending.push({ owner, uid: unit.uid });
+}
+function finishRound() {
+  if (!G.tn || G.tn % 2 || G.finished === G.tn || G.over) return;
+  G.finished = G.tn;
+  G.p.forEach((p, i) =>
+    crs(p).forEach((s) => {
+      if (hasTitle(get(p, s), 'Pulo')) leaveField(i, s, 'jump');
+    }),
+  );
+}
+function recoverWater(event, indices) {
+  if (!event || G.pending[0] !== event) return no('Efeito já resolvido.');
+  const p = G.p[event.owner];
+  if (!validIndices(indices, p.disc, (id) => id === 'e_mares', 0, 2))
+    return no('Escolha até duas energias Mares.');
+  G.pending.shift();
+  for (const k of [...indices].sort((a, b) => b - a)) p.hand.push(p.disc.splice(k, 1)[0]);
+  log(`Retorno às Águas • ${p.name} recuperou ${indices.length} energia(s) Mares.`);
+  return ok;
+}
+async function resolveWater() {
+  const match = G;
+  while (match === G && !match.over && match.pending.length) {
+    const event = match.pending[0],
+      p = match.p[event.owner],
+      list = discEn(p).filter((x) => x.id === 'e_mares');
+    const pick = event.owner || !list.length ? list.slice(0, 2).map((x) => x.n) : await askWater(list);
+    if (match !== G || match.over) return;
+    recoverWater(event, pick);
+    render();
+  }
+}
+
+</script>
+    <script>
+// Escolhas bloqueantes são resolvidas antes do próximo ataque ou da troca de turno.
+const modal = $('#modal');
+modal.addEventListener('click', (e) => e.stopPropagation());
+// Impede que a tecla Tab ative controles por trás de uma escolha obrigatória.
+new MutationObserver(() => {
+  for (const screen of document.querySelectorAll('.screen'))
+    screen.inert = modal.classList.contains('on');
+}).observe(modal, { attributes: true, attributeFilter: ['class'] });
+function openChoice(html, escape) {
+  $('#pop').style.display = 'none';
+  modal.classList.add('on');
+  modal.dataset.v = '';
+  modal.innerHTML = '<section class="decision">' + html + '</section>';
+  modal.escape = escape;
+}
+function closeChoice() {
+  modal.escape = null;
+  modal.classList.remove('on');
+  modal.innerHTML = '';
+}
+function askWater(list) {
+  return new Promise((resolve) => {
+    const selected = new Set();
+    const finish = (ids) => {
+      closeChoice();
+      resolve(ids);
+    };
+    openChoice(
+      `<small>Boto Rosa</small><h2>Retorno às Águas</h2>
+    <p>Escolha até 2 energias Mares do descarte para devolver à mão.</p>
+    <div class="row pick water">${list.map((x, i) => `<button data-energy="${x.n}" aria-pressed="false">${chip('mares')} Mares · ${i + 1}</button>`).join('')}</div>
+    <div><button id="skip">Não recuperar</button><button id="take" disabled>Recuperar</button></div>`,
+      () => finish([]),
+    );
+    $('#skip').onclick = () => finish([]);
+    $('#take').onclick = () => finish([...selected]);
+    for (const btn of modal.querySelectorAll('[data-energy]'))
+      btn.onclick = () => {
+        const n = +btn.dataset.energy;
+        if (selected.has(n)) selected.delete(n);
+        else if (selected.size < 2) selected.add(n);
+        btn.setAttribute('aria-pressed', selected.has(n));
+        $('#take').disabled = !selected.size;
+        $('#take').textContent = 'Recuperar (' + selected.size + '/2)';
+      };
+  });
+}
+function askExtra(a) {
+  return new Promise((resolve) => {
+    const p = G.p[0],
+      finish = (k) => {
+        closeChoice();
+        resolve(k);
+      };
+    openChoice(
+      `<small>Cuca • 2º ataque</small><h2>Ataque Extra</h2>
+    <p>Descarte 1 carta da mão. O próximo golpe causará <b>${power(0, a, a.c.moves[0]) - 1}</b> de dano antes das defesas.</p>
+    <div class="row pick">${p.hand.map((id, k) => `<button class="cardChoice" data-extra="${k}" aria-label="Descartar ${CARDS[id].name}">${cardHTML(CARDS[id])}</button>`).join('')}</div>
+    <div><button id="skip">Encerrar turno</button><button id="payExtra" disabled>Descartar e atacar</button></div>`,
+      () => finish(null),
+    );
+    let k = null;
+    $('#skip').onclick = () => finish(null);
+    $('#payExtra').onclick = () => finish(k);
+    for (const btn of modal.querySelectorAll('[data-extra]'))
+      btn.onclick = () => {
+        k = +btn.dataset.extra;
+        for (const b of modal.querySelectorAll('[data-extra]'))
+          b.setAttribute('aria-pressed', b === btn);
+        $('#payExtra').disabled = false;
+      };
+  });
+}
+async function humanAttack(slot) {
+  const match = G,
+    me = G.p[0],
+    a = me.act;
+  const r = doAttack(0, slot, UI.mv);
+  if (!r.ok) {
+    toast(r.msg);
+    return;
+  }
+  busy = true;
+  res(r);
+  await sleep(920);
+  if (G !== match || match.over) return;
+  await resolveWater();
+  if (G !== match || match.over) return;
+  if (extraReady(0, a) && canPay(a, a.c.moves[0].cost) && targets(0).length) {
+    const k = await askExtra(a);
+    if (G !== match || match.over) return;
+    if (k !== null && ability(0, 'a', k).ok) {
+      G.followUp = a.uid;
+      UI.sel = { t: 'c', s: 'a' };
+      UI.mv = 0;
+      busy = false;
+      render();
+      toast('Ataque Extra • Escolha um alvo vermelho.');
+      return;
+    }
+  }
+  busy = false;
+  startTurn(1);
+}
+
+function ritualChoice(o, finish) {
+  const indices = new Set(),
+    cancel = () => {
+      closeChoice();
+      render();
+    };
+  let hp = 0;
+  openChoice(
+    `<small>Magia de Ritual</small><h2>Chamado da Selva</h2>
+ <div class="ceremony"><div class="summoned">${cardHTML(CARDS.boitata)}
+ <label>Convocar em <select id="destination">${o.slots.map((s) => `<option value="${s}" ${s === o.slot ? 'selected' : ''}>${s === 'a' ? 'Ativo' : 'Banco ' + (+s[1] + 1)}</option>`).join('')}</select></label></div>
+ <div class="rites"><h3>1 · Escolha 3 Javalis da mão <b id="tributes">0/3</b></h3>
+ <div class="row tribute">${o.boars.map((k, j) => `<button data-tribute="${k}" aria-pressed="false" class="cardChoice">${cardHTML(CARDS.javali)}<span>Javali ${j + 1}</span></button>`).join('')}</div>
+ <h3>2 · Sopro da Cobra de Fogo</h3><p>Sacrifique HP do seu Rei para dar o mesmo bônus de dano às aliadas com Fera <strong>e</strong> Mágica enquanto o Boitatá estiver em campo.</p>
+ <div class="row payments">${[0, 5, 10, 15].map((n) => `<button data-hp="${n}" aria-pressed="${!n}" ${n >= o.hp ? 'disabled title="O Rei precisa manter 1 HP"' : ''}>${n ? n + ' HP' : 'Sem Sopro'}</button>`).join('')}</div>
+ <p id="afterPay" aria-live="polite"></p></div></div>
+ <div><button id="cancelRitual">Cancelar</button><button id="invoke" disabled>Convocar Boitatá</button></div>`,
+    cancel,
+  );
+  function update() {
+    $('#tributes').textContent = indices.size + '/3';
+    $('#invoke').disabled = indices.size !== 3;
+    $('#afterPay').textContent =
+      `Rei • ${o.hp} → ${o.hp - hp} HP   |   Dano das aliadas elegíveis +${hp}`;
+    for (const b of modal.querySelectorAll('[data-tribute]'))
+      b.setAttribute('aria-pressed', indices.has(+b.dataset.tribute));
+    for (const b of modal.querySelectorAll('[data-hp]'))
+      b.setAttribute('aria-pressed', hp === +b.dataset.hp);
+  }
+  for (const b of modal.querySelectorAll('[data-tribute]'))
+    b.onclick = () => {
+      const k = +b.dataset.tribute;
+      if (indices.has(k)) indices.delete(k);
+      else if (indices.size < 3) indices.add(k);
+      update();
+    };
+  for (const b of modal.querySelectorAll('[data-hp]'))
+    b.onclick = () => {
+      hp = +b.dataset.hp;
+      update();
+    };
+  $('#cancelRitual').onclick = cancel;
+  $('#invoke').onclick = () => {
+    const to = $('#destination').value;
+    closeChoice();
+    finish({ indices: [...indices], hp, to });
+  };
+  update();
+}
+
+function rules() {
+  const cancel = () => {
+    closeChoice();
+    if (G) render();
+  };
+  openChoice(
+    `<small>Arcane Deck</small><h2>Guia de batalha</h2>
+ <div class="manual"><h3>Turno e rodada</h3>
+ <p>Uma rodada inclui um turno de cada lado. Anexe 1 energia e use até 1 magia por turno. Incolor serve como coringa. Energias anexadas permanecem após um golpe. O primeiro turno da partida não permite atacar.</p>
+ <p>Selecione a carta e o espaço verde ou arraste. Para atacar, escolha a criatura no Ativo, o golpe e o alvo vermelho. O ataque encerra o turno, exceto quando a Cuca usa Ataque Extra. Boto Rosa tem 1 recuo gratuito por rodada.</p>
+ <h3>Títulos especiais</h3>${Object.entries(TITULOS)
+   .map(([t, d]) => `<p><b>${t}</b> · ${d}</p>`)
+   .join('')}
+ <h3>A Guardiã e o Ritual</h3>
+ <p>A Caipora busca uma Básica com Fera ou Mágica no deck. Jogue Cuca, Boto Rosa ou Rasga Mortal sobre um Javali para evoluir. O Sopro exige as duas classificações juntas.</p>
+ <p>Com Chamado da Selva, Boitatá e 3 Javalis na mão, escolha a Magia e clique em Usar. Reserve um espaço no Banco. Você pode dispensar o Sopro ou sacrificar 5, 10 ou 15 HP, mantendo pelo menos 1 HP.</p>
+ <p>Monte o deck com 40 a 60 cartas. São permitidas até 4 cópias por carta, exceto energias. Em Partida livre a IA copia seu deck para um treino sem recompensas.</p>
+ <h3>Recompensas da Run</h3>
+ <p>Equipe as cartas ganhas em Editar deck. Ao vencer o chefe, você guarda todas e recebe o ouro da Run. Na derrota, escolha até 3 cartas. Ao abandonar, você perde todas as recompensas temporárias. Uma carta acima da quarta cópia vale 5 moedas.</p>
+ <p>Astúcia revela até 3 cartas do topo. Entre as Básicas, a Raposa do Mato e o Cão Guardião só são elegíveis para a busca da Caipora.</p></div>
+ <button id="closeRules">Voltar</button>`,
+    cancel,
+  );
+  $('#closeRules').onclick = cancel;
+}
+
+// A janela mostra exatamente a observação permitida pela Astúcia.
+function showFox(list, finish) {
+  const found = list.some((x) => x.ok);
+  let selected = null,
+    closed = false;
+  function resolve() {
+    if (closed || (found && selected === null)) return;
+    closed = true;
+    closeChoice();
+    finish(selected);
+  }
+  openChoice(
+    `<small>Raposa do Mato</small><h2>Astúcia</h2>
+ <p>${found ? 'Escolha uma Fera Básica para levar à mão.' : list.length ? 'Nenhuma Fera Básica entre as cartas reveladas.' : 'O deck está vazio. Não há alvos válidos.'}</p>
+ <div class="row pick foxTop">${list.map(({ id, ref, ok }) => `<button class="cardChoice ${ok ? '' : 'lock'}" data-top="${ref}" aria-pressed="false" ${ok ? '' : 'disabled'}>${cardHTML(CARDS[id])}<span>Topo ${ref + 1} · ${ok ? 'Elegível' : 'Indisponível'}</span></button>`).join('')}</div>
+ <p>O deck será embaralhado ao concluir.</p><button id="foxDone" ${found ? 'disabled' : ''}>${found ? 'Levar à mão' : 'Concluir'}</button>`,
+    found ? null : resolve,
+  );
+  for (const btn of modal.querySelectorAll('[data-top]:enabled'))
+    btn.onclick = () => {
+      selected = Number(btn.dataset.top);
+      modal.querySelectorAll('[data-top]').forEach((b) => b.setAttribute('aria-pressed', b === btn));
+      $('#foxDone').disabled = false;
+    };
+  $('#foxDone').onclick = resolve;
+}
+
+</script>
+    <script>
+// Os indicadores são derivados da instância atual. Não alteram ações ou atributos.
+function indicators(unit, pi) {
+  const marks = [];
+  function icon(file, label, tool = '') {
+    const tag = tool ? 'button' : 'span';
+    marks.push(
+      `<${tag} class="mark" title="${label}" aria-label="${label}" ${tool ? `data-equipment="${tool}"` : ''}><img src="${arcaneAsset('assets/referencias/Icones/'+file+'.png')}" draggable="false" alt="${file}"></${tag}>`,
+    );
+  }
+  const extra =
+    unit.c.id === 'cuca' &&
+    unit.attacks === 1 &&
+    G.cur === pi &&
+    !G.over &&
+    (extraReady(pi, unit) || unit.ab) &&
+    G.p[pi].act === unit &&
+    canPay(unit, unit.c.moves[0].cost);
+  if (!extra && (unit.att || unit.ab || unit.gd))
+    icon(
+      'Atacou',
+      [unit.att ? 'Ataque realizado' : '', unit.ab || unit.gd ? unit.c.ab.n + ' usada' : '']
+        .filter(Boolean)
+        .join(' · '),
+    );
+  if (unit.tool) {
+    const tool = CARDS[unit.tool];
+    icon('Equipado', tool.name + ' — ' + tool.d, tool.id);
+  }
+  if (unit.hp > unit.c.hp) icon('Saude', `Saúde acima do máximo original · ${unit.hp}/${unit.c.hp} HP`);
+  return `<div class="marks">${marks.join('')}</div>`;
+}
+const inspector = $('#inspect');
+inspector.addEventListener('click', (e) => e.stopPropagation());
+inspector.addEventListener('close', () => {
+  inspector.innerHTML = '';
+  if (G && !G.over && UI.sel) pop();
+});
+function displayInspection(html) {
+  $('#pop').style.display = 'none';
+  inspector.innerHTML = html;
+  if (!inspector.open) inspector.showModal();
+  inspector.querySelector('[data-close]').onclick = () => inspector.close();
+  inspector.querySelector('[data-close]').focus({ preventScroll: true });
+}
+function inspectCard(id, back) {
+  const c = CARDS[id];
+  displayInspection(`<h2 id="inspectTitle">${c.name}</h2>${rarityTag(id)}<div class="largeView">${cardHTML(c)}</div>
+ ${c.type === 'tool' ? `<p>${c.d}</p>` : ''}
+ <div>${back ? '<button data-pile-back>Voltar à pilha</button>' : ''}<button data-close>Fechar</button></div>`);
+  if (back) inspector.querySelector('[data-pile-back]').onclick = back;
+}
+function viewPile(pi) {
+  if (!G || ![0, 1].includes(pi)) return;
+  const ids = [...G.p[pi].disc].reverse();
+  const showPile = (scroll = 0) => {
+    displayInspection(`<h2 id="inspectTitle">${pi ? 'Descarte adversário' : 'Seu descarte'} · ${ids.length}</h2>
+   <p>${ids.length ? 'Da mais recente à mais antiga. Selecione para ampliar.' : 'Pilha vazia.'}</p>
+   <div class="pileGrid">${ids.map((id, n) => `<button class="viewCard" aria-label="Ampliar ${CARDS[id].name}" data-index="${n}">${cardHTML(CARDS[id])}</button>`).join('')}</div><button data-close>Fechar</button>`);
+    const grid = inspector.querySelector('.pileGrid');
+    grid.scrollTop = scroll;
+    for (const btn of grid.children)
+      btn.onclick = () => {
+        const y = grid.scrollTop;
+        inspectCard(ids[btn.dataset.index], () => showPile(y));
+      };
+  };
+  showPile();
+}
+
+</script>
+    <script>
+// Compara jogadas usando só recursos próprios e o campo público.
+// O simulador nunca consome Proteção do Bando, cartas ou energias.
+function aiAttack(a, { energy, discard = 0, bonus = 0, extra = false } = {}) {
+  if (!a || G.over || G.tn <= 1 || (!extra && !mayAttack(a))) return null;
+  const enemy = G.p[0],
+    level = G.level || 0;
+  const payer = energy ? { en: [...a.en, energy] } : a;
+  let best = null;
+  const legal = targets(1, a);
+  a.c.moves.forEach((m, mi) => {
+    if (!canPay(payer, m.cost)) return;
+    const hit = power(1, a, m) + bonus - (m.perHand ? discard : 0);
+    for (const tg of legal) {
+      const victim = tg === 'k' ? null : get(enemy, tg);
+      const amount = damagePreview(enemy, victim, hit).amount;
+      if (amount <= 0) continue;
+      const hp = victim ? victim.hp : enemy.hp,
+        finish = amount >= hp;
+      const dealt = Math.min(hp, amount);
+      // A partir do segundo encontro passa a valorizar ameaças preparadas.
+      let score = dealt * 6 + (victim ? (finish ? 75 : 0) : finish ? 10000 : 12);
+      if (victim) {
+        if (hasTitle(victim, 'Defensor')) score += 12;
+        if (level >= 1) score += Math.min(4, victim.en.length) * 3 + (tg === 'a' ? 5 : 0);
+        if (level >= 2)
+          score += (victim.breath || 0) * 2 + (victim.tool ? 6 : 0) + (victim.c.id === 'c6' ? 8 : 0);
+        if (level >= 3 && finish) score += victim.c.moves.some((m) => canPay(victim, m.cost)) ? 18 : 0;
+      }
+      if (!best || score > best.score) best = { tg, mi, amount, score };
+    }
+  });
+  return best;
+}
+function aiRetreatCost(a) {
+  if (!a) return [];
+  if (usedRetreat(a) || a.en.length < a.c.ret || !benchFree(G.p[1])) return null;
+  const needed = a.c.moves.flatMap((m) => m.cost);
+  const weight = (e) => (e === 'inc' ? 2 : needed.includes(e) ? 1 : 0);
+  return a.en
+    .map((e, i) => i)
+    .sort((i, j) => weight(a.en[i]) - weight(a.en[j]))
+    .slice(0, a.c.ret);
+}
+function aiSwitch() {
+  const p = G.p[1],
+    old = p.act,
+    idx = aiRetreatCost(old);
+  if (!idx) return false;
+  const current = aiAttack(old);
+  let choice = null;
+  for (const s of SIDE) {
+    const unit = get(p, s);
+    if (!unit?.c.moves.length) continue;
+    const plan = aiAttack(unit);
+    if (!plan && old) continue;
+    const score = plan?.score ?? -10 + Math.min(8, unit.en.length);
+    if (!choice || score > choice.score) choice = { s, score };
+  }
+  if (!choice) return false;
+  if (current) {
+    const threshold = [40, 24, 12, 4][G.level] ?? 24;
+    if (choice.score <= current.score + threshold + idx.length * 3) return false;
+  }
+  if (old && !move(1, 'a', benchFree(p), idx).ok) return false;
+  return move(1, choice.s, 'a').ok;
+}
+// Quantas cartas de energia ainda faltam, considerando o coringa Incolor.
+function missingEnergy(en, cost) {
+  const available = en.slice();
+  let missing = 0;
+  for (const el of cost.filter((x) => x !== 'inc')) {
+    const match = available.includes(el) ? available.indexOf(el) : available.indexOf('inc');
+    if (match >= 0) available.splice(match, 1);
+    else missing++;
+  }
+  return missing + Math.max(0, cost.filter((x) => x === 'inc').length - available.length);
+}
+function aiEnergy(drink = false) {
+  const p = G.p[1];
+  if (!drink && p.attached >= p.maxAtt) return null;
+  const now = aiAttack(p.act);
+  let best = null;
+  for (const [k, id] of p.hand.entries()) {
+    if (CARDS[id].type !== 'energy') continue;
+    const e = CARDS[id].e;
+    for (const s of crs(p)) {
+      const a = get(p, s);
+      const canLead = s === 'a' || aiRetreatCost(p.act) !== null;
+      const plan = canLead ? aiAttack(a, { energy: e, discard: drink ? 2 : 1 }) : null;
+      const gain = (plan?.score || 0) - (now?.score || 0);
+      let value = gain > 0 ? 100 + gain : 0;
+      for (const m of a.c.moves) {
+        const need = missingEnergy(a.en, m.cost);
+        if (!need || missingEnergy([...a.en, e], m.cost) >= need) continue;
+        const prep =
+          (s === 'a' ? 14 : 4) +
+          (5 - need) * 2 +
+          Math.min(12, power(1, a, m)) * (1 + (G.level || 0) / 3);
+        value = Math.max(value, prep);
+      }
+      if (
+        !now &&
+        s === 'a' &&
+        a.en.length < a.c.ret &&
+        benchFree(p) &&
+        SIDE.some((t) => aiAttack(get(p, t)))
+      )
+        value = Math.max(10, value);
+      if (value <= 0) continue;
+      if (now && p.act.c.id === 'cuca' && gain <= 0) continue;
+      if (s === 'a') value += 2;
+      if (e === 'inc') value -= 0.5;
+      if (!best || value > best.value) best = { k, s, value };
+    }
+    // Drink Energético usa a primeira energia da mão, como no motor.
+    if (drink) break;
+  }
+  return best;
+}
+function aiDiscard(p) {
+  const value = (id) => {
+    if (p.hand.filter((v) => v === id).length > 1 && id !== 'javali') return 0;
+    const c = CARDS[id];
+    if (c.prev && !crs(p).some((s) => get(p, s).c.id === c.prev) && !p.hand.includes(c.prev)) return 1;
+    if (['javali', 'boitata', 'chamado'].includes(id)) return 8;
+    return c.type === 'energy' ? 5 : 3;
+  };
+  return p.hand.map((id, k) => k).sort((a, b) => value(p.hand[a]) - value(p.hand[b]))[0];
+}
+function aiHowl() {
+  const p = G.p[1];
+  if (p.king !== 'k1' || p.alfa || !freeSlot(p) || !p.hand.length || p.act?.c.id === 'cuca')
+    return false;
+  const k = aiDiscard(p);
+  if (p.act && (!G.level || p.hand.length < 2)) return false;
+  const options = ['disc', 'deck'].flatMap((src) =>
+    p[src].flatMap((id, n) =>
+      isB(id)
+        ? [
+            {
+              id,
+              n,
+              src,
+              value:
+                (id === 'c6' && crs(p).some((s) => isB(get(p, s).c.id)) ? 20 : CARDS[id].hp) +
+                (src === 'disc' ? 1 : 0),
+            },
+          ]
+        : [],
+    ),
+  );
+  const pick = options.sort((a, b) => b.value - a.value)[0];
+  if (!pick || (p.act && pick.value < 10 && G.level < 3)) return false;
+  if (p.hand[k].startsWith('e_') && p.hand.filter((x) => x.startsWith('e_')).length === 1) return false;
+  return invokeAlpha(1, k, pick);
+}
+function aiEvolution(p) {
+  let best = null;
+  for (const [k, id] of p.hand.entries()) {
+    const c = CARDS[id];
+    if (!c.prev) continue;
+    for (const s of crs(p)) {
+      const a = get(p, s);
+      if (a.c.id !== c.prev) continue;
+      const en = a.en.concat(p.hand.filter((x) => x.startsWith('e_')).map((x) => CARDS[x].e));
+      const ready = c.moves.some((m) => canPay({ en }, m.cost));
+      if (!ready && aiAttack(a)) continue;
+      if (
+        G.level >= 2 &&
+        a.c.id === 'c6' &&
+        crs(p).some((t) => t !== s && isB(get(p, t).c.id)) &&
+        !ready
+      )
+        continue;
+      const score =
+        (ready ? 30 : 0) +
+        (s === 'a' ? 10 : 0) +
+        c.hp +
+        (c.id === 'rasga' && targets(1, a).indexOf('k') < 0 ? 12 : 0);
+      if (!best || score > best.score) best = { k, s, score };
+    }
+  }
+  return best;
+}
+function aiSupport(id) {
+  const me = G.p[1],
+    op = G.p[0],
+    k = me.hand.indexOf(id),
+    a = me.act;
+  if (k < 0) return;
+  const now = aiAttack(a);
+  if (now?.score >= 10000) return;
+  if (id === 'f1') {
+    const slot = crs(me)
+      .filter((s) => {
+        const u = get(me, s);
+        return !u.tool && hasClass(u, 'Fera') && u.c.moves.length;
+      })
+      .sort(
+        (s, t) =>
+          (aiAttack(get(me, t), { bonus: 2, discard: 1 })?.score || 0) -
+          (aiAttack(get(me, s), { bonus: 2, discard: 1 })?.score || 0),
+      )[0];
+    if (slot) return play(1, k, slot);
+  }
+  if (id === 'm3') {
+    const useful = discEn(me)
+      .sort((x, y) => Number(y.id === 'e_inc') - Number(x.id === 'e_inc'))
+      .slice(0, 3);
+    if (useful.length && (useful.length > 1 || !now || a?.c.id === 'cuca'))
+      return play(
+        1,
+        k,
+        undefined,
+        useful.map((x) => x.n),
+      );
+  }
+  if (now && a.c.id === 'cuca') return;
+  if (id === 'i2') {
+    const pick = aiEnergy(true);
+    if (pick) return play(1, k, pick.s);
+  }
+  if (id === 'i1') {
+    const s = crs(me).find((s) => get(me, s).hp <= get(me, s).c.hp - 2);
+    if (s) return play(1, k, s);
+  }
+  if (id === 'm1' && freeSlot(me)) {
+    const choice = me.disc
+      .map((id, n) => ({ id, n }))
+      .filter((x) => isB(x.id))
+      .sort((x, y) => CARDS[y.id].hp - CARDS[x.id].hp)[0];
+    if (choice) return play(1, k, undefined, choice.n);
+  }
+  if (id === 'm2' && op.act && benchFree(op) && op.act.en.length && now?.tg !== 'a') return play(1, k);
+  if (
+    id === 'a1' &&
+    crs(me).filter((s) => hasClass(get(me, s), 'Fera')).length >= 3 &&
+    SIDE.filter((s) => !raw(me, s)).length > 1
+  )
+    return play(1, k);
+  if (id === 's1' || id === 's2') {
+    if (G.scen?.o === 1) return;
+    if (id === 's1' && !crs(me).some((s) => get(me, s).c.el === 'inc') && !G.scen) return;
+    if (id === 's2' && !me.deck.some((id) => traits(id)?.el === 'inc') && !G.scen) return;
+    return play(1, k);
+  }
+}
+
+</script>
+    <script>
+// Uma definição para a loja, os eventos do mapa, o filtro e a inspeção.
+const TIERS = ['Comum', 'Raro', 'Ultra Raro'],
+  ODDS = [80, 18, 2];
+const PACKS = {
+  howl: {
+    name: 'Pacote do Uivar',
+    price: 50,
+    tiers: [
+      ['c2', 'c4', 'c3'],
+      ['c9', 'c7', 'c5', 'c1', 'm1', 'i1', 'i2', 'f1'],
+      ['c6', 'c8', 's1', 'a1'],
+    ],
+  },
+  wild: {
+    name: 'Pacote dos Guardiões Selvagens',
+    price: 80,
+    tiers: [
+      ['javali', 'm2', 's2'],
+      ['boto', 'cuca', 'rasga'],
+      ['boitata', 'chamado', 'm3'],
+    ],
+  },
+};
+for (const pack of Object.values(PACKS)) {
+  pack.tiers.forEach((group, n) => group.forEach((id) => (CARDS[id].rar = TIERS[n].toLowerCase())));
+}
+function rollPack(key, random = Math.random) {
+  return Array.from({ length: 3 }, () => {
+    const r = Math.floor(random() * 100);
+    const group = PACKS[key].tiers[r < ODDS[0] ? 0 : r < ODDS[0] + ODDS[1] ? 1 : 2];
+    return group[Math.floor(random() * group.length)];
+  });
+}
+function validDeck(cards) {
+  const n = dsize(cards);
+  if (n < 40 || n > 60) {
+    toast(`Monte um deck de 40 a 60 cartas. Você tem ${n}.`);
+    return false;
+  }
+  const excess = Object.keys(cards).find((id) => CARDS[id].type !== 'energy' && cards[id] > 4);
+  if (excess) {
+    toast(`${CARDS[excess].name} excede o limite de 4 cópias. Retire o excesso.`);
+    return false;
+  }
+  return true;
+}
+function pendingCount(run, id) {
+  return run?.loot?.filter((x) => !x.converted && x.id === id).length || 0;
+}
+// Um lançamento por cópia. O saldo de cada destino acompanha a carta inclusive no mesmo pacote.
+function acquire(id, run = null) {
+  const converted = (D.col[id] || 0) + pendingCount(run, id) >= 4;
+  const item = { id, converted };
+  if (converted) (run || D).gold += 5;
+  else if (!run) D.col[id] = (D.col[id] || 0) + 1;
+  if (run) run.loot.push(item);
+  return item;
+}
+function cardCountLabel(run) {
+  const n = run.loot.filter((x) => !x.converted).length;
+  return n === 1 ? '1 carta' : n + ' cartas';
+}
+function coin(value) {
+  return `<span class="coin"><img src="${arcaneAsset('assets/referencias/Icones/Moeda.png')}" alt="Ouro">${value}</span>`;
+}
+function rarityTag(id) {
+  const i = TIERS.findIndex((r) => r.toLowerCase() === CARDS[id].rar);
+  return i < 0 ? '' : `<span class="tier t${i}">${TIERS[i]}</span>`;
+}
+function rewardTile({ id, converted }, n, label = '+1 cópia') {
+  return `<div class="rewardTile">${rarityTag(id)}
+ <button class="viewCard" aria-label="Ampliar ${CARDS[id].name}" style="--delay:${n * 100}ms" onclick="inspectCard('${id}')">${cardHTML(CARDS[id])}</button>
+ <strong>${CARDS[id].name}</strong>
+ ${converted ? `<span class="exchange">Convertida · ${coin('+5')}</span>` : `<span>${label}</span>`}</div>`;
+}
+function openShop() {
+  show('shop');
+  $('#pop').style.display = 'none';
+  $('#shop').innerHTML = `<div class="shopWrap">
+ <header><button onclick="toMenu()">‹ &nbsp; Menu</button><div class="purse">Carteira ${coin(D.gold)}</div></header>
+ <div class="shopIntro"><small>Arcane Deck</small><h1>Loja de pacotes</h1>
+ <p>Cada pacote contém 3 cartas. Você pode receber cartas repetidas.</p></div>
+ <div class="shopShelf">${Object.entries(PACKS)
+   .map(([key, p]) => {
+     const deficit = p.price - D.gold;
+     return `<article class="pack ${key}">
+ <div class="packArt"><h2>${p.name}</h2></div>
+ <div class="packInfo"><button class="catalog" onclick="contents('${key}')">Ver as ${p.tiers.flat().length} cartas ›</button>
+ <button class="buy" data-buy="${key}" ${deficit > 0 || SAVE.blocked ? 'disabled' : ''} onclick="buyPack('${key}')">Comprar · ${coin(p.price)}</button>
+ <span>${SAVE.blocked ? 'Gravação indisponível' : deficit > 0 ? `${deficit === 1 ? 'Falta 1 moeda' : 'Faltam ' + deficit + ' moedas'}` : 'Saldo suficiente'}</span></div>
+ </article>`;
+   })
+   .join('')}</div>
+ <div class="odds">${TIERS.map((name, i) => `<span class="tier t${i}">${ODDS[i]}% ${name}</span>`).join('')}</div>
+ <p>Chances por carta. A partir da quinta cópia, você recebe ${coin(5)} por excedente.</p>
+ ${D.run?.gold ? `<p>O ouro da Run (${D.run.gold}) fica reservado até a vitória.</p>` : ''}</div>`;
+  if (D.purchase) showPurchase();
+}
+function contents(key) {
+  const pack = PACKS[key];
+  openChoice(
+    `<h2>${pack.name}</h2><div class="catalogList">${pack.tiers.map((ids, i) => `<div><h3 class="tier t${i}">${TIERS[i]} · ${ODDS[i]}%</h3>${ids.map((id) => `<button onclick="inspectCard('${id}')">${CARDS[id].name} <b>×${D.col[id] || 0}</b></button>`).join('')}</div>`).join('')}</div><p>Selecione para ampliar. A quantidade indica sua coleção permanente.</p><button onclick="closeChoice()">Voltar</button>`,
+    closeChoice,
+  );
+}
+function buyPack(key) {
+  if (
+    !Object.hasOwn(PACKS, key) ||
+    D.loss ||
+    D.purchase ||
+    SAVE.blocked ||
+    !$('#shop').classList.contains('on') ||
+    modal.classList.contains('on')
+  )
+    return;
+  const pack = PACKS[key];
+  if (D.gold < pack.price) return toast('Saldo insuficiente.');
+  const before = structuredClone(D);
+  D.gold -= pack.price;
+  const loot = rollPack(key).map((id) => acquire(id));
+  // Uma compra é permanente. Se preencher a última vaga, converta o excedente temporário na própria Run.
+  const adjusted = [];
+  if (D.run)
+    for (const { id } of loot) {
+      if ((D.col[id] || 0) + pendingCount(D.run, id) <= 4) continue;
+      const extra = D.run.loot.findLast((item) => item.id === id && !item.converted);
+      if (extra) {
+        extra.converted = true;
+        D.run.gold += 5;
+        adjusted.push(id);
+      }
+    }
+  D.purchase = { pack: key, loot, adjusted };
+  if (!save()) {
+    D = before;
+    openShop();
+    return;
+  }
+  openShop();
+}
+function showPurchase() {
+  const receipt = D.purchase;
+  const { pack, loot, adjusted } = receipt;
+  modal.classList.add('on');
+  modal.dataset.v = '';
+  modal.innerHTML = `<section class="rewardSummary">
+ <small>Pacote aberto</small><h2>${PACKS[pack].name}</h2>
+ <div class="received">${loot.map((x, i) => rewardTile(x, i)).join('')}</div>
+ ${adjusted?.length ? `<p>Excedentes da Run convertidos em ouro temporário<br>${adjusted.map((id) => CARDS[id].name + ' +5').join(' · ')}</p>` : ''}
+ <p>Compra ${coin('−' + PACKS[pack].price)} &nbsp; Carteira ${coin(D.gold)}</p>
+ <button id="continueReward">Continuar</button></section>`;
+  $('#continueReward').onclick = () => {
+    if (D.purchase !== receipt || inspector.open) return;
+    delete D.purchase;
+    save();
+    closeChoice();
+    openShop();
+  };
+}
+function showLoss() {
+  const loss = D.loss;
+  const picks = new Set(loss.picks || []);
+  modal.classList.add('on');
+  modal.dataset.v = '';
+  modal.innerHTML = `<section class="rewardSummary lootPanel">
+ <h1>Derrota</h1><p>${loss.loot.some((x) => !x.converted) ? 'Escolha até 3 cartas para guardar. As demais serão descartadas.' : 'Nenhuma carta disponível para guardar.'} <br>Ouro perdido na Run · ${coin(loss.gold)}  &nbsp; Cartas · ${loss.loot.length}</p>
+ <div class="received">${loss.loot.map((x, i) => `<div>${rewardTile(x, i, '')}${x.converted ? '' : `<button class="keep" data-keep="${i}" aria-pressed="false">Selecionar</button>`}</div>`).join('')}</div>
+ <button id="finishLoss"></button></section>`;
+  const buttons = modal.querySelectorAll('[data-keep]');
+  function update() {
+    for (const b of buttons) {
+      const on = picks.has(+b.dataset.keep);
+      b.setAttribute('aria-pressed', on);
+      b.textContent = on ? '✓ Guardar' : 'Selecionar';
+      b.disabled = !on && picks.size >= 3;
+    }
+    $('#finishLoss').textContent = picks.size
+      ? `Confirmar seleção (${picks.size}/3)`
+      : 'Encerrar sem guardar cartas';
+  }
+  for (const b of buttons)
+    b.onclick = () => {
+      const i = +b.dataset.keep;
+      if (picks.has(i)) picks.delete(i);
+      else if (picks.size < 3) picks.add(i);
+      if (D.loss === loss) {
+        loss.picks = [...picks];
+        save();
+      }
+      update();
+    };
+  $('#finishLoss').onclick = () => {
+    if (!D.loss || D.loss !== loss || inspector.open) return;
+    if (!picks.size && buttons.length && !confirm('Descartar todas as cartas desta Run?')) return;
+    for (const i of picks) acquire(loss.loot[i].id);
+    delete D.loss;
+    save();
+    closeChoice();
+    toMenu();
+    if (picks.size)
+      toast(
+        picks.size === 1
+          ? 'Uma carta guardada na coleção.'
+          : picks.size + ' cartas guardadas na coleção.',
+      );
+  };
+  update();
+}
+
+</script>
+    <script>
+// ===== Sistema de Run: mapa procedural, eventos, chefe e persistência =====
+const ENC = [
+    ['Floresta Sombria', 20],
+    ['Covil da Alcateia Rival', 26],
+    ['Rei Alfa Rubro', 32],
+  ],
+  BOSS = 'Fenrir, o Lobo Primordial';
+const NODES = {
+  card: ['🃏', 'Coletar carta', 'Escolha 1 entre 3 cartas.'],
+  item: ['🧪', 'Coletar item', 'Escolha 1 entre 3 itens ou ferramentas.'],
+  beast: ['🐺', 'Coletar criatura', 'Escolha 1 entre 3 feras.'],
+  howl: ['🌕', PACKS.howl.name, '3 cartas do Uivar.'],
+  wild: ['🌿', PACKS.wild.name, '3 cartas dos Guardiões Selvagens.'],
+  arcane: ['✨', 'Pacote Arcano', 'Recibo da versão anterior.'],
+  heal: ['🔥', 'Fogueira da Alcateia', 'Seu Rei recupera 10 de vida.'],
+  start: ['🏕', 'Início', ''],
+  boss: ['💀', 'Chefe', ''],
+};
+const POOL = (t) =>
+  Object.values(CARDS).filter(
+    (c) =>
+      ({
+        any: c.type != 'energy' && c.type != 'king',
+        item: c.type == 'item' || c.type == 'tool',
+        beast: hasClass(c, 'Fera'),
+        arcane: ['spell', 'item', 'trap', 'tool', 'scenario'].includes(c.type),
+      })[t],
+  );
+const save = () => SAVE.store(D),
+  encLabel = () =>
+    RUN?.free
+      ? 'Partida livre'
+      : G && G.boss
+        ? `Chefe: ${BOSS}`
+        : `${ENC[G.level][0]} (${G.level + 1}/3)`;
+// ---------- geração do mapa
+function genMap() {
+  const L = [[{ t: 'start', x: 50 }]],
+    healL = 2 + (Math.random() < 0.5 ? 0 : 1);
+  for (let l = 1; l <= 3; l++) {
+    const n = 2 + (Math.random() < 0.5 ? 1 : 0),
+      ts = shuf(['card', 'item', 'beast', 'howl', 'wild']).slice(0, n);
+    if (l == healL) ts[(Math.random() * n) | 0] = 'heal';
+    L.push(
+      ts.map((t, i) => ({
+        t,
+        x: Math.max(12, Math.min(88, ((i + 1) / (n + 1)) * 100 + (Math.random() * 10 - 5))),
+      })),
+    );
+  }
+  L.push([{ t: 'boss', x: 50 }]);
+  for (let l = 0; l < 4; l++) {
+    const a = L[l],
+      b = L[l + 1];
+    if (a.length == 1 || b.length == 1) {
+      a.forEach((x) => (x.to = b.map((_, j) => j)));
+      continue;
+    }
+    a.forEach((x, i) => {
+      const c = Math.round((i * (b.length - 1)) / (a.length - 1)),
+        alt = [c - 1, c + 1].filter((j) => j >= 0 && j < b.length);
+      x.to = [...new Set([c, alt[(Math.random() * alt.length) | 0]])];
+    });
+    b.forEach((_, j) => {
+      if (!a.some((x) => x.to.includes(j)))
+        a[Math.min(a.length - 1, Math.round((j * (a.length - 1)) / (b.length - 1)))].to.push(j);
+    });
+  }
+  return L;
+}
+// ---------- controle da run
+function freeBattle() {
+  if (!validDeck(D.deck.cards)) {
+    closeChoice();
+    return showCol();
+  }
+  const k = CARDS[D.deck.king];
+  RUN = { free: true, king: k.id, kingHp: k.hp, kingMax: k.hp, deck: { ...D.deck.cards }, lvl: 0 };
+  battle();
+}
+function startRun() {
+  if (!validDeck(D.deck.cards)) {
+    closeChoice();
+    return showCol();
+  }
+  if (
+    D.run &&
+    !confirm(
+      'Abandonar a Run atual e começar outra? Todas as cartas e moedas temporárias serão perdidas.',
+    )
+  )
+    return;
+  const k = CARDS[D.deck.king].hp;
+  RUN = D.run = {
+    v: 3,
+    loot: [],
+    gold: 0,
+    king: D.deck.king,
+    kingHp: k,
+    kingMax: k,
+    deck: { ...D.deck.cards },
+    lvl: 0,
+    map: genMap(),
+    path: [[0, 0]],
+    phase: 'map',
+    offer: null,
+  };
+  D.runs++;
+  save();
+  showMap();
+}
+function resumeRun() {
+  if (!D.run) return;
+  RUN = D.run;
+  const p = RUN.phase;
+  if (p === 'battle' && RUN.receipt) return showReceipt();
+  if (p == 'event' && RUN.offer) showEvent();
+  else if (p == 'map') showMap();
+  else battle();
+}
+function abandonRun() {
+  if (!RUN || G?.over) return;
+  if (RUN.free) return toMenu();
+  if (
+    !confirm(
+      'Abandonar a Run? Todas as cartas e moedas desta Run serão perdidas. Sua coleção permanente ficará intacta.',
+    )
+  )
+    return;
+  D.run = null;
+  save();
+  toMenu();
+}
+const cur = () => RUN.path[RUN.path.length - 1],
+  availNodes = () =>
+    RUN.phase == 'map' ? RUN.map[cur()[0]][cur()[1]].to.map((j) => [cur()[0] + 1, j]) : [];
+function showMap() {
+  G = null;
+  UI = {};
+  busy = false;
+  $('#modal').classList.remove('on');
+  $('#pop').style.display = 'none';
+  const M = RUN.map,
+    av = availNodes(),
+    has = (l, j) => RUN.path.some((p) => p[0] == l && p[1] == j),
+    Y = (l) => 88 - 19 * l,
+    hp = (RUN.kingHp / RUN.kingMax) * 100;
+  let ln = '',
+    nd = '';
+  M.forEach((row, l) =>
+    row.forEach((n, i) => {
+      (n.to || []).forEach((j) => {
+        const m = M[l + 1][j],
+          k =
+            has(l, i) && has(l + 1, j)
+              ? 'taken'
+              : av.some((a) => a[0] == l + 1 && a[1] == j) && has(l, i)
+                ? 'open'
+                : 'dim';
+        ln += `<line class="${k}" x1="${n.x}" y1="${Y(l)}" x2="${m.x}" y2="${Y(l + 1)}"/>`;
+      });
+      const isAv = av.some((a) => a[0] == l && a[1] == i),
+        c = cur(),
+        st = isAv ? 'av' : has(l, i) ? (c[0] == l && c[1] == i ? 'cur' : 'done') : 'lock',
+        N = NODES[n.t];
+      nd += `<button class="nd ${st} ${n.t}" style="left:${n.x}%;top:${Y(l)}%" ${isAv ? `onclick="pickNode(${l},${i})"` : 'disabled'} title="${N[1]}${N[2] ? ': ' + N[2] : ''}"><span class="ic">${st == 'done' ? '✔' : N[0]}</span><small>${N[1]}</small></button>`;
+    }),
+  );
+  const tr =
+    [0, 1, 2]
+      .map(
+        (i) =>
+          `<span class="mn ${i < RUN.lvl ? 'done' : i == RUN.lvl ? 'next' : ''}">⚔ Batalha ${i + 1}${i < RUN.lvl ? ' ✔' : ''}</span>`,
+      )
+      .join('<span class="mp">◆</span>') +
+    `<span class="mp">◆</span><span class="mn ${RUN.lvl >= 3 ? 'next' : ''}">👑 Chefe</span>`;
+  $('#map').innerHTML =
+    `<div id="mapTop"><div class="kh"><b>❤ ${CARDS[RUN.king].name} · ${RUN.kingHp}/${RUN.kingMax}</b><div class="hpb"><i style="width:${hp}%"></i></div></div><div class="track">${tr}</div><div><button onclick="editRunDeck()">📜 Editar deck</button><button onclick="toMenu()">Menu</button><button onclick="abandonRun()">Abandonar Run</button></div></div><div id="mapBox"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${ln}</svg>${nd}</div><p id="mapHint"><b>Na Run · ${coin(RUN.gold)} · ${cardCountLabel(RUN)}</b> &nbsp; ${av.length ? 'Escolha o próximo ponto do caminho.' : ''}</p>`;
+  show('map');
+}
+function pickNode(l, j) {
+  if (RUN.phase != 'map' || !availNodes().some((a) => a[0] == l && a[1] == j)) return;
+  const n = RUN.map[l][j];
+  RUN.path.push([l, j]);
+  if (n.t == 'boss') {
+    RUN.phase = 'battle';
+    save();
+    return bossIntro();
+  }
+  const t = n.t;
+  let o = { t };
+  if (['card', 'item', 'beast'].includes(t))
+    o.ids = shuf(POOL(t == 'card' ? 'any' : t).slice())
+      .slice(0, 3)
+      .map((c) => c.id);
+  RUN.offer = o;
+  RUN.phase = 'event';
+  save();
+  showEvent();
+}
+function showEvent() {
+  $('#pop').style.display = 'none';
+  const o = RUN.offer,
+    m = $('#modal'),
+    N = NODES[o.t],
+    big = 'style="--cw:190px;--ch:266px"';
+  m.dataset.v = '';
+  m.classList.add('on');
+  if (o.ids) {
+    m.innerHTML = `<h1>${N[0]} ${N[1]}</h1><p>Escolha uma carta para o inventário desta Run.</p><div class="row" id="rw" ${big}></div>`;
+    o.ids.forEach((id) => {
+      const d = document.createElement('div');
+      d.className = 'pickc';
+      d.innerHTML = cardHTML(CARDS[id]);
+      d.onclick = () => claim(id);
+      $('#rw').appendChild(d);
+    });
+    return;
+  }
+  if (o.t == 'heal') {
+    m.innerHTML = `<h1>${N[0]} ${N[1]}</h1><p>O Rei descansa junto à fogueira. Vida atual: ${RUN.kingHp}/${RUN.kingMax}.</p><button onclick="claim()">Descansar (+10 HP)</button>`;
+    return;
+  }
+  m.innerHTML = `<h1>${N[0]} ${N[1]}</h1><p>3 cartas · 80% Comum · 18% Raro · 2% Ultra Raro</p><button onclick="claim()">Abrir pacote</button>`;
+}
+// A oferta é consumida uma só vez. Um recibo sobrevive à recarga até o botão Continuar.
+function claim(id) {
+  const offer = RUN?.offer;
+  if (!offer || RUN.phase !== 'event' || RUN.receipt) return;
+  const { t } = offer;
+  let ids = [],
+    gain = 0;
+  if (offer.ids) {
+    if (!offer.ids.includes(id)) return;
+    ids = [id];
+  } else if (t === 'heal') {
+    gain = Math.max(0, Math.min(10, RUN.kingMax - RUN.kingHp));
+  } else if (Object.hasOwn(PACKS, t)) ids = rollPack(t);
+  else return;
+  RUN.offer = null;
+  RUN.phase = 'battle';
+  RUN.receipt = { t, ids, gain, start: RUN.loot.length };
+  ids.forEach((id) => acquire(id, RUN));
+  RUN.kingHp += gain;
+  save();
+  showReceipt();
+}
+function showReceipt() {
+  const receipt = RUN.receipt;
+  const { ids, t, gain, start } = receipt;
+  const entries =
+    start === undefined
+      ? ids.map((id) => ({ id, converted: false }))
+      : RUN.loot.slice(start, start + ids.length);
+  const m = $('#modal');
+  $('#pop').style.display = 'none';
+  m.dataset.v = '';
+  m.classList.add('on');
+  m.innerHTML = `<section class="rewardSummary">
+ <small>${ids.length === 3 ? 'Pacote aberto' : 'Recompensa recebida'}</small>
+ <h2>${NODES[t][1]}</h2>
+ ${
+   t === 'heal'
+     ? `<div class="healInfo">+${gain} HP</div><p>${CARDS[RUN.king].name} · ${RUN.kingHp - gain} → ${RUN.kingHp} / ${RUN.kingMax} HP</p>`
+     : `<p>${start === undefined ? 'Recompensa já registrada na versão anterior.' : 'Recompensas temporárias da Run. Edite o deck para equipar as cartas.'}</p>
+ <div class="received">${entries.map((x, i) => rewardTile(x, i)).join('')}</div>`
+ }
+ <div><button id="editReward" onclick="editRunDeck()">Editar deck</button><button id="continueReward">Continuar</button></div></section>`;
+  $('#continueReward').onclick = () => {
+    if (RUN?.receipt !== receipt || RUN.phase !== 'battle' || inspector.open) return;
+    if (!validDeck(RUN.deck)) return editRunDeck();
+    delete RUN.receipt;
+    battle();
+  };
+}
+function bossIntro() {
+  const m = $('#modal');
+  m.dataset.v = '';
+  m.classList.add('on');
+  m.innerHTML = `<h1 class="boss">💀 ${BOSS}</h1><p>O chefe possui o dobro do HP máximo do seu Rei:<br><b>${RUN.kingMax * 2} HP</b></p><button onclick="battle()">⚔ Enfrentar o chefe</button>`;
+}
+// ---------- batalha
+function battle() {
+  if (RUN.receipt) return showReceipt();
+  if (!RUN.free && !validDeck(RUN.deck)) return editRunDeck();
+  UI = {};
+  busy = false;
+  FXQ.length = ANIMQ.length = 0;
+  NEW.clear();
+  $('#pop').style.display = 'none';
+  $('#abandon').textContent = RUN.free ? 'Voltar ao menu' : 'Abandonar Run';
+  $('#modal').classList.remove('on');
+  RUN.phase = 'battle';
+  save();
+  const boss = RUN.lvl >= 3,
+    nm = RUN.free ? 'Adversário' : boss ? BOSS : ENC[RUN.lvl][0],
+    hp = RUN.free ? RUN.kingMax : boss ? RUN.kingMax * 2 : ENC[RUN.lvl][1];
+  G = {
+    level: RUN.lvl,
+    p: [
+      mkP('Você', RUN.kingHp, playerDeck(), RUN.kingMax, RUN.king),
+      mkP(nm, hp, RUN.free ? playerDeck() : enemyDeck(RUN.lvl, boss), hp, RUN.free ? RUN.king : 'k1'),
+    ],
+    pending: [],
+    cur: 0,
+    over: false,
+    scen: null,
+    tn: 0,
+    boss,
+  };
+  UI.sel = null;
+  UI.mv = null;
+  $('#log').innerHTML = '';
+  show('game');
+  log(
+    RUN.free
+      ? 'Partida livre • A IA usa uma cópia do seu deck.'
+      : boss
+        ? `💀 Batalha final: ${BOSS} (${hp} HP)`
+        : `⚔ Batalha ${G.level + 1}/3: ${nm}`,
+  );
+  const f = Math.random() < 0.5 ? 0 : 1;
+  log(f ? '🎲 O adversário começa.' : '🎲 Você começa.');
+  startTurn(f);
+}
+function endGame(w, why) {
+  if (G.over) return;
+  const match = G,
+    r = RUN,
+    m = $('#modal');
+  G.over = true;
+  busy = false;
+  UI = {};
+  G.pending.length = 0;
+  G.p.forEach((p) => crs(p).forEach((s) => stopBreath(get(p, s))));
+  const win = w === 0,
+    earned = !r.free && win ? (G.boss ? 200 : 10 + 20 * r.lvl) : 0;
+  // A partida livre não participa do progresso, mesmo com uma Run pausada.
+  if (!r.free) {
+    if (win) {
+      r.gold = (r.gold || 0) + earned;
+      r.kingHp = G.p[0].hp;
+      r.lvl++;
+      if (r.lvl === 4) {
+        D.wins++;
+        D.gold += r.gold;
+        for (const x of r.loot) if (!x.converted) acquire(x.id);
+        D.run = null;
+      } else r.phase = 'map';
+    } else {
+      D.loss = { loot: r.loot || [], gold: r.gold || 0 };
+      D.run = null;
+    }
+    D.best = Math.max(D.best, r.lvl);
+    // Uma única gravação inclui os saldos, as cartas e o novo estado da Run.
+    save();
+  }
+  render();
+  setTimeout(() => {
+    if (match !== G) return;
+    m.dataset.v = '';
+    m.classList.add('on');
+    if (r.free) {
+      m.innerHTML = `<h1>${win ? 'Vitória!' : 'Derrota'}</h1><p>${why}</p><p>Partida livre · Treino sem recompensas</p><div><button onclick="freeBattle()">Jogar de novo</button><button onclick="toMenu()">Menu</button></div>`;
+      return;
+    }
+    if (!win) return showLoss();
+    if (r.lvl === 4) {
+      m.innerHTML = `<section class="rewardSummary lootPanel"><h1>Vitória!</h1><h2>Run completa</h2>
+      <p>${BOSS} foi derrotado. Bônus do chefe ${coin('+' + earned)}</p>
+      <p>Rei · ${r.kingHp}/${r.kingMax} HP &nbsp; Deck · ${dsize(r.deck)} cartas &nbsp; Vitórias · ${D.wins}</p>
+      <div class="received">${r.loot.map((x, i) => rewardTile(x, i)).join('')}</div>
+      <p>Total transferido · ${cardCountLabel(r)} e ${coin('+' + r.gold)} &nbsp; Carteira ${coin(D.gold)}</p>
+      <div><button onclick="startRun()">Nova Run</button><button onclick="toMenu()">Menu</button></div></section>`;
+    } else
+      m.innerHTML = `<section class="rewardSummary"><h1>Vitória!</h1><p>${why}</p>
+    <p>${CARDS[r.king].name} · ${r.kingHp}/${r.kingMax} HP. Recupere vida nas fogueiras.</p>
+    <h2>${coin('+' + earned)}</h2><p>Ouro da Run · ${coin(r.gold)}<br>Vença o chefe para transferir as recompensas para a coleção e a carteira.</p>
+    <div><button onclick="showMap()">Voltar ao mapa</button><button onclick="toMenu()">Menu</button></div></section>`;
+  }, 700);
+}
+D = SAVE.load();
+initDeck();
+toMenu();
+
+</script>
+    <script>
+/* Entrada por toque, orientação e tela cheia. Mouse e teclado mantêm os controles antigos. */
+(() => {
+  const coarse = matchMedia('(any-pointer: coarse)');
+  const portrait = matchMedia('(orientation: portrait)');
+  const notice = $('#rotateNotice');
+  const board = $('#board');
+  const enabled = coarse.matches || (navigator.maxTouchPoints > 0 && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent));
+  let touchInput = enabled && !matchMedia('(hover: hover)').matches;
+  let paused = false, waiters = [], gesture = null, suppressUntil = 0;
+  window.arcaneMobile = {
+    enabled,
+    get paused() { return paused; },
+    get touchInput() { return touchInput; },
+    resume: () => paused ? new Promise(resolve => waiters.push(resolve)) : Promise.resolve(),
+  };
+  document.documentElement.classList.toggle('mobileDevice', enabled);
+  function orientation() {
+    const block = enabled && portrait.matches;
+    if (block === paused) return;
+    paused = block;
+    if (block) {
+      cancelGesture();
+      if (!notice.open) notice.showModal();
+    } else {
+      if (notice.open) notice.close();
+      const waiting = waiters; waiters = [];
+      waiting.forEach(resolve => resolve());
+    }
+  }
+  notice.addEventListener('cancel', e => e.preventDefault());
+  portrait.addEventListener('change', orientation);
+  window.addEventListener('resize', orientation);
+  orientation();
+
+  const fsButtons = [...document.querySelectorAll('[data-fullscreen]')];
+  const fsSupported = !!(document.fullscreenEnabled && document.documentElement.requestFullscreen);
+  function fullscreenLabel() {
+    for (const b of fsButtons) {
+      b.hidden = !enabled || !fsSupported;
+      b.textContent = document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia';
+    }
+  }
+  for (const b of fsButtons) b.addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch { toast('Tela cheia não disponível neste navegador.'); }
+  });
+  document.addEventListener('fullscreenchange', fullscreenLabel);
+  fullscreenLabel();
+
+  document.addEventListener('click', e => {
+    if (paused && !notice.contains(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    if (performance.now() < suppressUntil && e.detail !== 0) {
+      e.preventDefault(); e.stopImmediatePropagation(); return;
+    }
+    const b = e.target.closest('[data-mobile-inspect]');
+    if (b) { e.preventDefault(); e.stopImmediatePropagation(); inspectCard(b.dataset.mobileInspect); }
+  }, true);
+  function clean(g) {
+    clearTimeout(g.timer);
+    g.ghost?.remove();
+    g.target?.classList.remove('touchDrop');
+    if (board.hasPointerCapture(g.pointer)) board.releasePointerCapture(g.pointer);
+    gesture = null;
+  }
+  function cancelGesture() {
+    if (!gesture) return;
+    const g = gesture; clean(g);
+    if (g.drag && G === g.match) { UI.sel = g.oldSel; UI.mv = g.oldMv; render(); }
+  }
+  function targetAt(e) {
+    return document.elementFromPoint(e.clientX, e.clientY)?.closest('.slot[data-p="0"].ok') || null;
+  }
+  document.addEventListener('pointerdown', e => {
+    touchInput = e.pointerType === 'touch';
+    if (!touchInput || !e.isPrimary || paused || gesture || e.target.closest('#inspect, #rotateNotice, #pop')) return;
+    suppressUntil = 0;
+    const card = e.target.closest('[data-cid]');
+    if (!card) return;
+    const hand = card.closest('[data-h]');
+    const slot = card.closest('.slot');
+    const inspectable = hand || slot || card.closest('[data-ed], .pick, .tribute, .received, .foxTop');
+    if (!inspectable || (slot?.dataset.p === '1' && card.classList.contains('back'))) return;
+    const g = gesture = { pointer: e.pointerId, x: e.clientX, y: e.clientY, id: card.dataset.cid, hand, match: G, drag: false };
+    if (hand) g.index = +hand.dataset.h;
+    g.timer = setTimeout(() => {
+      if (gesture !== g || paused) return;
+      clean(g); suppressUntil = performance.now() + 850;
+      inspectCard(g.id);
+    }, 550);
+  }, true);
+  document.addEventListener('pointermove', e => {
+    const g = gesture;
+    if (!g || g.pointer !== e.pointerId) return;
+    const dist = Math.hypot(e.clientX - g.x, e.clientY - g.y);
+    if (dist < 9 && !g.drag) return;
+    clearTimeout(g.timer);
+    if (!g.drag) {
+      if (!g.hand || !G || G !== g.match || G.cur !== 0 || G.over || busy || G.followUp || UI.alfa || UI.sc || $('#modal').classList.contains('on')) { clean(g); return; }
+      g.oldSel = UI.sel; g.oldMv = UI.mv;
+      UI.sel = { t: 'h', i: g.index }; UI.mv = null;
+      g.drag = true;
+      board.setPointerCapture(g.pointer);
+      render();
+      g.ghost = document.createElement('div'); g.ghost.className = 'touchDragGhost';
+      g.ghost.style.cssText = '--cw:70px;--ch:98px';
+      g.ghost.innerHTML = cardHTML(CARDS[g.id]); document.body.append(g.ghost);
+    }
+    if (e.cancelable) e.preventDefault();
+    g.ghost.style.left = e.clientX + 'px'; g.ghost.style.top = e.clientY + 'px';
+    g.target?.classList.remove('touchDrop');
+    g.target = targetAt(e); g.target?.classList.add('touchDrop');
+  }, { capture: true, passive: false });
+  document.addEventListener('pointerup', e => {
+    const g = gesture;
+    if (!g || g.pointer !== e.pointerId) return;
+    const target = g.drag ? targetAt(e) : null;
+    clean(g);
+    if (!g.drag) return;
+    suppressUntil = performance.now() + 500;
+    if (e.cancelable) e.preventDefault();
+    if (target && G === g.match && G.cur === 0 && !busy && !G.over && !paused) go(pk => play(0, g.index, target.dataset.s, pk));
+    else if (G === g.match) { UI.sel = g.oldSel; UI.mv = g.oldMv; render(); }
+  }, true);
+  document.addEventListener('pointercancel', e => { if (gesture?.pointer === e.pointerId) cancelGesture(); }, true);
+  document.addEventListener('contextmenu', e => { if (touchInput && e.target.closest('[data-cid]')) e.preventDefault(); });
+  document.addEventListener('dragstart', e => { if (touchInput && e.target.closest('[data-h],[data-ed]')) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+})();
+
+</script>
   </body>
 </html>
