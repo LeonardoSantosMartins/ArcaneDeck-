@@ -1677,22 +1677,22 @@ document.getElementById('arcane-favicon').href=arcaneAsset('assets/icons/arcana.
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button id="resume" onclick="resumeRun()">Continuar Run</button>
-        <button class="primary" id="newRun" onclick="openDeckManager('rogue')">Campanha Rogue</button>
+        <button class="primary" id="newRun" onclick="startRun()">Modo Rogue</button>
         <button
           id="free"
           title="Todas as cartas disponíveis, sem recompensas"
-          onclick="openDeckManager('training')"
+          onclick="freeBattle()"
         >
-          Modo Expandido · Treino
+          Modo Livre
         </button>
         <button id="openShop" onclick="openShop()">
           <span>Loja de pacotes</span><span id="wallet"></span>
         </button>
         <div class="menuRow">
-          <button id="collection" onclick="openDeckManager('rogue')">Meus decks Rogue</button
+          <button id="collection" onclick="openDeckManager('rogue')">Meus decks</button
           ><button onclick="rules()">Guia de batalha</button>
         </div>
-        <button id="kingSwitch" onclick="openDeckManager('rogue')" title="Trocar o Rei na Coleção">
+        <button id="kingSwitch" onclick="openDeckManager('rogue')" title="Gerenciar deck ativo da campanha">
           <span id="activeKingArt"></span
           ><span
             ><small>Rei equipado</small><strong id="activeKing"></strong><em id="kingAbility"></em></span
@@ -2376,7 +2376,7 @@ function toMenu() {
     `Runs: ${D.runs} · Vitórias: ${D.wins} · Melhor: ${D.best}/4 · Cartas: ${Object.keys(D.col).filter((id) => CARDS[id].type !== 'energy' && D.col[id] > 0).length} · Deck: ${dsize(D.deck.cards)}`;
   $('#resume').style.display = D.run ? '' : 'none';
   $('#wallet').innerHTML = coin(D.gold);
-  $('#collection').textContent = 'Meus decks Rogue';
+  $('#collection').textContent = 'Meus decks';
   show('menu');
   if (D.loss) showLoss();
   else if (D.purchase) openShop();
@@ -3475,14 +3475,12 @@ function deckIconArt(id){const c=CARDS[id]||CARDS.k1;return c.type==='energy'?`<
 function renderDeckManager(){
   const mode=EDM,training=mode==='training',list=deckList(mode),active=activeDeck(mode),wrap=$('#deckManager');
   wrap.innerHTML=`<div class="dmHead"><div><h2>${training?'Modo Expandido · Treino':'Campanha Rogue · Meus decks'}</h2><p>${training?'Todas as cartas desbloqueadas · sem recompensas':'Conquiste cartas e ouro durante a campanha.'}</p></div><button data-dm="menu">Menu</button></div>
-  <div class="dmActions"><button data-dm="rogue" aria-pressed="${!training}">Rogue</button><button data-dm="training" aria-pressed="${training}">Expandido</button><button data-dm="play">⚔ ${training?'Jogar treino':'Iniciar nova Run'}</button>${!training&&D.run?'<button data-dm="resume">Continuar Run</button>':''}</div>
-  <div class="dmNote">Deck ativo: <b>${escDeck(active.name)}</b> · ${list.length} deck(s) · Clique na arte para ativar ou em ⋯ para editar.</div>
+  <div class="dmActions"><button data-dm="rogue" aria-pressed="${!training}">Rogue</button><button data-dm="training" aria-pressed="${training}">Livre · Expandido</button></div>
+  <div class="dmNote">Deck ativo: <b>${escDeck(active.name)}</b> · ${list.length} deck(s) · Clique na arte para ativar ou em ⋯ para editar. Volte ao menu principal para jogar.</div>
   <div class="dmGrid">${list.map((d,i)=>`<article class="dmTile ${d===active?'active':''}"><button class="dmCover" data-dm="select" data-i="${i}" title="${escDeck(d.name)}" aria-pressed="${d===active}" aria-label="Ativar ${escDeck(d.name)}">${deckIconArt(d.icon)}<span class="dmTitle"><strong>${escDeck(d.name)}</strong><small>${dsize(d.cards)}/60 cartas · ${deckIssues(d.cards,training).length?'Incompleto':'Pronto'}</small></span></button>${d===active?'<span class="dmActiveFlag">✓ ATIVO</span>':''}<button class="dmOptions" data-dm="options" data-i="${i}" title="Opções do deck" aria-label="Opções de ${escDeck(d.name)}">⋯</button></article>`).join('')}<button class="dmNew" data-dm="new"><span aria-hidden="true">+</span>Criar deck</button></div>`;
   function dispatch(a,d){
     if(a==='menu')return toMenu();
     if(a==='rogue'||a==='training')return openDeckManager(a);
-    if(a==='play')return training?freeBattle():startRun();
-    if(a==='resume')return resumeRun();
     if(a==='new')return deckNameDialog(null);
     if(!d)return;
     if(a==='options'){
@@ -4839,8 +4837,8 @@ function genMap() {
   return L;
 }
 // ---------- controle da run
-function freeBattle(){const d=activeDeck('training');if(!validDeck(d.cards,true)){openDeckManager('training');EDID=d.id;return showCol();}const k=CARDS[d.king];RUN={free:true,king:k.id,kingHp:k.hp,kingMax:k.hp,deck:{...d.cards},lvl:0};battle();}
-function startRun(){const d=activeDeck('rogue');D.deck=d;if(!validDeck(d.cards)){openDeckManager('rogue');EDID=d.id;return showCol();}
+function freeBattle(){if(!$('#menu').classList.contains('on'))return;const d=activeDeck('training');if(!validDeck(d.cards,true))return toast('Deck ativo do Modo Livre inválido. Edite em Meus decks: 40 a 60 cartas.');const k=CARDS[d.king];RUN={free:true,king:k.id,kingHp:k.hp,kingMax:k.hp,deck:{...d.cards},lvl:0};battle();}
+function startRun(){if(!$('#menu').classList.contains('on'))return;const d=activeDeck('rogue');D.deck=d;if(!validDeck(d.cards))return toast('Deck ativo Rogue inválido. Confira o deck em Meus decks.');
   if (
     D.run &&
     !confirm(
@@ -4868,7 +4866,7 @@ function startRun(){const d=activeDeck('rogue');D.deck=d;if(!validDeck(d.cards))
   showMap();
 }
 function resumeRun() {
-  if (!D.run) return;
+  if (!$('#menu').classList.contains('on') || !D.run) return;
   RUN = D.run;
   const p = RUN.phase;
   if (p === 'battle' && RUN.receipt) return showReceipt();
@@ -5119,7 +5117,7 @@ function endGame(w, why) {
     m.dataset.v = '';
     m.classList.add('on');
     if (r.free) {
-      m.innerHTML = `<h1>${win ? 'Vitória!' : 'Derrota'}</h1><p>${why}</p><p>Partida livre · Treino sem recompensas</p><div><button onclick="freeBattle()">Jogar de novo</button><button onclick="toMenu()">Menu</button></div>`;
+      m.innerHTML = `<h1>${win ? 'Vitória!' : 'Derrota'}</h1><p>${why}</p><p>Partida livre · Treino sem recompensas</p><div><button onclick="toMenu()">Voltar ao menu principal</button></div>`;
       return;
     }
     if (!win) return showLoss();
@@ -5129,7 +5127,7 @@ function endGame(w, why) {
       <p>Rei · ${r.kingHp}/${r.kingMax} HP &nbsp; Deck · ${dsize(r.deck)} cartas &nbsp; Vitórias · ${D.wins}</p>
       <div class="received">${r.loot.map((x, i) => rewardTile(x, i)).join('')}</div>
       <p>Total transferido · ${cardCountLabel(r)} e ${coin('+' + r.gold)} &nbsp; Carteira ${coin(D.gold)}</p>
-      <div><button onclick="startRun()">Nova Run</button><button onclick="toMenu()">Menu</button></div></section>`;
+      <div><button onclick="toMenu()">Voltar ao menu principal</button></div></section>`;
     } else
       m.innerHTML = `<section class="rewardSummary"><h1>Vitória!</h1><p>${why}</p>
     <p>${CARDS[r.king].name} · ${r.kingHp}/${r.kingMax} HP. Recupere vida nas fogueiras.</p>
