@@ -1807,8 +1807,8 @@ function defineCreature(id, name, el, hp, ret, moves, options = {}) {
     hp,
     ret,
     moves,
-    basic: kind === 'basic' ? 1 : 0,
     ...options,
+    basic: kind === 'basic' ? 1 : 0,
     kind,
     classifications,
     titles,
@@ -1852,7 +1852,6 @@ cr(
 );
 cr('c8', 'Raposa do Mato', 'ar', 4, 0, [M('Mordida Rápida', 1, 'inc')], {
   rar: 'incomum',
-  basic: 0,
   ab: {
     act: 1,
     n: 'Astúcia',
@@ -1861,7 +1860,6 @@ cr('c8', 'Raposa do Mato', 'ar', 4, 0, [M('Mordida Rápida', 1, 'inc')], {
 });
 cr('c9', 'Cão Guardião', 'terra', 8, 2, [M('Cabeçada', 2, 'terra')], {
   rar: 'incomum',
-  basic: 0,
   escudo: 1,
   titles: ['Defensor'],
   ab: {
@@ -2364,8 +2362,8 @@ const freeSlot = (p) => (!p.act ? 'a' : SIDE.find((x) => !p.bench[+x[1]])),
   });
 const no = (msg) => ({ ok: false, msg }),
   ok = { ok: true };
-// Os efeitos da Alcateia mantêm o filtro legado de Básicas.
-const isB = (id) => basicCreature(id) && !!CARDS[id].basic && hasClass(id, 'Fera');
+// Uma única fonte de verdade para Fera Básica: forma e classificação.
+const isB = (card) => basicCreature(card) && hasClass(card, 'Fera');
 function toast(m) {
   const t = $('#toast');
   t.textContent = m;
