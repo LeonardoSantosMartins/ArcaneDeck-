@@ -1684,11 +1684,12 @@ document.getElementById('arcane-favicon').href=arcaneAsset('assets/icons/arcana.
           Gravação indisponível. O save anterior foi preservado. Exporte seu progresso antes de sair.
         </div>
         <div class="saves">
-          <button onclick="exportSave()">Exportar save</button
-          ><button onclick="document.getElementById('saveFile').click()">Importar save</button
+          <button onclick="exportSave()" title="Backup protegido, restaurável apenas neste navegador enquanto seus dados forem mantidos">Exportar backup</button
+          ><button onclick="document.getElementById('saveFile').click()" title="Somente backups .arcane criados neste navegador">Restaurar backup</button
           ><button onclick="resetSave()">Apagar progresso</button>
-          <input id="saveFile" type="file" accept=".json" hidden onchange="importSave(this)" />
+          <input id="saveFile" type="file" accept=".arcane" hidden onchange="importSave(this)" />
         </div>
+        <small style="opacity:.72;font-size:11px;text-align:center">Backup protegido: válido neste navegador. Não limpe os dados do site se precisar restaurá-lo.</small>
       </div>
       <div class="forestCaption">
         <small>Guardiã da Floresta</small>
@@ -2273,42 +2274,99 @@ const SAVE = {
     }
   },
 };
-function exportSave() {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(D, null, 2)], { type: 'application/json' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'ArcaneDeck-save.json';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
+// Backup autenticado por AES-GCM. A chave não exportável fica no IndexedDB
+// do navegador, nunca no arquivo de backup ou no código-fonte.
+const BACKUP_MAGIC = new TextEncoder().encode('ARCANE-SAVE-1\n');
+function openBackupDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('arcane_deck_backup_keys', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('keys');
+    req.onerror = () => reject(req.error);
+    req.onblocked = () => reject(Error('Armazenamento de chaves bloqueado.'));
+    req.onsuccess = () => resolve(req.result);
+  });
+}
+async function backupKey(create) {
+  if (!globalThis.crypto?.subtle || !globalThis.indexedDB) throw Error('Criptografia indisponível.');
+  const candidate = create ? await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']) : null;
+  const db = await openBackupDB();
+  try {
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction('keys', create ? 'readwrite' : 'readonly');
+      const store = tx.objectStore('keys');
+      let key;
+      tx.oncomplete = () => key ? resolve(key) : reject(Error('Chave deste navegador não encontrada.'));
+      tx.onabort = () => reject(tx.error || Error('Acesso à chave cancelado.'));
+      tx.onerror = () => reject(tx.error || Error('Falha ao acessar chave.'));
+      const req = store.get('backup-v1');
+      req.onsuccess = () => {
+        key = req.result;
+        if (!key && candidate) { key = candidate; store.put(key, 'backup-v1'); }
+      };
+    });
+  } finally { db.close(); }
+}
+async function sealBackup(data, key) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const clear = new TextEncoder().encode(JSON.stringify(data));
+  const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: BACKUP_MAGIC, tagLength: 128 }, key, clear));
+  const out = new Uint8Array(BACKUP_MAGIC.length + iv.length + cipher.length);
+  out.set(BACKUP_MAGIC); out.set(iv, BACKUP_MAGIC.length); out.set(cipher, BACKUP_MAGIC.length + iv.length);
+  return out;
+}
+async function unsealBackup(bytes, key) {
+  const n = BACKUP_MAGIC.length;
+  if (bytes.length < n + 12 + 16 || !BACKUP_MAGIC.every((v, i) => bytes[i] === v)) throw Error('Formato não autenticado.');
+  const clear = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(n, n + 12), additionalData: BACKUP_MAGIC, tagLength: 128 }, key, bytes.slice(n + 12));
+  return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(clear));
+}
+let backupBusy = false;
+async function exportSave() {
+  if (backupBusy) return;
+  backupBusy = true;
+  try {
+    const snapshot = JSON.parse(JSON.stringify(D));
+    const bytes = await sealBackup(snapshot, await backupKey(true));
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'ArcaneDeck-backup.arcane';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    toast('Backup protegido criado. Guarde a chave neste navegador.');
+  } catch {
+    toast('Não foi possível criar o backup protegido. Seu progresso não foi alterado.');
+  } finally { backupBusy = false; }
 }
 async function importSave(input) {
   const file = input.files[0];
   input.value = '';
-  if (!file) return;
-  let data;
+  if (!file || backupBusy) return;
+  backupBusy = true;
   try {
-    data = SAVE.migrate(JSON.parse(await file.text()));
-  } catch {
-    toast('Não foi possível ler esse save. Seu progresso foi mantido.');
-    return;
-  }
-  if (
-    !confirm(
-      'Carregar este save no lugar do progresso atual? Uma cópia local do save anterior será preservada.',
-    )
-  )
-    return;
-  try {
-    const old = localStorage.getItem(SAVE.k);
-    SAVE.last = old;
-    if (old !== null) localStorage.setItem(SAVE.k + '_backup_' + Date.now(), old);
-  } catch {
-    return toast('Falha ao salvar a cópia anterior. Importação cancelada.');
-  }
-  SAVE.blocked = false;
-  D = data;
-  initDeck();
-  toMenu();
+    let data;
+    try {
+      if (file.size > 10 * 1024 * 1024) throw Error('Arquivo grande demais.');
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (!BACKUP_MAGIC.every((v, i) => bytes[i] === v)) throw Error('Backup antigo ou inválido.');
+      data = SAVE.migrate(await unsealBackup(bytes, await backupKey(false)));
+    } catch {
+      toast('Backup inválido, alterado ou de outro navegador. Seu progresso foi mantido.');
+      return;
+    }
+    if (!confirm('Restaurar este backup protegido? Uma cópia local do progresso anterior será preservada.')) return;
+    try {
+      const old = localStorage.getItem(SAVE.k);
+      if (old !== null) localStorage.setItem(SAVE.k + '_backup_' + Date.now(), old);
+      SAVE.last = old;
+    } catch {
+      return toast('Falha ao salvar a cópia anterior. Importação cancelada.');
+    }
+    SAVE.blocked = false;
+    D = data;
+    initDeck();
+    toMenu();
+  } finally { backupBusy = false; }
 }
 
 </script>
