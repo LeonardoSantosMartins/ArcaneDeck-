@@ -2099,8 +2099,9 @@ cr('cuca', 'Cuca', 'mares', 12, 1, [{ ...M('Feitiço', 0, 'mares,mares'), perHan
     d: 'Depois de atacar, descarte 1 carta da mão para atacar de novo. Uma vez por rodada.',
   },
 });
-cr('boto', 'Boto Rosa', 'mares', 8, 0, [M('Redemoinho', 3, 'mares')], {
+cr('boto', 'Homem Boto', 'mares', 8, 0, [M('Redemoinho', 3, 'mares')], {
   ...fromBoar,
+  prev: 'boto_cardume',
   ab: {
     n: 'Retorno às Águas',
     d: 'Ao ir do campo ao descarte, recupere até 2 energias Mares do seu descarte para a mão.',
@@ -2420,7 +2421,7 @@ const ENEMY_PROFILES = [
   { enemy:'Covil da Alcateia Rival',name:'Presas da Emboscada',difficulty:'Normal',role:'Peão',rank:2,king:'k1',hp:26,icon:'c4',strategy:'Chacais, guardiões e armadilhas. Saci retira energias, Totem pressiona criaturas e Redemoinho reduz a mão.',cards:{
     c4:4,c5:3,c8:3,c9:2,saci:2,totem:2,i2:2,f1:2,a1:2,redemoinho:2,m1:1,e_inc:8,e_arcana:4,e_terra:3
   }},
-  { enemy:'Rei Alfa Rubro',name:'Guardiões do Brejo',difficulty:'Difícil',role:'Elite',rank:4,king:'caipora',hp:32,icon:'iara',strategy:'Peixes e Iara controlam o campo com Mergulhar. Boto Rosa recicla energia, Cuca causa dano variável, e Grande Riacho amplia a sustentação.',cards:{
+  { enemy:'Rei Alfa Rubro',name:'Guardiões do Brejo',difficulty:'Difícil',role:'Elite',rank:4,king:'caipora',hp:32,icon:'iara',strategy:'Peixes e Iara controlam o campo com Mergulhar. Boto Rosa e Homem Boto reciclam energia, Cuca causa dano variável, e Grande Riacho amplia a sustentação.',cards:{
     peixes:4,iara:3,boto_cardume:3,javali:3,cuca:2,boto:1,c9:2,isca_pesca:2,vitoria_regia:2,grande_riacho:2,redemoinho:1,m3:1,chamas_selva:1,e_mares:8,e_inc:7,e_terra:2
   }},
   { enemy:'Fenrir, o Lobo Primordial',name:'Alcateia Primordial',difficulty:'Extremo',role:'Boss',rank:5,king:'k1',hp:null,icon:'c6',strategy:'Lobos da Alcateia amplificam o dano das Feras Básicas. Lobo Ancião, Cão Guardião e Curupira protegem a ofensiva; armadilhas e Chamas da Selva punem o campo cheio.',cards:{
@@ -2600,7 +2601,7 @@ function moveCheck(p, from, to) {
   if (!c) return no('Nada para mover.');
   const swap = from === 'a' && SIDE.includes(to) ? get(p, to) : null;
   if (raw(p, to) && !swap) return no('Espaço ocupado.');
-  if (from === 'a' && usedRetreat(c)) return no('Boto Rosa já recuou nesta rodada.');
+  if (from === 'a' && usedRetreat(c)) return no('Homem Boto já recuou nesta rodada.');
   const cost = retreatCost(p.act);
   if (cost > c.en.length)
     return no(`Custo de movimentação ${cost}: a criatura só tem ${c.en.length} energia(s).`);
@@ -2895,7 +2896,7 @@ async function runAI() {
         if(s!=='a'&&hasTitle(x.id,'Defensor')&&!protectedKing)value+=24;
         if(x.id==='c6'&&s!=='a'&&!crs(me).some(t=>get(me,t).c.id==='c6'))value+=20;
         if(x.id==='peixes'&&me.hand.includes('iara'))value+=14;
-        if(x.id==='javali'&&me.hand.some(id=>CARDS[id].prev==='javali'))value+=12;
+        if(me.hand.some(id=>CARDS[id].prev===x.id))value+=12;
         if(x.id==='saci'&&crs(G.p[0]).some(t=>get(G.p[0],t).en.length))value+=12;
         if(x.id==='totem'&&crs(G.p[0]).length)value+=lastBench?70:18;
         return value;
@@ -3319,7 +3320,8 @@ function infoHTML(c, cr, pi) {
     lines.push(`<strong>${FORMA[c.kind]} · ${ENN[c.el]}</strong> · ${classNames(c)}`);
     if (c.prev) lines.push('Evolui de ' + CARDS[c.prev].name + '.');
     if (c.kind === 'ritual') lines.push('Só pode ser convocado por Chamado da Selva.');
-    if (c.id === 'javali') lines.push('Evolui para Cuca, Boto Rosa, Rasga Mortal ou Curupira.');
+    if (c.id === 'javali') lines.push('Evolui para Cuca, Rasga Mortal ou Curupira.');
+    if (c.id === 'boto_cardume') lines.push('Evolui para Homem Boto.');
     if (c.id === 'cuca') lines.push('Feitiço · 1 dano por carta na mão, sem limite.');
     for (const title of c.titles) lines.push(`<strong>${title}</strong> · ${TITULOS[title]}`);
     if (cr?.c) {
@@ -3507,7 +3509,7 @@ function openEnemies(){closeChoice();$('#pop').style.display='none';show('enemyC
 function renderEnemies(index=0){
   const p=ENEMY_PROFILES[index]||ENEMY_PROFILES[0],wrap=$('#enemyCatalog'),entries=Object.entries(p.cards);
   const count=rows=>rows.reduce((n,[id,q])=>n+q,0);
-  const title=id=>id==='boto'?'Boto Rosa (Evolução)':id==='boto_cardume'?'Boto Rosa (Básica)':CARDS[id].name;
+  const title=id=>CARDS[id].name;
   const tile=(id,q)=>`<button class="ecCard" data-ec-card="${id}" title="Ampliar ${escDeck(title(id))}" aria-label="${escDeck(title(id))}, ${q} cópia(s)">${cardHTML(CARDS[id])}<span class="ecQty">×${q}</span><span class="ecCardName">${escDeck(title(id))}</span></button>`;
   const groups=[['Criaturas',rows=>rows.filter(([id])=>CARDS[id].type==='creature')],['Magias, itens, ferramentas e locais',rows=>rows.filter(([id])=>!['creature','energy'].includes(CARDS[id].type))],['Energias',rows=>rows.filter(([id])=>CARDS[id].type==='energy')]];
   wrap.innerHTML=`<header class="ecHead"><div><h2>Bestiário · Inimigos</h2><p>Conheça os adversários da campanha Rogue e seus decks completos.</p></div><button data-ec-menu>Voltar ao menu</button></header>
@@ -4111,7 +4113,7 @@ function askWater(list) {
       resolve(ids);
     };
     openChoice(
-      `<small>Boto Rosa</small><h2>Retorno às Águas</h2>
+      `<small>Homem Boto</small><h2>Retorno às Águas</h2>
     <p>Escolha até 2 energias Mares do descarte para devolver à mão.</p>
     <div class="row pick water">${list.map((x, i) => `<button data-energy="${x.n}" aria-pressed="false">${chip('mares')} Mares · ${i + 1}</button>`).join('')}</div>
     <div><button id="skip">Não recuperar</button><button id="take" disabled>Recuperar</button></div>`,
@@ -4248,12 +4250,12 @@ function rules() {
     `<small>Arcane Deck</small><h2>Guia de batalha</h2>
  <div class="manual"><h3>Turno e rodada</h3>
  <p>Uma rodada inclui um turno de cada lado. Anexe 1 energia e use até 1 magia por turno. Incolor serve como coringa. Energias anexadas permanecem após um golpe. O primeiro turno da partida não permite atacar.</p>
- <p>Selecione a carta e o espaço verde ou arraste. Para atacar, escolha a criatura no Ativo, o golpe e o alvo vermelho. O ataque encerra o turno, exceto quando a Cuca usa Ataque Extra. Para recuar, selecione a criatura Ativa e um espaço vazio ou outra criatura do Banco. O custo é pago com as energias anexadas à criatura que recua; uma troca não altera os demais atributos das criaturas. Boto Rosa tem 1 recuo gratuito por rodada.</p>
+ <p>Selecione a carta e o espaço verde ou arraste. Para atacar, escolha a criatura no Ativo, o golpe e o alvo vermelho. O ataque encerra o turno, exceto quando a Cuca usa Ataque Extra. Para recuar, selecione a criatura Ativa e um espaço vazio ou outra criatura do Banco. O custo é pago com as energias anexadas à criatura que recua; uma troca não altera os demais atributos das criaturas. Homem Boto tem 1 recuo gratuito por rodada.</p>
  <h3>Títulos especiais</h3>${Object.entries(TITULOS)
    .map(([t, d]) => `<p><b>${t}</b> · ${d}</p>`)
    .join('')}
  <h3>A Guardiã e o Ritual</h3>
- <p>A Caipora busca uma Básica com Fera ou Mágica no deck. Jogue Cuca, Boto Rosa ou Rasga Mortal sobre um Javali para evoluir. O Sopro exige as duas classificações juntas.</p>
+ <p>A Caipora busca uma Básica com Fera ou Mágica no deck. Jogue Cuca, Rasga Mortal ou Curupira sobre um Javali para evoluir. Homem Boto evolui sobre Boto Rosa. O Sopro exige as duas classificações juntas.</p>
  <p>Com Chamado da Selva, Boitatá e 3 Javalis na mão, escolha a Magia e clique em Usar. Reserve um espaço no Banco. Você pode dispensar o Sopro ou sacrificar 5, 10 ou 15 HP, mantendo pelo menos 1 HP.</p>
  <p>Monte o deck com 40 a 60 cartas. São permitidas até 4 cópias por carta, exceto energias. Em Partida livre a IA copia seu deck para um treino sem recompensas.</p>
  <h3>Recompensas da Run</h3>
