@@ -1650,6 +1650,24 @@ document.getElementById('arcane-favicon').href=arcaneAsset('assets/icons/arcana.
 </script>
 <style>
 #deckManager{flex-direction:column;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#392654,#110c1c 75%);padding:clamp(12px,3vw,36px);gap:14px}.dmHead,.dmActions{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}.dmHead h2{margin:0;color:#e8c26a;font-size:clamp(21px,3vw,34px)}.dmNote,.dmHead p{color:#c7b8d7;font-size:14px;margin:5px 0}.dmGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:12px;align-content:start}.dmTile{border:1px solid #8b704d;border-radius:10px;overflow:hidden;background:#20182e}.dmTile.active{border:2px solid #e6c367;box-shadow:0 0 12px #b28a3840}.dmCover{height:clamp(90px,22vh,190px);position:relative;overflow:hidden;background:#352548}.dmCover .artw{position:absolute;inset:0;width:100%;height:100%;margin:0;background-size:cover;background-position:center}.dmCover:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent,#120c1cec)}.dmTitle{position:absolute;bottom:8px;left:12px;right:12px;z-index:1;overflow-wrap:anywhere}.dmTitle strong{display:block;font-size:19px}.dmTitle small{color:#e8c26a}.dmBody{padding:10px}.dmBody p{margin:3px 0 8px;font-size:13px}.dmBody button{padding:7px 9px;font-size:12px}.dmActions{justify-content:flex-start}.dmActions button[aria-pressed=true]{border-color:gold}.dmIcons{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;max-height:50vh;overflow:auto}.dmIcons button{width:110px;padding:5px;font-size:11px}.dmIcons .artw{width:100%;height:64px;background-size:cover;background-position:center;margin:0}.dmIcons button[aria-pressed=true]{outline:2px solid gold}@media(max-height:500px){#deckManager{padding:8px;gap:7px}.dmGrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.dmHead p,.dmNote{font-size:11px}}
+
+/* Grade de decks: tiles quadrados, compactos e sem expansão quando há poucos decks. */
+#deckManager{--dm-size:clamp(120px,12vw,168px);overflow-y:auto;overflow-x:hidden}
+#deckManager .dmGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--dm-size),var(--dm-size)));gap:12px;align-content:start;justify-content:start;flex-shrink:0}
+#deckManager .dmTile{position:relative;width:100%;aspect-ratio:1;min-width:0;box-sizing:border-box;display:block}
+#deckManager .dmCover{display:block;position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;padding:0;margin:0;text-align:left;overflow:hidden;background:#352548;color:#fff}
+#deckManager .dmCover:after{background:linear-gradient(transparent 25%,#100a19d9 70%,#100a19fa)}
+#deckManager .dmCover .artw{position:absolute;inset:0;width:100%;height:100%;background-size:cover;background-position:center;margin:0}
+#deckManager .dmTitle{bottom:8px;left:9px;right:8px;line-height:1.2}
+#deckManager .dmTitle strong{font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#deckManager .dmTitle small{display:block;font-size:10px;color:#e8d9ef;margin-top:3px}
+#deckManager .dmActiveFlag{position:absolute;z-index:2;top:7px;left:7px;padding:4px 6px;background:#392c17eb;color:#ffe39a;font-size:10px;border:1px solid #c8a34f;border-radius:5px;pointer-events:none}
+#deckManager .dmOptions{position:absolute;z-index:3;top:5px;right:5px;padding:0;width:29px;height:29px;line-height:24px;font-size:19px;background:#171020e8;margin:0}
+#deckManager .dmNew{width:100%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:2px dashed #927baf;background:#251a36;color:#e4d1f5;margin:0;padding:8px;font-size:13px}
+#deckManager .dmNew span{font-size:38px;line-height:1}
+#deckManager .dmCover:focus-visible,#deckManager .dmNew:focus-visible,#deckManager .dmOptions:focus-visible{outline:2px solid gold;outline-offset:-3px}
+.dmManageButtons{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+@media(max-width:620px),(max-height:500px){#deckManager{--dm-size:clamp(92px,15vw,124px)}#deckManager .dmGrid{gap:8px}#deckManager .dmTitle strong{font-size:12px}#deckManager .dmTitle small{font-size:9px}#deckManager .dmOptions{width:26px;height:26px;font-size:16px}#deckManager .dmActiveFlag{font-size:9px;padding:3px}}
 </style></head>
   <body>
     <div id="menu" class="screen on">
@@ -3457,15 +3475,29 @@ function deckIconArt(id){const c=CARDS[id]||CARDS.k1;return c.type==='energy'?`<
 function renderDeckManager(){
   const mode=EDM,training=mode==='training',list=deckList(mode),active=activeDeck(mode),wrap=$('#deckManager');
   wrap.innerHTML=`<div class="dmHead"><div><h2>${training?'Modo Expandido · Treino':'Campanha Rogue · Meus decks'}</h2><p>${training?'Todas as cartas desbloqueadas · sem recompensas':'Conquiste cartas e ouro durante a campanha.'}</p></div><button data-dm="menu">Menu</button></div>
-  <div class="dmActions"><button data-dm="rogue" aria-pressed="${!training}">Rogue</button><button data-dm="training" aria-pressed="${training}">Expandido</button><button data-dm="new">+ Criar deck</button><button data-dm="play">⚔ ${training?'Jogar treino':'Iniciar nova Run'}</button>${!training&&D.run?'<button data-dm="resume">Continuar Run</button>':''}</div>
-  <div class="dmNote">Deck ativo: <b>${escDeck(active.name)}</b> · ${training?'Cópias ilimitadas, até 60 cartas por deck.':'Até 4 cópias por carta não energética. Sua coleção é compartilhada entre os decks Rogue.'}</div>
-  <div class="dmGrid">${list.map((d,i)=>`<article class="dmTile ${d===active?'active':''}"><div class="dmCover">${deckIconArt(d.icon)}<div class="dmTitle"><strong>${escDeck(d.name)}</strong><small>${d===active?'✓ DECK ATIVO':training?'TREINO':'CAMPANHA'}</small></div></div><div class="dmBody"><p>${escDeck(CARDS[d.king].name)} · ${dsize(d.cards)}/60 cartas · ${deckIssues(d.cards,training).length?'Incompleto ou inválido':'Pronto para jogar'}</p><div class="dmActions"><button data-dm="select" data-i="${i}" ${d===active?'disabled':''}>Ativar</button><button data-dm="edit" data-i="${i}">Editar</button><button data-dm="rename" data-i="${i}">Nome</button><button data-dm="icon" data-i="${i}">Ícone</button><button data-dm="delete" data-i="${i}">Excluir</button></div></div></article>`).join('')}</div>`;
-  wrap.onclick=e=>{const b=e.target.closest('[data-dm]');if(!b)return;const a=b.dataset.dm,d=list[+b.dataset.i];
-    if(a==='menu')return toMenu();if(a==='rogue'||a==='training')return openDeckManager(a);if(a==='play')return training?freeBattle():startRun();if(a==='resume')return resumeRun();if(a==='new')return deckNameDialog(null);if(!d)return;
-    if(a==='edit'){EDID=d.id;return showCol();}if(a==='icon'){EDID=d.id;return chooseDeckIcon();}if(a==='rename')return deckNameDialog(d);
+  <div class="dmActions"><button data-dm="rogue" aria-pressed="${!training}">Rogue</button><button data-dm="training" aria-pressed="${training}">Expandido</button><button data-dm="play">⚔ ${training?'Jogar treino':'Iniciar nova Run'}</button>${!training&&D.run?'<button data-dm="resume">Continuar Run</button>':''}</div>
+  <div class="dmNote">Deck ativo: <b>${escDeck(active.name)}</b> · ${list.length} deck(s) · Clique na arte para ativar ou em ⋯ para editar.</div>
+  <div class="dmGrid">${list.map((d,i)=>`<article class="dmTile ${d===active?'active':''}"><button class="dmCover" data-dm="select" data-i="${i}" title="${escDeck(d.name)}" aria-pressed="${d===active}" aria-label="Ativar ${escDeck(d.name)}">${deckIconArt(d.icon)}<span class="dmTitle"><strong>${escDeck(d.name)}</strong><small>${dsize(d.cards)}/60 cartas · ${deckIssues(d.cards,training).length?'Incompleto':'Pronto'}</small></span></button>${d===active?'<span class="dmActiveFlag">✓ ATIVO</span>':''}<button class="dmOptions" data-dm="options" data-i="${i}" title="Opções do deck" aria-label="Opções de ${escDeck(d.name)}">⋯</button></article>`).join('')}<button class="dmNew" data-dm="new"><span aria-hidden="true">+</span>Criar deck</button></div>`;
+  function dispatch(a,d){
+    if(a==='menu')return toMenu();
+    if(a==='rogue'||a==='training')return openDeckManager(a);
+    if(a==='play')return training?freeBattle():startRun();
+    if(a==='resume')return resumeRun();
+    if(a==='new')return deckNameDialog(null);
+    if(!d)return;
+    if(a==='options'){
+      const cancel=()=>closeChoice();
+      openChoice(`<h2>${escDeck(d.name)}</h2><p>${escDeck(CARDS[d.king].name)} · ${dsize(d.cards)}/60 cartas</p><div class="dmManageButtons"><button data-dm-option="edit">Editar deck</button><button data-dm-option="rename">Renomear</button><button data-dm-option="icon">Escolher ícone</button><button data-dm-option="delete">Excluir</button><button data-dm-option="cancel">Voltar</button></div>`,cancel);
+      for(const button of modal.querySelectorAll('[data-dm-option]'))button.onclick=()=>{const option=button.dataset.dmOption;closeChoice();if(option!=='cancel')dispatch(option,d);};
+      return;
+    }
+    if(a==='edit'){EDID=d.id;return showCol();}
+    if(a==='icon'){EDID=d.id;return chooseDeckIcon();}
+    if(a==='rename')return deckNameDialog(d);
     if(a==='select'){D[activeField(mode)]=d.id;if(!training)D.deck=d;SAVE.store(D);return renderDeckManager();}
     if(a==='delete'){if(!confirm('Excluir o deck "'+d.name+'"? A coleção e a Run atual serão preservadas.'))return;list.splice(list.indexOf(d),1);if(!list.length)list.push(freshDeck(training?'Treino Livre':'Novo deck'));if(!list.some(x=>x.id===D[activeField(mode)]))D[activeField(mode)]=list[0].id;if(!training)D.deck=activeDeck(mode);SAVE.store(D);renderDeckManager();}
-  };
+  }
+  wrap.onclick=e=>{const button=e.target.closest('[data-dm]');if(button)dispatch(button.dataset.dm,list[+button.dataset.i]);};
 }
 function deckNameDialog(d){const mode=EDM,cancel=()=>closeChoice();openChoice(`<h2>${d?'Renomear deck':'Criar deck'}</h2><p>Nome com até 40 caracteres.</p><input id="dmName" maxlength="40" placeholder="Nome do deck" style="padding:10px;width:min(90%,300px)"><div><button id="dmCancel">Cancelar</button><button id="dmConfirm">Confirmar</button></div>`,cancel);const input=$('#dmName');input.value=d?.name||'';input.focus();const finish=()=>{const name=input.value.trim();if(!name)return toast('Digite um nome.');closeChoice();if(d){d.name=name;SAVE.store(D);return renderDeckManager();}const n=freshDeck(name);deckList(mode).push(n);SAVE.store(D);EDID=n.id;showCol();};$('#dmCancel').onclick=cancel;$('#dmConfirm').onclick=finish;input.onkeydown=e=>{if(e.key==='Enter')finish();};}
 function chooseDeckIcon(){if(EDR)return;const d=deckObj(),fromEditor=$('#col').classList.contains('on'),ids=[...new Set([d.king,...Object.keys(d.cards)])];const finish=()=>{closeChoice();if(fromEditor)edRender();else{EDID=null;renderDeckManager();}};openChoice(`<h2>Arte do deck</h2><p>Escolha uma carta do deck ou o Rei.</p><div class="dmIcons">${ids.map(id=>`<button data-dm-icon="${id}" aria-pressed="${d.icon===id}">${deckIconArt(id)}<span>${escDeck(CARDS[id].name)}</span></button>`).join('')}</div><button id="dmIconCancel">Cancelar</button>`,finish);for(const b of modal.querySelectorAll('[data-dm-icon]'))b.onclick=()=>{d.icon=b.dataset.dmIcon;SAVE.store(D);finish();};$('#dmIconCancel').onclick=finish;}
