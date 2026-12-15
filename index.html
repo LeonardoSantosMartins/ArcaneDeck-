@@ -2,7 +2,7 @@
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Arcane Deck</title>
     <link rel="icon" href="assets/icons/arcana.png" />
     <link rel="stylesheet" href="css/style.css" />
@@ -10,7 +10,6 @@
     <link rel="stylesheet" href="css/forest.css" />
     <link rel="stylesheet" href="css/update.css" />
     <link rel="stylesheet" href="css/economy.css" />
-    <link rel="stylesheet" href="css/mobile.css" />
   </head>
   <body>
     <div id="menu" class="screen on">
@@ -41,7 +40,6 @@
             ><small>Rei equipado</small><strong id="activeKing"></strong><em id="kingAbility"></em></span
           ><span aria-hidden="true">›</span>
         </button>
-        <button class="mobileOnly" data-fullscreen hidden>Tela cheia</button>
         <p id="stats"></p>
         <div id="saveWarn" hidden>
           Gravação indisponível. O save anterior foi preservado. Exporte seu progresso antes de sair.
@@ -65,7 +63,6 @@
       <aside>
         <div id="status"></div>
         <div id="log" role="log"></div>
-        <button class="mobileOnly" data-fullscreen hidden>Tela cheia</button>
         <button id="abandon" onclick="abandonRun()">Abandonar Run</button>
       </aside>
     </div>
@@ -114,13 +111,6 @@
     <div id="pop"></div>
     <div id="modal" role="dialog" aria-modal="true"></div>
     <div id="toast" role="status"></div>
-    <dialog id="rotateNotice" aria-labelledby="rotateTitle">
-      <div>
-        <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><rect x="35" y="8" width="35" height="58" rx="6" transform="rotate(42 52.5 37)"/><path d="M15 50a35 35 0 0 0 55 30m-14-2 14 2-3 14" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <h2 id="rotateTitle">Gire seu celular</h2>
-        <p>Arcane Deck foi preparado para jogar na horizontal. Seu jogo continua de onde parou ao girar a tela.</p>
-      </div>
-    </dialog>
     <script src="js/traits.js"></script>
     <script src="js/cards.js"></script>
     <script src="js/caipora.js"></script>
@@ -132,6 +122,5 @@
     <script src="js/ai.js"></script>
     <script src="js/economy.js"></script>
     <script src="js/run.js"></script>
-    <script src="js/mobile.js"></script>
   </body>
 </html>
