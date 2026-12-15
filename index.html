@@ -1698,6 +1698,45 @@ html.mobileDevice #menu .forestCaption h2{font-size:clamp(17px,3.2vw,34px)}
 @media(prefers-reduced-motion:reduce){#menu .menuKingSlide,#menu .menuExpansionSlide{transition:none!important}#menu .menuKingSlide.is-current{animation:none!important;transform:none;will-change:auto}}
 
 #audioSettings{width:min(420px,90vw);max-height:85vh;overflow:auto;padding:20px;border:1px solid #bfa264;border-radius:10px;background:#21172f;color:#f5e9d0;box-shadow:0 14px 70px #000b}#audioSettings::backdrop{background:#080511aa}#audioSettings h2{margin:0 0 8px;color:#e8c67d}#audioSettings p{font-size:13px;color:#c8bad8}#audioSettings label{display:block;margin:15px 0;font-size:14px}#audioSettings output{float:right;font-variant-numeric:tabular-nums;color:#e8c67d}#audioSettings input[type=range]{display:block;width:100%;accent-color:#c5a05f;margin:10px 0}#audioSettings .audioMute{display:flex;align-items:center;gap:8px}#audioSettings .audioButtons{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}#menu .saves{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#menu .saves button[data-audio-open]{color:#e8c67d}#game aside [data-audio-open]{font-size:11px;padding:6px}
+
+/* Mapa de exploração horizontal: o caminho cresce sem mostrar os eventos futuros. */
+#map{justify-content:flex-start;gap:8px}
+#mapTop{max-width:1400px;flex-shrink:0}
+#map .routeBar{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;max-width:1400px;padding:4px 10px;color:#ffe2a4;background:#160e24d9;border:1px solid #a884534d;border-radius:8px;flex-shrink:0}
+#map .routeBar small{color:#dac8db;font-size:12px}
+#map .routeControls{display:flex;gap:5px}
+#map .routeControls button{padding:2px 14px;min-height:30px;font-size:20px;line-height:1}
+#mapViewport{position:relative;width:100%;max-width:1400px;flex:1 0 370px;min-height:370px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:thin;scrollbar-color:#c9a24a #1b1230;background:linear-gradient(90deg,#1c102580,#15102150);border:1px solid #b38c4e63;border-radius:12px}
+#map #mapBox{position:relative;flex:none;width:max(100%,calc(var(--route-columns)*230px));max-width:none;height:100%;min-height:370px;--ns:clamp(48px,8vh,68px)}
+#map .routeRegion{position:absolute;top:0;height:57px;transform:translateX(-50%);text-align:center;padding:9px 4px 4px;display:flex;flex-direction:column;gap:3px;border-right:1px dashed #d7bf7e35;background:#100a1880;z-index:1}
+#map .routeRegion small{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:#c3afce}
+#map .routeRegion strong{color:#ffe2a4;font-size:15px;font-weight:normal}
+#map .routeRegion.revealed strong{color:#f7d47c}
+#map .routeRegion.unknown{opacity:.5}
+#map .routePlot{position:absolute;inset:61px 0 44px}
+#map #mapBox svg{inset:0;overflow:visible;pointer-events:none}
+#map #mapBox path{fill:none;stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linecap:round}
+#map #mapBox path.dim{stroke:#8e7f9e;stroke-dasharray:4 8;opacity:.42}
+#map #mapBox path.taken{stroke:#e8c26a;filter:drop-shadow(0 0 4px #e8c26a)}
+#map #mapBox path.open{stroke:#c6a0ff;stroke-dasharray:8 6;animation:march 1s linear infinite;filter:drop-shadow(0 0 4px #8a4fd0)}
+#map #mapBox .nd small{width:132px;max-width:132px;white-space:normal;font-size:12px}
+#map #mapBox .nd{z-index:2}
+#map #mapBox .nd.cur{opacity:1}
+#map .routeFog{position:absolute;top:0;bottom:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#b9a8ca;background:radial-gradient(ellipse,#261f37aa 0%,transparent 73%);pointer-events:none}
+#map .routeFog div{width:56px;height:56px;border:1px dashed #b9a8ca66;border-radius:50%;display:grid;place-items:center;font-size:28px;color:#b9a8ca99}
+#map .routeFog small{font-size:11px}
+#map .routeNew .ic{animation:routeReveal .65s ease-out both}
+@keyframes routeReveal{from{opacity:0;transform:scale(.65)}to{opacity:1;transform:scale(1)}}
+#mapHint{flex-shrink:0}
+html.mobileDevice #mapViewport{flex:1 0 295px;min-height:295px}
+html.mobileDevice #map #mapBox{min-height:295px;width:max(100%,calc(var(--route-columns)*180px));--ns:clamp(37px,9dvh,48px)}
+html.mobileDevice #map .routeRegion{height:43px;padding:4px}
+html.mobileDevice #map .routeRegion strong{font-size:13px}
+html.mobileDevice #map .routePlot{inset:46px 0 38px}
+html.mobileDevice #map #mapBox .nd small{font-size:10px;max-width:112px}
+html.mobileDevice #map .routeBar{padding:2px 7px;font-size:12px}
+html.mobileDevice #map .routeBar small{font-size:10px}
+@media(prefers-reduced-motion:reduce){#map #mapBox path.open,#map .routeNew .ic{animation:none}}
 </style></head>
   <body>
     <div id="menu" class="screen on">
@@ -5156,50 +5195,47 @@ function abandonRun() {
 const cur = () => RUN.path[RUN.path.length - 1],
   availNodes = () =>
     RUN.phase == 'map' ? RUN.map[cur()[0]][cur()[1]].to.map((j) => [cur()[0] + 1, j]) : [];
-function showMap() {
-  G = null;
-  UI = {};
-  busy = false;
-  $('#modal').classList.remove('on');
-  $('#pop').style.display = 'none';
-  const M = RUN.map,
-    av = availNodes(),
-    has = (l, j) => RUN.path.some((p) => p[0] == l && p[1] == j),
-    Y = (l) => 88 - 19 * l,
-    hp = (RUN.kingHp / RUN.kingMax) * 100;
-  let ln = '',
-    nd = '';
-  M.forEach((row, l) =>
-    row.forEach((n, i) => {
-      (n.to || []).forEach((j) => {
-        const m = M[l + 1][j],
-          k =
-            has(l, i) && has(l + 1, j)
-              ? 'taken'
-              : av.some((a) => a[0] == l + 1 && a[1] == j) && has(l, i)
-                ? 'open'
-                : 'dim';
-        ln += `<line class="${k}" x1="${n.x}" y1="${Y(l)}" x2="${m.x}" y2="${Y(l + 1)}"/>`;
-      });
-      const isAv = av.some((a) => a[0] == l && a[1] == i),
-        c = cur(),
-        st = isAv ? 'av' : has(l, i) ? (c[0] == l && c[1] == i ? 'cur' : 'done') : 'lock',
-        N = NODES[n.t];
-      nd += `<button class="nd ${st} ${n.t}" style="left:${n.x}%;top:${Y(l)}%" ${isAv ? `onclick="pickNode(${l},${i})"` : 'disabled'} title="${N[1]}${N[2] ? ': ' + N[2] : ''}"><span class="ic">${st == 'done' ? '✔' : N[0]}</span><small>${N[1]}</small></button>`;
-    }),
-  );
-  const tr =
-    [0, 1, 2]
-      .map(
-        (i) =>
-          `<span class="mn ${i < RUN.lvl ? 'done' : i == RUN.lvl ? 'next' : ''}">⚔ ${enemyById(RUN.enemyRoute?.[i])?.role||'Batalha'} ${i + 1}${i < RUN.lvl ? ' ✔' : ''}</span>`,
-      )
-      .join('<span class="mp">◆</span>') +
-    `<span class="mp">◆</span><span class="mn ${RUN.lvl >= 3 ? 'next' : ''}">👑 Chefe / Deus</span>`;
-  $('#map').innerHTML =
-    `<div id="mapTop"><div class="kh"><b>❤ ${CARDS[RUN.king].name} · ${RUN.kingHp}/${RUN.kingMax}</b><div class="hpb"><i style="width:${hp}%"></i></div></div><div class="track">${tr}</div><div><button onclick="editRunDeck()">📜 Editar deck</button><button onclick="toMenu()">Menu</button><button onclick="abandonRun()">Abandonar Run</button></div></div><div id="mapBox"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${ln}</svg>${nd}</div><p id="mapHint"><b>Na Run · ${coin(RUN.gold)} · ${cardCountLabel(RUN)}</b> &nbsp; ${av.length ? 'Escolha o próximo ponto do caminho.' : ''}</p>`;
-  show('map');
+// O mapa completo continua salvo na Run. A interface revela apenas as regiões alcançadas.
+function mapReveal(run){
+  const current=run.path.at(-1)[0];
+  const last=Math.min(run.map.length-1,current+1);
+  return {last,fog:last<run.map.length-1,columns:last+1+(last<run.map.length-1?1:0)};
 }
+function showMap() {
+  G=null;UI={};busy=false;
+  $('#modal').classList.remove('on');
+  $('#pop').style.display='none';
+  const M=RUN.map,av=availNodes(),c=cur(),{last,fog,columns}=mapReveal(RUN);
+  const has=(l,j)=>RUN.path.some(p=>p[0]===l&&p[1]===j);
+  const available=(l,j)=>av.some(a=>a[0]===l&&a[1]===j);
+  const X=l=>((l+.5)/columns)*100;
+  // Reaproveita as coordenadas antigas, agora no eixo vertical. Três rotas ficam espaçadas.
+  const Y=(l,j)=>M[l].length===1?49:M[l].length===2?(j===0?29:69):[19,49,79][j]??M[l][j].x;
+  const hp=RUN.kingHp/RUN.kingMax*100;
+  let ln='',nd='',head='';
+  for(let l=0;l<=last;l++){
+    const title=l===0?'Acampamento':l===M.length-1?'Desafio final':'Região '+l;
+    head+=`<div class="routeRegion ${l===last?'revealed':''}" style="left:${X(l)}%;width:${100/columns}%"><small>${l===0?'Ponto de partida':l<c[0]?'Explorada':l===c[0]?'Você está aqui':'Nova região'}</small><strong>${title}</strong></div>`;
+    M[l].forEach((n,i)=>{
+      if(l<last)for(const j of n.to||[]){
+        if(!M[l+1]?.[j])continue;
+        const k=has(l,i)&&has(l+1,j)?'taken':available(l+1,j)&&has(l,i)?'open':'dim';
+        const x1=X(l),x2=X(l+1),y1=Y(l,i),y2=Y(l+1,j),mid=(x1+x2)/2;
+        ln+=`<path class="${k}" d="M ${x1} ${y1} C ${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}"/>`;
+      }
+      const isAv=available(l,i),st=isAv?'av':has(l,i)?(c[0]===l&&c[1]===i?'cur':'done'):'lock',N=NODES[n.t];
+      nd+=`<button class="nd ${st} ${n.t} ${l===last&&isAv?'routeNew':''}" style="left:${X(l)}%;top:${Y(l,i)}%" ${isAv?`onclick="pickNode(${l},${i})"`:'disabled'} title="${N[1]}${N[2]?': '+N[2]:''}" ${st==='cur'?'aria-current="step"':''}><span class="ic">${st==='done'?'✔':N[0]}</span><small>${n.t==='boss'?'Chefe / Deus':N[1]}</small></button>`;
+    });
+  }
+  if(fog){head+=`<div class="routeRegion unknown" style="left:${X(last+1)}%;width:${100/columns}%"><small>Área desconhecida</small><strong>???</strong></div>`;nd+=`<div class="routeFog" style="left:${X(last+1)}%;width:${100/columns}%"><div>?</div><small>Avance para revelar</small></div>`;ln+=`<path class="dim unknownPath" d="M ${X(last)+100/columns*.24} 49 L ${X(last+1)-100/columns*.22} 49"/>`;}
+  const tr=[0,1,2,3].map(i=>`<span class="mn ${i<RUN.lvl?'done':i===RUN.lvl?'next':''}">${i===3?'👑':'⚔'} ${i>RUN.lvl?'?':i===3?'Chefe / Deus':(enemyById(RUN.enemyRoute?.[i])?.role||'Batalha')+' '+(i+1)}${i<RUN.lvl?' ✔':''}</span>`).join('<span class="mp">◆</span>');
+  $('#map').innerHTML=`<div id="mapTop"><div class="kh"><b>❤ ${CARDS[RUN.king].name} · ${RUN.kingHp}/${RUN.kingMax}</b><div class="hpb"><i style="width:${hp}%"></i></div></div><div class="track">${tr}</div><div><button onclick="editRunDeck()">📜 Editar deck</button><button onclick="toMenu()">Menu</button><button onclick="abandonRun()">Abandonar Run</button></div></div><div class="routeBar"><div><strong>Mapa de exploração</strong><small> · ${RUN.lvl}/4 batalhas vencidas</small></div><div class="routeControls"><button type="button" aria-label="Rolar mapa para a esquerda" onclick="scrollRunMap(-1)">‹</button><button type="button" aria-label="Rolar mapa para a direita" onclick="scrollRunMap(1)">›</button></div></div><div id="mapViewport" tabindex="0" aria-label="Mapa horizontal da Run"><div id="mapBox" style="--route-columns:${columns}">${head}<div class="routePlot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ln}</svg>${nd}</div></div></div><p id="mapHint"><b>Na Run · ${coin(RUN.gold)} · ${cardCountLabel(RUN)}</b> &nbsp; Escolha o próximo caminho. Novas regiões serão reveladas após cada vitória.</p>`;
+  show('map');
+  const view=$('#mapViewport'),box=$('#mapBox');
+  const focus=()=>{if(!view.isConnected)return;const target=box.querySelector('.nd.av')||box.querySelector('.nd.cur');if(target){const x=target.offsetLeft;view.scrollLeft=Math.max(0,x-view.clientWidth*.63);}};
+  requestAnimationFrame(focus);
+}
+function scrollRunMap(dir){const v=$('#mapViewport');if(v)v.scrollBy({left:dir*Math.max(170,v.clientWidth*.65),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
 function pickNode(l, j) {
   if (RUN.phase != 'map' || !availNodes().some((a) => a[0] == l && a[1] == j)) return;
   const n = RUN.map[l][j];
