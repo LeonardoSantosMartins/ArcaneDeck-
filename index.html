@@ -1681,8 +1681,10 @@ document.getElementById('arcane-favicon').href=arcaneAsset('assets/icons/arcana.
 /* Apresentação do menu: somente a arte original, sem moldura de carta. */
 #menu .menuArt{overflow:hidden;pointer-events:none}
 #menu .menuArt.is-slideshow{background-image:none}
-#menu .menuKingSlide{position:absolute;inset:0;background-position:inherit;background-size:inherit;background-repeat:no-repeat;opacity:0;transition:opacity 3s ease-in-out}
-#menu .menuKingSlide.is-current{opacity:1}
+#menu .menuKingSlide{position:absolute;inset:0;background-position:inherit;background-size:cover;background-repeat:no-repeat;opacity:0;transition:opacity 3s ease-in-out;transform:translateX(-4%) scale(1.12);transform-origin:center}
+#menu .menuKingSlide.is-current{opacity:1;animation:menuKingPan 43s linear both;will-change:transform,opacity}
+#menu .menuKingSlide:nth-child(even).is-current{animation-direction:reverse}
+@keyframes menuKingPan{from{transform:translateX(-4%) scale(1.12)}to{transform:translateX(4%) scale(1.12)}}
 #menu .menuExpansionTitles{display:grid;align-items:end}
 #menu .menuExpansionSlide{grid-area:1/1;opacity:0;transition:opacity 3s ease-in-out}
 #menu .menuExpansionSlide.is-current{opacity:1}
@@ -1693,7 +1695,7 @@ document.getElementById('arcane-favicon').href=arcaneAsset('assets/icons/arcana.
 html.mobileDevice #menu .forestCaption{max-width:36%}
 html.mobileDevice #menu .forestCaption h2{font-size:clamp(17px,3.2vw,34px)}
 @media(max-width:690px) and (orientation:landscape){#menu .forestCaption{display:block;max-width:35%;right:4%}#menu .forestCaption h2{font-size:clamp(16px,3.2vw,28px)}#menu .forestCaption p{font-size:11px}}
-@media(prefers-reduced-motion:reduce){#menu .menuKingSlide,#menu .menuExpansionSlide{transition:none!important}}
+@media(prefers-reduced-motion:reduce){#menu .menuKingSlide,#menu .menuExpansionSlide{transition:none!important}#menu .menuKingSlide.is-current{animation:none!important;transform:none;will-change:auto}}
 </style></head>
   <body>
     <div id="menu" class="screen on">
@@ -3629,7 +3631,7 @@ function drawMenuSlide(index,animate){
   const old=s.layer,next=animate?1-old:old,item=items[index];
   if(s.settle!==null){clearTimeout(s.settle);s.settle=null;}
   art.classList.add('is-slideshow');
-  if(!animate){art.classList.add('no-fade');titles.classList.add('no-fade');}
+  if(!animate){art.classList.add('no-fade');titles.classList.add('no-fade');layers[next].classList.remove('is-current');void layers[next].offsetWidth;}
   layers[next].style.backgroundImage='url("'+item.url+'")';
   captions[next].querySelector('small').textContent=item.name;
   captions[next].querySelector('h2').textContent=item.title;
