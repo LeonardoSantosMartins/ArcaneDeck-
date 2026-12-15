@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Arcane Deck</title>
+    <link rel="icon" href="assets/icons/arcana.png" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/map.css" />
+    <link rel="stylesheet" href="css/forest.css" />
+    <link rel="stylesheet" href="css/update.css" />
+    <link rel="stylesheet" href="css/economy.css" />
+    <link rel="stylesheet" href="css/mobile.css" />
+  </head>
+  <body>
+    <div id="menu" class="screen on">
+      <div class="menuArt"></div>
+      <div class="menuPanel">
+        <p class="sub">Reino das Cartas</p>
+        <h1>Arcane Deck</h1>
+        <div class="divider"><i></i></div>
+        <button id="resume" onclick="resumeRun()">Continuar Run</button>
+        <button class="primary" id="newRun" onclick="startRun()">Nova Run</button>
+        <button
+          id="free"
+          title="Treino sem recompensas contra uma cópia do seu deck"
+          onclick="freeBattle()"
+        >
+          Partida livre · Treino
+        </button>
+        <button id="openShop" onclick="openShop()">
+          <span>Loja de pacotes</span><span id="wallet"></span>
+        </button>
+        <div class="menuRow">
+          <button id="collection" onclick="showCol()">Coleção</button
+          ><button onclick="rules()">Guia de batalha</button>
+        </div>
+        <button id="kingSwitch" onclick="showCol()" title="Trocar o Rei na Coleção">
+          <span id="activeKingArt"></span
+          ><span
+            ><small>Rei equipado</small><strong id="activeKing"></strong><em id="kingAbility"></em></span
+          ><span aria-hidden="true">›</span>
+        </button>
+        <button class="mobileOnly" data-fullscreen hidden>Tela cheia</button>
+        <p id="stats"></p>
+        <div id="saveWarn" hidden>
+          Gravação indisponível. O save anterior foi preservado. Exporte seu progresso antes de sair.
+        </div>
+        <div class="saves">
+          <button onclick="exportSave()">Exportar save</button
+          ><button onclick="document.getElementById('saveFile').click()">Importar save</button
+          ><button onclick="resetSave()">Apagar progresso</button>
+          <input id="saveFile" type="file" accept=".json" hidden onchange="importSave(this)" />
+        </div>
+      </div>
+      <div class="forestCaption">
+        <small>Guardiã da Floresta</small>
+        <h2>Caipora</h2>
+        <p id="setStatus"></p>
+      </div>
+    </div>
+    <div id="shop" class="screen shopScreen"></div>
+    <div id="game" class="screen">
+      <div id="board"></div>
+      <aside>
+        <div id="status"></div>
+        <div id="log" role="log"></div>
+        <button class="mobileOnly" data-fullscreen hidden>Tela cheia</button>
+        <button id="abandon" onclick="abandonRun()">Abandonar Run</button>
+      </aside>
+    </div>
+    <div id="map" class="screen"></div>
+    <div id="col" class="screen">
+      <div class="bar">
+        <input
+          id="fq"
+          placeholder="Nome, classe ou título"
+          aria-label="Buscar cartas"
+          oninput="showCol(1)"
+        />
+        <select id="ft" aria-label="Tipo" onchange="showCol(1)">
+          <option value="">Tipo</option>
+          <option value="king">Rei</option>
+          <option value="creature">Criatura</option>
+          <option value="spell">Magia</option>
+          <option value="item">Item</option>
+          <option value="tool">Ferramenta</option>
+          <option value="scenario">Cenário</option>
+          <option value="trap">Armadilha</option>
+          <option value="energy">Energia</option></select
+        ><select id="fr" aria-label="Raridade" onchange="showCol(1)">
+          <option value="">Raridade</option>
+          <option value="comum">Comum</option>
+          <option value="raro">Raro</option>
+          <option value="ultra raro">Ultra Raro</option>
+        </select>
+        <span id="dcount"></span><button id="clearDeck" onclick="clearDeck()">Esvaziar deck</button>
+        <button id="back" onclick="edBack()">Voltar</button>
+      </div>
+      <div id="ed">
+        <div id="dpane">
+          <div id="kslot"></div>
+          <div id="dgrid"></div>
+        </div>
+        <div id="cpane">
+          <div class="colCaption">
+            Coleção <small>Disponíveis / total · Clique para adicionar</small>
+          </div>
+          <div id="grid"></div>
+        </div>
+      </div>
+    </div>
+    <dialog id="inspect" aria-labelledby="inspectTitle"></dialog>
+    <div id="pop"></div>
+    <div id="modal" role="dialog" aria-modal="true"></div>
+    <div id="toast" role="status"></div>
+    <dialog id="rotateNotice" aria-labelledby="rotateTitle">
+      <div>
+        <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><rect x="35" y="8" width="35" height="58" rx="6" transform="rotate(42 52.5 37)"/><path d="M15 50a35 35 0 0 0 55 30m-14-2 14 2-3 14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h2 id="rotateTitle">Gire seu celular</h2>
+        <p>Arcane Deck foi preparado para jogar na horizontal. Seu jogo continua de onde parou ao girar a tela.</p>
+      </div>
+    </dialog>
+    <script src="js/traits.js"></script>
+    <script src="js/cards.js"></script>
+    <script src="js/caipora.js"></script>
+    <script src="js/save.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/forest.js"></script>
+    <script src="js/choices.js"></script>
+    <script src="js/inspection.js"></script>
+    <script src="js/ai.js"></script>
+    <script src="js/economy.js"></script>
+    <script src="js/run.js"></script>
+    <script src="js/mobile.js"></script>
+  </body>
+</html>
