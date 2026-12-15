@@ -2182,6 +2182,17 @@ const ARCANE_AUDIO=(()=>{
  }
  function notes(bus,t,list,step=.09,amp=.095,d=.23){list.forEach((f,i)=>tone(bus,t+i*step,f,f*.998,d,amp,'triangle'));}
  const recipes={
+  skillSearch:(b,t)=>{noise(b,t,2800,700,.19,.065);notes(b,t+.06,[494,659,880],.07,.075,.22);},
+  skillHowl:(b,t)=>{tone(b,t,180,410,.33,.1,'triangle');tone(b,t+.17,410,180,.46,.085,'sine');noise(b,t+.06,550,220,.48,.09,'bandpass',1.5);},
+  skillForest:(b,t)=>{noise(b,t,1600,450,.4,.065);notes(b,t+.06,[330,494,659,988],.09,.08,.34);},
+  skillTrick:(b,t)=>{tone(b,t,760,230,.17,.085,'triangle');noise(b,t+.08,2500,350,.18,.12);tone(b,t+.2,440,670,.09,.055);},
+  skillWater:(b,t)=>{for(let j=0;j<4;j++)tone(b,t+j*.08,230+j*120,470+j*140,.22,.055);noise(b,t,650,1900,.35,.075,'bandpass',2);},
+  skillHypnosis:(b,t)=>{tone(b,t,392,415,.6,.09);tone(b,t,587,523,.6,.075);notes(b,t+.12,[784,659,523],.13,.055,.3);},
+  skillSacrifice:(b,t)=>{tone(b,t,105,36,.55,.16,'triangle');noise(b,t,280,2400,.4,.12);tone(b,t+.24,180,43,.27,.12);},
+  skillExtra:(b,t)=>{tone(b,t,250,720,.16,.1,'triangle');tone(b,t+.12,330,990,.18,.09,'triangle');noise(b,t+.19,1800,500,.2,.07);},
+  skillGuard:(b,t)=>{tone(b,t,640,440,.22,.085,'triangle');tone(b,t,960,700,.26,.055);noise(b,t,2600,800,.12,.09);},
+  skillPack:(b,t)=>{tone(b,t,130,260,.3,.085,'triangle');notes(b,t+.09,[196,294,392],.075,.065,.24);},
+  skillJump:(b,t)=>{tone(b,t,240,680,.13,.065,'sine');noise(b,t+.06,1400,450,.18,.055);},
   click:(b,t)=>tone(b,t,610,380,.055,.065,'triangle'),
   cardHover:(b,t)=>{noise(b,t,3100,1400,.07,.045);tone(b,t,820,650,.045,.025,'sine');},
   cardDrag:(b,t)=>{noise(b,t,1800,500,.23,.13);tone(b,t+.04,320,180,.14,.045,'triangle');},
@@ -2228,7 +2239,7 @@ const ARCANE_AUDIO=(()=>{
   document.querySelectorAll('[data-audio-open]').forEach(b=>b.addEventListener('click',open));
   const d=document.getElementById('audioSettings');if(!d)return;
   d.addEventListener('input',e=>{const k=e.target.dataset.vol;if(k==='fx'||k==='ui'){prefs[k]=clamp(e.target.value/100);mix();persist();syncUI();}else if(e.target.hasAttribute('data-audio-mute')){prefs.muted=e.target.checked;mix();persist();syncUI();}});
-  d.querySelector('[data-audio-test]').addEventListener('click',()=>{unlock();play('cardHover','ui');play('cardDrag','ui',.18);play('cardSelect','ui',.48);play('energy','fx',.68);});
+  d.querySelector('[data-audio-test]').addEventListener('click',()=>{unlock();play('cardHover','ui');play('cardDrag','ui',.18);play('cardSelect','ui',.48);play('skillForest','fx',.68);});
   d.querySelector('[data-audio-close]').addEventListener('click',()=>d.close());
   syncUI();
  }
@@ -2236,6 +2247,9 @@ const ARCANE_AUDIO=(()=>{
 })();
 const sfx=(name,channel='fx',delay=0)=>ARCANE_AUDIO.play(name,channel,delay);
 ARCANE_AUDIO.init();
+// A expansão é carregada antes deste script. Somente o resultado bem-sucedido aciona o áudio.
+const applySelvaEntrySilent=applySelvaEntry;
+applySelvaEntry=function(e,ref){const result=applySelvaEntrySilent(e,ref);if(result===true)sfx(e.id==='saci'?'skillTrick':e.id==='curupira'?'skillForest':'skillWater');return result;};
 
 // A chave antiga permanece intocada inclusive depois da primeira gravação.
 const SAVE = {
@@ -2663,6 +2677,7 @@ function dmg(pi, s, n) {
   n = amount;
   if (guard) {
     guard.gd = true;
+    sfx('skillGuard');
     log('🛡 Proteção do Bando reduz 1 de dano.');
   }
   c.hp -= n;
@@ -2701,6 +2716,7 @@ function doAttack(i, tg, mi, use) {
   ANIMQ.push({ t: 'atk', pi: i, tg });
   sfx(a.c.el||'inc');
   const n = power(i, a, m);
+  if(isB(a.c.id)&&crs(p).some(s=>get(p,s)!==a&&get(p,s).c.id==='c6'&&get(p,s).c.name!==a.c.name)||isB(a.c.id)&&crs(p).some(s=>get(p,s)!==a&&get(p,s).c.id==='c6')&&crs(p).some(s=>isB(get(p,s).c.id)&&get(p,s).c.name!==a.c.name))sfx('skillPack','fx',.07);
   a.hit = true;
   if (rdy && use !== false) {
     const t = CARDS[d.bench[+ts[1]].trap];
@@ -2844,8 +2860,8 @@ function ability(i, s, pick) {
   if (G.over || G.cur != i) return no('Não é seu turno.');
   if (!c || !c.c.ab || !c.c.ab.act) return no('Sem habilidade ativa.');
   if (G.followUp && c.c.id !== 'cuca') return no('Conclua o ataque da Cuca.');
-  if (c.c.id==='totem') return sacrificeTotem(i,s,pick);
-  if (['iara','boto_cardume'].includes(c.c.id)) return activeSelva(i,s,pick);
+  if (c.c.id==='totem') {const result=sacrificeTotem(i,s,pick);if(result?.ok)sfx('skillSacrifice');return result;}
+  if (['iara','boto_cardume'].includes(c.c.id)) {const result=activeSelva(i,s,pick);if(result?.ok)sfx(c.c.id==='iara'?'skillHypnosis':'skillWater');return result;}
   if (c.ab) return no('Habilidade já usada neste turno.');
   if (c.c.id === 'cuca') return extraAttack(i, c, pick);
   if (G.followUp) return no('Conclua o ataque da Cuca.');
@@ -2867,6 +2883,7 @@ function ability(i, s, pick) {
       .filter((n) => isB(top[n]))
       .sort((a, b) => CARDS[top[b]].hp - CARDS[top[a]].hp)[0];
   c.ab = true;
+  sfx('skillSearch');
   if (j !== undefined) {
     const id = p.deck.splice(j, 1)[0];
     p.hand.push(id);
@@ -2923,7 +2940,7 @@ function invokeAlpha(i, k, pick) {
   NEW.add(n.uid);
   selvaEntry(i,n);
   p.alfa = true;
-  sfx('summon');
+  sfx('skillHowl');
   log(`🐺 Uivo do Alfa de ${p.name} convoca ${c.name}.`);
   return true;
 }
@@ -4043,6 +4060,7 @@ function campos(k, pick) {
   p.hand.push(id);
   shuf(p.deck);
   p.sc = true;
+  sfx('skillForest');
   log(`🌾 Campos Abertos: ${CARDS[id].name} vai para a mão.`);
   UI.sel = null;
   render();
@@ -4062,6 +4080,7 @@ function aiCampos(me) {
   me.hand.push(me.deck.splice(j, 1)[0]);
   shuf(me.deck);
   me.sc = true;
+  sfx('skillForest');
   log('🌾 Campos Abertos: o adversário busca uma criatura Incolor.');
 }
 function enPick(o, cb) {
@@ -4127,7 +4146,7 @@ function guardian(i, pick) {
   shuf(p.deck);
   p.alfa = true;
   ANIMQ.push({ t: 'draw', pi: i });
-  sfx('draw');
+  sfx('skillForest');
   log(`Guardiã da Floresta leva ${CARDS[id].name} à mão de ${p.name}.`);
   return ok;
 }
@@ -4213,6 +4232,7 @@ function extraAttack(i, a, k) {
   const [discard] = p.hand.splice(k, 1);
   p.disc.push(discard);
   a.ab = true;
+  sfx('skillExtra');
   log(`Ataque Extra • ${p.name} descarta ${CARDS[discard].name}.`);
   return ok;
 }
@@ -4233,7 +4253,7 @@ function leaveField(i, slot, reason) {
   if (unit.tool) attachments.push(unit.tool);
   if (reason === 'jump') {
     home.hand.push(unit.c.id, ...attachments);
-    sfx('move');
+    sfx('skillJump');
     log(`Pulo • ${unit.c.name} volta à mão de ${home.name} com seus anexos.`);
     return;
   }
@@ -4265,6 +4285,7 @@ function recoverWater(event, indices) {
     return no('Escolha até duas energias Mares.');
   G.pending.shift();
   for (const k of [...indices].sort((a, b) => b - a)) p.hand.push(p.disc.splice(k, 1)[0]);
+  if(indices.length)sfx('skillWater');
   log(`Retorno às Águas • ${p.name} recuperou ${indices.length} energia(s) Mares.`);
   return ok;
 }
