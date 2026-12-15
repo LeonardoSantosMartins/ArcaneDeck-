@@ -1670,6 +1670,7 @@ document.getElementById('arcane-favicon').href=arcaneAsset('assets/icons/arcana.
 @media(max-width:620px),(max-height:500px){#deckManager{--dm-size:clamp(92px,15vw,124px)}#deckManager .dmGrid{gap:8px}#deckManager .dmTitle strong{font-size:12px}#deckManager .dmTitle small{font-size:9px}#deckManager .dmOptions{width:26px;height:26px;font-size:16px}#deckManager .dmActiveFlag{font-size:9px;padding:3px}}
 
 /* Catálogo somente leitura, gerado com os decks reais usados em combate. */
+.enemyStars{color:#edc35f;letter-spacing:1px;white-space:nowrap}
 #enemyCatalog{flex-direction:column;overflow:auto;padding:clamp(10px,2.6vw,30px);gap:14px;background:radial-gradient(ellipse at 50% 0%,#322445,#100b19 75%);--cw:clamp(102px,10vw,146px);--ch:calc(var(--cw)*1.4)}
 .ecHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.ecHead h2{font-size:clamp(22px,3vw,34px);color:#eac478;margin:0}.ecHead p,.ecHelp{font-size:13px;color:#cfc2dc;margin:4px 0}
 .ecList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:10px;flex-shrink:0}.ecEnemy{display:flex;align-items:center;gap:9px;text-align:left;min-width:0;padding:8px;background:#22192d;border:1px solid #796447;border-radius:8px;margin:0}.ecEnemy[aria-pressed=true]{border:2px solid #e9c46d;background:#38284b;box-shadow:0 0 10px #e9c46d22}.ecArt{position:relative;flex:0 0 66px;height:66px;overflow:hidden;border-radius:5px}.ecArt .artw{position:absolute;inset:0;width:100%;height:100%;background-position:center;background-size:cover;margin:0}.ecEnemy strong,.ecEnemy small{display:block;line-height:1.3}.ecEnemy strong{font-size:14px;color:#f3e5cb}.ecEnemy small{font-size:11px;color:#bfaecf}.ecEnemy .titleBadge,.ecSummary .titleBadge{display:none}
@@ -2192,6 +2193,7 @@ const SAVE = {
           !['energy', 'king'].includes(CARDS[item.id].type) &&
           typeof item.converted === 'boolean',
       );
+    if(data.purchase?.pack==='encantos')data.purchase.pack='wild';
     if (
       data.purchase &&
       (!Object.hasOwn(PACKS, data.purchase.pack) ||
@@ -2231,8 +2233,10 @@ const SAVE = {
       if (!validLoot(r.loot) || !Number.isSafeInteger(r.gold) || r.gold < 0)
         throw Error('Recompensas incompatíveis.');
       if (Array.isArray(r.map))
-        for (const row of r.map) for (const n of row) if (n.t === 'arcane') n.t = 'wild';
-      if (r.offer?.t === 'arcane') r.offer.t = 'wild';
+        for (const row of r.map) for (const n of row) if (['arcane','encantos'].includes(n.t)) n.t = 'wild';
+      if (['arcane','encantos'].includes(r.offer?.t)) r.offer.t = 'wild';
+      if(r.receipt?.t==='encantos')r.receipt.t='wild';
+      ensureEnemyRoute(r);
       if (r.receipt) {
         const { t, ids, gain } = r.receipt;
         if (
@@ -2415,21 +2419,28 @@ function playerDeck() {
 }
 // Decks fixos dos encontros: quantidades, Rei e identidade próprias.
 const ENEMY_PROFILES = [
-  { enemy:'Floresta Sombria',name:'Patrulha da Lua',difficulty:'Fácil',role:'Peão',rank:1,king:'k1',hp:20,icon:'c3',strategy:'Ataques simples e baratos, pequenas curas e recuperação de criaturas. Sem Instinto da Matilha, Defensor ou controle pesado.',cards:{
-    c3:4,c2:4,c1:3,c5:2,c8:2,i1:3,m1:2,vitoria_regia:2,e_inc:10,e_terra:4,e_ar:4
-  }},
-  { enemy:'Covil da Alcateia Rival',name:'Presas da Emboscada',difficulty:'Normal',role:'Peão',rank:2,king:'k1',hp:26,icon:'c4',strategy:'Chacais, guardiões e armadilhas. Saci retira energias, Totem pressiona criaturas e Redemoinho reduz a mão.',cards:{
-    c4:4,c5:3,c8:3,c9:2,saci:2,totem:2,i2:2,f1:2,a1:2,redemoinho:2,m1:1,e_inc:8,e_arcana:4,e_terra:3
-  }},
-  { enemy:'Rei Alfa Rubro',name:'Guardiões do Brejo',difficulty:'Difícil',role:'Elite',rank:4,king:'caipora',hp:32,icon:'iara',strategy:'Peixes e Iara controlam o campo com Mergulhar. Boto Rosa e Homem Boto reciclam energia, Cuca causa dano variável, e Grande Riacho amplia a sustentação.',cards:{
-    peixes:4,iara:3,boto_cardume:3,javali:3,cuca:2,boto:1,c9:2,isca_pesca:2,vitoria_regia:2,grande_riacho:2,redemoinho:1,m3:1,chamas_selva:1,e_mares:8,e_inc:7,e_terra:2
-  }},
-  { enemy:'Fenrir, o Lobo Primordial',name:'Alcateia Primordial',difficulty:'Extremo',role:'Boss',rank:5,king:'k1',hp:null,icon:'c6',strategy:'Lobos da Alcateia amplificam o dano das Feras Básicas. Lobo Ancião, Cão Guardião e Curupira protegem a ofensiva; armadilhas e Chamas da Selva punem o campo cheio.',cards:{
-    c6:4,c7:2,c9:3,c5:3,c3:2,c8:2,javali:4,curupira:2,f1:2,a1:2,s1:1,m1:2,chamas_selva:2,e_inc:11,e_terra:5,e_chama:3
-  }}
-];
-function enemyProfile(l,boss){return ENEMY_PROFILES[boss?3:Math.min(2,Math.max(0,l))];}
-function enemyDeck(l,boss){return Object.entries(enemyProfile(l,boss).cards).flatMap(([id,n])=>Array(n).fill(id));}
+ {id:'patrulha',enemy:'Floresta Sombria',name:'Patrulha da Lua',role:'Buxinha',rank:0,king:'k1',hp:16,icon:'c3',strategy:'Cartas misturadas, sem combo; joga e ataca aleatoriamente.',cards:{c3:4,c2:3,c1:2,javali:3,peixes:2,c5:1,rasga:1,i1:3,m2:2,s2:1,e_inc:5,e_terra:4,e_ar:3,e_mares:3,e_arcana:3}},
+ {id:'viajante',enemy:'Viajante Perdido',name:'Mochila de Retalhos',role:'Buxinha',rank:0,king:'caipora',hp:16,icon:'c2',strategy:'Mistura feras, itens e energias de elementos pouco compatíveis.',cards:{c2:4,c3:3,c4:2,javali:2,boto_cardume:2,saci:1,i1:3,isca_pesca:2,m3:2,s1:1,e_inc:5,e_terra:3,e_ar:4,e_chama:4,e_mares:2}},
+ {id:'raposa',enemy:'Raposa Errante',name:'Trilha Confusa',role:'Buxinha',rank:1,king:'k1',hp:20,icon:'c8',strategy:'Criaturas frágeis e magias sem coordenação.',cards:{c8:4,c1:3,c3:3,c4:2,javali:2,curupira:1,cuca:1,m1:2,vitoria_regia:2,m2:2,e_inc:6,e_ar:4,e_terra:3,e_arcana:3,e_chama:2}},
+ {id:'pescador',enemy:'Pescador Desastrado',name:'Rede Furada',role:'Buxinha',rank:1,king:'caipora',hp:20,icon:'peixes',strategy:'Criaturas aquáticas e cartas de outros elementos, usadas sem planejamento.',cards:{peixes:3,boto_cardume:2,c3:4,c2:3,c5:2,c4:2,iara:1,isca_pesca:1,i1:2,vitoria_regia:2,e_inc:6,e_mares:4,e_terra:3,e_ar:3,e_chama:2}},
+ {id:'presas',enemy:'Covil da Alcateia Rival',name:'Presas da Emboscada',role:'Elite',rank:2,king:'k1',hp:26,icon:'c4',strategy:'Controle de energia, armadilhas, Totem e Defensor.',cards:{c4:4,c5:3,c8:3,c9:2,saci:2,totem:2,i2:2,f1:2,a1:2,redemoinho:2,m1:1,e_inc:8,e_arcana:4,e_terra:3}},
+ {id:'brejo',enemy:'Rei Alfa Rubro',name:'Guardiões do Brejo',role:'Elite',rank:3,king:'caipora',hp:32,icon:'iara',strategy:'Mergulhar, cura, evolução de Peixes e reciclagem de energias.',cards:{peixes:4,iara:3,boto_cardume:3,javali:3,cuca:2,boto:1,c9:2,isca_pesca:2,vitoria_regia:2,grande_riacho:2,redemoinho:1,m3:1,chamas_selva:1,e_mares:8,e_inc:7,e_terra:2}},
+ {id:'cacador',enemy:'Caçador das Sombras',name:'Garras da Meia-Noite',role:'Elite',rank:3,king:'k1',hp:30,icon:'rasga',strategy:'Ataques rápidos com Presa de Ferro e Rasga Mortal para superar Defensores.',cards:{javali:4,rasga:3,c4:4,c8:3,c9:2,c5:2,f1:3,i2:2,m2:2,m3:1,e_arcana:9,e_inc:8,e_terra:2}},
+ {id:'fenrir',enemy:'Fenrir, o Lobo Primordial',name:'Alcateia Primordial',role:'Chefe',rank:4,king:'k1',hp:null,icon:'c6',strategy:'Instinto da Matilha, Lobo Ancião, Defensor e armadilhas.',cards:{c6:4,c7:2,c9:3,c5:3,c3:2,c8:2,javali:4,curupira:2,f1:2,a1:2,s1:1,m1:2,chamas_selva:2,e_inc:11,e_terra:5,e_chama:3}},
+ {id:'curupira',enemy:'Curupira, Guardião das Trilhas',name:'Caminhos em Chamas',role:'Chefe',rank:4,king:'caipora',hp:null,icon:'curupira',strategy:'Protege o Rei com Curupira, busca energia e pune o Banco com Chamas da Selva.',cards:{javali:4,curupira:4,cuca:2,boto_cardume:3,boto:2,saci:3,c9:2,chamas_selva:4,redemoinho:2,i2:2,vitoria_regia:2,m3:2,e_chama:8,e_mares:6,e_inc:8,e_terra:2}},
+ {id:'deus_uivar',enemy:'Lykos, Deus do Uivar',name:'Matilha Divina',role:'Deus',rank:5,king:'k1',hp:null,icon:'c7',archetype:'Uivar',strategy:'Mantém Instinto da Matilha, diversifica Feras Básicas, protege o Rei e elimina ameaças.',cards:{c6:4,c7:3,c9:4,c5:4,c4:3,c8:3,c1:2,c3:2,totem:2,f1:3,a1:3,m1:3,i2:2,s1:2,e_inc:9,e_terra:5,e_arcana:4,e_ar:2}},
+ {id:'deus_selva',enemy:'Anhangá, Deus dos Guardiões',name:'Pacto da Selva',role:'Deus',rank:5,king:'caipora',hp:null,icon:'boitata',archetype:'Guardiões Selvagens',strategy:'Busca tributos para Boitatá, fortalece Feras Mágicas, protege o Rei e alterna evoluções, Mergulhar e controle.',cards:{javali:4,boitata:2,chamado:2,curupira:2,cuca:2,rasga:2,peixes:4,iara:2,boto_cardume:4,boto:2,saci:2,grande_riacho:2,vitoria_regia:2,chamas_selva:2,isca_pesca:2,m3:2,e_inc:10,e_mares:7,e_chama:3,e_arcana:2}}
+].map(p=>({...p,difficulty:['Muito fácil','Fácil','Moderado','Difícil','Extremo','Divino'][p.rank]}));
+const enemyById=id=>ENEMY_PROFILES.find(p=>p.id===id),enemyPool=role=>ENEMY_PROFILES.filter(p=>p.role===role);
+function makeEnemyRoute(){const w=shuf(enemyPool('Buxinha').slice());return {enemyRoute:[w[0].id,w[1].id,shuf(enemyPool('Elite').slice())[0].id,null],finalOptions:[shuf(enemyPool('Chefe').slice())[0].id,shuf(enemyPool('Deus').slice())[0].id]};}
+function ensureEnemyRoute(run){if(!run||run.free)return;
+ if(!Array.isArray(run.enemyRoute)||run.enemyRoute.length!==4||!run.enemyRoute.slice(0,3).every(id=>enemyById(id))||(run.enemyRoute[3]!==null&&!['Chefe','Deus'].includes(enemyById(run.enemyRoute[3])?.role))){run.enemyRoute=['patrulha','presas','brejo','fenrir'];run.finalOptions=['fenrir','deus_uivar'];}
+ if(!Array.isArray(run.finalOptions)||!run.finalOptions.length||!run.finalOptions.every(id=>['Chefe','Deus'].includes(enemyById(id)?.role)))run.finalOptions=['fenrir','deus_uivar'];
+}
+function enemyProfile(l,boss,run=RUN){if(run&&!run.free){ensureEnemyRoute(run);return enemyById(run.enemyRoute[boss?3:Math.min(2,Math.max(0,l))])||enemyById(run.finalOptions[0]);}return enemyById(boss?'fenrir':'patrulha');}
+function enemyDeck(l,boss,run=RUN){return Object.entries(enemyProfile(l,boss,run).cards).flatMap(([id,n])=>Array(n).fill(id));}
+const enemyStars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+function enemyHP(p,kingMax){return p.hp??kingMax*(p.role==='Deus'?3:2);}
 function mkP(name, hp, deck, max, king = 'k1') {
   const p = {
     name,
@@ -2805,6 +2816,17 @@ function invokeAlpha(i, k, pick) {
   return true;
 }
 // ---------- IA
+async function weakEnemyTurn(me,step,wait,match){
+ const choose=list=>list.length?list[Math.floor(Math.random()*list.length)]:null;
+ for(let n=0;n<3;n++){const plays=me.hand.flatMap((id,k)=>{const c=CARDS[id];if(c.kind==='basic'&&freeSlot(me))return [{k,s:freeSlot(me)}];if(c.prev)return crs(me).filter(s=>get(me,s).c.id===c.prev).map(s=>({k,s}));return [];});const q=choose(plays);if(!q||!play(1,q.k,q.s).ok)break;await step();}
+ if(!me.act){const s=choose(SIDE.filter(s=>get(me,s)));if(s&&move(1,s,'a').ok)await step();}
+ const energy=choose(me.hand.map((id,k)=>({id,k})).filter(x=>CARDS[x.id].type==='energy')),slot=choose(crs(me));if(energy&&slot&&play(1,energy.k,slot).ok)await step();
+ if(Math.random()<.45&&benchFree(me)){const q=choose(me.hand.map((id,k)=>({id,k})).filter(x=>['item','spell','scenario','trap','tool'].includes(CARDS[x.id].type)&&!CARDS[x.id].ritualTarget));if(q){const c=CARDS[q.id],s=c.tgt?choose(crs(me)):c.type==='trap'?benchFree(me):undefined;if((!c.tgt||s)&&play(1,q.k,s).ok)await step();}}
+ if(G!==match||G.over||G.tn<=1||!me.act||!mayAttack(me.act))return;
+ const a=me.act,options=a.c.moves.flatMap((m,mi)=>canPay(a,m.cost)?targets(1,a).map(tg=>({mi,tg})):[]);const plan=choose(options);if(!plan)return;
+ let r=doAttack(1,plan.tg,plan.mi);if(r.trap){const u=await askTrap(CARDS[r.trap],me.act);if(G!==match)return;await wait(0);r=doAttack(1,plan.tg,plan.mi,u);}if(r.ok)await step();
+}
+
 async function runAI() {
   const match = G;
   busy = true;
@@ -2825,6 +2847,7 @@ async function runAI() {
       render(); await resolveSelva(); if(G!==match||G.over)throw cancelled; await resolveWater(); await wait(550);
     };
     await wait(600);
+    if(G.aiRank<=1){await weakEnemyTurn(me,step,wait,match);}else{
     if (me.king === 'caipora') {
       const r = guardian(1);
       if (r.choose) {
@@ -2894,7 +2917,8 @@ async function runAI() {
         let value=x.c.hp+(x.c.moves.length?8:0)+(canAttack?12:0);
         if(s==='a'&&!x.c.moves.length)value-=50;
         if(s!=='a'&&hasTitle(x.id,'Defensor')&&!protectedKing)value+=24;
-        if(x.id==='c6'&&s!=='a'&&!crs(me).some(t=>get(me,t).c.id==='c6'))value+=20;
+        if(x.id==='c6'&&s!=='a'&&!crs(me).some(t=>get(me,t).c.id==='c6'))value+=G.aiRank===5?40:20;
+        if(G.aiRank===5&&isB(x.id)&&!crs(me).some(t=>get(me,t).c.name===x.c.name)&&crs(me).some(t=>get(me,t).c.id==='c6'))value+=15;
         if(x.id==='peixes'&&me.hand.includes('iara'))value+=14;
         if(me.hand.some(id=>CARDS[id].prev===x.id))value+=12;
         if(x.id==='saci'&&crs(G.p[0]).some(t=>get(G.p[0],t).en.length))value+=12;
@@ -2953,6 +2977,7 @@ async function runAI() {
       await resolveWater();
       if (match !== G) return;
       await wait(0);
+    }
     }
   } catch (e) {
     if (e !== cancelled) console.error(e);
@@ -3506,19 +3531,19 @@ function openDeckManager(mode='rogue'){EDR=false;EDM=mode==='training'?'training
 function deckIconArt(id){const c=CARDS[id]||CARDS.k1;return c.type==='energy'?`<div class="artw" style="background-image:url('${arcaneAsset('assets/referencias/Cartas de energia/'+energyFiles[c.e]+' Card.png')}')"></div>`:artHTML(c);}
 
 function openEnemies(){closeChoice();$('#pop').style.display='none';show('enemyCatalog');renderEnemies(0);}
-function renderEnemies(index=0){
+function renderEnemies(index=0,filter='Todos'){
   const p=ENEMY_PROFILES[index]||ENEMY_PROFILES[0],wrap=$('#enemyCatalog'),entries=Object.entries(p.cards);
   const count=rows=>rows.reduce((n,[id,q])=>n+q,0);
   const title=id=>CARDS[id].name;
   const tile=(id,q)=>`<button class="ecCard" data-ec-card="${id}" title="Ampliar ${escDeck(title(id))}" aria-label="${escDeck(title(id))}, ${q} cópia(s)">${cardHTML(CARDS[id])}<span class="ecQty">×${q}</span><span class="ecCardName">${escDeck(title(id))}</span></button>`;
   const groups=[['Criaturas',rows=>rows.filter(([id])=>CARDS[id].type==='creature')],['Magias, itens, ferramentas e locais',rows=>rows.filter(([id])=>!['creature','energy'].includes(CARDS[id].type))],['Energias',rows=>rows.filter(([id])=>CARDS[id].type==='energy')]];
   wrap.innerHTML=`<header class="ecHead"><div><h2>Bestiário · Inimigos</h2><p>Conheça os adversários da campanha Rogue e seus decks completos.</p></div><button data-ec-menu>Voltar ao menu</button></header>
-  <div class="ecList">${ENEMY_PROFILES.map((x,i)=>`<button class="ecEnemy" data-ec-index="${i}" aria-pressed="${x===p}"><span class="ecArt">${artHTML(CARDS[x.icon])}</span><span><strong>${escDeck(x.enemy)}</strong><small>${escDeck(x.name)}</small><small>${x.role} · ${x.difficulty}</small></span></button>`).join('')}</div>
-  <section class="ecSummary"><h3>${escDeck(p.enemy)} — ${escDeck(p.name)}</h3><p>${escDeck(p.strategy)}</p><div class="ecMeta"><span>${p.role} · ${p.difficulty} (${p.rank}/5)</span><span>Vida do Rei: ${p.hp===null?'2× HP máximo do seu Rei':p.hp+' HP'}</span><span>${count(entries)} cartas + Rei</span><span>${count(entries.filter(([id])=>CARDS[id].type==='energy'))} energias</span></div></section>
+  <div class="dmActions">${['Todos','Buxinha','Elite','Chefe','Deus'].map(role=>`<button data-ec-filter="${role}" aria-pressed="${role===filter}">${role} · ${role==='Todos'?ENEMY_PROFILES.length:enemyPool(role).length}</button>`).join('')}</div><div class="ecList">${ENEMY_PROFILES.map((x,i)=>filter!=='Todos'&&x.role!==filter?'':`<button class="ecEnemy" data-ec-index="${i}" aria-pressed="${x===p}"><span class="ecArt">${artHTML(CARDS[x.icon])}</span><span><strong>${escDeck(x.enemy)}</strong><small>${escDeck(x.name)}</small><small>${x.role} · <span class="enemyStars" aria-label="${x.rank} de 5 estrelas">${enemyStars(x.rank)}</span></small></span></button>`).join('')}</div>
+  <section class="ecSummary"><h3>${escDeck(p.enemy)} — ${escDeck(p.name)}</h3><p>${escDeck(p.strategy)}</p><div class="ecMeta"><span>${p.role} · ${p.difficulty} <b class="enemyStars">${enemyStars(p.rank)}</b> (${p.rank}/5)</span><span>Vida do Rei: ${p.hp===null?(p.role==='Deus'?'3×':'2×')+' HP máximo do seu Rei':p.hp+' HP'}</span><span>${count(entries)} cartas + Rei</span><span>${count(entries.filter(([id])=>CARDS[id].type==='energy'))} energias</span></div></section>
   <div class="ecGroup"><h3>Rei equipado · fora do deck</h3><div class="ecCards">${tile(p.king,1)}</div></div>
   ${groups.map(([name,select])=>{const rows=select(entries);return rows.length?`<section class="ecGroup"><h3>${name} · ${count(rows)} cartas</h3><div class="ecCards">${rows.map(([id,q])=>tile(id,q)).join('')}</div></section>`:'';}).join('')}
   <p class="ecHelp">Selecione uma carta para ampliar. As listas são as mesmas usadas pela IA. As cartas são embaralhadas a cada combate. No Modo Livre a IA continua usando uma cópia do deck de treino ativo.</p>`;
-  wrap.onclick=e=>{const b=e.target.closest('[data-ec-index],[data-ec-card],[data-ec-menu]');if(!b)return;if(b.hasAttribute('data-ec-menu'))return toMenu();if(b.hasAttribute('data-ec-index')){renderEnemies(+b.dataset.ecIndex);wrap.scrollTop=0;return;}if(CARDS[b.dataset.ecCard])inspectCard(b.dataset.ecCard);};
+  wrap.onclick=e=>{const b=e.target.closest('[data-ec-index],[data-ec-card],[data-ec-menu],[data-ec-filter]');if(!b)return;if(b.hasAttribute('data-ec-menu'))return toMenu();if(b.hasAttribute('data-ec-filter')){const f=b.dataset.ecFilter;const i=ENEMY_PROFILES.findIndex(x=>f==='Todos'||x.role===f);renderEnemies(Math.max(0,i),f);return;}if(b.hasAttribute('data-ec-index')){renderEnemies(+b.dataset.ecIndex,filter);wrap.scrollTop=0;return;}if(CARDS[b.dataset.ecCard])inspectCard(b.dataset.ecCard);};
 }
 
 function renderDeckManager(){
@@ -4372,7 +4397,7 @@ function viewPile(pi) {
 function aiAttack(a, { energy, discard = 0, bonus = 0, extra = false } = {}) {
   if (!a || G.over || G.tn <= 1 || (!extra && !mayAttack(a))) return null;
   const enemy = G.p[0],
-    level = G.level || 0;
+    level = Math.max(0,(G.aiRank??G.level??0)-1);
   const payer = energy ? { en: [...a.en, energy] } : a;
   let best = null;
   const legal = targets(1, a);
@@ -4427,7 +4452,7 @@ function aiSwitch() {
   }
   if (!choice) return false;
   if (current) {
-    const threshold = [40, 24, 12, 4][G.level] ?? 24;
+    const threshold = [55,45,30,18,8,3][G.aiRank??3] ?? 18;
     if (choice.score <= current.score + threshold + idx.length * 3) return false;
   }
   return old ? move(1, 'a', choice.s, idx).ok : move(1, choice.s, 'a').ok;
@@ -4499,7 +4524,7 @@ function aiHowl() {
   if (p.king !== 'k1' || p.alfa || !freeSlot(p) || !p.hand.length || p.act?.c.id === 'cuca')
     return false;
   const k = aiDiscard(p);
-  if (p.act && (!G.level || p.hand.length < 2)) return false;
+  if (p.act && ((G.aiRank??G.level)<2 || p.hand.length < 2)) return false;
   const options = ['disc', 'deck'].flatMap((src) =>
     p[src].flatMap((id, n) =>
       isB(id)
@@ -4517,7 +4542,7 @@ function aiHowl() {
     ),
   );
   const pick = options.sort((a, b) => b.value - a.value)[0];
-  if (!pick || (p.act && pick.value < 10 && G.level < 3)) return false;
+  if (!pick || (p.act && pick.value < 10 && (G.aiRank??G.level)<4)) return false;
   if (p.hand[k].startsWith('e_') && p.hand.filter((x) => x.startsWith('e_')).length === 1) return false;
   return invokeAlpha(1, k, pick);
 }
@@ -4628,19 +4653,18 @@ const PACKS = {
     name: 'Pacote do Uivar',
     price: 50,
     tiers: [
-      ['c2', 'c4', 'c3'],
+      ['c2', 'c4', 'c3','totem'],
       ['c9', 'c7', 'c5', 'c1', 'm1', 'i1', 'i2', 'f1'],
       ['c6', 'c8', 's1', 'a1'],
     ],
   },
-  encantos:{name:'Encantos da Selva',price:80,tiers:[['vitoria_regia','boto_cardume','isca_pesca','totem'],['chamas_selva','redemoinho','peixes'],['curupira','saci','grande_riacho','iara']]},
   wild: {
     name: 'Pacote dos Guardiões Selvagens',
     price: 80,
     tiers: [
-      ['javali', 'm2', 's2'],
-      ['boto', 'cuca', 'rasga'],
-      ['boitata', 'chamado', 'm3'],
+      ['javali', 'm2', 's2','vitoria_regia','boto_cardume','isca_pesca'],
+      ['boto', 'cuca', 'rasga','chamas_selva','redemoinho','peixes'],
+      ['boitata', 'chamado', 'm3','curupira','saci','grande_riacho','iara'],
     ],
   },
 };
@@ -4822,14 +4846,13 @@ function showLoss() {
 </script>
     <script>
 // ===== Sistema de Run: mapa procedural, eventos, chefe e persistência =====
-const ENC=ENEMY_PROFILES.slice(0,3).map(p=>[p.enemy,p.hp]), BOSS=ENEMY_PROFILES[3].enemy;
 const NODES = {
   card: ['🃏', 'Coletar carta', 'Escolha 1 entre 3 cartas.'],
   item: ['🧪', 'Coletar item', 'Escolha 1 entre 3 itens ou ferramentas.'],
   beast: ['🐺', 'Coletar criatura', 'Escolha 1 entre 3 feras.'],
   howl: ['🌕', PACKS.howl.name, '3 cartas do Uivar.'],
   wild: ['🌿', PACKS.wild.name, '3 cartas dos Guardiões Selvagens.'],
-  encantos:['🌊',PACKS.encantos.name,'3 cartas de Encantos da Selva.'],
+  encantos:['🌿',PACKS.wild.name,'Recibo da expansão anterior.'],
   arcane: ['✨', 'Pacote Arcano', 'Recibo da versão anterior.'],
   heal: ['🔥', 'Fogueira da Alcateia', 'Seu Rei recupera 10 de vida.'],
   start: ['🏕', 'Início', ''],
@@ -4845,20 +4868,14 @@ const POOL = (t) =>
         arcane: ['spell', 'item', 'trap', 'tool', 'scenario'].includes(c.type),
       })[t],
   );
-const save = () => SAVE.store(D),
-  encLabel = () =>
-    RUN?.free
-      ? 'Partida livre'
-      : G && G.boss
-        ? `Chefe: ${BOSS} · ${enemyProfile(G.level, true).name}`
-        : `${ENC[G.level][0]} (${G.level + 1}/3) · ${enemyProfile(G.level, false).name} — ${enemyProfile(G.level, false).difficulty}`;
+const save=()=>SAVE.store(D),encLabel=()=>RUN?.free?'Partida livre':G?.profile?`${G.profile.enemy} · ${G.profile.name} · ${enemyStars(G.profile.rank)}`:'Batalha';
 // ---------- geração do mapa
 function genMap() {
   const L = [[{ t: 'start', x: 50 }]],
     healL = 2 + (Math.random() < 0.5 ? 0 : 1);
   for (let l = 1; l <= 3; l++) {
     const n = 2 + (Math.random() < 0.5 ? 1 : 0),
-      ts = shuf(['card', 'item', 'beast', 'howl', 'wild','encantos']).slice(0, n);
+      ts = shuf(['card', 'item', 'beast', 'howl', 'wild']).slice(0, n);
     if (l == healL) ts[(Math.random() * n) | 0] = 'heal';
     L.push(
       ts.map((t, i) => ({
@@ -4907,6 +4924,7 @@ function startRun(){if(!$('#menu').classList.contains('on'))return;const d=activ
     kingMax: k,
     deck: { ...D.deck.cards },
     lvl: 0,
+    ...makeEnemyRoute(),
     map: genMap(),
     path: [[0, 0]],
     phase: 'map',
@@ -4919,10 +4937,12 @@ function startRun(){if(!$('#menu').classList.contains('on'))return;const d=activ
 function resumeRun() {
   if (!$('#menu').classList.contains('on') || !D.run) return;
   RUN = D.run;
+  ensureEnemyRoute(RUN);
   const p = RUN.phase;
   if (p === 'battle' && RUN.receipt) return showReceipt();
   if (p == 'event' && RUN.offer) showEvent();
   else if (p == 'map') showMap();
+  else if(RUN.lvl===3&&!RUN.enemyRoute[3])bossIntro();
   else battle();
 }
 function abandonRun() {
@@ -4977,10 +4997,10 @@ function showMap() {
     [0, 1, 2]
       .map(
         (i) =>
-          `<span class="mn ${i < RUN.lvl ? 'done' : i == RUN.lvl ? 'next' : ''}">⚔ Batalha ${i + 1}${i < RUN.lvl ? ' ✔' : ''}</span>`,
+          `<span class="mn ${i < RUN.lvl ? 'done' : i == RUN.lvl ? 'next' : ''}">⚔ ${enemyById(RUN.enemyRoute?.[i])?.role||'Batalha'} ${i + 1}${i < RUN.lvl ? ' ✔' : ''}</span>`,
       )
       .join('<span class="mp">◆</span>') +
-    `<span class="mp">◆</span><span class="mn ${RUN.lvl >= 3 ? 'next' : ''}">👑 Chefe</span>`;
+    `<span class="mp">◆</span><span class="mn ${RUN.lvl >= 3 ? 'next' : ''}">👑 Chefe / Deus</span>`;
   $('#map').innerHTML =
     `<div id="mapTop"><div class="kh"><b>❤ ${CARDS[RUN.king].name} · ${RUN.kingHp}/${RUN.kingMax}</b><div class="hpb"><i style="width:${hp}%"></i></div></div><div class="track">${tr}</div><div><button onclick="editRunDeck()">📜 Editar deck</button><button onclick="toMenu()">Menu</button><button onclick="abandonRun()">Abandonar Run</button></div></div><div id="mapBox"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${ln}</svg>${nd}</div><p id="mapHint"><b>Na Run · ${coin(RUN.gold)} · ${cardCountLabel(RUN)}</b> &nbsp; ${av.length ? 'Escolha o próximo ponto do caminho.' : ''}</p>`;
   show('map');
@@ -5080,14 +5100,14 @@ function showReceipt() {
     battle();
   };
 }
-function bossIntro() {
-  const m = $('#modal');
-  m.dataset.v = '';
-  m.classList.add('on');
-  m.innerHTML = `<h1 class="boss">💀 ${BOSS}</h1><p>Deck: ${enemyProfile(RUN.lvl, true).name}</p><p>O chefe possui o dobro do HP máximo do seu Rei:<br><b>${RUN.kingMax * 2} HP</b></p><button onclick="battle()">⚔ Enfrentar o chefe</button>`;
+function bossIntro(){
+ ensureEnemyRoute(RUN);const m=$('#modal'),ids=RUN.enemyRoute[3]?[RUN.enemyRoute[3]]:RUN.finalOptions;m.dataset.v='';m.classList.add('on');
+ m.innerHTML=`<h1 class="boss">Desafio final</h1><p>Escolha seu adversário final. O Deus é um desafio opcional.</p><div class="row" style="flex-wrap:wrap;justify-content:center;gap:12px">${ids.map(id=>{const p=enemyById(id);return `<button data-final-id="${p.id}" style="max-width:270px;white-space:normal;padding:14px"><strong>${p.enemy}</strong><br><span class="enemyStars">${enemyStars(p.rank)}</span><br>${p.role} · ${enemyHP(p,RUN.kingMax)} HP<br><small>${p.name}</small></button>`;}).join('')}</div><button onclick="toMenu()">Voltar ao menu</button>`;
+ for(const b of m.querySelectorAll('[data-final-id]'))b.onclick=()=>{if(!ids.includes(b.dataset.finalId)||RUN.phase!=='battle'||RUN.lvl!==3)return;RUN.enemyRoute[3]=b.dataset.finalId;save();battle();};
 }
 // ---------- batalha
 function battle() {
+  if(!RUN.free){ensureEnemyRoute(RUN);if(RUN.lvl===3&&!RUN.enemyRoute[3])return bossIntro();}
   if (RUN.receipt) return showReceipt();
   if (!RUN.free && !validDeck(RUN.deck,false,RUN)) return editRunDeck();
   UI = {};
@@ -5101,9 +5121,11 @@ function battle() {
   if (!RUN.free) save();
   const boss = RUN.lvl >= 3, profile=enemyProfile(RUN.lvl,boss),
     nm = RUN.free ? 'Adversário' : profile.enemy,
-    hp = RUN.free ? RUN.kingMax : boss ? RUN.kingMax * 2 : profile.hp;
+    hp = RUN.free ? RUN.kingMax : enemyHP(profile,RUN.kingMax);
   G = {
     level: RUN.lvl,
+    aiRank: RUN.free?3:profile.rank,
+    profile:RUN.free?null:profile,
     p: [
       mkP('Você', RUN.kingHp, playerDeck(), RUN.kingMax, RUN.king),
       mkP(nm, hp, RUN.free ? playerDeck() : enemyDeck(RUN.lvl, boss), hp, RUN.free ? RUN.king : enemyProfile(RUN.lvl, boss).king),
@@ -5123,7 +5145,7 @@ function battle() {
     RUN.free
       ? 'Partida livre • A IA usa uma cópia do seu deck.'
       : boss
-        ? `💀 Batalha final: ${BOSS} (${hp} HP)`
+        ? `💀 Batalha final: ${profile.enemy} (${hp} HP)`
         : `⚔ Batalha ${G.level + 1}/3: ${nm}`,
   );
   const f = Math.random() < 0.5 ? 0 : 1;
@@ -5141,7 +5163,7 @@ function endGame(w, why) {
   G.pending.length = 0;
   G.p.forEach((p) => crs(p).forEach((s) => stopBreath(get(p, s))));
   const win = w === 0,
-    earned = !r.free && win ? (G.boss ? 200 : 10 + 20 * r.lvl) : 0;
+    earned = !r.free && win ? (G.boss ? (G.profile?.role==='Deus'?300:200) : 10 + 20 * r.lvl) : 0;
   // A partida livre não participa do progresso, mesmo com uma Run pausada.
   if (!r.free) {
     if (win) {
@@ -5174,7 +5196,7 @@ function endGame(w, why) {
     if (!win) return showLoss();
     if (r.lvl === 4) {
       m.innerHTML = `<section class="rewardSummary lootPanel"><h1>Vitória!</h1><h2>Run completa</h2>
-      <p>${BOSS} foi derrotado. Bônus do chefe ${coin('+' + earned)}</p>
+      <p>${G.profile?.enemy||G.p[1].name} foi derrotado. Bônus do chefe ${coin('+' + earned)}</p>
       <p>Rei · ${r.kingHp}/${r.kingMax} HP &nbsp; Deck · ${dsize(r.deck)} cartas &nbsp; Vitórias · ${D.wins}</p>
       <div class="received">${r.loot.map((x, i) => rewardTile(x, i)).join('')}</div>
       <p>Total transferido · ${cardCountLabel(r)} e ${coin('+' + r.gold)} &nbsp; Carteira ${coin(D.gold)}</p>
