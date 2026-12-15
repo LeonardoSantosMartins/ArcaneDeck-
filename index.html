@@ -1648,7 +1648,9 @@ function arcaneAsset(path) {
 for (const [path,prop] of Object.entries({"assets/ui/ativo.png": "--arc-img-77", "assets/backgrounds/bg.jpg": "--arc-img-0", "assets/ui/banco.png": "--arc-img-78", "assets/cards/r1.jpg": "--arc-img-23", "assets/referencias/Trocar Imagens das cartas/Caipora .png": "--arc-img-70", "assets/referencias/Campo/Banco e Ativo Slot.png": "--arc-img-40", "assets/ui/outros.png": "--arc-img-79", "assets/referencias/BackGround/BackGround.png": "--arc-img-39"})) document.documentElement.style.setProperty(prop,'url("'+arcaneAsset(path)+'")');
 document.getElementById('arcane-favicon').href=arcaneAsset('assets/icons/arcana.png');
 </script>
-</head>
+<style>
+#deckManager{flex-direction:column;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#392654,#110c1c 75%);padding:clamp(12px,3vw,36px);gap:14px}.dmHead,.dmActions{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}.dmHead h2{margin:0;color:#e8c26a;font-size:clamp(21px,3vw,34px)}.dmNote,.dmHead p{color:#c7b8d7;font-size:14px;margin:5px 0}.dmGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:12px;align-content:start}.dmTile{border:1px solid #8b704d;border-radius:10px;overflow:hidden;background:#20182e}.dmTile.active{border:2px solid #e6c367;box-shadow:0 0 12px #b28a3840}.dmCover{height:clamp(90px,22vh,190px);position:relative;overflow:hidden;background:#352548}.dmCover .artw{position:absolute;inset:0;width:100%;height:100%;margin:0;background-size:cover;background-position:center}.dmCover:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent,#120c1cec)}.dmTitle{position:absolute;bottom:8px;left:12px;right:12px;z-index:1;overflow-wrap:anywhere}.dmTitle strong{display:block;font-size:19px}.dmTitle small{color:#e8c26a}.dmBody{padding:10px}.dmBody p{margin:3px 0 8px;font-size:13px}.dmBody button{padding:7px 9px;font-size:12px}.dmActions{justify-content:flex-start}.dmActions button[aria-pressed=true]{border-color:gold}.dmIcons{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;max-height:50vh;overflow:auto}.dmIcons button{width:110px;padding:5px;font-size:11px}.dmIcons .artw{width:100%;height:64px;background-size:cover;background-position:center;margin:0}.dmIcons button[aria-pressed=true]{outline:2px solid gold}@media(max-height:500px){#deckManager{padding:8px;gap:7px}.dmGrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.dmHead p,.dmNote{font-size:11px}}
+</style></head>
   <body>
     <div id="menu" class="screen on">
       <div class="menuArt"></div>
@@ -1657,22 +1659,22 @@ document.getElementById('arcane-favicon').href=arcaneAsset('assets/icons/arcana.
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button id="resume" onclick="resumeRun()">Continuar Run</button>
-        <button class="primary" id="newRun" onclick="startRun()">Nova Run</button>
+        <button class="primary" id="newRun" onclick="openDeckManager('rogue')">Campanha Rogue</button>
         <button
           id="free"
-          title="Treino sem recompensas contra uma cópia do seu deck"
-          onclick="freeBattle()"
+          title="Todas as cartas disponíveis, sem recompensas"
+          onclick="openDeckManager('training')"
         >
-          Partida livre · Treino
+          Modo Expandido · Treino
         </button>
         <button id="openShop" onclick="openShop()">
           <span>Loja de pacotes</span><span id="wallet"></span>
         </button>
         <div class="menuRow">
-          <button id="collection" onclick="showCol()">Coleção</button
+          <button id="collection" onclick="openDeckManager('rogue')">Meus decks Rogue</button
           ><button onclick="rules()">Guia de batalha</button>
         </div>
-        <button id="kingSwitch" onclick="showCol()" title="Trocar o Rei na Coleção">
+        <button id="kingSwitch" onclick="openDeckManager('rogue')" title="Trocar o Rei na Coleção">
           <span id="activeKingArt"></span
           ><span
             ><small>Rei equipado</small><strong id="activeKing"></strong><em id="kingAbility"></em></span
@@ -1681,15 +1683,9 @@ document.getElementById('arcane-favicon').href=arcaneAsset('assets/icons/arcana.
         <button class="mobileOnly" data-fullscreen hidden>Tela cheia</button>
         <p id="stats"></p>
         <div id="saveWarn" hidden>
-          Gravação indisponível. O save anterior foi preservado. Exporte seu progresso antes de sair.
+          Gravação indisponível. O save anterior foi preservado. Verifique o armazenamento do navegador.
         </div>
-        <div class="saves">
-          <button onclick="exportSave()" title="Backup protegido, restaurável apenas neste navegador enquanto seus dados forem mantidos">Exportar backup</button
-          ><button onclick="document.getElementById('saveFile').click()" title="Somente backups .arcane criados neste navegador">Restaurar backup</button
-          ><button onclick="resetSave()">Apagar progresso</button>
-          <input id="saveFile" type="file" accept=".arcane" hidden onchange="importSave(this)" />
-        </div>
-        <small style="opacity:.72;font-size:11px;text-align:center">Backup protegido: válido neste navegador. Não limpe os dados do site se precisar restaurá-lo.</small>
+        <div class="saves"><button onclick="resetSave()">Apagar progresso</button></div>
       </div>
       <div class="forestCaption">
         <small>Guardiã da Floresta</small>
@@ -1697,6 +1693,7 @@ document.getElementById('arcane-favicon').href=arcaneAsset('assets/icons/arcana.
         <p id="setStatus"></p>
       </div>
     </div>
+    <div id="deckManager" class="screen"></div>
     <div id="shop" class="screen shopScreen"></div>
     <div id="game" class="screen">
       <div id="board"></div>
@@ -1732,7 +1729,7 @@ document.getElementById('arcane-favicon').href=arcaneAsset('assets/icons/arcana.
           <option value="raro">Raro</option>
           <option value="ultra raro">Ultra Raro</option>
         </select>
-        <span id="dcount"></span><button id="clearDeck" onclick="clearDeck()">Esvaziar deck</button>
+        <span id="dcount"></span><button id="deckIcon" onclick="chooseDeckIcon()">Ícone do deck</button><button id="clearDeck" onclick="clearDeck()">Esvaziar deck</button>
         <button id="back" onclick="edBack()">Voltar</button>
       </div>
       <div id="ed">
@@ -2269,105 +2266,12 @@ const SAVE = {
       return true;
     } catch {
       this.blocked = true;
-      toast('Não foi possível salvar. Exporte uma cópia pelo menu.');
+      toast('Não foi possível salvar. Verifique o armazenamento do navegador.');
       return false;
     }
   },
 };
-// Backup autenticado por AES-GCM. A chave não exportável fica no IndexedDB
-// do navegador, nunca no arquivo de backup ou no código-fonte.
-const BACKUP_MAGIC = new TextEncoder().encode('ARCANE-SAVE-1\n');
-function openBackupDB() {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open('arcane_deck_backup_keys', 1);
-    req.onupgradeneeded = () => req.result.createObjectStore('keys');
-    req.onerror = () => reject(req.error);
-    req.onblocked = () => reject(Error('Armazenamento de chaves bloqueado.'));
-    req.onsuccess = () => resolve(req.result);
-  });
-}
-async function backupKey(create) {
-  if (!globalThis.crypto?.subtle || !globalThis.indexedDB) throw Error('Criptografia indisponível.');
-  const candidate = create ? await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']) : null;
-  const db = await openBackupDB();
-  try {
-    return await new Promise((resolve, reject) => {
-      const tx = db.transaction('keys', create ? 'readwrite' : 'readonly');
-      const store = tx.objectStore('keys');
-      let key;
-      tx.oncomplete = () => key ? resolve(key) : reject(Error('Chave deste navegador não encontrada.'));
-      tx.onabort = () => reject(tx.error || Error('Acesso à chave cancelado.'));
-      tx.onerror = () => reject(tx.error || Error('Falha ao acessar chave.'));
-      const req = store.get('backup-v1');
-      req.onsuccess = () => {
-        key = req.result;
-        if (!key && candidate) { key = candidate; store.put(key, 'backup-v1'); }
-      };
-    });
-  } finally { db.close(); }
-}
-async function sealBackup(data, key) {
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const clear = new TextEncoder().encode(JSON.stringify(data));
-  const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: BACKUP_MAGIC, tagLength: 128 }, key, clear));
-  const out = new Uint8Array(BACKUP_MAGIC.length + iv.length + cipher.length);
-  out.set(BACKUP_MAGIC); out.set(iv, BACKUP_MAGIC.length); out.set(cipher, BACKUP_MAGIC.length + iv.length);
-  return out;
-}
-async function unsealBackup(bytes, key) {
-  const n = BACKUP_MAGIC.length;
-  if (bytes.length < n + 12 + 16 || !BACKUP_MAGIC.every((v, i) => bytes[i] === v)) throw Error('Formato não autenticado.');
-  const clear = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(n, n + 12), additionalData: BACKUP_MAGIC, tagLength: 128 }, key, bytes.slice(n + 12));
-  return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(clear));
-}
-let backupBusy = false;
-async function exportSave() {
-  if (backupBusy) return;
-  backupBusy = true;
-  try {
-    const snapshot = JSON.parse(JSON.stringify(D));
-    const bytes = await sealBackup(snapshot, await backupKey(true));
-    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'ArcaneDeck-backup.arcane';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
-    toast('Backup protegido criado. Guarde a chave neste navegador.');
-  } catch {
-    toast('Não foi possível criar o backup protegido. Seu progresso não foi alterado.');
-  } finally { backupBusy = false; }
-}
-async function importSave(input) {
-  const file = input.files[0];
-  input.value = '';
-  if (!file || backupBusy) return;
-  backupBusy = true;
-  try {
-    let data;
-    try {
-      if (file.size > 10 * 1024 * 1024) throw Error('Arquivo grande demais.');
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      if (!BACKUP_MAGIC.every((v, i) => bytes[i] === v)) throw Error('Backup antigo ou inválido.');
-      data = SAVE.migrate(await unsealBackup(bytes, await backupKey(false)));
-    } catch {
-      toast('Backup inválido, alterado ou de outro navegador. Seu progresso foi mantido.');
-      return;
-    }
-    if (!confirm('Restaurar este backup protegido? Uma cópia local do progresso anterior será preservada.')) return;
-    try {
-      const old = localStorage.getItem(SAVE.k);
-      if (old !== null) localStorage.setItem(SAVE.k + '_backup_' + Date.now(), old);
-      SAVE.last = old;
-    } catch {
-      return toast('Falha ao salvar a cópia anterior. Importação cancelada.');
-    }
-    SAVE.blocked = false;
-    D = data;
-    initDeck();
-    toMenu();
-  } finally { backupBusy = false; }
-}
+// Importação e exportação desativadas.
 
 </script>
     <script>
@@ -2376,11 +2280,11 @@ let G = null,
   RUN = null,
   busy = false,
   D,
-  EDR = false;
+  EDR = false, EDM = 'rogue', EDID = null;
 const FXQ = [],
   NEW = new Set(),
   ANIMQ = [];
-const deckObj = () => (EDR ? { king: RUN.king, cards: RUN.deck } : D.deck);
+const deckObj = () => EDR ? {king:RUN.king,cards:RUN.deck} : (deckList(EDM).find(d=>d.id===EDID)||activeDeck(EDM));
 const $ = (s) => document.querySelector(s),
   sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let uid = 1;
@@ -2448,13 +2352,13 @@ function toMenu() {
   RUN = null;
   $('#pop').style.display = 'none';
   busy = false;
-  EDR = false;
+  EDR = false; EDM = 'rogue'; EDID = null;
   $('#modal').classList.remove('on');
   $('#stats').textContent =
     `Runs: ${D.runs} · Vitórias: ${D.wins} · Melhor: ${D.best}/4 · Cartas: ${Object.keys(D.col).filter((id) => CARDS[id].type !== 'energy' && D.col[id] > 0).length} · Deck: ${dsize(D.deck.cards)}`;
   $('#resume').style.display = D.run ? '' : 'none';
   $('#wallet').innerHTML = coin(D.gold);
-  $('#collection').textContent = dsize(D.deck.cards) < 40 ? 'Coleção e deck' : 'Coleção';
+  $('#collection').textContent = 'Meus decks Rogue';
   show('menu');
   if (D.loss) showLoss();
   else if (D.purchase) openShop();
@@ -3523,20 +3427,48 @@ document.addEventListener('drop', (e) => {
 const TORD = ['king', 'creature', 'spell', 'item', 'tool', 'scenario', 'trap', 'energy'],
   dsize = (c) => Object.values(c).reduce((a, b) => a + b, 0);
 const owned = (id) =>
-  CARDS[id].type == 'energy'
+  (!EDR && EDM==='training') || CARDS[id].type == 'energy'
     ? Infinity
     : CARDS[id].type == 'king'
       ? 1
       : (D.col[id] || 0) + (EDR ? pendingCount(RUN, id) : 0);
 function available(id, d = deckObj()) {
   if (CARDS[id].type === 'king') return d.king === id ? 0 : 1;
-  if (CARDS[id].type === 'energy') return Infinity;
+  if (CARDS[id].type === 'energy' || (!EDR && EDM==='training')) return Infinity;
   return Math.max(0, Math.min(4, owned(id)) - (d.cards[id] || 0));
 }
-function initDeck() {
-  if (!D.deck?.cards) D.deck = { king: 'k1', cards: {} };
-  SAVE.store(D);
+const deckList = mode=>mode==='training'?D.trainingDecks:D.rogueDecks;
+const activeField = mode=>mode==='training'?'activeTrainingDeck':'activeRogueDeck';
+function activeDeck(mode){const l=deckList(mode);return l.find(d=>d.id===D[activeField(mode)])||l[0];}
+function freshDeck(name,king='k1',cards={}){return {id:globalThis.crypto?.randomUUID?.()||'deck-'+Date.now()+'-'+Math.random().toString(36).slice(2),name,king,cards:{...cards},icon:king};}
+function normalizeDecks(data){
+  function clean(list){const seen=new Set();return (Array.isArray(list)?list:[]).filter(d=>d&&typeof d.id==='string'&&!seen.has(d.id)&&seen.add(d.id)&&CARDS[d.king]?.type==='king'&&d.cards&&typeof d.cards==='object'&&!Array.isArray(d.cards)).map(d=>({id:d.id,name:typeof d.name==='string'&&d.name.trim()?d.name.trim().slice(0,40):'Deck sem nome',king:d.king,icon:Object.hasOwn(CARDS,d.icon)?d.icon:d.king,cards:Object.fromEntries(Object.entries(d.cards).filter(([id,n])=>Object.hasOwn(CARDS,id)&&CARDS[id].type!=='king'&&Number.isSafeInteger(n)&&n>0&&n<=60))}));}
+  const legacy=data.deck?.cards&&CARDS[data.deck.king]?.type==='king'?data.deck:{king:'k1',cards:{}};
+  data.rogueDecks=clean(data.rogueDecks);data.trainingDecks=clean(data.trainingDecks);
+  if(!data.rogueDecks.length)data.rogueDecks.push(freshDeck('Selvagem',legacy.king,legacy.cards));
+  if(!data.trainingDecks.length)data.trainingDecks.push(freshDeck('Treino Livre','k1',{c3:4,c5:4,c6:4,c8:4,c9:4,i2:2,m1:2,e_inc:16}));
+  for(const [l,k] of [[data.rogueDecks,'activeRogueDeck'],[data.trainingDecks,'activeTrainingDeck']])if(!l.some(d=>d.id===data[k]))data[k]=l[0].id;
+  data.deck=data.rogueDecks.find(d=>d.id===data.activeRogueDeck);return data;
 }
+function initDeck(){normalizeDecks(D);SAVE.store(D);}
+function escDeck(s){return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function openDeckManager(mode='rogue'){EDR=false;EDM=mode==='training'?'training':'rogue';EDID=null;closeChoice();$('#pop').style.display='none';show('deckManager');renderDeckManager();}
+function deckIconArt(id){const c=CARDS[id]||CARDS.k1;return c.type==='energy'?`<div class="artw" style="background-image:url('${arcaneAsset('assets/referencias/Cartas de energia/'+energyFiles[c.e]+' Card.png')}')"></div>`:artHTML(c);}
+function renderDeckManager(){
+  const mode=EDM,training=mode==='training',list=deckList(mode),active=activeDeck(mode),wrap=$('#deckManager');
+  wrap.innerHTML=`<div class="dmHead"><div><h2>${training?'Modo Expandido · Treino':'Campanha Rogue · Meus decks'}</h2><p>${training?'Todas as cartas desbloqueadas · sem recompensas':'Conquiste cartas e ouro durante a campanha.'}</p></div><button data-dm="menu">Menu</button></div>
+  <div class="dmActions"><button data-dm="rogue" aria-pressed="${!training}">Rogue</button><button data-dm="training" aria-pressed="${training}">Expandido</button><button data-dm="new">+ Criar deck</button><button data-dm="play">⚔ ${training?'Jogar treino':'Iniciar nova Run'}</button>${!training&&D.run?'<button data-dm="resume">Continuar Run</button>':''}</div>
+  <div class="dmNote">Deck ativo: <b>${escDeck(active.name)}</b> · ${training?'Cópias ilimitadas, até 60 cartas por deck.':'Até 4 cópias por carta não energética. Sua coleção é compartilhada entre os decks Rogue.'}</div>
+  <div class="dmGrid">${list.map((d,i)=>`<article class="dmTile ${d===active?'active':''}"><div class="dmCover">${deckIconArt(d.icon)}<div class="dmTitle"><strong>${escDeck(d.name)}</strong><small>${d===active?'✓ DECK ATIVO':training?'TREINO':'CAMPANHA'}</small></div></div><div class="dmBody"><p>${escDeck(CARDS[d.king].name)} · ${dsize(d.cards)}/60 cartas · ${deckIssues(d.cards,training).length?'Incompleto ou inválido':'Pronto para jogar'}</p><div class="dmActions"><button data-dm="select" data-i="${i}" ${d===active?'disabled':''}>Ativar</button><button data-dm="edit" data-i="${i}">Editar</button><button data-dm="rename" data-i="${i}">Nome</button><button data-dm="icon" data-i="${i}">Ícone</button><button data-dm="delete" data-i="${i}">Excluir</button></div></div></article>`).join('')}</div>`;
+  wrap.onclick=e=>{const b=e.target.closest('[data-dm]');if(!b)return;const a=b.dataset.dm,d=list[+b.dataset.i];
+    if(a==='menu')return toMenu();if(a==='rogue'||a==='training')return openDeckManager(a);if(a==='play')return training?freeBattle():startRun();if(a==='resume')return resumeRun();if(a==='new')return deckNameDialog(null);if(!d)return;
+    if(a==='edit'){EDID=d.id;return showCol();}if(a==='icon'){EDID=d.id;return chooseDeckIcon();}if(a==='rename')return deckNameDialog(d);
+    if(a==='select'){D[activeField(mode)]=d.id;if(!training)D.deck=d;SAVE.store(D);return renderDeckManager();}
+    if(a==='delete'){if(!confirm('Excluir o deck "'+d.name+'"? A coleção e a Run atual serão preservadas.'))return;list.splice(list.indexOf(d),1);if(!list.length)list.push(freshDeck(training?'Treino Livre':'Novo deck'));if(!list.some(x=>x.id===D[activeField(mode)]))D[activeField(mode)]=list[0].id;if(!training)D.deck=activeDeck(mode);SAVE.store(D);renderDeckManager();}
+  };
+}
+function deckNameDialog(d){const mode=EDM,cancel=()=>closeChoice();openChoice(`<h2>${d?'Renomear deck':'Criar deck'}</h2><p>Nome com até 40 caracteres.</p><input id="dmName" maxlength="40" placeholder="Nome do deck" style="padding:10px;width:min(90%,300px)"><div><button id="dmCancel">Cancelar</button><button id="dmConfirm">Confirmar</button></div>`,cancel);const input=$('#dmName');input.value=d?.name||'';input.focus();const finish=()=>{const name=input.value.trim();if(!name)return toast('Digite um nome.');closeChoice();if(d){d.name=name;SAVE.store(D);return renderDeckManager();}const n=freshDeck(name);deckList(mode).push(n);SAVE.store(D);EDID=n.id;showCol();};$('#dmCancel').onclick=cancel;$('#dmConfirm').onclick=finish;input.onkeydown=e=>{if(e.key==='Enter')finish();};}
+function chooseDeckIcon(){if(EDR)return;const d=deckObj(),fromEditor=$('#col').classList.contains('on'),ids=[...new Set([d.king,...Object.keys(d.cards)])];const finish=()=>{closeChoice();if(fromEditor)edRender();else{EDID=null;renderDeckManager();}};openChoice(`<h2>Arte do deck</h2><p>Escolha uma carta do deck ou o Rei.</p><div class="dmIcons">${ids.map(id=>`<button data-dm-icon="${id}" aria-pressed="${d.icon===id}">${deckIconArt(id)}<span>${escDeck(CARDS[id].name)}</span></button>`).join('')}</div><button id="dmIconCancel">Cancelar</button>`,finish);for(const b of modal.querySelectorAll('[data-dm-icon]'))b.onclick=()=>{d.icon=b.dataset.dmIcon;SAVE.store(D);finish();};$('#dmIconCancel').onclick=finish;}
 function clearDeck() {
   const d = deckObj();
   if (
@@ -3571,11 +3503,11 @@ function edRender() {
     r = $('#fr').value,
     d = deckObj(),
     n = dsize(d.cards);
-  $('#clearDeck').disabled = !n;
+  $('#clearDeck').disabled = !n; $('#deckIcon').hidden=EDR;
   $('.colCaption').innerHTML =
-    `${EDR ? 'Inventário da Run' : 'Coleção'} <small>Disponíveis / total · Clique para adicionar ou inspecionar</small>`;
+    `${EDR ? 'Inventário da Run' : EDM==='training'?'Todas as cartas · Expandido':'Coleção Rogue'} <small>${!EDR&&EDM==='training'?'Cópias ilimitadas · sem recompensas':'Disponíveis / total · Clique para adicionar ou inspecionar'}</small>`;
   $('#dcount').innerHTML =
-    `${EDR ? 'Deck da Run' : 'Deck'}: <b style="color:${n < 40 || n > 60 ? '#f66' : '#7f7'}">${n}</b>/60 <small>(mín. 40)</small>`;
+    `${EDR ? 'Deck da Run' : escDeck(d.name)}: <b style="color:${n < 40 || n > 60 ? '#f66' : '#7f7'}">${n}</b>/60 <small>(mín. 40)</small>`;
   $('#kslot').innerHTML =
     `<div class="ci" data-ed="king" data-id="${d.king}">${cardHTML(CARDS[d.king])}</div><div><b>Carta de Rei</b><br><small>Fica fora do deck.<br>${EDR ? 'Fixo durante esta Run.' : 'Clique num Rei da coleção para trocar.'}</small></div>`;
   const srt = (a, b) =>
@@ -3609,7 +3541,7 @@ function edRender() {
       const c = CARDS[id],
         o = owned(id),
         av = available(id, d);
-      return `<div class="ci ${av <= 0 ? 'lock' : ''}" draggable="${av > 0}" data-ed="col" data-id="${id}" title="${av ? 'Adicionar' : 'Inspecionar'} · ${c.name}${o > 4 && Number.isFinite(o) ? ' · Máximo de 4 no deck' : ''}">${cardHTML(c)}<span class="bdg">${c.type == 'energy' ? '∞' : c.type == 'king' ? (d.king == id ? 'equipado' : 'Rei') : !o ? 'Bloqueada' : av + '/' + o}</span></div>`;
+      return `<div class="ci ${av <= 0 ? 'lock' : ''}" draggable="${av > 0}" data-ed="col" data-id="${id}" title="${av ? 'Adicionar' : 'Inspecionar'} · ${c.name}${o > 4 && Number.isFinite(o) ? ' · Máximo de 4 no deck' : ''}">${cardHTML(c)}<span class="bdg">${c.type == 'energy' ? '∞' : c.type == 'king' ? (d.king == id ? 'equipado' : 'Rei') : !o ? 'Bloqueada' : o===Infinity?'∞':av + '/' + o}</span></div>`;
     })
     .join('');
 }
@@ -3799,18 +3731,18 @@ document.addEventListener('keydown', (e) => {
 function edBack() {
   $('#pop').style.display = 'none';
   if (EDR) {
-    if (!validDeck(RUN.deck)) return;
+    if (!validDeck(RUN.deck,false,RUN)) return;
     EDR = false;
     SAVE.store(D);
     if (RUN.receipt) showReceipt();
     else if (RUN.phase === 'battle') battle();
     else showMap();
-  } else toMenu();
+  } else openDeckManager(EDM);
 }
 function editRunDeck() {
   if (!RUN || !['map', 'battle'].includes(RUN.phase)) return;
   closeChoice();
-  EDR = true;
+  EDR = true; EDM='rogue'; EDID=null;
   showCol();
 }
 // ---------- novas cartas: Campos Abertos, Recicladora, armadilha opcional
@@ -4637,19 +4569,8 @@ function rollPack(key, random = Math.random) {
     return group[Math.floor(random() * group.length)];
   });
 }
-function validDeck(cards) {
-  const n = dsize(cards);
-  if (n < 40 || n > 60) {
-    toast(`Monte um deck de 40 a 60 cartas. Você tem ${n}.`);
-    return false;
-  }
-  const excess = Object.keys(cards).find((id) => CARDS[id].type !== 'energy' && cards[id] > 4);
-  if (excess) {
-    toast(`${CARDS[excess].name} excede o limite de 4 cópias. Retire o excesso.`);
-    return false;
-  }
-  return true;
-}
+function deckIssues(cards,training=false,run=null){const n=dsize(cards),issues=[];if(n<40||n>60)issues.push('Monte um deck de 40 a 60 cartas. Você tem '+n+'.');for(const [id,qty] of Object.entries(cards)){const c=CARDS[id];if(!c||c.type==='king'||!Number.isSafeInteger(qty)||qty<=0){issues.push('Carta ou quantidade inválida.');continue;}if(!training&&c.type!=='energy'&&qty>Math.min(4,(D.col[id]||0)+(run?pendingCount(run,id):0)))issues.push(c.name+' excede as cópias disponíveis na coleção.');}return issues;}
+function validDeck(cards,training=false,run=null){const issues=deckIssues(cards,training,run);if(issues.length){toast(issues[0]);return false;}return true;}
 function pendingCount(run, id) {
   return run?.loot?.filter((x) => !x.converted && x.id === id).length || 0;
 }
@@ -4886,20 +4807,8 @@ function genMap() {
   return L;
 }
 // ---------- controle da run
-function freeBattle() {
-  if (!validDeck(D.deck.cards)) {
-    closeChoice();
-    return showCol();
-  }
-  const k = CARDS[D.deck.king];
-  RUN = { free: true, king: k.id, kingHp: k.hp, kingMax: k.hp, deck: { ...D.deck.cards }, lvl: 0 };
-  battle();
-}
-function startRun() {
-  if (!validDeck(D.deck.cards)) {
-    closeChoice();
-    return showCol();
-  }
+function freeBattle(){const d=activeDeck('training');if(!validDeck(d.cards,true)){openDeckManager('training');EDID=d.id;return showCol();}const k=CARDS[d.king];RUN={free:true,king:k.id,kingHp:k.hp,kingMax:k.hp,deck:{...d.cards},lvl:0};battle();}
+function startRun(){const d=activeDeck('rogue');D.deck=d;if(!validDeck(d.cards)){openDeckManager('rogue');EDID=d.id;return showCol();}
   if (
     D.run &&
     !confirm(
@@ -5085,7 +4994,7 @@ function showReceipt() {
  <div><button id="editReward" onclick="editRunDeck()">Editar deck</button><button id="continueReward">Continuar</button></div></section>`;
   $('#continueReward').onclick = () => {
     if (RUN?.receipt !== receipt || RUN.phase !== 'battle' || inspector.open) return;
-    if (!validDeck(RUN.deck)) return editRunDeck();
+    if (!validDeck(RUN.deck,false,RUN)) return editRunDeck();
     delete RUN.receipt;
     battle();
   };
@@ -5099,7 +5008,7 @@ function bossIntro() {
 // ---------- batalha
 function battle() {
   if (RUN.receipt) return showReceipt();
-  if (!RUN.free && !validDeck(RUN.deck)) return editRunDeck();
+  if (!RUN.free && !validDeck(RUN.deck,false,RUN)) return editRunDeck();
   UI = {};
   busy = false;
   FXQ.length = ANIMQ.length = 0;
@@ -5108,7 +5017,7 @@ function battle() {
   $('#abandon').textContent = RUN.free ? 'Voltar ao menu' : 'Abandonar Run';
   $('#modal').classList.remove('on');
   RUN.phase = 'battle';
-  save();
+  if (!RUN.free) save();
   const boss = RUN.lvl >= 3,
     nm = RUN.free ? 'Adversário' : boss ? BOSS : ENC[RUN.lvl][0],
     hp = RUN.free ? RUN.kingMax : boss ? RUN.kingMax * 2 : ENC[RUN.lvl][1];
