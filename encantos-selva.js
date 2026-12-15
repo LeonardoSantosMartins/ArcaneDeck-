@@ -1,5 +1,5 @@
 // Encantos da Selva: novas cartas e efeitos. IDs antigos permanecem intactos.
-const SELVA_IDS=new Set(['curupira','chamas_selva','redemoinho','saci','vitoria_regia','grande_riacho','iara','peixes','boto_cardume','isca_pesca']);
+const SELVA_IDS=new Set(['curupira','chamas_selva','redemoinho','saci','vitoria_regia','grande_riacho','iara','peixes','boto_cardume','isca_pesca','totem']);
 cr('curupira','Curupira','chama',10,2,[M('Ira da Floresta',3,'chama,chama')],{prev:'javali',classifications:['Mágica'],titles:['Defensor'],rar:'ultra raro',ab:{n:'Caminhos Invertidos',d:'Uma vez por rodada, quando o adversário atacar, procure uma Energia no deck, adicione à mão e embaralhe.'}});
 O('chamas_selva','Chamas da Selva','spell','chamas_selva','raro','Cause 5 de dano à criatura Ativa adversária. Se controlar uma criatura Chamas, cause também 1 de dano a cada criatura do Banco adversário.',{fx:i=>{const p=G.p[i],op=G.p[1-i];if(!op.act)return 'O adversário não tem criatura no Ativo.';const flames=crs(p).some(s=>get(p,s).c.el==='chama');dmg(1-i,'a',5);if(flames)for(const s of SIDE)if(get(op,s))dmg(1-i,s,1);}});
 O('redemoinho','Redemoinho','spell','redemoinho','raro','O adversário devolve todas as cartas da mão ao deck, embaralha e compra 2 cartas.',{fx:i=>{const p=G.p[1-i];p.deck.push(...p.hand.splice(0));shuf(p.deck);for(let n=0;n<2&&!G.over;n++)draw(1-i);}});
@@ -22,3 +22,22 @@ function optionalSelvaChoice(title,list){return new Promise(resolve=>{const fini
 async function resolveSelva(){const match=G;while(G===match&&!G.over&&G.selvaPending?.length){const e=G.selvaPending.shift(),list=selvaOptions(e);if(!list.length)continue;const ref=e.i===1?list[0].ref:await optionalSelvaChoice({curupira:'Caminhos Invertidos',peixes:'Cardume',saci:'Travessura'}[e.id],list);if(G!==match||G.over)return;if(ref!==null)applySelvaEntry(e,ref);render();}}
 function activeSelva(i,s,pick){const p=G.p[i],c=get(p,s),op=G.p[1-i];if(!c||selvaUsed(c))return no('Habilidade já usada nesta rodada.');if(c.c.id==='boto_cardume'){if(!crs(p).some(s=>get(p,s).c.id==='peixes'))return no('Você precisa controlar Peixes.');const n=p.disc.indexOf('e_mares');if(n<0)return no('Sem Energia Mares no descarte.');p.hand.push(p.disc.splice(n,1)[0]);c.selvaRound=roundNo();log('Companheiro do Cardume • Energia Mares recuperada.');return ok;}if(!op.act)return no('O adversário não tem criatura Ativa.');const list=SIDE.filter(s=>get(op,s)).map(s=>({id:get(op,s).c.id,ref:s,tag:'Banco '+(+s[1]+1)}));if(!list.length)return no('Nenhuma criatura no Banco adversário.');if(i===0&&pick===undefined)return {choose:{title:'Canto Hipnótico • Escolha uma criatura',list}};const to=pick??list[0].ref;if(!list.some(x=>x.ref===to))return no('Escolha uma criatura válida.');const old=op.act;put(op,'a',get(op,to));put(op,to,old);c.selvaRound=roundNo();log('Canto Hipnótico • Criaturas adversárias trocaram de posição.');return ok;}
 function healRiacho(i,pick){const p=G.p[i];if(G.over||G.cur!==i||G.followUp||G.scen?.id!=='grande_riacho'||p.riachoRound===roundNo())return no('Grande Riacho indisponível.');const list=crs(p).filter(s=>{const c=get(p,s);return c.c.el==='mares'&&c.hp<c.c.hp;}).map(s=>({id:get(p,s).c.id,ref:s,tag:s==='a'?'Ativo':'Banco '+(+s[1]+1)}));if(!list.length)return no('Nenhuma criatura Mares ferida.');if(i===0&&pick===undefined)return {choose:{title:'Grande Riacho • Escolha uma criatura',list}};const s=pick??list[0].ref;if(!list.some(x=>x.ref===s))return no('Alvo inválido.');healSelva(i,s,1);p.riachoRound=roundNo();return ok;}
+
+ // Totem: sacrifica a própria criatura para causar dano de efeito, não um ataque.
+cr('totem','Totem','inc',3,0,[],{classifications:['Mágica'],rar:'comum',ab:{act:1,n:'Sacrifício',d:'Descarte este Totem do campo para causar 4 de dano de efeito a qualquer criatura adversária.'}});
+function sacrificeTotem(i,s,pick){
+  const p=G.p[i],op=G.p[1-i],c=get(p,s);
+  if(G.over||G.cur!==i||G.followUp||c?.c.id!=='totem')return no('Sacrifício indisponível.');
+  const list=crs(op).map(t=>({id:get(op,t).c.id,ref:t,tag:(t==='a'?'Ativo':'Banco '+(+t[1]+1))+' · HP '+get(op,t).hp}));
+  if(!list.length)return no('Não há criaturas adversárias para atingir.');
+  if(i===0&&pick===undefined)return {choose:{title:'Sacrifício do Totem • Escolha uma criatura adversária',list}};
+  if(i===1&&pick===undefined){
+    const score=t=>{const u=get(op,t),n=damagePreview(op,u,4).amount;return Math.min(n,u.hp)*6+(n>=u.hp?75:0)+(hasTitle(u,'Defensor')?12:0)+u.en.length*3;};
+    pick=list.map(x=>x.ref).sort((a,b)=>score(b)-score(a))[0];
+  }
+  if(!list.some(x=>x.ref===pick))return no('Alvo inválido.');
+  leaveField(i,s,'discard');
+  log('Sacrifício • Totem descartado para causar 4 de dano de efeito.');
+  dmg(1-i,pick,4);
+  return ok;
+}
