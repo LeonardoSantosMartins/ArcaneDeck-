@@ -1677,10 +1677,27 @@ document.getElementById('arcane-favicon').href=arcaneAsset('assets/icons/arcana.
 .ecSummary{padding:13px 15px;border:1px solid #7b6243;border-radius:8px;background:#21182b;flex-shrink:0}.ecSummary h3{margin:0 0 5px;color:#efcd86;font-size:21px}.ecSummary p{margin:5px 0;color:#e4d7ea;font-size:13px}.ecMeta{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}.ecMeta span{font-size:12px;padding:5px 8px;background:#39294c;border:1px solid #61506f;border-radius:5px}
 .ecGroup{flex-shrink:0}.ecGroup h3{margin:10px 0 7px;font-size:15px;color:#eac478;border-bottom:1px solid #8a70514f;padding-bottom:6px}.ecCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cw),var(--cw)));gap:12px;align-items:start;justify-content:start}.ecCard{width:var(--cw);min-width:0;padding:0;margin:0;background:transparent;border:0;position:relative;text-align:center}.ecCard .card{pointer-events:none}.ecQty{position:absolute;right:2px;top:2px;z-index:5;background:#21152f;border:1px solid #dfbd75;border-radius:7px;padding:2px 6px;color:#fff;font-weight:bold;font-size:13px}.ecCardName{display:block;color:#eee2d2;font-size:11px;line-height:1.3;padding-top:4px;overflow-wrap:anywhere}.ecCard:focus-visible,.ecEnemy:focus-visible{outline:2px solid gold}
 @media(max-height:500px){#enemyCatalog{gap:8px;--cw:106px;padding:8px 12px}.ecList{grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))}.ecArt{flex-basis:43px;height:43px}.ecEnemy strong{font-size:12px}.ecSummary{padding:8px}.ecSummary h3{font-size:16px}.ecHead p,.ecHelp{font-size:11px}html.mobileDevice .menuRow button{font-size:12px;padding-inline:3px}}
+
+/* Apresentação do menu: somente a arte original, sem moldura de carta. */
+#menu .menuArt{overflow:hidden;pointer-events:none}
+#menu .menuArt.is-slideshow{background-image:none}
+#menu .menuKingSlide{position:absolute;inset:0;background-position:inherit;background-size:inherit;background-repeat:no-repeat;opacity:0;transition:opacity 3s ease-in-out}
+#menu .menuKingSlide.is-current{opacity:1}
+#menu .menuExpansionTitles{display:grid;align-items:end}
+#menu .menuExpansionSlide{grid-area:1/1;opacity:0;transition:opacity 3s ease-in-out}
+#menu .menuExpansionSlide.is-current{opacity:1}
+#menu .forestCaption{max-width:44%;pointer-events:none}
+#menu .forestCaption h2{font-size:clamp(24px,3.2vw,52px);white-space:normal;overflow-wrap:break-word;line-height:1.12;text-wrap:balance;margin:8px 0 10px}
+#menu .forestCaption small{letter-spacing:.24em}
+#menu .menuArt.no-fade .menuKingSlide,#menu .menuExpansionTitles.no-fade .menuExpansionSlide{transition:none}
+html.mobileDevice #menu .forestCaption{max-width:36%}
+html.mobileDevice #menu .forestCaption h2{font-size:clamp(17px,3.2vw,34px)}
+@media(max-width:690px) and (orientation:landscape){#menu .forestCaption{display:block;max-width:35%;right:4%}#menu .forestCaption h2{font-size:clamp(16px,3.2vw,28px)}#menu .forestCaption p{font-size:11px}}
+@media(prefers-reduced-motion:reduce){#menu .menuKingSlide,#menu .menuExpansionSlide{transition:none!important}}
 </style></head>
   <body>
     <div id="menu" class="screen on">
-      <div class="menuArt"></div>
+      <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
       <div class="menuPanel">
         <p class="sub">Reino das Cartas</p>
         <h1>Arcane Deck</h1>
@@ -1715,8 +1732,7 @@ document.getElementById('arcane-favicon').href=arcaneAsset('assets/icons/arcana.
         <div class="saves"><button onclick="resetSave()">Apagar progresso</button></div>
       </div>
       <div class="forestCaption">
-        <small>Guardiã da Floresta</small>
-        <h2>Caipora</h2>
+        <div class="menuExpansionTitles"><div class="menuExpansionSlide"><small>Caipora</small><h2>Pacote dos Guardiões Selvagens</h2></div><div class="menuExpansionSlide" aria-hidden="true"><small></small><h2></h2></div></div>
         <p id="setStatus"></p>
       </div>
     </div>
@@ -2378,6 +2394,7 @@ const chip = (e) =>
   `<span class="chip" style="background-image:url(${arcaneAsset('assets/icons/'+e+'.png')})" title="${ENN[e]}"></span>`;
 function show(id) {
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id == id));
+  if(id==='menu') startMenuSlideshow(); else stopMenuSlideshow();
 }
 function toMenu() {
   G = null;
@@ -3584,6 +3601,61 @@ function clearDeck() {
     edRender();
   }
 }
+
+const MENU_SLIDE_MS=40000;
+const KING_EXPANSIONS={caipora:'wild',k1:'howl'};
+const menuSlideState={index:0,layer:0,timer:null,settle:null,items:null};
+function kingArtURL(c){
+  if(c.menuArt)return arcaneAsset(c.menuArt);
+  if(SELVA_IDS.has(c.id))return globalThis.ENCANTOS_ARTES?.[c.id]||'';
+  return arcaneAsset('assets/'+(artFiles[c.id]?'referencias/Trocar Imagens das cartas/'+artFiles[c.id]+'.png':'cards/'+c.art+'.jpg'));
+}
+function menuSlideItems(){
+  const kings=Object.values(CARDS).filter(c=>c.type==='king');
+  // Caipora permanece como primeira imagem; futuros Reis entram automaticamente.
+  kings.sort((a,b)=>Number(b.id==='caipora')-Number(a.id==='caipora'));
+  return kings.map(c=>({id:c.id,name:c.name,url:kingArtURL(c),title:PACKS[c.pack||KING_EXPANSIONS[c.id]]?.name||c.expansion||'Reino das Cartas'})).filter(c=>c.url);
+}
+function stopMenuSlideshow(){
+  const s=menuSlideState;
+  if(s.timer!==null)clearTimeout(s.timer);
+  if(s.settle!==null)clearTimeout(s.settle);
+  s.timer=s.settle=null;
+}
+function drawMenuSlide(index,animate){
+  const s=menuSlideState,items=s.items;if(!items?.length)return;
+  const art=document.querySelector('#menu .menuArt'),titles=document.querySelector('#menu .menuExpansionTitles');
+  const layers=art.querySelectorAll('.menuKingSlide'),captions=titles.querySelectorAll('.menuExpansionSlide');
+  const old=s.layer,next=animate?1-old:old,item=items[index];
+  if(s.settle!==null){clearTimeout(s.settle);s.settle=null;}
+  art.classList.add('is-slideshow');
+  if(!animate){art.classList.add('no-fade');titles.classList.add('no-fade');}
+  layers[next].style.backgroundImage='url("'+item.url+'")';
+  captions[next].querySelector('small').textContent=item.name;
+  captions[next].querySelector('h2').textContent=item.title;
+  layers[next].style.zIndex='1';layers[1-next].style.zIndex='0';
+  if(animate){
+    // A imagem anterior permanece opaca atrás da próxima: sem piscar nem escurecer.
+    layers[old].classList.add('is-current');
+    void layers[next].offsetWidth;
+  }
+  layers[next].classList.add('is-current');
+  captions.forEach((el,i)=>{el.classList.toggle('is-current',i===next);el.setAttribute('aria-hidden',String(i!==next));});
+  s.index=index;s.layer=next;
+  if(animate){s.settle=setTimeout(()=>{layers[old].classList.remove('is-current');s.settle=null;},3100);}
+  else{layers[1-next].classList.remove('is-current');void art.offsetWidth;art.classList.remove('no-fade');titles.classList.remove('no-fade');}
+}
+function startMenuSlideshow(){
+  const s=menuSlideState;stopMenuSlideshow();
+  s.items=menuSlideItems();if(!s.items.length)return;
+  s.index%=s.items.length;
+  drawMenuSlide(s.index,false);
+  if(s.items.length<2||document.hidden)return;
+  const tick=()=>{s.timer=null;if(document.hidden||!$('#menu').classList.contains('on'))return;drawMenuSlide((s.index+1)%s.items.length,true);s.timer=setTimeout(tick,MENU_SLIDE_MS);};
+  s.timer=setTimeout(tick,MENU_SLIDE_MS);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMenuSlideshow();else if($('#menu').classList.contains('on'))startMenuSlideshow();});
+
 function menuKing() {
   const c = CARDS[D.deck.king];
   $('#activeKing').textContent = c.name;
