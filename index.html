@@ -2714,6 +2714,7 @@ function ability(i, s, pick) {
   if (G.over || G.cur != i) return no('Não é seu turno.');
   if (!c || !c.c.ab || !c.c.ab.act) return no('Sem habilidade ativa.');
   if (G.followUp && c.c.id !== 'cuca') return no('Conclua o ataque da Cuca.');
+  if (c.c.id==='totem') return sacrificeTotem(i,s,pick);
   if (['iara','boto_cardume'].includes(c.c.id)) return activeSelva(i,s,pick);
   if (c.ab) return no('Habilidade já usada neste turno.');
   if (c.c.id === 'cuca') return extraAttack(i, c, pick);
@@ -2891,6 +2892,8 @@ async function runAI() {
       if ((get(me,s).c.id==='c8'&&!get(me,s).ab)||(['iara','boto_cardume'].includes(get(me,s).c.id)&&!selvaUsed(get(me,s)))) {
         if(ability(1,s).ok)await step();
       }
+    // A IA também usa o Totem, priorizando criaturas que pode derrotar.
+    for (const s of crs(me)) if(get(me,s)?.c.id==='totem' && crs(G.p[0]).length && ability(1,s).ok) await step();
     const attach = async () => {
       const pick = aiEnergy();
       if (pick && play(1, pick.k, pick.s).ok) await step();
@@ -4594,7 +4597,7 @@ const PACKS = {
       ['c6', 'c8', 's1', 'a1'],
     ],
   },
-  encantos:{name:'Encantos da Selva',price:80,tiers:[['vitoria_regia','boto_cardume','isca_pesca'],['chamas_selva','redemoinho','peixes'],['curupira','saci','grande_riacho','iara']]},
+  encantos:{name:'Encantos da Selva',price:80,tiers:[['vitoria_regia','boto_cardume','isca_pesca','totem'],['chamas_selva','redemoinho','peixes'],['curupira','saci','grande_riacho','iara']]},
   wild: {
     name: 'Pacote dos Guardiões Selvagens',
     price: 80,
