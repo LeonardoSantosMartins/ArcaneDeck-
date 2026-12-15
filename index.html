@@ -2183,6 +2183,9 @@ const ARCANE_AUDIO=(()=>{
  function notes(bus,t,list,step=.09,amp=.095,d=.23){list.forEach((f,i)=>tone(bus,t+i*step,f,f*.998,d,amp,'triangle'));}
  const recipes={
   click:(b,t)=>tone(b,t,610,380,.055,.065,'triangle'),
+  cardHover:(b,t)=>{noise(b,t,3100,1400,.07,.045);tone(b,t,820,650,.045,.025,'sine');},
+  cardDrag:(b,t)=>{noise(b,t,1800,500,.23,.13);tone(b,t+.04,320,180,.14,.045,'triangle');},
+  cardSelect:(b,t)=>{noise(b,t,1400,400,.08,.065);tone(b,t,480,310,.095,.075,'triangle');},
   error:(b,t)=>{tone(b,t,220,145,.15,.07,'triangle');},
   draw:(b,t)=>{noise(b,t,3200,650,.16,.14);tone(b,t+.07,240,140,.09,.035,'triangle');},
   move:(b,t)=>noise(b,t,1600,350,.21,.12),
@@ -2219,11 +2222,13 @@ const ARCANE_AUDIO=(()=>{
  function init(){
   document.addEventListener('pointerdown',unlock,{capture:true,passive:true});
   document.addEventListener('keydown',unlock,true);
+  // Som apenas ao entrar em uma nova carta da mão, nunca nos seus filhos.
+  document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||e.buttons||!document.getElementById('game')?.classList.contains('on')||document.getElementById('modal')?.classList.contains('on')||document.querySelector('dialog[open]'))return;const card=e.target.closest?.('#hand > [data-h]');if(card&&e.relatedTarget?.closest?.('#hand > [data-h]')!==card)play('cardHover','ui');},{passive:true});
   document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&!b.disabled&&!b.hasAttribute('data-audio-test'))play('click','ui');},true);
   document.querySelectorAll('[data-audio-open]').forEach(b=>b.addEventListener('click',open));
   const d=document.getElementById('audioSettings');if(!d)return;
   d.addEventListener('input',e=>{const k=e.target.dataset.vol;if(k==='fx'||k==='ui'){prefs[k]=clamp(e.target.value/100);mix();persist();syncUI();}else if(e.target.hasAttribute('data-audio-mute')){prefs.muted=e.target.checked;mix();persist();syncUI();}});
-  d.querySelector('[data-audio-test]').addEventListener('click',()=>{unlock();play('energy');play('inc','fx',.32);play('click','ui',.58);});
+  d.querySelector('[data-audio-test]').addEventListener('click',()=>{unlock();play('cardHover','ui');play('cardDrag','ui',.18);play('cardSelect','ui',.48);play('energy','fx',.68);});
   d.querySelector('[data-audio-close]').addEventListener('click',()=>d.close());
   syncUI();
  }
@@ -3338,6 +3343,7 @@ function askEnergies(c, cost, done, retreat = false) {
   update();
 }
 document.addEventListener('click', (e) => {
+  if(G&&$('#game').classList.contains('on')&&!$('#modal').classList.contains('on')&&!document.querySelector('dialog[open]')&&e.target.closest('#table .slot [data-cid],#table .slot [data-equipment],#hand [data-cid]'))sfx('cardSelect','ui');
   if (G && !G.over && $('#game').classList.contains('on') && !$('#modal').classList.contains('on')) {
     const icon = e.target.closest('[data-equipment]');
     if (icon) return inspectCard(icon.dataset.equipment);
@@ -3593,6 +3599,7 @@ document.addEventListener('dragstart', (e) => {
   const h = e.target.closest && e.target.closest('[data-h]');
   if (h && G && G.cur == 0 && !busy && !G.followUp) {
     UI.sel = { t: 'h', i: +h.dataset.h };
+    sfx('cardDrag','ui');
     e.dataTransfer.setData('text', 'x');
   }
 });
@@ -5487,6 +5494,7 @@ toMenu();
       g.oldSel = UI.sel; g.oldMv = UI.mv;
       UI.sel = { t: 'h', i: g.index }; UI.mv = null;
       g.drag = true;
+      sfx('cardDrag','ui');
       board.setPointerCapture(g.pointer);
       render();
       g.ghost = document.createElement('div'); g.ghost.className = 'touchDragGhost';
