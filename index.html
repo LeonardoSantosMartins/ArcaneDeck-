@@ -1668,6 +1668,14 @@ document.getElementById('arcane-favicon').href=arcaneAsset('assets/icons/arcana.
 #deckManager .dmCover:focus-visible,#deckManager .dmNew:focus-visible,#deckManager .dmOptions:focus-visible{outline:2px solid gold;outline-offset:-3px}
 .dmManageButtons{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
 @media(max-width:620px),(max-height:500px){#deckManager{--dm-size:clamp(92px,15vw,124px)}#deckManager .dmGrid{gap:8px}#deckManager .dmTitle strong{font-size:12px}#deckManager .dmTitle small{font-size:9px}#deckManager .dmOptions{width:26px;height:26px;font-size:16px}#deckManager .dmActiveFlag{font-size:9px;padding:3px}}
+
+/* Catálogo somente leitura, gerado com os decks reais usados em combate. */
+#enemyCatalog{flex-direction:column;overflow:auto;padding:clamp(10px,2.6vw,30px);gap:14px;background:radial-gradient(ellipse at 50% 0%,#322445,#100b19 75%);--cw:clamp(102px,10vw,146px);--ch:calc(var(--cw)*1.4)}
+.ecHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.ecHead h2{font-size:clamp(22px,3vw,34px);color:#eac478;margin:0}.ecHead p,.ecHelp{font-size:13px;color:#cfc2dc;margin:4px 0}
+.ecList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:10px;flex-shrink:0}.ecEnemy{display:flex;align-items:center;gap:9px;text-align:left;min-width:0;padding:8px;background:#22192d;border:1px solid #796447;border-radius:8px;margin:0}.ecEnemy[aria-pressed=true]{border:2px solid #e9c46d;background:#38284b;box-shadow:0 0 10px #e9c46d22}.ecArt{position:relative;flex:0 0 66px;height:66px;overflow:hidden;border-radius:5px}.ecArt .artw{position:absolute;inset:0;width:100%;height:100%;background-position:center;background-size:cover;margin:0}.ecEnemy strong,.ecEnemy small{display:block;line-height:1.3}.ecEnemy strong{font-size:14px;color:#f3e5cb}.ecEnemy small{font-size:11px;color:#bfaecf}.ecEnemy .titleBadge,.ecSummary .titleBadge{display:none}
+.ecSummary{padding:13px 15px;border:1px solid #7b6243;border-radius:8px;background:#21182b;flex-shrink:0}.ecSummary h3{margin:0 0 5px;color:#efcd86;font-size:21px}.ecSummary p{margin:5px 0;color:#e4d7ea;font-size:13px}.ecMeta{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}.ecMeta span{font-size:12px;padding:5px 8px;background:#39294c;border:1px solid #61506f;border-radius:5px}
+.ecGroup{flex-shrink:0}.ecGroup h3{margin:10px 0 7px;font-size:15px;color:#eac478;border-bottom:1px solid #8a70514f;padding-bottom:6px}.ecCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cw),var(--cw)));gap:12px;align-items:start;justify-content:start}.ecCard{width:var(--cw);min-width:0;padding:0;margin:0;background:transparent;border:0;position:relative;text-align:center}.ecCard .card{pointer-events:none}.ecQty{position:absolute;right:2px;top:2px;z-index:5;background:#21152f;border:1px solid #dfbd75;border-radius:7px;padding:2px 6px;color:#fff;font-weight:bold;font-size:13px}.ecCardName{display:block;color:#eee2d2;font-size:11px;line-height:1.3;padding-top:4px;overflow-wrap:anywhere}.ecCard:focus-visible,.ecEnemy:focus-visible{outline:2px solid gold}
+@media(max-height:500px){#enemyCatalog{gap:8px;--cw:106px;padding:8px 12px}.ecList{grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))}.ecArt{flex-basis:43px;height:43px}.ecEnemy strong{font-size:12px}.ecSummary{padding:8px}.ecSummary h3{font-size:16px}.ecHead p,.ecHelp{font-size:11px}html.mobileDevice .menuRow button{font-size:12px;padding-inline:3px}}
 </style></head>
   <body>
     <div id="menu" class="screen on">
@@ -1690,7 +1698,7 @@ document.getElementById('arcane-favicon').href=arcaneAsset('assets/icons/arcana.
         </button>
         <div class="menuRow">
           <button id="collection" onclick="openDeckManager('rogue')">Meus decks</button
-          ><button onclick="rules()">Guia de batalha</button>
+          ><button onclick="openEnemies()">Inimigos</button><button onclick="rules()">Guia de batalha</button>
         </div>
         <button id="kingSwitch" onclick="openDeckManager('rogue')" title="Gerenciar deck ativo da campanha">
           <span id="activeKingArt"></span
@@ -1711,6 +1719,7 @@ document.getElementById('arcane-favicon').href=arcaneAsset('assets/icons/arcana.
         <p id="setStatus"></p>
       </div>
     </div>
+    <div id="enemyCatalog" class="screen"></div>
     <div id="deckManager" class="screen"></div>
     <div id="shop" class="screen shopScreen"></div>
     <div id="game" class="screen">
@@ -2405,23 +2414,21 @@ function playerDeck() {
 }
 // Decks fixos dos encontros: quantidades, Rei e identidade próprias.
 const ENEMY_PROFILES = [
-  { name: 'Patrulha da Lua', difficulty: 'Fácil', role: 'Peão', king: 'k1', cards: {
-    c3:4,c2:4,c1:3,c5:3,i1:3,m1:2,s1:1,e_inc:12,e_terra:4,e_ar:4
+  { enemy:'Floresta Sombria',name:'Patrulha da Lua',difficulty:'Fácil',role:'Peão',rank:1,king:'k1',hp:20,icon:'c3',strategy:'Ataques simples e baratos, pequenas curas e recuperação de criaturas. Sem Instinto da Matilha, Defensor ou controle pesado.',cards:{
+    c3:4,c2:4,c1:3,c5:2,c8:2,i1:3,m1:2,vitoria_regia:2,e_inc:10,e_terra:4,e_ar:4
   }},
-  { name: 'Presas da Emboscada', difficulty: 'Normal', role: 'Peão', king: 'k1', cards: {
-    c4:4,c5:4,c8:3,c9:2,i2:3,f1:2,m1:2,s2:2,e_inc:10,e_arcana:5,e_terra:3
+  { enemy:'Covil da Alcateia Rival',name:'Presas da Emboscada',difficulty:'Normal',role:'Peão',rank:2,king:'k1',hp:26,icon:'c4',strategy:'Chacais, guardiões e armadilhas. Saci retira energias, Totem pressiona criaturas e Redemoinho reduz a mão.',cards:{
+    c4:4,c5:3,c8:3,c9:2,saci:2,totem:2,i2:2,f1:2,a1:2,redemoinho:2,m1:1,e_inc:8,e_arcana:4,e_terra:3
   }},
-  { name: 'Guardiões do Brejo', difficulty: 'Difícil', role: 'Elite', king: 'caipora', cards: {
-    javali:4,boto:4,cuca:3,rasga:2,c9:2,i2:3,m3:2,s2:2,e_inc:7,e_mares:8,e_arcana:3
+  { enemy:'Rei Alfa Rubro',name:'Guardiões do Brejo',difficulty:'Difícil',role:'Elite',rank:4,king:'caipora',hp:32,icon:'iara',strategy:'Peixes e Iara controlam o campo com Mergulhar. Boto Rosa recicla energia, Cuca causa dano variável, e Grande Riacho amplia a sustentação.',cards:{
+    peixes:4,iara:3,boto_cardume:3,javali:3,cuca:2,boto:1,c9:2,isca_pesca:2,vitoria_regia:2,grande_riacho:2,redemoinho:1,m3:1,chamas_selva:1,e_mares:8,e_inc:7,e_terra:2
   }},
-  { name: 'Alcateia Primordial', difficulty: 'Chefe', role: 'Boss', king: 'k1', cards: {
-    c6:4,c7:3,c9:3,c5:4,c3:2,c8:2,f1:2,a1:2,s1:1,m1:1,e_inc:12,e_terra:8
+  { enemy:'Fenrir, o Lobo Primordial',name:'Alcateia Primordial',difficulty:'Extremo',role:'Boss',rank:5,king:'k1',hp:null,icon:'c6',strategy:'Lobos da Alcateia amplificam o dano das Feras Básicas. Lobo Ancião, Cão Guardião e Curupira protegem a ofensiva; armadilhas e Chamas da Selva punem o campo cheio.',cards:{
+    c6:4,c7:2,c9:3,c5:3,c3:2,c8:2,javali:4,curupira:2,f1:2,a1:2,s1:1,m1:2,chamas_selva:2,e_inc:11,e_terra:5,e_chama:3
   }}
 ];
-function enemyProfile(l, boss) { return ENEMY_PROFILES[boss ? 3 : Math.min(2, Math.max(0, l))]; }
-function enemyDeck(l, boss) {
-  return Object.entries(enemyProfile(l, boss).cards).flatMap(([id, n]) => Array(n).fill(id));
-}
+function enemyProfile(l,boss){return ENEMY_PROFILES[boss?3:Math.min(2,Math.max(0,l))];}
+function enemyDeck(l,boss){return Object.entries(enemyProfile(l,boss).cards).flatMap(([id,n])=>Array(n).fill(id));}
 function mkP(name, hp, deck, max, king = 'k1') {
   const p = {
     name,
@@ -2501,7 +2508,7 @@ function power(i, a, m) {
   let d = m.perHand ? p.hand.length : m.d;
   d += fireBonus(i, a);
   if (a.tool && !a.hit) d += 2;
-  if (G.scen && G.scen.o == i && a.c.el == 'inc' && hasClass(a, 'Fera')) d++;
+  if (G.scen?.id==='s1' && G.scen.o == i && a.c.el == 'inc' && hasClass(a, 'Fera')) d++;
   if (isB(a.c.id) && crs(p).some((s) => get(p, s) !== a && get(p, s).c.id == 'c6')) {
     const n = new Set(
       crs(p)
@@ -2820,7 +2827,7 @@ async function runAI() {
     if (me.king === 'caipora') {
       const r = guardian(1);
       if (r.choose) {
-        const pick = r.choose.list.find((x) => x.id === 'javali') || r.choose.list[0];
+        const pick = r.choose.list.find(x=>x.id==='peixes'&&me.hand.includes('iara')) || r.choose.list.find(x=>x.id==='javali'&&me.hand.some(id=>CARDS[id].prev==='javali')) || r.choose.list.find(x=>x.id==='peixes'&&!crs(me).some(s=>get(me,s).c.id==='peixes')) || r.choose.list.find(x=>x.id==='javali') || r.choose.list[0];
         guardian(1, pick.ref);
         await step();
       }
@@ -2872,22 +2879,33 @@ async function runAI() {
         me.act &&
         crs(me).some((s) => fireAlly(get(me, s))) &&
         handRefs(me, 'javali').length <= 3;
-      let k = me.hand.findIndex((id) => basicCreature(id) && !(saveBoars && id === 'javali'));
-      if (
-        me.act &&
-        SIDE.filter((x) => !raw(me, x)).length === 1 &&
-        wantsRitual
-      )
-        break;
-      const shield = me.hand.findIndex((id) => basicCreature(id) && hasTitle(id, 'Defensor')),
-        s = freeSlot(me);
-      if (shield >= 0) k = shield;
-      if (k < 0 || !s) break;
-      play(1, k, s);
+      const s=freeSlot(me);
+      if(!s)break;
+      const candidates=me.hand.map((id,k)=>({id,k,c:CARDS[id]})).filter(x=>basicCreature(x.id)&&!(saveBoars&&x.id==='javali'));
+      if(!candidates.length)break;
+      const lastBench=s!=='a'&&SIDE.filter(x=>!raw(me,x)).length===1;
+      const needsSupport=me.hand.concat(me.deck).some(id=>['spell','item','trap'].includes(CARDS[id]?.type));
+      if(lastBench&&(wantsRitual||needsSupport)&&!candidates.some(x=>x.id==='totem'&&crs(G.p[0]).length))break;
+      const protectedKing=crs(me).some(x=>hasTitle(get(me,x),'Defensor'));
+      const score=x=>{
+        const energy=me.hand.filter(id=>CARDS[id].type==='energy').map(id=>CARDS[id].e);
+        const canAttack=x.c.moves.some(m=>missingEnergy(energy.slice(0,1),m.cost)===0);
+        let value=x.c.hp+(x.c.moves.length?8:0)+(canAttack?12:0);
+        if(s==='a'&&!x.c.moves.length)value-=50;
+        if(s!=='a'&&hasTitle(x.id,'Defensor')&&!protectedKing)value+=24;
+        if(x.id==='c6'&&s!=='a'&&!crs(me).some(t=>get(me,t).c.id==='c6'))value+=20;
+        if(x.id==='peixes'&&me.hand.includes('iara'))value+=14;
+        if(x.id==='javali'&&me.hand.some(id=>CARDS[id].prev==='javali'))value+=12;
+        if(x.id==='saci'&&crs(G.p[0]).some(t=>get(G.p[0],t).en.length))value+=12;
+        if(x.id==='totem'&&crs(G.p[0]).length)value+=lastBench?70:18;
+        return value;
+      };
+      const k=candidates.sort((a,b)=>score(b)-score(a))[0].k;
+      if(!play(1,k,s).ok)break;
       await step();
     }
     if (!me.act && aiSwitch()) await step();
-    if (aiHowl()) await step();
+    if ((!me.act || SIDE.filter(x=>!raw(me,x)).length>1 || !me.hand.concat(me.deck).some(id=>['spell','item','trap'].includes(CARDS[id]?.type))) && aiHowl()) await step();
     for (const s of crs(me))
       if ((get(me,s).c.id==='c8'&&!get(me,s).ab)||(['iara','boto_cardume'].includes(get(me,s).c.id)&&!selvaUsed(get(me,s)))) {
         if(ability(1,s).ok)await step();
@@ -3484,6 +3502,23 @@ function initDeck(){normalizeDecks(D);SAVE.store(D);}
 function escDeck(s){return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function openDeckManager(mode='rogue'){EDR=false;EDM=mode==='training'?'training':'rogue';EDID=null;closeChoice();$('#pop').style.display='none';show('deckManager');renderDeckManager();}
 function deckIconArt(id){const c=CARDS[id]||CARDS.k1;return c.type==='energy'?`<div class="artw" style="background-image:url('${arcaneAsset('assets/referencias/Cartas de energia/'+energyFiles[c.e]+' Card.png')}')"></div>`:artHTML(c);}
+
+function openEnemies(){closeChoice();$('#pop').style.display='none';show('enemyCatalog');renderEnemies(0);}
+function renderEnemies(index=0){
+  const p=ENEMY_PROFILES[index]||ENEMY_PROFILES[0],wrap=$('#enemyCatalog'),entries=Object.entries(p.cards);
+  const count=rows=>rows.reduce((n,[id,q])=>n+q,0);
+  const title=id=>id==='boto'?'Boto Rosa (Evolução)':id==='boto_cardume'?'Boto Rosa (Básica)':CARDS[id].name;
+  const tile=(id,q)=>`<button class="ecCard" data-ec-card="${id}" title="Ampliar ${escDeck(title(id))}" aria-label="${escDeck(title(id))}, ${q} cópia(s)">${cardHTML(CARDS[id])}<span class="ecQty">×${q}</span><span class="ecCardName">${escDeck(title(id))}</span></button>`;
+  const groups=[['Criaturas',rows=>rows.filter(([id])=>CARDS[id].type==='creature')],['Magias, itens, ferramentas e locais',rows=>rows.filter(([id])=>!['creature','energy'].includes(CARDS[id].type))],['Energias',rows=>rows.filter(([id])=>CARDS[id].type==='energy')]];
+  wrap.innerHTML=`<header class="ecHead"><div><h2>Bestiário · Inimigos</h2><p>Conheça os adversários da campanha Rogue e seus decks completos.</p></div><button data-ec-menu>Voltar ao menu</button></header>
+  <div class="ecList">${ENEMY_PROFILES.map((x,i)=>`<button class="ecEnemy" data-ec-index="${i}" aria-pressed="${x===p}"><span class="ecArt">${artHTML(CARDS[x.icon])}</span><span><strong>${escDeck(x.enemy)}</strong><small>${escDeck(x.name)}</small><small>${x.role} · ${x.difficulty}</small></span></button>`).join('')}</div>
+  <section class="ecSummary"><h3>${escDeck(p.enemy)} — ${escDeck(p.name)}</h3><p>${escDeck(p.strategy)}</p><div class="ecMeta"><span>${p.role} · ${p.difficulty} (${p.rank}/5)</span><span>Vida do Rei: ${p.hp===null?'2× HP máximo do seu Rei':p.hp+' HP'}</span><span>${count(entries)} cartas + Rei</span><span>${count(entries.filter(([id])=>CARDS[id].type==='energy'))} energias</span></div></section>
+  <div class="ecGroup"><h3>Rei equipado · fora do deck</h3><div class="ecCards">${tile(p.king,1)}</div></div>
+  ${groups.map(([name,select])=>{const rows=select(entries);return rows.length?`<section class="ecGroup"><h3>${name} · ${count(rows)} cartas</h3><div class="ecCards">${rows.map(([id,q])=>tile(id,q)).join('')}</div></section>`:'';}).join('')}
+  <p class="ecHelp">Selecione uma carta para ampliar. As listas são as mesmas usadas pela IA. As cartas são embaralhadas a cada combate. No Modo Livre a IA continua usando uma cópia do deck de treino ativo.</p>`;
+  wrap.onclick=e=>{const b=e.target.closest('[data-ec-index],[data-ec-card],[data-ec-menu]');if(!b)return;if(b.hasAttribute('data-ec-menu'))return toMenu();if(b.hasAttribute('data-ec-index')){renderEnemies(+b.dataset.ecIndex);wrap.scrollTop=0;return;}if(CARDS[b.dataset.ecCard])inspectCard(b.dataset.ecCard);};
+}
+
 function renderDeckManager(){
   const mode=EDM,training=mode==='training',list=deckList(mode),active=activeDeck(mode),wrap=$('#deckManager');
   wrap.innerHTML=`<div class="dmHead"><div><h2>${training?'Modo Expandido · Treino':'Campanha Rogue · Meus decks'}</h2><p>${training?'Todas as cartas desbloqueadas · sem recompensas':'Conquiste cartas e ouro durante a campanha.'}</p></div><button data-dm="menu">Menu</button></div>
@@ -4433,7 +4468,6 @@ function aiEnergy(drink = false) {
         !now &&
         s === 'a' &&
         a.en.length < retreatCost(a) &&
-        benchFree(p) &&
         SIDE.some((t) => aiAttack(get(p, t)))
       )
         value = Math.max(10, value);
@@ -4786,12 +4820,7 @@ function showLoss() {
 </script>
     <script>
 // ===== Sistema de Run: mapa procedural, eventos, chefe e persistência =====
-const ENC = [
-    ['Floresta Sombria', 20],
-    ['Covil da Alcateia Rival', 26],
-    ['Rei Alfa Rubro', 32],
-  ],
-  BOSS = 'Fenrir, o Lobo Primordial';
+const ENC=ENEMY_PROFILES.slice(0,3).map(p=>[p.enemy,p.hp]), BOSS=ENEMY_PROFILES[3].enemy;
 const NODES = {
   card: ['🃏', 'Coletar carta', 'Escolha 1 entre 3 cartas.'],
   item: ['🧪', 'Coletar item', 'Escolha 1 entre 3 itens ou ferramentas.'],
@@ -5068,9 +5097,9 @@ function battle() {
   $('#modal').classList.remove('on');
   RUN.phase = 'battle';
   if (!RUN.free) save();
-  const boss = RUN.lvl >= 3,
-    nm = RUN.free ? 'Adversário' : boss ? BOSS : ENC[RUN.lvl][0],
-    hp = RUN.free ? RUN.kingMax : boss ? RUN.kingMax * 2 : ENC[RUN.lvl][1];
+  const boss = RUN.lvl >= 3, profile=enemyProfile(RUN.lvl,boss),
+    nm = RUN.free ? 'Adversário' : profile.enemy,
+    hp = RUN.free ? RUN.kingMax : boss ? RUN.kingMax * 2 : profile.hp;
   G = {
     level: RUN.lvl,
     p: [
