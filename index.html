@@ -1696,6 +1696,8 @@ html.mobileDevice #menu .forestCaption{max-width:36%}
 html.mobileDevice #menu .forestCaption h2{font-size:clamp(17px,3.2vw,34px)}
 @media(max-width:690px) and (orientation:landscape){#menu .forestCaption{display:block;max-width:35%;right:4%}#menu .forestCaption h2{font-size:clamp(16px,3.2vw,28px)}#menu .forestCaption p{font-size:11px}}
 @media(prefers-reduced-motion:reduce){#menu .menuKingSlide,#menu .menuExpansionSlide{transition:none!important}#menu .menuKingSlide.is-current{animation:none!important;transform:none;will-change:auto}}
+
+#audioSettings{width:min(420px,90vw);max-height:85vh;overflow:auto;padding:20px;border:1px solid #bfa264;border-radius:10px;background:#21172f;color:#f5e9d0;box-shadow:0 14px 70px #000b}#audioSettings::backdrop{background:#080511aa}#audioSettings h2{margin:0 0 8px;color:#e8c67d}#audioSettings p{font-size:13px;color:#c8bad8}#audioSettings label{display:block;margin:15px 0;font-size:14px}#audioSettings output{float:right;font-variant-numeric:tabular-nums;color:#e8c67d}#audioSettings input[type=range]{display:block;width:100%;accent-color:#c5a05f;margin:10px 0}#audioSettings .audioMute{display:flex;align-items:center;gap:8px}#audioSettings .audioButtons{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}#menu .saves{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#menu .saves button[data-audio-open]{color:#e8c67d}#game aside [data-audio-open]{font-size:11px;padding:6px}
 </style></head>
   <body>
     <div id="menu" class="screen on">
@@ -1731,7 +1733,7 @@ html.mobileDevice #menu .forestCaption h2{font-size:clamp(17px,3.2vw,34px)}
         <div id="saveWarn" hidden>
           Gravação indisponível. O save anterior foi preservado. Verifique o armazenamento do navegador.
         </div>
-        <div class="saves"><button onclick="resetSave()">Apagar progresso</button></div>
+        <div class="saves"><button type="button" data-audio-open>Configurações de som</button><button onclick="resetSave()">Apagar progresso</button></div>
       </div>
       <div class="forestCaption">
         <div class="menuExpansionTitles"><div class="menuExpansionSlide"><small>Caipora</small><h2>Pacote dos Guardiões Selvagens</h2></div><div class="menuExpansionSlide" aria-hidden="true"><small></small><h2></h2></div></div>
@@ -1747,7 +1749,7 @@ html.mobileDevice #menu .forestCaption h2{font-size:clamp(17px,3.2vw,34px)}
         <div id="status"></div>
         <div id="log" role="log"></div>
         <button class="mobileOnly" data-fullscreen hidden>Tela cheia</button>
-        <button id="abandon" onclick="abandonRun()">Abandonar Run</button>
+        <button type="button" data-audio-open>Configurações de som</button><button id="abandon" onclick="abandonRun()">Abandonar Run</button>
       </aside>
     </div>
     <div id="map" class="screen"></div>
@@ -1791,6 +1793,7 @@ html.mobileDevice #menu .forestCaption h2{font-size:clamp(17px,3.2vw,34px)}
         </div>
       </div>
     </div>
+    <dialog id="audioSettings" aria-labelledby="audioTitle"><h2 id="audioTitle">Configurações de som</h2><p>Controle o volume dos efeitos e dos botões.</p><label>Efeitos sonoros <output data-out="fx"></output><input type="range" data-vol="fx" min="0" max="100" step="1"></label><label>Interface <output data-out="ui"></output><input type="range" data-vol="ui" min="0" max="100" step="1"></label><label class="audioMute"><input type="checkbox" data-audio-mute> Silenciar tudo</label><div class="audioButtons"><button type="button" data-audio-test>Testar sons</button><button type="button" data-audio-close>Fechar</button></div></dialog>
     <dialog id="inspect" aria-labelledby="inspectTitle"></dialog>
     <div id="pop"></div>
     <div id="modal" role="dialog" aria-modal="true"></div>
@@ -2153,6 +2156,82 @@ O(
     <script src="encantos-artes.js"></script>
     <script src="encantos-selva.js"></script>
     <script>
+// Arcane Deck — sintetizador original de efeitos, sem dependências externas.
+const ARCANE_AUDIO=(()=>{
+ const key='arcane_audio_v1',defaults={fx:0.55,ui:0.35,muted:false};
+ let prefs={...defaults},ctx,master,fxBus,uiBus,noiseBuffer,voices=0,last={};
+ const clamp=v=>Math.max(0,Math.min(1,Number(v)||0));
+ try{const p=JSON.parse(localStorage.getItem(key)||'null');if(p&&typeof p==='object')prefs={fx:clamp(p.fx??defaults.fx),ui:clamp(p.ui??defaults.ui),muted:p.muted===true};}catch{}
+ function persist(){try{localStorage.setItem(key,JSON.stringify(prefs));}catch{}}
+ function mix(){if(!ctx)return;const t=ctx.currentTime;master.gain.setTargetAtTime(prefs.muted?0:0.72,t,.025);fxBus.gain.setTargetAtTime(prefs.fx,t,.025);uiBus.gain.setTargetAtTime(prefs.ui,t,.025);}
+ function unlock(){
+   try{if(!ctx){const AC=globalThis.AudioContext||globalThis.webkitAudioContext;if(!AC)return;ctx=new AC();master=ctx.createGain();fxBus=ctx.createGain();uiBus=ctx.createGain();const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-16;limiter.ratio.value=8;limiter.attack.value=.004;limiter.release.value=.12;fxBus.connect(master);uiBus.connect(master);master.connect(limiter);limiter.connect(ctx.destination);master.gain.value=prefs.muted?0:.72;fxBus.gain.value=prefs.fx;uiBus.gain.value=prefs.ui;
+     noiseBuffer=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const data=noiseBuffer.getChannelData(0);let prev=0;for(let i=0;i<data.length;i++){prev=.15*prev+.85*(Math.random()*2-1);data[i]=prev;}
+   }if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().catch(()=>{});
+   }catch{}
+ }
+ function envelope(node,bus,t,d,amp){
+   const g=ctx.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,amp),t+Math.min(.015,d*.24));g.gain.exponentialRampToValueAtTime(.0001,t+d);node.connect(g);g.connect(bus);return g;
+ }
+ function finish(source,nodes,t,d){voices++;source.onended=()=>{voices=Math.max(0,voices-1);for(const n of nodes)try{n.disconnect();}catch{}};source.start(t);source.stop(t+d+.025);}
+ function tone(bus,t,f,end,d,amp=.1,type='sine'){
+   if(voices>=40)return;const o=ctx.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,end),t+d);const g=envelope(o,bus,t,d,amp);finish(o,[o,g],t,d);
+ }
+ function noise(bus,t,f,end,d,amp=.1,type='bandpass',q=.8){
+   if(voices>=40)return;const n=ctx.createBufferSource();n.buffer=noiseBuffer;const filter=ctx.createBiquadFilter();filter.type=type;filter.Q.value=q;filter.frequency.setValueAtTime(f,t);filter.frequency.exponentialRampToValueAtTime(Math.max(30,end),t+d);n.connect(filter);const g=envelope(filter,bus,t,d,amp);finish(n,[n,filter,g],t,d);
+ }
+ function notes(bus,t,list,step=.09,amp=.095,d=.23){list.forEach((f,i)=>tone(bus,t+i*step,f,f*.998,d,amp,'triangle'));}
+ const recipes={
+  click:(b,t)=>tone(b,t,610,380,.055,.065,'triangle'),
+  error:(b,t)=>{tone(b,t,220,145,.15,.07,'triangle');},
+  draw:(b,t)=>{noise(b,t,3200,650,.16,.14);tone(b,t+.07,240,140,.09,.035,'triangle');},
+  move:(b,t)=>noise(b,t,1600,350,.21,.12),
+  summon:(b,t)=>{noise(b,t,900,210,.35,.12);tone(b,t,100,45,.28,.16,'sine');notes(b,t+.08,[392,523,659],.065,.07);},
+  energy:(b,t)=>{tone(b,t,320,820,.19,.09,'sine');notes(b,t+.05,[660,990],.055,.07,.17);},
+  inc:(b,t)=>{noise(b,t,2500,650,.17,.17);tone(b,t+.09,155,48,.19,.18,'triangle');},
+  chama:(b,t)=>{noise(b,t,180,3200,.38,.18,'lowpass');noise(b,t+.08,3400,500,.32,.11);tone(b,t+.1,95,38,.29,.13,'triangle');},
+  mares:(b,t)=>{noise(b,t,1100,420,.35,.17,'bandpass',2.4);for(let j=0;j<4;j++)tone(b,t+.06*j,280+j*100,105+j*70,.16,.045,'sine');},
+  terra:(b,t)=>{noise(b,t,400,90,.35,.18,'lowpass');tone(b,t,95,31,.32,.18,'triangle');noise(b,t+.13,1800,300,.16,.08);},
+  ar:(b,t)=>{noise(b,t,600,4800,.23,.16,'bandpass',.7);noise(b,t+.13,3800,700,.2,.12);},
+  arcana:(b,t)=>{tone(b,t,190,940,.24,.1,'triangle');tone(b,t+.08,880,220,.22,.09,'sine');noise(b,t+.15,2300,750,.2,.07);},
+  impact:(b,t)=>{noise(b,t,1100,220,.12,.1);tone(b,t,115,48,.12,.11);},
+  destroy:(b,t)=>{for(let j=0;j<4;j++)noise(b,t+j*.035,3400-j*500,350,.18,.075);tone(b,t,210,45,.3,.09,'triangle');},
+  evolution:(b,t)=>{notes(b,t,[262,330,392,523,659,784],.085,.085,.31);tone(b,t,130,520,.65,.07,'sine');noise(b,t,600,4500,.55,.065);},
+  ritual:(b,t)=>{tone(b,t,55,43,.8,.14,'triangle');tone(b,t,82,61,.85,.09,'sine');noise(b,t,300,1800,.7,.15);notes(b,t+.28,[196,185,139],.14,.085,.3);},
+  spell:(b,t)=>{tone(b,t,370,780,.25,.09,'sine');notes(b,t+.12,[523,784],.07,.07);},
+  item:(b,t)=>notes(b,t,[440,587],.065,.075,.16),
+  heal:(b,t)=>notes(b,t,[392,494,587,784],.075,.075,.25),
+  trap:(b,t)=>{noise(b,t,3500,550,.22,.14);tone(b,t+.07,240,75,.18,.1,'triangle');},
+  turn:(b,t)=>notes(b,t,[392,523],.09,.055,.2),
+  gold:(b,t)=>{[0,.07,.14].forEach((x,i)=>{tone(b,t+x,1600+i*260,1150,.14,.075,'sine');tone(b,t+x,2500+i*320,1800,.095,.035);});},
+  pack:(b,t)=>{noise(b,t,4100,700,.3,.14);notes(b,t+.15,[392,523,659,784,1047],.08,.085,.28);},
+  rare:(b,t)=>{notes(b,t,[523,659,784,1047,1319],.085,.09,.38);tone(b,t+.18,262,523,.5,.075);},
+  boss:(b,t)=>{tone(b,t,66,49,.85,.18,'triangle');tone(b,t+.12,98,73,.7,.12,'triangle');noise(b,t,230,95,.8,.13,'lowpass');},
+  god:(b,t)=>{tone(b,t,49,31,1.25,.18,'triangle');tone(b,t+.15,73,55,.95,.12,'triangle');notes(b,t+.35,[147,156,117],.2,.09,.6);noise(b,t,150,700,1.0,.11,'lowpass');},
+  win:(b,t)=>{notes(b,t,[262,330,392,523,392,523,659],.13,.1,.36);[262,330,392,523].forEach(f=>tone(b,t+.9,f,f, .65,.045,'triangle'));},
+  loss:(b,t)=>{notes(b,t,[392,330,262,196],.23,.075,.44);tone(b,t+.65,130,98,.65,.07,'sine');}
+ };
+ function play(name,channel='fx',delay=0){
+   try{if(!ctx||prefs.muted||ctx.state!=='running'||document.hidden||!prefs[channel]||!recipes[name])return;const now=ctx.currentTime;if(now-(last[name]??-10)<(name==='click'?.045:.07))return;last[name]=now;recipes[name](channel==='ui'?uiBus:fxBus,now+.012+Math.max(0,delay));}catch{}
+ }
+ function syncUI(){const d=document.getElementById('audioSettings');if(!d)return;for(const k of ['fx','ui']){d.querySelector('[data-vol="'+k+'"]').value=Math.round(prefs[k]*100);d.querySelector('[data-out="'+k+'"]').textContent=Math.round(prefs[k]*100)+'%';}d.querySelector('[data-audio-mute]').checked=prefs.muted;document.querySelectorAll('[data-audio-open]').forEach(b=>{b.textContent=prefs.muted?'Som: desligado':'Configurações de som';});}
+ function open(){unlock();syncUI();const d=document.getElementById('audioSettings');if(d&&!d.open)d.showModal();}
+ function init(){
+  document.addEventListener('pointerdown',unlock,{capture:true,passive:true});
+  document.addEventListener('keydown',unlock,true);
+  document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&!b.disabled&&!b.hasAttribute('data-audio-test'))play('click','ui');},true);
+  document.querySelectorAll('[data-audio-open]').forEach(b=>b.addEventListener('click',open));
+  const d=document.getElementById('audioSettings');if(!d)return;
+  d.addEventListener('input',e=>{const k=e.target.dataset.vol;if(k==='fx'||k==='ui'){prefs[k]=clamp(e.target.value/100);mix();persist();syncUI();}else if(e.target.hasAttribute('data-audio-mute')){prefs.muted=e.target.checked;mix();persist();syncUI();}});
+  d.querySelector('[data-audio-test]').addEventListener('click',()=>{unlock();play('energy');play('inc','fx',.32);play('click','ui',.58);});
+  d.querySelector('[data-audio-close]').addEventListener('click',()=>d.close());
+  syncUI();
+ }
+ return {play,unlock,init,recipes};
+})();
+const sfx=(name,channel='fx',delay=0)=>ARCANE_AUDIO.play(name,channel,delay);
+ARCANE_AUDIO.init();
+
 // A chave antiga permanece intocada inclusive depois da primeira gravação.
 const SAVE = {
   legacy: 'arcane_deck_save',
@@ -2495,6 +2574,7 @@ function draw(i) {
   }
   p.hand.push(p.deck.shift());
   ANIMQ.push({ t: 'draw', pi: i });
+  sfx('draw');
   return true;
 }
 function startTurn(i) {
@@ -2516,11 +2596,12 @@ function startTurn(i) {
   UI = { sel: null, mv: null };
   if (!draw(i)) return render();
   log(`— Turno: ${p.name}`);
+  if(i===0)sfx('turn','ui',.15);
   render();
   if (i == 1) runAI();
 }
 function endTurn() {
-  if (!G || busy || $('#modal').classList.contains('on') || G.over || G.cur != 0) return;
+  if (!G || busy || $('#audioSettings').open || $('#modal').classList.contains('on') || G.over || G.cur != 0) return;
   startTurn(1);
 }
 // ---------- regras
@@ -2565,6 +2646,7 @@ function dmg(pi, s, n) {
   const p = G.p[pi];
   if (s == 'k') {
     p.hp = Math.max(0, p.hp - n);
+    if(n>0)sfx('impact','fx',.12);
     FXQ.push({ pi, s, t: '-' + n });
     log(`Rei de ${p.name} sofre ${n}.`);
     if (p.hp <= 0) endGame(1 - pi, `O Rei de ${p.name} caiu!`);
@@ -2579,6 +2661,7 @@ function dmg(pi, s, n) {
     log('🛡 Proteção do Bando reduz 1 de dano.');
   }
   c.hp -= n;
+  if(n>0)sfx('impact','fx',.12);
   FXQ.push({ pi, s, t: '-' + n });
   log(`${c.c.name} (${p.name}) sofre ${n}.`);
   if (c.hp <= 0) leaveField(pi, s, 'destroy');
@@ -2611,6 +2694,7 @@ function doAttack(i, tg, mi, use) {
   a.attacks++;
   log(`⚔ ${a.c.name} usa ${m.n}!`);
   ANIMQ.push({ t: 'atk', pi: i, tg });
+  sfx(a.c.el||'inc');
   const n = power(i, a, m);
   a.hit = true;
   if (rdy && use !== false) {
@@ -2618,6 +2702,7 @@ function doAttack(i, tg, mi, use) {
     d.disc.push(t.id);
     d.bench[+ts[1]] = null;
     log(`🪤 ${t.name} ativada!`);
+    sfx('trap');
     dmg(i, 'a', t.dmg);
   }
   if (p.act === a && !G.over) dmg(1 - i, tg, n);
@@ -2653,6 +2738,7 @@ function move(i, from, to, idx) {
   put(p, from, swap || null);
   put(p, to, c);
   ANIMQ.push({ t: 'move', pi: i, s: to, from: fr });
+  sfx('move');
   if (swap) ANIMQ.push({ t: 'move', pi: i, s: from, from: dest });
   log(swap ? `${c.c.name} recuou; ${swap.c.name} assumiu o Ativo.` : `${c.c.name} movida.`);
   return ok;
@@ -2735,6 +2821,7 @@ function play(i, k, s, pick) {
     log(`${p.name} usa ${c.name}.`);
   }
   const playedIndex=p.hand.indexOf(id);if(playedIndex>=0)p.hand.splice(playedIndex,1);
+  sfx(c.type==='creature'?(c.prev?'evolution':'summon'):c.type==='energy'?'energy':c.ritualTarget?'ritual':c.type==='trap'?'trap':c.type==='spell'?'spell':'item');
   if (c.type == 'spell' || c.type == 'item') p.disc.push(id);
   ANIMQ.push({
     t: 'play',
@@ -2831,6 +2918,7 @@ function invokeAlpha(i, k, pick) {
   NEW.add(n.uid);
   selvaEntry(i,n);
   p.alfa = true;
+  sfx('summon');
   log(`🐺 Uivo do Alfa de ${p.name} convoca ${c.name}.`);
   return true;
 }
@@ -2855,9 +2943,9 @@ async function runAI() {
       H = (id) => me.hand.indexOf(id);
     const wait = async (ms) => {
       await sleep(ms);
-      while (inspector.open || window.arcaneMobile?.paused) {
+      while (inspector.open || $('#audioSettings').open || window.arcaneMobile?.paused) {
         if (window.arcaneMobile?.paused) await window.arcaneMobile.resume();
-        else await new Promise((resolve) => inspector.addEventListener('close', resolve, { once: true }));
+        else await new Promise((resolve) => (inspector.open?inspector:$('#audioSettings')).addEventListener('close', resolve, { once: true }));
         if (G !== match || G.over) throw cancelled;
       }
       if (G !== match || G.over) throw cancelled;
@@ -3199,6 +3287,7 @@ function render() {
     `${encLabel()} · Rodada ${roundNo()}<br> ${G.over ? 'fim' : G.cur == 0 ? 'seu turno' : 'turno inimigo…'}<br>Energia: ${me.attached}/${me.maxAtt} · Magia: ${me.spell ? 'usada' : 'livre'}<br>${me.king === 'caipora' ? 'Guardiã da Floresta' : 'Uivo do Alfa'} · ${me.alfa ? 'usado' : 'livre'}${G.scen && G.scen.camp && G.scen.o == 0 ? ` · Campos: ${me.sc ? 'usado' : 'livre'}` : ''}<br>Mão inimiga: ${G.p[1].hand.length}`;
   pop();
   FXQ.splice(0).forEach((f) => {
+    if(f.t[0]==='+')sfx('heal');
     const e = document.querySelector(`[data-p="${f.pi}"][data-s="${f.s}"]`);
     if (e) {
       const x = document.createElement('span');
@@ -4031,6 +4120,7 @@ function guardian(i, pick) {
   shuf(p.deck);
   p.alfa = true;
   ANIMQ.push({ t: 'draw', pi: i });
+  sfx('draw');
   log(`Guardiã da Floresta leva ${CARDS[id].name} à mão de ${p.name}.`);
   return ok;
 }
@@ -4136,6 +4226,7 @@ function leaveField(i, slot, reason) {
   if (unit.tool) attachments.push(unit.tool);
   if (reason === 'jump') {
     home.hand.push(unit.c.id, ...attachments);
+    sfx('move');
     log(`Pulo • ${unit.c.name} volta à mão de ${home.name} com seus anexos.`);
     return;
   }
@@ -4145,6 +4236,7 @@ function leaveField(i, slot, reason) {
   }
   if (reason !== 'destroy' && reason !== 'discard') return unit;
   home.disc.push(unit.c.id, ...attachments);
+  sfx(reason==='destroy'?'destroy':'move','fx',.18);
   log(
     `${unit.c.name} ${reason === 'destroy' ? 'foi derrotada' : 'saiu do campo'} e foi para o descarte.`,
   );
@@ -4846,6 +4938,7 @@ function buyPack(key) {
     openShop();
     return;
   }
+  sfx('pack');if(loot.some(x=>CARDS[x.id].rar==='ultra raro'))sfx('rare','fx',.55);if(loot.some(x=>x.converted))sfx('gold','fx',.85);
   openShop();
 }
 function showPurchase() {
@@ -5144,6 +5237,7 @@ function claim(id) {
   ids.forEach((id) => acquire(id, RUN));
   RUN.kingHp += gain;
   save();
+  sfx(t==='heal'?'heal':ids.length===3?'pack':'item');if(ids.some(id=>CARDS[id].rar==='ultra raro'))sfx('rare','fx',.55);if(RUN.loot.slice(RUN.receipt.start).some(x=>x.converted))sfx('gold','fx',.85);
   showReceipt();
 }
 function showReceipt() {
@@ -5215,6 +5309,7 @@ function battle() {
   UI.mv = null;
   $('#log').innerHTML = '';
   show('game');
+  if(boss&&!RUN.free)sfx(profile.role==='Deus'?'god':'boss');
   log(
     RUN.free
       ? 'Partida livre • A IA usa uma cópia do seu deck.'
@@ -5238,6 +5333,7 @@ function endGame(w, why) {
   G.p.forEach((p) => crs(p).forEach((s) => stopBreath(get(p, s))));
   const win = w === 0,
     earned = !r.free && win ? (G.boss ? (G.profile?.role==='Deus'?300:200) : 10 + 20 * r.lvl) : 0;
+  sfx(win?'win':'loss','fx',.35);if(earned)sfx('gold','fx',1.6);
   // A partida livre não participa do progresso, mesmo com uma Run pausada.
   if (!r.free) {
     if (win) {
