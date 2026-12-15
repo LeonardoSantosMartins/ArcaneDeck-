@@ -2422,22 +2422,24 @@ function playerDeck() {
   for (const id in RUN.deck) for (let k = 0; k < RUN.deck[id]; k++) d.push(id);
   return d;
 }
+// Decks fixos dos encontros: quantidades, Rei e identidade próprias.
+const ENEMY_PROFILES = [
+  { name: 'Patrulha da Lua', difficulty: 'Fácil', role: 'Peão', king: 'k1', cards: {
+    c3:4,c2:4,c1:3,c5:3,i1:3,m1:2,s1:1,e_inc:12,e_terra:4,e_ar:4
+  }},
+  { name: 'Presas da Emboscada', difficulty: 'Normal', role: 'Peão', king: 'k1', cards: {
+    c4:4,c5:4,c8:3,c9:2,i2:3,f1:2,m1:2,s2:2,e_inc:10,e_arcana:5,e_terra:3
+  }},
+  { name: 'Guardiões do Brejo', difficulty: 'Difícil', role: 'Elite', king: 'caipora', cards: {
+    javali:4,boto:4,cuca:3,rasga:2,c9:2,i2:3,m3:2,s2:2,e_inc:7,e_mares:8,e_arcana:3
+  }},
+  { name: 'Alcateia Primordial', difficulty: 'Chefe', role: 'Boss', king: 'k1', cards: {
+    c6:4,c7:3,c9:3,c5:4,c3:2,c8:2,f1:2,a1:2,s1:1,m1:1,e_inc:12,e_terra:8
+  }}
+];
+function enemyProfile(l, boss) { return ENEMY_PROFILES[boss ? 3 : Math.min(2, Math.max(0, l))]; }
 function enemyDeck(l, boss) {
-  const cs = Object.values(CARDS)
-      .filter((c) => c.type == 'creature' && !FOREST_SET.has(c.id))
-      .sort((a, b) => a.hp - b.hp)
-      .slice(0, Math.min(9, 5 + 2 * l)),
-    o = Object.values(CARDS).filter(
-      (c) => !c.ritualTarget && ['spell', 'item', 'trap', 'tool', 'scenario'].includes(c.type),
-    ),
-    d = energies();
-  if (boss) d.push(...energies());
-  for (let k = 0; k < 14 + 3 * l; k++) d.push(cs[(Math.random() * cs.length) | 0].id);
-  d.push('c3', 'c5', 'c9');
-  if (l >= 2) d.push('c9', 'c6');
-  if (boss) d.push('c7', 'c7', 'c6', 'c6', 'c9', 'c9', 'c8', 'c5');
-  for (let k = 0; k < 5 + l; k++) d.push(o[(Math.random() * o.length) | 0].id);
-  return d;
+  return Object.entries(enemyProfile(l, boss).cards).flatMap(([id, n]) => Array(n).fill(id));
 }
 function mkP(name, hp, deck, max, king = 'k1') {
   const p = {
@@ -2601,28 +2603,38 @@ function doAttack(i, tg, mi, use) {
   if (p.act === a && !G.over) dmg(1 - i, tg, n);
   return ok;
 }
-function move(i, from, to, idx) {
-  const p = G.p[i];
-  if (G.over || G.cur != i) return no('Não é seu turno.');
-  if (G.followUp || !fieldSlots.includes(from) || !fieldSlots.includes(to))
+// Recuar permite trocar com uma criatura do Banco, mas nunca com uma armadilha.
+function moveCheck(p, from, to) {
+  if (G.followUp || !fieldSlots.includes(from) || !fieldSlots.includes(to) || from === to)
     return no('Movimento indisponível.');
   const c = get(p, from);
   if (!c) return no('Nada para mover.');
-  if (raw(p, to)) return no('Espaço ocupado.');
+  const swap = from === 'a' && SIDE.includes(to) ? get(p, to) : null;
+  if (raw(p, to) && !swap) return no('Espaço ocupado.');
   if (from === 'a' && usedRetreat(c)) return no('Boto Rosa já recuou nesta rodada.');
   const cost = p.act ? p.act.c.ret : 0;
   if (cost > c.en.length)
     return no(`Custo de movimentação ${cost}: a criatura só tem ${c.en.length} energia(s).`);
-  if (cost && (!idx || idx.length != cost)) return { ok: false, ask: cost };
+  return { ok: true, c, swap, cost };
+}
+function move(i, from, to, idx) {
+  const p = G.p[i];
+  if (G.over || G.cur != i) return no('Não é seu turno.');
+  const check = moveCheck(p, from, to);
+  if (!check.ok) return check;
+  const { c, swap, cost } = check;
+  if (cost && idx === undefined) return { ok: false, ask: cost };
   if (cost && !validIndices(idx, c.en, () => true, cost, cost))
-    return no('Escolha energias diferentes.');
+    return no('Escolha exatamente as energias necessárias, sem repetir.');
   if (from === 'a') c.retreated = roundNo();
   const fr = rectOf(`[data-p="${i}"][data-s="${from}"]`);
+  const dest = swap ? rectOf(`[data-p="${i}"][data-s="${to}"]`) : null;
   if (cost) [...idx].sort((a, b) => b - a).forEach((k) => p.disc.push('e_' + c.en.splice(k, 1)[0]));
-  put(p, from, null);
+  put(p, from, swap || null);
   put(p, to, c);
   ANIMQ.push({ t: 'move', pi: i, s: to, from: fr });
-  log(`${c.c.name} movida.`);
+  if (swap) ANIMQ.push({ t: 'move', pi: i, s: from, from: dest });
+  log(swap ? `${c.c.name} recuou; ${swap.c.name} assumiu o Ativo.` : `${c.c.name} movida.`);
   return ok;
 }
 function play(i, k, s, pick) {
@@ -2878,7 +2890,7 @@ async function runAI() {
       if (
         me.act &&
         SIDE.filter((x) => !raw(me, x)).length === 1 &&
-        (wantsRitual || (!aiAttack(me.act) && SIDE.some((x) => aiAttack(get(me, x)))))
+        wantsRitual
       )
         break;
       const shield = me.hand.findIndex((id) => hasTitle(id, 'Defensor')),
@@ -3068,7 +3080,7 @@ function validSlots() {
       if (s.s == 'a' && UI.mv != null && G.tn > 1 && mayAttack(cr) && canPay(cr, cr.c.moves[UI.mv].cost))
         targets(0).forEach((x) => (o[x + 1] = 'tgt'));
       ['a', ...SIDE].forEach((x) => {
-        if (!G.followUp && !(s.s === 'a' && usedRetreat(cr)) && !raw(me, x)) o[x + 0] = 'ok';
+        if (moveCheck(me, s.s, x).ok) o[x + 0] = 'ok';
       });
     }
   }
@@ -3153,25 +3165,37 @@ function res(r) {
   UI.mv = null;
   render();
 }
-function askEnergies(c, cost, done) {
-  const m = $('#modal');
-  let pick = [];
-  m.classList.add('on');
-  m.dataset.v = 1;
-  const dr = () => {
-    m.innerHTML = `<h2>Descarte ${cost} energia(s) para mover</h2><div class="row" style="font-size:30px">${c.en.map((e, i) => `<span onclick="pk(${i})" style="${pick.includes(i) ? 'outline:3px solid gold;border-radius:50%' : ''}">${chip(e)}</span>`).join('')}</div><button onclick="cf()">Confirmar</button><button onclick="cc()">Cancelar</button>`;
+function askEnergies(c, cost, done, retreat = false) {
+  const match = G;
+  const picked = new Set();
+  const cancel = () => { closeChoice(); if (G === match) render(); };
+  openChoice(
+    `<small>${c.c.name}</small><h2>${retreat ? 'Custo de recuo' : 'Custo de movimentação'}</h2>
+    <p>Selecione exatamente ${cost} carta(s) de energia anexada(s). Qualquer tipo é válido.</p>
+    <div class="row pick" style="flex-wrap:wrap;justify-content:center">${c.en.map((e, i) => `<button class="cardChoice" data-retreat-energy="${i}" aria-pressed="false">${cardHTML(CARDS['e_' + e])}<span>${ENN[e]} · ${i + 1}</span></button>`).join('')}</div>
+    <p id="retreatCount" aria-live="polite">0/${cost} selecionadas</p>
+    <div><button id="cancelRetreat">Cancelar</button><button id="confirmRetreat" disabled>Confirmar descarte</button></div>`,
+    cancel,
+  );
+  const buttons = [...modal.querySelectorAll('[data-retreat-energy]')];
+  function update() {
+    $('#retreatCount').textContent = picked.size + '/' + cost + ' selecionadas';
+    $('#confirmRetreat').disabled = picked.size !== cost;
+    for (const b of buttons) b.setAttribute('aria-pressed', picked.has(+b.dataset.retreatEnergy));
+  }
+  for (const b of buttons) b.onclick = () => {
+    const i = +b.dataset.retreatEnergy;
+    if (picked.has(i)) picked.delete(i);
+    else if (picked.size < cost) picked.add(i);
+    update();
   };
-  window.pk = (i) => {
-    pick = pick.includes(i) ? pick.filter((x) => x != i) : [...pick, i];
-    dr();
+  $('#cancelRetreat').onclick = cancel;
+  $('#confirmRetreat').onclick = () => {
+    if (picked.size !== cost || G !== match) return cancel();
+    closeChoice();
+    done([...picked]);
   };
-  window.cf = () => {
-    if (pick.length != cost) return toast(`Escolha exatamente ${cost}.`);
-    m.classList.remove('on');
-    done(pick);
-  };
-  window.cc = () => m.classList.remove('on');
-  dr();
+  update();
 }
 document.addEventListener('click', (e) => {
   if (G && !G.over && $('#game').classList.contains('on') && !$('#modal').classList.contains('on')) {
@@ -3259,7 +3283,7 @@ document.addEventListener('click', (e) => {
       if (UI.mv == null) return toast('Escolha um golpe no pop-in da carta.');
       return humanAttack(s);
     }
-    if (!raw(me, s)) return mv(sel.s, s);
+    if (s !== sel.s && fieldSlots.includes(s) && (!raw(me, s) || (sel.s === 'a' && SIDE.includes(s) && get(me, s) && moveCheck(me, sel.s, s).ok))) return mv(sel.s, s);
     if (s == sel.s) {
       UI.sel = null;
       UI.mv = null;
@@ -3276,7 +3300,7 @@ function mv(f, t) {
   const r = move(0, f, t);
   if (r.ask) {
     const c = get(G.p[0], f);
-    return askEnergies(c, r.ask, (idx) => res(move(0, f, t, idx)));
+    return askEnergies(c, r.ask, (idx) => res(move(0, f, t, idx)), f === 'a');
   }
   res(r);
 }
@@ -3390,7 +3414,7 @@ function pop() {
       });
     if (c.c.ab?.act && c.c.id !== 'cuca')
       h += `<button data-ab="${s.s}" ${c.ab ? 'disabled' : ''}>★ ${c.c.ab.n}${c.ab ? ' · Usada' : ''}</button>`;
-    h += `<div class="hint">${G.followUp ? 'Ataque Extra • Escolha outro alvo ou ataque o mesmo.' : (s.s == 'a' && c.c.moves.length ? (G.tn === 1 ? 'Não se ataca no primeiro turno. ' : !c.c.moves.some((m) => canPay(c, m.cost)) ? 'Faltam energias para atacar. ' : 'Escolha o golpe e o alvo vermelho. ') : '') + (s.s === 'a' && usedRetreat(c) ? '' : 'Clique num espaço vazio para mover.')}</div>`;
+    h += `<div class="hint">${G.followUp ? 'Ataque Extra • Escolha outro alvo ou ataque o mesmo.' : (s.s == 'a' && c.c.moves.length ? (G.tn === 1 ? 'Não se ataca no primeiro turno. ' : !c.c.moves.some((m) => canPay(c, m.cost)) ? 'Faltam energias para atacar. ' : 'Escolha o golpe e o alvo vermelho. ') : '') + (s.s === 'a' && usedRetreat(c) ? '' : (s.s === 'a' ? (c.en.length >= c.c.ret ? 'Recuo: clique num espaço livre ou numa criatura do Banco para trocar.' : 'Energias insuficientes para recuar.') : 'Clique num espaço vazio para mover.'))}</div>`;
   }
   if (window.arcaneMobile?.enabled) {
     const id = s.t === 'h' ? me.hand[s.i] : s.t === 'k' ? me.king : s.t === 'sc' ? G.scen?.id : get(me, s.s)?.c.id;
@@ -4158,7 +4182,7 @@ function rules() {
     `<small>Arcane Deck</small><h2>Guia de batalha</h2>
  <div class="manual"><h3>Turno e rodada</h3>
  <p>Uma rodada inclui um turno de cada lado. Anexe 1 energia e use até 1 magia por turno. Incolor serve como coringa. Energias anexadas permanecem após um golpe. O primeiro turno da partida não permite atacar.</p>
- <p>Selecione a carta e o espaço verde ou arraste. Para atacar, escolha a criatura no Ativo, o golpe e o alvo vermelho. O ataque encerra o turno, exceto quando a Cuca usa Ataque Extra. Boto Rosa tem 1 recuo gratuito por rodada.</p>
+ <p>Selecione a carta e o espaço verde ou arraste. Para atacar, escolha a criatura no Ativo, o golpe e o alvo vermelho. O ataque encerra o turno, exceto quando a Cuca usa Ataque Extra. Para recuar, selecione a criatura Ativa e um espaço vazio ou outra criatura do Banco. O custo é pago com as energias anexadas à criatura que recua; uma troca não altera os demais atributos das criaturas. Boto Rosa tem 1 recuo gratuito por rodada.</p>
  <h3>Títulos especiais</h3>${Object.entries(TITULOS)
    .map(([t, d]) => `<p><b>${t}</b> · ${d}</p>`)
    .join('')}
@@ -4310,7 +4334,7 @@ function aiAttack(a, { energy, discard = 0, bonus = 0, extra = false } = {}) {
 }
 function aiRetreatCost(a) {
   if (!a) return [];
-  if (usedRetreat(a) || a.en.length < a.c.ret || !benchFree(G.p[1])) return null;
+  if (usedRetreat(a) || a.en.length < a.c.ret) return null;
   const needed = a.c.moves.flatMap((m) => m.cost);
   const weight = (e) => (e === 'inc' ? 2 : needed.includes(e) ? 1 : 0);
   return a.en
@@ -4338,8 +4362,7 @@ function aiSwitch() {
     const threshold = [40, 24, 12, 4][G.level] ?? 24;
     if (choice.score <= current.score + threshold + idx.length * 3) return false;
   }
-  if (old && !move(1, 'a', benchFree(p), idx).ok) return false;
-  return move(1, choice.s, 'a').ok;
+  return old ? move(1, 'a', choice.s, idx).ok : move(1, choice.s, 'a').ok;
 }
 // Quantas cartas de energia ainda faltam, considerando o coringa Incolor.
 function missingEnergy(en, cost) {
@@ -4769,8 +4792,8 @@ const save = () => SAVE.store(D),
     RUN?.free
       ? 'Partida livre'
       : G && G.boss
-        ? `Chefe: ${BOSS}`
-        : `${ENC[G.level][0]} (${G.level + 1}/3)`;
+        ? `Chefe: ${BOSS} · ${enemyProfile(G.level, true).name}`
+        : `${ENC[G.level][0]} (${G.level + 1}/3) · ${enemyProfile(G.level, false).name} — ${enemyProfile(G.level, false).difficulty}`;
 // ---------- geração do mapa
 function genMap() {
   const L = [[{ t: 'start', x: 50 }]],
@@ -5015,7 +5038,7 @@ function bossIntro() {
   const m = $('#modal');
   m.dataset.v = '';
   m.classList.add('on');
-  m.innerHTML = `<h1 class="boss">💀 ${BOSS}</h1><p>O chefe possui o dobro do HP máximo do seu Rei:<br><b>${RUN.kingMax * 2} HP</b></p><button onclick="battle()">⚔ Enfrentar o chefe</button>`;
+  m.innerHTML = `<h1 class="boss">💀 ${BOSS}</h1><p>Deck: ${enemyProfile(RUN.lvl, true).name}</p><p>O chefe possui o dobro do HP máximo do seu Rei:<br><b>${RUN.kingMax * 2} HP</b></p><button onclick="battle()">⚔ Enfrentar o chefe</button>`;
 }
 // ---------- batalha
 function battle() {
@@ -5037,7 +5060,7 @@ function battle() {
     level: RUN.lvl,
     p: [
       mkP('Você', RUN.kingHp, playerDeck(), RUN.kingMax, RUN.king),
-      mkP(nm, hp, RUN.free ? playerDeck() : enemyDeck(RUN.lvl, boss), hp, RUN.free ? RUN.king : 'k1'),
+      mkP(nm, hp, RUN.free ? playerDeck() : enemyDeck(RUN.lvl, boss), hp, RUN.free ? RUN.king : enemyProfile(RUN.lvl, boss).king),
     ],
     pending: [],
     cur: 0,
