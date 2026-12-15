@@ -1737,6 +1737,8 @@ html.mobileDevice #map #mapBox .nd small{font-size:10px;max-width:112px}
 html.mobileDevice #map .routeBar{padding:2px 7px;font-size:12px}
 html.mobileDevice #map .routeBar small{font-size:10px}
 @media(prefers-reduced-motion:reduce){#map #mapBox path.open,#map .routeNew .ic{animation:none}}
+
+#mapViewport{cursor:grab;user-select:none;-webkit-user-select:none}#mapViewport.dragging,#mapViewport.dragging *{cursor:grabbing!important}#map #mapBox .nd.god{border-color:#f3cf70;background:radial-gradient(circle,#81612c,#3b193b 80%);box-shadow:0 0 24px #e9b64e99;width:calc(var(--ns)*1.25);height:calc(var(--ns)*1.25)}#map .routeRegion.divineRegion{background:#654025a0;border-color:#e4c66a}#map .routeRegion.bossRegion{background:#5c183b80}#map .routeRegion.divineRegion strong{color:#ffe9a0}button.extractRun{border-color:#dfbf70!important;color:#ffe5a5!important;background:linear-gradient(#72562f,#392b22)!important}
 </style></head>
   <body>
     <div id="menu" class="screen on">
@@ -2412,10 +2414,10 @@ const SAVE = {
       if (
         CARDS[r.king]?.type !== 'king' ||
         !Array.isArray(r.map) ||
-        r.map.length !== 5 ||
+        (r.endless===true ? !validEndlessRun(r) : r.map.length !== 5) ||
         !Array.isArray(r.path) ||
         !['map', 'event', 'battle'].includes(r.phase) ||
-        ![0, 1, 2, 3].includes(r.lvl) ||
+        (r.endless===true ? !Number.isSafeInteger(r.lvl)||r.lvl<0 : ![0, 1, 2, 3].includes(r.lvl)) ||
         !Number.isFinite(r.kingHp) ||
         !Number.isFinite(r.kingMax) ||
         !r.map.every(
@@ -2546,7 +2548,7 @@ function toMenu() {
   EDR = false; EDM = 'rogue'; EDID = null;
   $('#modal').classList.remove('on');
   $('#stats').textContent =
-    `Runs: ${D.runs} · Vitórias: ${D.wins} · Melhor: ${D.best}/4 · Cartas: ${Object.keys(D.col).filter((id) => CARDS[id].type !== 'energy' && D.col[id] > 0).length} · Deck: ${dsize(D.deck.cards)}`;
+    `Runs: ${D.runs} · Vitórias: ${D.wins} · Recorde: ${D.best} batalhas · Cartas: ${Object.keys(D.col).filter((id) => CARDS[id].type !== 'energy' && D.col[id] > 0).length} · Deck: ${dsize(D.deck.cards)}`;
   $('#resume').style.display = D.run ? '' : 'none';
   $('#wallet').innerHTML = coin(D.gold);
   $('#collection').textContent = 'Meus decks';
@@ -2589,11 +2591,11 @@ const ENEMY_PROFILES = [
 ].map(p=>({...p,difficulty:['Muito fácil','Fácil','Moderado','Difícil','Extremo','Divino'][p.rank]}));
 const enemyById=id=>ENEMY_PROFILES.find(p=>p.id===id),enemyPool=role=>ENEMY_PROFILES.filter(p=>p.role===role);
 function makeEnemyRoute(){const w=shuf(enemyPool('Buxinha').slice());return {enemyRoute:[w[0].id,w[1].id,shuf(enemyPool('Elite').slice())[0].id,null],finalOptions:[shuf(enemyPool('Chefe').slice())[0].id,shuf(enemyPool('Deus').slice())[0].id]};}
-function ensureEnemyRoute(run){if(!run||run.free)return;
+function ensureEnemyRoute(run){if(!run||run.free||run.endless===true)return;
  if(!Array.isArray(run.enemyRoute)||run.enemyRoute.length!==4||!run.enemyRoute.slice(0,3).every(id=>enemyById(id))||(run.enemyRoute[3]!==null&&!['Chefe','Deus'].includes(enemyById(run.enemyRoute[3])?.role))){run.enemyRoute=['patrulha','presas','brejo','fenrir'];run.finalOptions=['fenrir','deus_uivar'];}
  if(!Array.isArray(run.finalOptions)||!run.finalOptions.length||!run.finalOptions.every(id=>['Chefe','Deus'].includes(enemyById(id)?.role)))run.finalOptions=['fenrir','deus_uivar'];
 }
-function enemyProfile(l,boss,run=RUN){if(run&&!run.free){ensureEnemyRoute(run);return enemyById(run.enemyRoute[boss?3:Math.min(2,Math.max(0,l))])||enemyById(run.finalOptions[0]);}return enemyById(boss?'fenrir':'patrulha');}
+function enemyProfile(l,boss,run=RUN){if(run?.endless===true)return enemyById(run.enemyRoute[l]);if(run&&!run.free){ensureEnemyRoute(run);return enemyById(run.enemyRoute[boss?3:Math.min(2,Math.max(0,l))])||enemyById(run.finalOptions[0]);}return enemyById(boss?'fenrir':'patrulha');}
 function enemyDeck(l,boss,run=RUN){return Object.entries(enemyProfile(l,boss,run).cards).flatMap(([id,n])=>Array(n).fill(id));}
 const enemyStars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 function enemyHP(p,kingMax){return p.hp??kingMax*(p.role==='Deus'?3:2);}
@@ -5091,6 +5093,7 @@ const NODES = {
   heal: ['🔥', 'Fogueira da Alcateia', 'Seu Rei recupera 10 de vida.'],
   start: ['🏕', 'Início', ''],
   boss: ['💀', 'Chefe', ''],
+  god: ['👑', 'Deus obrigatório', 'Enfrente um Deus para avançar.'],
 };
 const POOL = (t) =>
   Object.values(CARDS).filter(
@@ -5138,6 +5141,54 @@ function genMap() {
   }
   return L;
 }
+// Novas Runs são contínuas. As antigas (sem endless) mantêm o mapa original.
+const DIVINE_INTERVAL=6,BOSS_CHANCE=.25;
+function endlessOpponent(stage,previous){
+  const role=stage%DIVINE_INTERVAL===0?'Deus':stage<=2?'Buxinha':stage===3?'Elite':Math.random()<BOSS_CHANCE?'Chefe':'Elite';
+  const pool=enemyPool(role),choices=pool.filter(p=>p.id!==previous);
+  return (choices.length?choices:pool)[Math.floor(Math.random()*(choices.length||pool.length))];
+}
+function extendEndless(run){
+  if(!run.endless)return;
+  const stage=run.map.length;
+  if(stage>run.lvl+1)return;
+  const opponent=endlessOpponent(stage,run.enemyRoute.at(-1));
+  const count=2+Math.floor(Math.random()*2);
+  const types=shuf(['card','item','beast','howl','wild']).slice(0,count);
+  if(stage%DIVINE_INTERVAL===DIVINE_INTERVAL-1)types[0]='heal';
+  else if(stage>1&&Math.random()<.25)types[0]='heal';
+  const row=opponent.role==='Deus'?[{t:'god',x:50,to:[]}]:types.map((t,i)=>({t,x:(i+1)*100/(count+1),to:[]}));
+  const prev=run.map.at(-1);
+  prev.forEach((n,i)=>{
+    if(prev.length===1||row.length===1)n.to=row.map((_,j)=>j);
+    else{const j=Math.round(i*(row.length-1)/(prev.length-1));const neighbors=[j-1,j+1].filter(k=>k>=0&&k<row.length);n.to=[j,neighbors[Math.floor(Math.random()*neighbors.length)]];}
+    if(stage%DIVINE_INTERVAL===DIVINE_INTERVAL-1&&!n.to.includes(0))n.to.push(0);
+  });
+  row.forEach((_,j)=>{if(!prev.some(n=>n.to.includes(j)))prev[Math.min(prev.length-1,Math.round(j*(prev.length-1)/Math.max(1,row.length-1)))].to.push(j);});
+  run.map.push(row);run.enemyRoute.push(opponent.id);
+}
+function validEndlessRun(r){
+  if(!Number.isSafeInteger(r.lvl)||r.lvl<0||!Array.isArray(r.map)||r.map.length!==r.lvl+2||!Array.isArray(r.enemyRoute)||r.enemyRoute.length!==r.map.length-1||!Array.isArray(r.path)||r.path.length!==r.lvl+(r.phase==='map'?1:2))return false;
+  if(!r.path.every((p,i)=>Array.isArray(p)&&p[0]===i&&Number.isInteger(p[1])&&r.map[i]?.[p[1]]&&(i===0?p[1]===0:r.map[i-1]?.[r.path[i-1][1]]?.to?.includes(p[1]))))return false;
+  return r.map.every((row,l)=>Array.isArray(row)&&row.length>=1&&row.length<=3&&row.every(n=>n&&Number.isFinite(n.x)&&Object.hasOwn(NODES,n.t)&&Array.isArray(n.to)&&n.to.every(j=>Number.isInteger(j)&&j>=0&&j<(r.map[l+1]?.length||0))&&(l===r.map.length-1?n.to.length===0:n.to.length>0))&&(l===0?row.length===1&&row[0].t==='start':((l%DIVINE_INTERVAL===0)?row.length===1&&row[0].t==='god'&&enemyById(r.enemyRoute[l-1])?.role==='Deus':row.every(n=>['card','item','beast','howl','wild','heal'].includes(n.t))&&['Buxinha','Elite','Chefe'].includes(enemyById(r.enemyRoute[l-1])?.role))));
+}
+function canExtract(run){return run?.endless===true&&run.phase==='map'&&run.lvl>0&&run.lvl%DIVINE_INTERVAL===0&&enemyById(run.enemyRoute[run.lvl-1])?.role==='Deus';}
+function finishEndlessRun(){
+  if(!canExtract(RUN)||D.run!==RUN||SAVE.blocked)return;
+  if(!confirm('Encerrar a exploração e guardar todas as cartas e moedas conquistadas?'))return;
+  const before=structuredClone(D),run=RUN;
+  D.wins++;D.gold+=run.gold;
+  for(const x of run.loot)if(!x.converted)acquire(x.id);
+  D.best=Math.max(D.best,run.lvl);D.run=null;
+  if(!save()){D=before;RUN=D.run;return;}
+  sfx('gold');toMenu();toast('Exploração concluída! Recompensas guardadas.');
+}
+function divineIntro(){
+  const p=enemyProfile(RUN.lvl,true),m=$('#modal');if(!p||p.role!=='Deus')return battle();
+  m.dataset.v='';m.classList.add('on');
+  m.innerHTML=`<section class="decision"><small>Travessia divina · Região ${RUN.lvl+1}</small><h1 class="boss">${p.enemy}</h1><p>${enemyStars(p.rank)} · ${p.name} · ${enemyHP(p,RUN.kingMax)} HP</p><p>Encontro obrigatório. Vença este Deus para continuar a exploração ou resgatar suas recompensas.</p><div><button onclick="battle()">Enfrentar Deus</button><button onclick="editRunDeck()">Editar deck</button><button onclick="toMenu()">Menu</button></div></section>`;
+}
+
 // ---------- controle da run
 function freeBattle(){if(!$('#menu').classList.contains('on'))return;const d=activeDeck('training');if(!validDeck(d.cards,true))return toast('Deck ativo do Modo Livre inválido. Edite em Meus decks: 40 a 60 cartas.');const k=CARDS[d.king];RUN={free:true,king:k.id,kingHp:k.hp,kingMax:k.hp,deck:{...d.cards},lvl:0};battle();}
 function startRun(){if(!$('#menu').classList.contains('on'))return;const d=activeDeck('rogue');D.deck=d;if(!validDeck(d.cards))return toast('Deck ativo Rogue inválido. Confira o deck em Meus decks.');
@@ -5158,12 +5209,14 @@ function startRun(){if(!$('#menu').classList.contains('on'))return;const d=activ
     kingMax: k,
     deck: { ...D.deck.cards },
     lvl: 0,
-    ...makeEnemyRoute(),
-    map: genMap(),
+    endless: true,
+    enemyRoute: [],
+    map: [[{t:'start',x:50,to:[]}]],
     path: [[0, 0]],
     phase: 'map',
     offer: null,
   };
+  extendEndless(RUN);
   D.runs++;
   save();
   showMap();
@@ -5176,7 +5229,8 @@ function resumeRun() {
   if (p === 'battle' && RUN.receipt) return showReceipt();
   if (p == 'event' && RUN.offer) showEvent();
   else if (p == 'map') showMap();
-  else if(RUN.lvl===3&&!RUN.enemyRoute[3])bossIntro();
+  else if(RUN.endless&&enemyProfile(RUN.lvl,true)?.role==='Deus')divineIntro();
+  else if(!RUN.endless&&RUN.lvl===3&&!RUN.enemyRoute[3])bossIntro();
   else battle();
 }
 function abandonRun() {
@@ -5199,7 +5253,7 @@ const cur = () => RUN.path[RUN.path.length - 1],
 function mapReveal(run){
   const current=run.path.at(-1)[0];
   const last=Math.min(run.map.length-1,current+1);
-  return {last,fog:last<run.map.length-1,columns:last+1+(last<run.map.length-1?1:0)};
+  const fog=run.endless===true||last<run.map.length-1;return {last,fog,columns:last+1+(fog?1:0)};
 }
 function showMap() {
   G=null;UI={};busy=false;
@@ -5214,8 +5268,9 @@ function showMap() {
   const hp=RUN.kingHp/RUN.kingMax*100;
   let ln='',nd='',head='';
   for(let l=0;l<=last;l++){
-    const title=l===0?'Acampamento':l===M.length-1?'Desafio final':'Região '+l;
-    head+=`<div class="routeRegion ${l===last?'revealed':''}" style="left:${X(l)}%;width:${100/columns}%"><small>${l===0?'Ponto de partida':l<c[0]?'Explorada':l===c[0]?'Você está aqui':'Nova região'}</small><strong>${title}</strong></div>`;
+    const opponent=RUN.endless&&l>0?enemyById(RUN.enemyRoute[l-1]):null;
+    const title=l===0?'Acampamento':RUN.endless?'Região '+l+(opponent?.role==='Deus'?' · Deus':opponent?.role==='Chefe'?' · Chefe':''):l===M.length-1?'Desafio final':'Região '+l;
+    head+=`<div class="routeRegion ${l===last?'revealed':''} ${opponent?.role==='Deus'?'divineRegion':opponent?.role==='Chefe'?'bossRegion':''}" style="left:${X(l)}%;width:${100/columns}%"><small>${l===0?'Ponto de partida':l<c[0]?'Explorada':l===c[0]?'Você está aqui':'Nova região'}</small><strong>${title}</strong></div>`;
     M[l].forEach((n,i)=>{
       if(l<last)for(const j of n.to||[]){
         if(!M[l+1]?.[j])continue;
@@ -5228,18 +5283,30 @@ function showMap() {
     });
   }
   if(fog){head+=`<div class="routeRegion unknown" style="left:${X(last+1)}%;width:${100/columns}%"><small>Área desconhecida</small><strong>???</strong></div>`;nd+=`<div class="routeFog" style="left:${X(last+1)}%;width:${100/columns}%"><div>?</div><small>Avance para revelar</small></div>`;ln+=`<path class="dim unknownPath" d="M ${X(last)+100/columns*.24} 49 L ${X(last+1)-100/columns*.22} 49"/>`;}
-  const tr=[0,1,2,3].map(i=>`<span class="mn ${i<RUN.lvl?'done':i===RUN.lvl?'next':''}">${i===3?'👑':'⚔'} ${i>RUN.lvl?'?':i===3?'Chefe / Deus':(enemyById(RUN.enemyRoute?.[i])?.role||'Batalha')+' '+(i+1)}${i<RUN.lvl?' ✔':''}</span>`).join('<span class="mp">◆</span>');
-  $('#map').innerHTML=`<div id="mapTop"><div class="kh"><b>❤ ${CARDS[RUN.king].name} · ${RUN.kingHp}/${RUN.kingMax}</b><div class="hpb"><i style="width:${hp}%"></i></div></div><div class="track">${tr}</div><div><button onclick="editRunDeck()">📜 Editar deck</button><button onclick="toMenu()">Menu</button><button onclick="abandonRun()">Abandonar Run</button></div></div><div class="routeBar"><div><strong>Mapa de exploração</strong><small> · ${RUN.lvl}/4 batalhas vencidas</small></div><div class="routeControls"><button type="button" aria-label="Rolar mapa para a esquerda" onclick="scrollRunMap(-1)">‹</button><button type="button" aria-label="Rolar mapa para a direita" onclick="scrollRunMap(1)">›</button></div></div><div id="mapViewport" tabindex="0" aria-label="Mapa horizontal da Run"><div id="mapBox" style="--route-columns:${columns}">${head}<div class="routePlot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ln}</svg>${nd}</div></div></div><p id="mapHint"><b>Na Run · ${coin(RUN.gold)} · ${cardCountLabel(RUN)}</b> &nbsp; Escolha o próximo caminho. Novas regiões serão reveladas após cada vitória.</p>`;
+  const tr=RUN.endless?`<span class="mn next">⚔ ${RUN.lvl} vitórias</span><span class="mp">◆</span><span class="mn">👑 Deus na região ${(Math.floor(RUN.lvl/DIVINE_INTERVAL)+1)*DIVINE_INTERVAL}</span>`:[0,1,2,3].map(i=>`<span class="mn ${i<RUN.lvl?'done':i===RUN.lvl?'next':''}">${i===3?'👑':'⚔'} ${i>RUN.lvl?'?':i===3?'Chefe / Deus':(enemyById(RUN.enemyRoute?.[i])?.role||'Batalha')+' '+(i+1)}${i<RUN.lvl?' ✔':''}</span>`).join('<span class="mp">◆</span>');
+  $('#map').innerHTML=`<div id="mapTop"><div class="kh"><b>❤ ${CARDS[RUN.king].name} · ${RUN.kingHp}/${RUN.kingMax}</b><div class="hpb"><i style="width:${hp}%"></i></div></div><div class="track">${tr}</div><div><button onclick="editRunDeck()">📜 Editar deck</button>${canExtract(RUN)?`<button class="extractRun" onclick="finishEndlessRun()">Resgatar e encerrar</button>`: ""}<button onclick="toMenu()">Menu</button><button onclick="abandonRun()">Abandonar Run</button></div></div><div class="routeBar"><div><strong>Mapa de exploração</strong><small> · ${RUN.endless?RUN.lvl+' batalhas vencidas':RUN.lvl+'/4 batalhas vencidas'}</small></div><div class="routeControls"><button type="button" aria-label="Rolar mapa para a esquerda" onclick="scrollRunMap(-1)">‹</button><button type="button" aria-label="Rolar mapa para a direita" onclick="scrollRunMap(1)">›</button></div></div><div id="mapViewport" tabindex="0" aria-label="Mapa horizontal da Run"><div id="mapBox" style="--route-columns:${columns}">${head}<div class="routePlot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ln}</svg>${nd}</div></div></div><p id="mapHint"><b>Na Run · ${coin(RUN.gold)} · ${cardCountLabel(RUN)}</b> &nbsp; Arraste o mapa para explorar. Novas regiões surgem após cada vitória.</p>`;
   show('map');
   const view=$('#mapViewport'),box=$('#mapBox');
+  bindMapDrag(view);
   const focus=()=>{if(!view.isConnected)return;const target=box.querySelector('.nd.av')||box.querySelector('.nd.cur');if(target){const x=target.offsetLeft;view.scrollLeft=Math.max(0,x-view.clientWidth*.63);}};
   requestAnimationFrame(focus);
+}
+function bindMapDrag(view){
+ let drag=null,skip=false;
+ view.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button!==0)return;drag={id:e.pointerId,x:e.clientX,left:view.scrollLeft,moved:false};skip=false;});
+ view.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;if(!drag.moved&&Math.abs(e.clientX-drag.x)<6)return;if(!drag.moved){drag.moved=true;view.setPointerCapture(e.pointerId);view.classList.add('dragging');}view.scrollLeft=drag.left+drag.x-e.clientX;e.preventDefault();});
+ const end=e=>{if(!drag||drag.id!==e.pointerId)return;skip=drag.moved;drag=null;view.classList.remove('dragging');if(view.hasPointerCapture(e.pointerId))view.releasePointerCapture(e.pointerId);if(skip)setTimeout(()=>skip=false,0);};
+ view.addEventListener('pointerup',end);view.addEventListener('pointercancel',end);view.addEventListener('lostpointercapture',end);view.addEventListener('pointerleave',e=>{if(drag&&!drag.moved)end(e);});
+ view.addEventListener('click',e=>{if(skip){e.preventDefault();e.stopImmediatePropagation();skip=false;}},true);
+ view.addEventListener('wheel',e=>{if(e.ctrlKey||view.scrollWidth<=view.clientWidth||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;view.scrollLeft+=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?view.clientWidth:1);e.preventDefault();},{passive:false});
+ view.addEventListener('dragstart',e=>e.preventDefault());
 }
 function scrollRunMap(dir){const v=$('#mapViewport');if(v)v.scrollBy({left:dir*Math.max(170,v.clientWidth*.65),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
 function pickNode(l, j) {
   if (RUN.phase != 'map' || !availNodes().some((a) => a[0] == l && a[1] == j)) return;
   const n = RUN.map[l][j];
   RUN.path.push([l, j]);
+  if(n.t==='god'&&RUN.endless){RUN.phase='battle';save();return divineIntro();}
   if (n.t == 'boss') {
     RUN.phase = 'battle';
     save();
@@ -5339,7 +5406,7 @@ function bossIntro(){
 }
 // ---------- batalha
 function battle() {
-  if(!RUN.free){ensureEnemyRoute(RUN);if(RUN.lvl===3&&!RUN.enemyRoute[3])return bossIntro();}
+  if(!RUN.free){ensureEnemyRoute(RUN);if(!RUN.endless&&RUN.lvl===3&&!RUN.enemyRoute[3])return bossIntro();}
   if (RUN.receipt) return showReceipt();
   if (!RUN.free && !validDeck(RUN.deck,false,RUN)) return editRunDeck();
   UI = {};
@@ -5351,7 +5418,7 @@ function battle() {
   $('#modal').classList.remove('on');
   RUN.phase = 'battle';
   if (!RUN.free) save();
-  const boss = RUN.lvl >= 3, profile=enemyProfile(RUN.lvl,boss),
+  const profile=enemyProfile(RUN.lvl,!RUN.endless&&RUN.lvl>=3), boss=RUN.endless?['Chefe','Deus'].includes(profile.role):RUN.lvl>=3,
     nm = RUN.free ? 'Adversário' : profile.enemy,
     hp = RUN.free ? RUN.kingMax : enemyHP(profile,RUN.kingMax);
   G = {
@@ -5378,8 +5445,8 @@ function battle() {
     RUN.free
       ? 'Partida livre • A IA usa uma cópia do seu deck.'
       : boss
-        ? `💀 Batalha final: ${profile.enemy} (${hp} HP)`
-        : `⚔ Batalha ${G.level + 1}/3: ${nm}`,
+        ? `💀 ${RUN.endless?profile.role+' · Região '+(RUN.lvl+1):'Batalha final'}: ${profile.enemy} (${hp} HP)`
+        : `⚔ Batalha ${G.level+1}${RUN.endless?'':'/3'}: ${nm}`,
   );
   const f = Math.random() < 0.5 ? 0 : 1;
   log(f ? '🎲 O adversário começa.' : '🎲 Você começa.');
@@ -5396,7 +5463,7 @@ function endGame(w, why) {
   G.pending.length = 0;
   G.p.forEach((p) => crs(p).forEach((s) => stopBreath(get(p, s))));
   const win = w === 0,
-    earned = !r.free && win ? (G.boss ? (G.profile?.role==='Deus'?300:200) : 10 + 20 * r.lvl) : 0;
+    earned = !r.free && win ? (G.boss ? (G.profile?.role==='Deus'?300:200) : 10 + 20 * (r.endless?Math.min(r.lvl,5):r.lvl)) : 0;
   sfx(win?'win':'loss','fx',.35);if(earned)sfx('gold','fx',1.6);
   // A partida livre não participa do progresso, mesmo com uma Run pausada.
   if (!r.free) {
@@ -5404,7 +5471,8 @@ function endGame(w, why) {
       r.gold = (r.gold || 0) + earned;
       r.kingHp = G.p[0].hp;
       r.lvl++;
-      if (r.lvl === 4) {
+      if(r.endless){r.phase='map';extendEndless(r);}
+      else if (r.lvl === 4) {
         D.wins++;
         D.gold += r.gold;
         for (const x of r.loot) if (!x.converted) acquire(x.id);
@@ -5428,6 +5496,7 @@ function endGame(w, why) {
       return;
     }
     if (!win) return showLoss();
+    if(r.endless){m.innerHTML=`<section class="rewardSummary"><h1>${G.profile?.role==='Deus'?'Deus derrotado!':'Vitória!'}</h1><p>${why}</p><p>Região ${r.lvl} concluída · ${CARDS[r.king].name} ${r.kingHp}/${r.kingMax} HP</p><h2>${coin('+'+earned)}</h2><p>Ouro da Run · ${coin(r.gold)} · ${cardCountLabel(r)}</p><p>${canExtract(r)?'Você pode resgatar tudo agora ou continuar arriscando suas recompensas.':'Continue até derrotar um Deus para liberar o resgate de todas as recompensas.'}</p><div>${canExtract(r)?`<button class="extractRun" onclick="finishEndlessRun()">Resgatar e encerrar</button>`:''}<button onclick="showMap()">Continuar exploração</button><button onclick="toMenu()">Menu</button></div></section>`;return;}
     if (r.lvl === 4) {
       m.innerHTML = `<section class="rewardSummary lootPanel"><h1>Vitória!</h1><h2>Run completa</h2>
       <p>${G.profile?.enemy||G.p[1].name} foi derrotado. Bônus do chefe ${coin('+' + earned)}</p>
