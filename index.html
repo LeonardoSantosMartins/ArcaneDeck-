@@ -2227,7 +2227,7 @@ expCard('troca_suprimentos','Troca de Suprimentos','item','Descarte 3 outras car
 expCard('reserva_energetica','Reserva Energética','item','Escolha exatamente 5 Energias do descarte, devolva ao deck e embaralhe.');
 expCard('evolucao_guiada','Evolução Guiada','spell','Procure uma Criatura de Evolução no deck, adicione à mão e embaralhe.');
 expCard('chamado_criatura','Chamado da Criatura','spell','Procure uma Criatura Básica no deck, adicione à mão e embaralhe. Não pode buscar Evoluções ou Rituais.');
-expCard('bosque_energizado','Bosque Energizado','scenario','Cada Energia Floresta anexada às suas criaturas vale por 2 energias enquanto este cenário estiver em campo.');
+expCard('bosque_energizado','Bosque Energizado','scenario','Cada Energia Floresta anexada às suas criaturas no Ativo ou Banco vale por 2 energias, tanto para custos quanto para efeitos que contam energias.');
 expCr('raiz_prisao','Raiz Aprisionadora','floresta',7,2,[M('Chicote de Raízes',2,'floresta')],{classifications:['Planta','Mágica'],ab:{n:'Raízes Imóveis',d:'Enquanto estiver em campo, o adversário não pode mover suas criaturas.'}});
 expCard('colheita_selva','Colheita da Floresta','item','Olhe as 5 cartas do topo do deck. Pegue até 2 Energias Floresta ou Criaturas de Floresta; mantenha as demais na ordem.');
 expCard('grimorio_vivo','Grimório Vivo','item','Procure qualquer Magia no deck, adicione à mão e embaralhe.',{rar:'raro'});
@@ -2262,7 +2262,7 @@ const GROWTH_TEXT='Quando uma criatura adversária for derrotada, escolha uma Cr
 PLANT_CHAIN.forEach((p,j)=>{
  const final=j===PLANT_CHAIN.length-1;
  const m={n:final?'Fúria da Floresta':['Chicote Verde','Raízes Cortantes','Impacto de Galhos','Ira Ancestral'][j],d:p.damage,cost:Array(p.cost).fill('floresta'),...(final?{perForest:2}: {})};
- expCr(p.id,p.name,'floresta',p.hp,p.ret,[m],{classifications:['Planta'],titles:['Defensor'],rar:p.rar,plantStage:j+1,...(j?{prev:PLANT_CHAIN[j-1].id}:{}),...(!final?{ab:{n:'Crescimento Contínuo',d:GROWTH_TEXT},plantGrowth:true}:{d:'Fúria da Floresta: 2 de dano para cada carta de Energia Floresta anexada a qualquer criatura aliada.'})});
+ expCr(p.id,p.name,'floresta',p.hp,p.ret,[m],{classifications:['Planta'],titles:['Defensor'],rar:p.rar,plantStage:j+1,...(j?{prev:PLANT_CHAIN[j-1].id}:{}),...(!final?{ab:{n:'Crescimento Contínuo',d:GROWTH_TEXT},plantGrowth:true}:{d:'Fúria da Floresta: 2 de dano por unidade de Energia Floresta nas criaturas aliadas, contando o dobro com Bosque Energizado.'})});
 });
 function plantEvolution(c){return c?.kind==='evolution'&&hasClass(c,'Planta');}
 
@@ -2781,7 +2781,7 @@ function energyMissing(en,cost,owner){
  return miss+Math.max(0,cost.filter(x=>x==='inc').length-pool.length);
 }
 function canPay(cr,cost){return energyMissing(cr.en,cost,cr.owner)===0;}
-function forestEnergyCards(p){return crs(p).reduce((n,s)=>n+get(p,s).en.filter(e=>e==='floresta').length,0);}
+function forestEnergyCards(p){const owner=G.p.indexOf(p);return crs(p).reduce((n,s)=>n+get(p,s).en.filter(e=>e==='floresta').reduce((sum,e)=>sum+energyWeight(e,owner),0),0);}
 function power(i, a, m) {
   const p = G.p[i];
   let d = m.perForest ? m.perForest*forestEnergyCards(p) : m.perHand ? p.hand.length : m.d;
@@ -3750,7 +3750,7 @@ function infoHTML(c, cr, pi) {
     if (c.kind === 'ritual') lines.push('Só pode ser convocado por Chamado da Selva.');
     if (c.id === 'javali') lines.push('Evolui para Cuca, Rasga Mortal ou Curupira.');
     if (c.id === 'boto_cardume') lines.push('Evolui para Homem Boto.');
-    if(c.plantStage){lines.push('Linha de evolução Planta · Forma '+c.plantStage+'/5');if(c.plantStage<5)lines.push('Evolui para '+PLANT_CHAIN[c.plantStage].name+'.');else lines.push('Fúria da Floresta · 2 de dano por carta de Energia Floresta anexada às criaturas aliadas.');}
+    if(c.plantStage){lines.push('Linha de evolução Planta · Forma '+c.plantStage+'/5');if(c.plantStage<5)lines.push('Evolui para '+PLANT_CHAIN[c.plantStage].name+'.');else lines.push('Fúria da Floresta · 2 de dano por unidade de Energia Floresta nas criaturas aliadas, incluindo a duplicação do Bosque Energizado.');}
     if (c.id === 'cuca') lines.push('Feitiço · 1 dano por carta na mão, sem limite.');
     for (const title of c.titles) lines.push(`<strong>${title}</strong> · ${TITULOS[title]}`);
     if (cr?.c) {
@@ -4941,7 +4941,7 @@ function aiAttack(a, { energy, discard = 0, bonus = 0, extra = false } = {}) {
   const legal = targets(1, a);
   a.c.moves.forEach((m, mi) => {
     if (!canPay(payer, m.cost)) return;
-    const hit = power(1, a, m) + bonus - (m.perHand ? discard : 0)+(m.perForest&&energy==='floresta'?m.perForest:0);
+    const hit = power(1, a, m) + bonus - (m.perHand ? discard : 0)+(m.perForest&&energy==='floresta'?m.perForest*energyWeight(energy,1):0);
     for (const tg of legal) {
       const victim = tg === 'k' ? null : get(enemy, tg);
       const amount = damagePreview(enemy, victim, hit).amount;
