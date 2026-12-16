@@ -1739,6 +1739,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
 @media(prefers-reduced-motion:reduce){#map #mapBox path.open,#map .routeNew .ic{animation:none}}
 
 #mapViewport{cursor:grab;user-select:none;-webkit-user-select:none}#mapViewport.dragging,#mapViewport.dragging *{cursor:grabbing!important}#map #mapBox .nd.god{border-color:#f3cf70;background:radial-gradient(circle,#81612c,#3b193b 80%);box-shadow:0 0 24px #e9b64e99;width:calc(var(--ns)*1.25);height:calc(var(--ns)*1.25)}#map .routeRegion.divineRegion{background:#654025a0;border-color:#e4c66a}#map .routeRegion.bossRegion{background:#5c183b80}#map .routeRegion.divineRegion strong{color:#ffe9a0}button.extractRun{border-color:#dfbf70!important;color:#ffe5a5!important;background:linear-gradient(#72562f,#392b22)!important}
+.statusMark{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid currentColor;background:#141222ec;font-size:15px;line-height:1;flex-shrink:0}.statusMark.poisoned{color:#b1f584;box-shadow:0 0 6px #72b63f}.statusMark.frozen{color:#a6eaff;box-shadow:0 0 6px #4cb6ff}
 </style></head>
   <body>
     <div id="menu" class="screen on">
@@ -2223,6 +2224,8 @@ const ARCANE_AUDIO=(()=>{
  }
  function notes(bus,t,list,step=.09,amp=.095,d=.23){list.forEach((f,i)=>tone(bus,t+i*step,f,f*.998,d,amp,'triangle'));}
  const recipes={
+  poison:(b,t)=>{tone(b,t,210,95,.22,.065,'triangle');noise(b,t,1200,420,.19,.07,'bandpass',2);},
+  ice:(b,t)=>{noise(b,t,4100,1700,.22,.09);notes(b,t,[880,1175,1568],.045,.045,.2);},
   skillSearch:(b,t)=>{noise(b,t,2800,700,.19,.065);notes(b,t+.06,[494,659,880],.07,.075,.22);},
   skillHowl:(b,t)=>{tone(b,t,180,410,.33,.1,'triangle');tone(b,t+.17,410,180,.46,.085,'sine');noise(b,t+.06,550,220,.48,.09,'bandpass',1.5);},
   skillForest:(b,t)=>{noise(b,t,1600,450,.4,.065);notes(b,t+.06,[330,494,659,988],.09,.08,.34);},
@@ -2290,7 +2293,7 @@ const sfx=(name,channel='fx',delay=0)=>ARCANE_AUDIO.play(name,channel,delay);
 ARCANE_AUDIO.init();
 // A expansão é carregada antes deste script. Somente o resultado bem-sucedido aciona o áudio.
 const applySelvaEntrySilent=applySelvaEntry;
-applySelvaEntry=function(e,ref){const result=applySelvaEntrySilent(e,ref);if(result===true)sfx(e.id==='saci'?'skillTrick':e.id==='curupira'?'skillForest':'skillWater');return result;};
+applySelvaEntry=function(e,ref){if(e.unit&&frozen(e.unit))return false;const result=applySelvaEntrySilent(e,ref);if(result===true)sfx(e.id==='saci'?'skillTrick':e.id==='curupira'?'skillForest':'skillWater');return result;};
 
 // A chave antiga permanece intocada inclusive depois da primeira gravação.
 const SAVE = {
@@ -2639,11 +2642,13 @@ function draw(i) {
 }
 function startTurn(i) {
   if (!G || G.over) return;
+  tickConditions(i);
   finishRound();
   const p = G.p[i];
   G.tn++;
   G.followUp = null;
   G.cur = i;
+  markFrozenTurn(i);
   p.attached = 0;
   p.maxAtt = 1;
   p.spell = false;
@@ -2665,6 +2670,25 @@ function endTurn() {
   startTurn(1);
 }
 // ---------- regras
+// Condições especiais: ficam na instância, não no cadastro da carta.
+function frozen(unit){return !!unit?.ice;}
+function applyCondition(unit,type){
+ if(!unit||!['poison','ice'].includes(type))return false;
+ if(type==='poison'){if(unit.poison)return false;unit.poison=true;}
+ else {if(unit.ice)return false;unit.ice=true;}
+ sfx(type==='poison'?'poison':'ice');log(unit.c.name+' recebeu '+(type==='poison'?'Veneno':'Gelo')+'.');return true;
+}
+function clearConditions(unit){if(!unit)return false;const had=!!(unit.poison||unit.ice);delete unit.poison;delete unit.ice;return had;}
+function tickConditions(next){
+ if(!G.tn)return;
+ const prev=G.cur;
+ // Gelo dura até o fim do próximo turno do controlador, inclusive no Banco.
+ for(const s of crs(G.p[prev])){const u=get(G.p[prev],s);if(u.ice&&u.iceTurn===G.tn){delete u.ice;delete u.iceTurn;log(u.c.name+' descongelou.');}}
+ // Cada troca de turno causa exatamente 1 HP de Veneno, ignorando redução de ataques.
+ for(let i=0;i<2;i++)for(const s of crs(G.p[i])){const u=get(G.p[i],s);if(!u?.poison)continue;u.hp--;FXQ.push({pi:i,s,t:'-1'});sfx('poison');log('Veneno • '+u.c.name+' perdeu 1 HP.');if(u.hp<=0)leaveField(i,s,'destroy');}
+}
+function markFrozenTurn(i){for(const s of crs(G.p[i])){const u=get(G.p[i],s);if(u.ice)u.iceTurn=G.tn;}}
+
 function canPay(cr, cost) {
   const pool = cr.en.slice();
   for (const r of cost.filter((x) => x != 'inc')) {
@@ -2681,7 +2705,7 @@ function power(i, a, m) {
   d += fireBonus(i, a);
   if (a.tool && !a.hit) d += 2;
   if (G.scen?.id==='s1' && G.scen.o == i && a.c.el == 'inc' && hasClass(a, 'Fera')) d++;
-  if (isB(a.c.id) && crs(p).some((s) => get(p, s) !== a && get(p, s).c.id == 'c6')) {
+  if (isB(a.c.id) && crs(p).some((s) => get(p, s) !== a && get(p, s).c.id == 'c6'&&!frozen(get(p,s)))) {
     const n = new Set(
       crs(p)
         .map((s) => get(p, s).c)
@@ -2698,7 +2722,7 @@ function damagePreview(p, c, n) {
     c && n > 0 && hasClass(c, 'Fera')
       ? crs(p)
           .map((x) => get(p, x))
-          .find((x) => x.c.id === 'c9' && x !== c && !x.gd)
+          .find((x) => x.c.id === 'c9' && x !== c && !x.gd&&!frozen(x))
       : null;
   return { guard, amount: Math.max(0, n - (guard ? 1 : 0)) };
 }
@@ -2742,6 +2766,7 @@ function doAttack(i, tg, mi, use) {
   if (G.over || G.cur != i) return no('Não é seu turno.');
   if (!a) return no('Sem criatura no Ativo.');
   if (G.tn <= 1) return no('Não é possível atacar no primeiro turno.');
+  if (frozen(a)) return no('Criatura congelada: não pode atacar.');
   if (!mayAttack(a)) return no('Essa criatura já atacou neste turno.');
   if (!m) return no('Escolha um golpe.');
   if (!canPay(a, m.cost)) return no('Energias insuficientes para esse golpe.');
@@ -2750,24 +2775,26 @@ function doAttack(i, tg, mi, use) {
   const ts = SIDE.find((x) => d.bench[+x[1]] && d.bench[+x[1]].trap),
     rdy = ts && crs(d).filter((s) => hasClass(get(d, s), 'Fera')).length >= 3;
   if (rdy && use === undefined && 1 - i == 0) return { ok: false, trap: d.bench[+ts[1]].trap };
-  selvaAttack(i);
-  a.att = true;
-  a.attacks++;
-  log(`⚔ ${a.c.name} usa ${m.n}!`);
-  ANIMQ.push({ t: 'atk', pi: i, tg });
-  sfx(a.c.el||'inc');
-  const n = power(i, a, m);
-  if(isB(a.c.id)&&crs(p).some(s=>get(p,s)!==a&&get(p,s).c.id==='c6'&&get(p,s).c.name!==a.c.name)||isB(a.c.id)&&crs(p).some(s=>get(p,s)!==a&&get(p,s).c.id==='c6')&&crs(p).some(s=>isB(get(p,s).c.id)&&get(p,s).c.name!==a.c.name))sfx('skillPack','fx',.07);
-  a.hit = true;
-  if (rdy && use !== false) {
-    const t = CARDS[d.bench[+ts[1]].trap];
-    d.disc.push(t.id);
-    d.bench[+ts[1]] = null;
-    log(`🪤 ${t.name} ativada!`);
-    sfx('trap');
-    dmg(i, 'a', t.dmg);
+  a.att=true;a.attacks++;
+  // A armadilha resolve antes de qualquer animação, som de ataque ou dano do golpe.
+  let stopped=false;
+  if(rdy&&use!==false){
+    const t=CARDS[d.bench[+ts[1]].trap];d.disc.push(t.id);d.bench[+ts[1]]=null;
+    log(`🪤 ${t.name} ativada!`);sfx('trap');
+    if(t.dmg)dmg(i,'a',t.dmg);
+    if(t.cancelAttack)stopped=true;
+    if(t.condition&&p.act===a)applyCondition(a,t.condition);
   }
-  if (p.act === a && !G.over) dmg(1 - i, tg, n);
+  if(stopped||p.act!==a||G.over||frozen(a)){log('Ataque interrompido pela armadilha.');return ok;}
+  selvaAttack(i);
+  log(`⚔ ${a.c.name} usa ${m.n}!`);
+  ANIMQ.push({t:'atk',pi:i,tg});
+  sfx(a.c.el||'inc');
+  const n=power(i,a,m);
+  if(isB(a.c.id)&&crs(p).some(s=>get(p,s)!==a&&get(p,s).c.id==='c6'&&!frozen(get(p,s)))&&crs(p).some(s=>isB(get(p,s).c.id)&&get(p,s).c.name!==a.c.name))sfx('skillPack','fx',.07);
+  a.hit=true;
+  dmg(1-i,tg,n);
+  if(m.condition&&tg!=='k'&&!G.over)applyCondition(get(d,tg),m.condition);
   return ok;
 }
 // Recuar permite trocar com uma criatura do Banco, mas nunca com uma armadilha.
@@ -2900,6 +2927,7 @@ function ability(i, s, pick) {
     c = get(p, s);
   if (G.over || G.cur != i) return no('Não é seu turno.');
   if (!c || !c.c.ab || !c.c.ab.act) return no('Sem habilidade ativa.');
+  if(frozen(c))return no('Criatura congelada: habilidades bloqueadas.');
   if (G.followUp && c.c.id !== 'cuca') return no('Conclua o ataque da Cuca.');
   if (c.c.id==='totem') {const result=sacrificeTotem(i,s,pick);if(result?.ok)sfx('skillSacrifice');return result;}
   if (['iara','boto_cardume'].includes(c.c.id)) {const result=activeSelva(i,s,pick);if(result?.ok)sfx(c.c.id==='iara'?'skillHypnosis':'skillWater');return result;}
@@ -3525,6 +3553,8 @@ function infoHTML(c, cr, pi) {
       lines.push(
         `Vida · ${cr.hp}/${c.hp} · Energias ${cr.en.map(chip).join('') || '—'}${cr.tool ? ' · Presa de Ferro' : ''}`,
       );
+      if(cr.poison)lines.push('<b style="color:#a6e77d">☠ Veneno · perde 1 HP a cada turno.</b>');
+      if(cr.ice)lines.push('<b style="color:#8fdfff">❄ Gelo · ataque e habilidades bloqueados.</b>');
       const bonus = fireBonus(pi, cr);
       if (bonus) lines.push(`<b class="fire">Sopro ativo · +${bonus} de dano</b>`);
       if (c.id === 'boitata' && !cr.breath) lines.push('Sem Sopro ativo.');
@@ -3620,7 +3650,7 @@ function pop() {
         h += `<button data-mv="${i}" ${o ? '' : 'disabled'} style="${UI.mv == i ? 'outline:2px solid gold;' : ''}${o ? '' : 'opacity:.5'}">⚔ ${m.n} — ${power(0, c, m)} ${m.cost.map(chip).join('')}</button>`;
       });
     if (c.c.ab?.act && c.c.id !== 'cuca')
-      {const used=['iara','boto_cardume'].includes(c.c.id)?selvaUsed(c):c.ab;h += `<button data-ab="${s.s}" ${used ? 'disabled' : ''}>★ ${c.c.ab.n}${used ? ' · Usada' : ''}</button>`;}
+      {const used=frozen(c)||(['iara','boto_cardume'].includes(c.c.id)?selvaUsed(c):c.ab);h += `<button data-ab="${s.s}" ${used ? 'disabled' : ''}>★ ${c.c.ab.n}${used ? ' · Usada' : ''}</button>`;}
     h += `<div class="hint">${G.followUp ? 'Ataque Extra • Escolha outro alvo ou ataque o mesmo.' : (s.s == 'a' && c.c.moves.length ? (G.tn === 1 ? 'Não se ataca no primeiro turno. ' : !c.c.moves.some((m) => canPay(c, m.cost)) ? 'Faltam energias para atacar. ' : 'Escolha o golpe e o alvo vermelho. ') : '') + (s.s === 'a' && usedRetreat(c) ? '' : (s.s === 'a' ? (c.en.length >= retreatCost(c) ? 'Recuo: clique num espaço livre ou numa criatura do Banco para trocar.' : 'Energias insuficientes para recuar.') : 'Clique num espaço vazio para mover.'))}</div>`;
   }
   if (window.arcaneMobile?.enabled) {
@@ -4199,7 +4229,7 @@ function fireBonus(i, unit) {
     units = crs(p).map((s) => get(p, s));
   if (!units.includes(unit)) return 0;
   return units.reduce(
-    (n, x) => n + (x.c.id === 'boitata' && x.summoner === i && x.hp > 0 ? x.breath || 0 : 0),
+    (n, x) => n + (x.c.id === 'boitata' && x.summoner === i && x.hp > 0&&!frozen(x) ? x.breath || 0 : 0),
     0,
   );
 }
@@ -4257,7 +4287,7 @@ function ritual(i, spell, slot, pick) {
 
 function extraReady(i, a) {
   return (
-    a?.c.id === 'cuca' &&
+    a?.c.id === 'cuca' && !frozen(a) &&
     a === G.p[i].act &&
     a.attacks === 1 &&
     !a.ab &&
@@ -4278,7 +4308,7 @@ function extraAttack(i, a, k) {
   return ok;
 }
 function mayAttack(a) {
-  return !a.att || (a.c.id === 'cuca' && a.ab && a.attacks === 1);
+  return !frozen(a)&&(!a.att || (a.c.id === 'cuca' && a.ab && a.attacks === 1));
 }
 
 // Sair, evoluir e mover são operações distintas. O proprietário acompanha a instância.
@@ -4559,6 +4589,8 @@ function showFox(list, finish) {
 // Os indicadores são derivados da instância atual. Não alteram ações ou atributos.
 function indicators(unit, pi) {
   const marks = [];
+  if(unit.poison)marks.push('<span class="statusMark poisoned" title="Veneno: perde 1 HP a cada turno">☠</span>');
+  if(unit.ice)marks.push('<span class="statusMark frozen" title="Gelo: não pode atacar nem usar habilidades">❄</span>');
   function icon(file, label, tool = '') {
     const tag = tool ? 'button' : 'span';
     marks.push(
@@ -4630,7 +4662,7 @@ function viewPile(pi) {
 // Compara jogadas usando só recursos próprios e o campo público.
 // O simulador nunca consome Proteção do Bando, cartas ou energias.
 function aiAttack(a, { energy, discard = 0, bonus = 0, extra = false } = {}) {
-  if (!a || G.over || G.tn <= 1 || (!extra && !mayAttack(a))) return null;
+  if (!a || frozen(a) || G.over || G.tn <= 1 || (!extra && !mayAttack(a))) return null;
   const enemy = G.p[0],
     level = Math.max(0,(G.aiRank??G.level??0)-1);
   const payer = energy ? { en: [...a.en, energy] } : a;
