@@ -2225,21 +2225,21 @@ EXP_IDS.add('e_tripla');
 expCard('troca_estrategica','Troca Estratégica','item','Troque sua criatura Ativa por uma criatura do Banco sem pagar recuo.');
 expCard('troca_suprimentos','Troca de Suprimentos','item','Descarte 3 outras cartas da mão. Busque 1 Criatura, 1 Item e 1 Energia Básica no deck; adicione à mão e embaralhe.');
 expCard('reserva_energetica','Reserva Energética','item','Escolha exatamente 5 Energias do descarte, devolva ao deck e embaralhe.');
-expCard('evolucao_guiada','Evolução Guiada','item','Procure uma Criatura de Evolução no deck, adicione à mão e embaralhe.');
-expCard('chamado_criatura','Chamado da Criatura','spell','Procure qualquer Criatura no deck, adicione à mão e embaralhe.');
+expCard('evolucao_guiada','Evolução Guiada','spell','Procure uma Criatura de Evolução no deck, adicione à mão e embaralhe.');
+expCard('chamado_criatura','Chamado da Criatura','spell','Procure uma Criatura Básica no deck, adicione à mão e embaralhe. Não pode buscar Evoluções ou Rituais.');
 expCard('bosque_energizado','Bosque Energizado','scenario','Cada Energia Floresta anexada às suas criaturas vale por 2 energias enquanto este cenário estiver em campo.');
 expCr('raiz_prisao','Raiz Aprisionadora','floresta',7,2,[M('Chicote de Raízes',2,'floresta')],{classifications:['Planta','Mágica'],ab:{n:'Raízes Imóveis',d:'Enquanto estiver em campo, o adversário não pode mover suas criaturas.'}});
 expCard('colheita_selva','Colheita da Floresta','item','Olhe as 5 cartas do topo do deck. Pegue até 2 Energias Floresta ou Criaturas de Floresta; mantenha as demais na ordem.');
 expCard('grimorio_vivo','Grimório Vivo','item','Procure qualquer Magia no deck, adicione à mão e embaralhe.',{rar:'raro'});
 expCard('oferta_floral','Oferta Floral','item','Descarte 2 outras cartas da mão. Procure qualquer Criatura no deck e adicione à mão.');
 expCard('renascer_flora','Renascer da Flora','item','Recupere até 3 cartas do descarte: Itens ou Criaturas Básicas.',{rar:'raro'});
-expCard('seiva_ritual','Seiva Ritualística','item','Cure completamente uma criatura Ritual aliada.',{rar:'ultra raro',tgt:1});
+expCard('seiva_ritual','Seiva Ritualística','item','Cure completamente uma criatura Ritual ou de Evolução aliada.',{rar:'ultra raro',tgt:1});
 expCard('antidoto','Antídoto','item','Remova todas as condições especiais de uma criatura aliada.',{tgt:1});
 expCr('serpente_venenosa','Serpente Venenosa','floresta',5,1,[{...M('Mordida Tóxica',2,'floresta'),condition:'poison'}],{classifications:['Serpente','Fera'],ab:{n:'Presas Tóxicas',d:'Quando passa do Banco para o Ativo, fica Envenenada.'}});
 expCard('presa_toxica','Presa Tóxica','tool','A criatura equipada ganha +2 de dano nos ataques enquanto estiver Envenenada.',{tgt:1,rar:'raro'});
 expCr('serpente_alquimista','Serpente Alquimista','floresta',6,1,[M('Cuspe Ácido',2,'floresta')],{classifications:['Serpente','Mágica'],rar:'raro',ab:{act:1,n:'Metabolismo Tóxico',d:'Uma vez por rodada, anexe uma Energia do deck a uma criatura aliada Envenenada.'}});
 expCard('transfusao_toxica','Transfusão Tóxica','spell','Retire todos os marcadores de dano de uma criatura aliada Envenenada e coloque-os em outra criatura.',{rar:'ultra raro'});
-expCard('farejar_ferramentas','Farejar Ferramentas','item','Olhe as 6 cartas do topo do deck e pegue uma Ferramenta. Mantenha as demais na ordem.');
+expCard('farejar_ferramentas','Farejar Ferramentas','item','Olhe as 6 cartas do topo do deck. Pegue uma Ferramenta, se houver, e embaralhe o deck inteiro.');
 expCard('armadilha_gelida','Armadilha Gélida','trap','Quando o adversário atacar, congele a criatura atacante e cancele o ataque.',{rar:'raro',condition:'ice',cancelAttack:true,anyTrap:true});
 expCard('vento_gelido','Vento Gélido','spell','Escolha uma criatura adversária e aplique Gelo.',{rar:'raro'});
 expCard('novo_horizonte','Novo Horizonte','spell','Embaralhe as demais cartas da sua mão no deck e compre 5 cartas.');
@@ -2249,6 +2249,22 @@ expCr('dragao_renascido','Dragão Renascido','arcana',12,2,[],{classifications:[
 expCr('dragao_bebe','Dragão Bebê','chama',4,0,[M('Faísca',1,'inc')],{classifications:['Dragão'],dragonBoost:1,ab:{n:'Elo Dracônico',d:'Enquanto estiver em campo, seus Dragões Renascidos recebem +1 de dano.'}});
 expCr('dragao_ventos','Dragão dos Ventos','ar',5,1,[M('Rajada Aérea',2,'ar')],{classifications:['Dragão'],titles:['Voar'],rar:'raro',dragonBoost:1,ab:{n:'Corrente Ascendente',d:'Enquanto estiver em campo, seus Dragões Renascidos recebem +1 de dano.'}});
 expCr('dragao_guardiao','Dragão Guardião Celeste','arcana',8,2,[M('Luz Celeste',4,'arcana,inc')],{classifications:['Dragão'],titles:['Voar'],rar:'raro',dragonBoost:2,ab:{n:'Aliança Celestial',d:'Enquanto estiver em campo, seus Dragões Renascidos recebem +2 de dano.'}});
+
+// Linha de cinco formas: Básica + quatro Evoluções. A primeira é a semente da linha.
+const PLANT_CHAIN=[
+ {id:'planta_broto',name:'Broto Guardião',hp:5,ret:1,damage:1,cost:1,rar:'comum'},
+ {id:'planta_muda',name:'Muda Protetora',hp:8,ret:1,damage:2,cost:2,rar:'comum'},
+ {id:'planta_arvore',name:'Árvore Sentinela',hp:12,ret:2,damage:4,cost:3,rar:'raro'},
+ {id:'planta_ancia',name:'Ent Ancestral',hp:16,ret:3,damage:6,cost:4,rar:'raro'},
+ {id:'planta_colosso',name:'Colosso Primordial',hp:22,ret:4,damage:0,cost:6,rar:'ultra raro'}
+];
+const GROWTH_TEXT='Quando uma criatura adversária for derrotada, escolha uma Criatura de Evolução Planta do seu deck ou descarte e adicione à mão. Embaralhe se buscar no deck.';
+PLANT_CHAIN.forEach((p,j)=>{
+ const final=j===PLANT_CHAIN.length-1;
+ const m={n:final?'Fúria da Floresta':['Chicote Verde','Raízes Cortantes','Impacto de Galhos','Ira Ancestral'][j],d:p.damage,cost:Array(p.cost).fill('floresta'),...(final?{perForest:2}: {})};
+ expCr(p.id,p.name,'floresta',p.hp,p.ret,[m],{classifications:['Planta'],titles:['Defensor'],rar:p.rar,plantStage:j+1,...(j?{prev:PLANT_CHAIN[j-1].id}:{}),...(!final?{ab:{n:'Crescimento Contínuo',d:GROWTH_TEXT},plantGrowth:true}:{d:'Fúria da Floresta: 2 de dano para cada carta de Energia Floresta anexada a qualquer criatura aliada.'})});
+});
+function plantEvolution(c){return c?.kind==='evolution'&&hasClass(c,'Planta');}
 
 // Reis novos: disponíveis na seleção de deck, como os Reis originais.
 O('sylvara','Sylvara, Rainha da Floresta','king','sylvara','raro','Sementes da Vida • Uma vez por rodada, escolha uma criatura Básica Planta ou Serpente, ou uma Energia Floresta, no deck. Adicione à mão e embaralhe.',{hp:30,pack:'flora',kingSkill:'Sementes da Vida'});
@@ -2282,6 +2298,7 @@ const ARCANE_AUDIO=(()=>{
  }
  function notes(bus,t,list,step=.09,amp=.095,d=.23){list.forEach((f,i)=>tone(bus,t+i*step,f,f*.998,d,amp,'triangle'));}
  const recipes={
+  floresta:(b,t)=>{noise(b,t,1300,380,.32,.10);tone(b,t,180,82,.30,.10,'triangle');notes(b,t+.08,[294,392,587],.06,.055,.22);},
   poison:(b,t)=>{tone(b,t,210,95,.22,.065,'triangle');noise(b,t,1200,420,.19,.07,'bandpass',2);},
   ice:(b,t)=>{noise(b,t,4100,1700,.22,.09);notes(b,t,[880,1175,1568],.045,.045,.2);},
   skillSearch:(b,t)=>{noise(b,t,2800,700,.19,.065);notes(b,t+.06,[494,659,880],.07,.075,.22);},
@@ -2727,7 +2744,7 @@ function startTurn(i) {
   log(`— Turno: ${p.name}`);
   if(i===0)sfx('turn','ui',.15);
   render();
-  if(G.pending.length||G.dragonPending?.length){const match=G;busy=true;(async()=>{try{await resolveDragon();if(G===match&&!G.over)await resolveWater();}finally{if(G===match){busy=false;render();if(!G.over&&i===1)runAI();}}})();}else if (i == 1) runAI();
+  if(G.pending.length||G.dragonPending?.length||G.plantPending?.length){const match=G;busy=true;(async()=>{try{await resolveDragon();await resolvePlantGrowth();if(G===match&&!G.over)await resolveWater();}finally{if(G===match){busy=false;render();if(!G.over&&i===1)runAI();}}})();}else if (i == 1) runAI();
 }
 function endTurn() {
   if (!G || busy || $('#audioSettings').open || $('#modal').classList.contains('on') || G.over || G.cur != 0) return;
@@ -2757,14 +2774,17 @@ function energyWeight(e,owner){return e==='tripla'?3:e==='floresta'&&G?.scen?.id
 function energyTotal(en,owner){return en.reduce((n,e)=>n+energyWeight(e,owner),0);}
 function energyMissing(en,cost,owner){
  if(cost.includes('dif'))return Math.max(0,cost.length-new Set(en.filter(e=>isBasicEnergy('e_'+e))).size);
+ // Fúria da Floresta exige seis unidades Floresta reais; Incolor não substitui esse custo.
+ if(cost.length===6&&cost.every(e=>e==='floresta'))return Math.max(0,6-en.filter(e=>e==='floresta').reduce((n,e)=>n+energyWeight(e,owner),0));
  const pool=en.flatMap(e=>Array(energyWeight(e,owner)).fill(e==='tripla'?'generic':e));let miss=0;
  for(const r of cost.filter(x=>x!=='inc')){let k=pool.indexOf(r);if(k<0)k=pool.indexOf('inc');if(k<0)miss++;else pool.splice(k,1);}
  return miss+Math.max(0,cost.filter(x=>x==='inc').length-pool.length);
 }
 function canPay(cr,cost){return energyMissing(cr.en,cost,cr.owner)===0;}
+function forestEnergyCards(p){return crs(p).reduce((n,s)=>n+get(p,s).en.filter(e=>e==='floresta').length,0);}
 function power(i, a, m) {
   const p = G.p[i];
-  let d = m.perHand ? p.hand.length : m.d;
+  let d = m.perForest ? m.perForest*forestEnergyCards(p) : m.perHand ? p.hand.length : m.d;
   d += fireBonus(i, a);
   if(a.tool==='f1'&&!a.hit)d+=2;
   if(a.tool==='presa_toxica'&&a.poison)d+=2;
@@ -2910,17 +2930,17 @@ function expPlan(i,k,s){
  case 'troca_suprimentos':return plan([expGroup('Descarte 3 cartas',H(),3,3),expGroup('Escolha uma criatura',D(creature)),expGroup('Escolha um item',D(c=>c.type==='item')),expGroup('Escolha uma Energia Básica',D(isBasicEnergy))],([hand,a,b,c])=>{expDiscard(p,hand,k);expTake(p,'deck',[...a,...b,...c],'hand',true);});
  case 'reserva_energetica':return plan([expGroup('Devolva 5 energias ao deck',C(c=>c.type==='energy'),5,5)],([a])=>expTake(p,'disc',a,'deck',true));
  case 'evolucao_guiada':return search(c=>c.kind==='evolution','Escolha uma evolução');
- case 'chamado_criatura':return search(creature,'Escolha qualquer criatura');
+ case 'chamado_criatura':return search(c=>c.kind==='basic','Escolha uma criatura Básica');
  case 'bosque_energizado':return plan([],()=>{if(G.scen)G.p[G.scen.o].disc.push(G.scen.id);G.scen={id,o:i};});
  case 'colheita_selva':return plan([expGroup('Escolha até 2 cartas Floresta',expPeek(p,5,c=>c.e==='floresta'||c.type==='creature'&&c.el==='floresta'),0,2)],([a])=>expTake(p,'deck',a));
  case 'grimorio_vivo':return search(c=>c.type==='spell','Escolha uma magia');
  case 'oferta_floral':return plan([expGroup('Descarte 2 cartas',H(),2,2),expGroup('Escolha uma criatura',D(creature))],([a,b])=>{expDiscard(p,a,k);expTake(p,'deck',b,'hand',true);});
  case 'renascer_flora':return plan([expGroup('Recupere até 3 cartas',C(c=>c.type==='item'||c.kind==='basic'),1,3)],([a])=>expTake(p,'disc',a));
- case 'seiva_ritual':{const u=s&&get(p,s);if(u?.c.kind!=='ritual'||u.hp>=u.c.hp)return null;return plan([],()=>healSelva(i,s,u.c.hp-u.hp));}
+ case 'seiva_ritual':{const u=s&&get(p,s);if(!u||!['ritual','evolution'].includes(u.c.kind)||u.hp>=u.c.hp)return null;return plan([],()=>healSelva(i,s,u.c.hp-u.hp));}
  case 'antidoto':{const u=s&&get(p,s);if(!u||!u.poison&&!u.ice)return null;return plan([],()=>{clearConditions(u);sfx('heal');});}
  case 'presa_toxica':{const u=s&&get(p,s);if(!u||u.tool)return null;return plan([],()=>u.tool=id);}
  case 'transfusao_toxica':{const src=U(u=>u.poison&&u.hp<u.c.hp),dst=U().map(x=>({...x,ref:'own:'+x.ref,tag:'Aliada · '+x.tag})).concat(V().map(x=>({...x,ref:'enemy:'+x.ref,tag:'Adversária · '+x.tag})));return plan([expGroup('Escolha a criatura Envenenada ferida',src),expGroup('Escolha outra criatura',dst)],([[a],[b]])=>{const u=get(p,a),n=u.c.hp-u.hp;healSelva(i,a,n);const [side,t]=b.split(':'),j=side==='own'?i:1-i,v=get(G.p[j],t);v.hp-=n;FXQ.push({pi:j,s:t,t:'-'+n});log('Transfusão Tóxica • '+v.c.name+' recebeu '+n+' de dano.');if(v.hp<=0)leaveField(j,t,'destroy',i);},([[a],[b]])=>b!=='own:'+a);}
- case 'farejar_ferramentas':return plan([expGroup('Escolha uma ferramenta das 6 cartas',expPeek(p,6,c=>c.type==='tool'))],([a])=>expTake(p,'deck',a));
+ case 'farejar_ferramentas':{const peek=expPeek(p,6,c=>c.type==='tool');const n=peek.some(x=>x.ok)?1:0;return plan([expGroup('Examine 6 cartas e escolha uma Ferramenta, se houver',peek,n,n)],([a])=>expTake(p,'deck',a,'hand',true));}
  case 'vento_gelido':return plan([expGroup('Escolha uma criatura adversária',V(u=>!u.ice))],([[a]])=>applyCondition(get(op,a),'ice'));
  case 'novo_horizonte':if(p.deck.length+p.hand.length-1<5)return null;return plan([],()=>{p.deck.push(...p.hand.splice(0));shuf(p.deck);for(let n=0;n<5&&!G.over;n++)draw(i);});
  default:return null;
@@ -2957,6 +2977,32 @@ function expansionAbility(i,s,pick){
  const picks=pick??expAuto(groups);if(!expChoicesValid(groups,picks))return no('Escolha inválida.');
  const [[to],[n]]=picks;get(p,to).en.push(CARDS[p.deck.splice(n,1)[0]].e);shuf(p.deck);u.expRound=roundNo();sfx('energy');log(u.c.ab.n+' • Energia anexada.');return ok;
 }
+// A cada derrota, cada fonte viva e não congelada gera uma busca. Nunca em evolução, Pulo ou descarte voluntário.
+function queuePlantGrowth(i){
+ if(!G||G.over)return;
+ for(const s of crs(G.p[i])){const u=get(G.p[i],s);if(u?.c.plantGrowth&&!frozen(u))(G.plantPending??=[]).push({i,uid:u.uid,name:u.c.name});}
+}
+function plantGrowthOptions(p){
+ return ['deck','disc'].flatMap(zone=>p[zone].flatMap((id,n)=>plantEvolution(CARDS[id])?[{id,ref:{zone,n},tag:zone==='deck'?'Deck':'Descarte'}]:[]));
+}
+function choosePlantAI(p,list){
+ const current=crs(p).map(s=>get(p,s).c.id);
+ const value=x=>{const c=CARDS[x.id];return (current.includes(c.prev)?100:0)+(p.hand.includes(x.id)?-25:0)+(p.hand.includes(c.prev)?20:0)+(x.ref.zone==='disc'?3:0)-c.plantStage;};
+ return list.slice().sort((a,b)=>value(b)-value(a))[0].ref;
+}
+async function resolvePlantGrowth(){
+ const match=G;
+ while(G&&G===match&&!G.over&&G.plantPending?.length){
+  const event=G.plantPending.shift(),p=G.p[event.i],list=plantGrowthOptions(p);
+  if(!list.length)continue;
+  const ref=event.i===1?choosePlantAI(p,list):await optionalSelvaChoice('Crescimento Contínuo · '+event.name,list);
+  if(G!==match||G.over)return;
+  if(!ref||!['deck','disc'].includes(ref.zone)||!Number.isInteger(ref.n)||!plantEvolution(CARDS[p[ref.zone][ref.n]]))continue;
+  const [id]=p[ref.zone].splice(ref.n,1);p.hand.push(id);if(ref.zone==='deck')shuf(p.deck);
+  sfx('skillForest');log('Crescimento Contínuo • '+p.name+' recuperou '+CARDS[id].name+'.');render();
+ }
+}
+
 async function resolveDragon(){
  const match=G;while(G&&G===match&&!G.over&&G.dragonPending?.length){const ev=G.dragonPending.shift(),p=G.p[ev.i];
  const slots=fieldSlots.filter(s=>!raw(p,s)),moves=p.disc.flatMap((id,n)=>(CARDS[id].moves||[]).map((m,j)=>({id,ref:{n,j},tag:m.n+' · '+m.d+' de dano'})));
@@ -2974,7 +3020,7 @@ function expAI(id){const p=G.p[1],k=p.hand.indexOf(id),c=CARDS[id];if(k<0||!c)re
  if(id==='novo_horizonte'&&p.hand.length>=5)return;
  if(id==='bosque_energizado'&&(G.scen?.id===id&&G.scen.o===1||!crs(p).some(s=>get(p,s).en.includes('floresta'))&&!p.hand.includes('e_floresta')))return;
  if(id==='armadilha_gelida'){if(!benchFree(p))return;return play(1,k);}
- if(id==='seiva_ritual'||id==='antidoto'||id==='presa_toxica'){const s=crs(p).find(s=>{const u=get(p,s);return id==='seiva_ritual'?u.c.kind==='ritual'&&u.hp<u.c.hp:id==='antidoto'?u.poison||u.ice:u.poison&&!u.tool;});if(!s)return;return play(1,k,s);}
+ if(id==='seiva_ritual'||id==='antidoto'||id==='presa_toxica'){const s=crs(p).find(s=>{const u=get(p,s);return id==='seiva_ritual'?['ritual','evolution'].includes(u.c.kind)&&u.hp<u.c.hp:id==='antidoto'?u.poison||u.ice:u.poison&&!u.tool;});if(!s)return;return play(1,k,s);}
  if(id==='troca_suprimentos'&&p.hand.length<5||id==='oferta_floral'&&p.hand.length<4)return;
  return play(1,k);
 }
@@ -3192,7 +3238,7 @@ async function runAI() {
       if (G !== match || G.over) throw cancelled;
     };
     const step = async () => {
-      render(); await resolveSelva();await resolveDragon(); if(G!==match||G.over)throw cancelled; await resolveWater(); await wait(550);
+      render(); await resolveSelva();await resolveDragon();await resolvePlantGrowth(); if(G!==match||G.over)throw cancelled; await resolveWater(); await wait(550);
     };
     await wait(600);
     if(G.aiRank<=1){await weakEnemyTurn(me,step,wait,match);}else{
@@ -3391,8 +3437,8 @@ function artHTML(c) {
   return `<div class="artw" style="background-image:url('${arcaneAsset('assets/'+path)}')">${badge}</div>`;
 }
 function dmgTxt(c, cr, pi, m) {
-  if (!cr?.c || pi === undefined || !G) return m.perHand ? '1 por carta na mão' : m.d;
-  const d = m.perHand ? G.p[pi].hand.length : m.d;
+  if (!cr?.c || pi === undefined || !G) return m.perForest?'2 × energias Floresta no campo':m.perHand ? '1 por carta na mão' : m.d;
+  const d = m.perForest?m.perForest*forestEnergyCards(G.p[pi]):m.perHand ? G.p[pi].hand.length : m.d;
   const v = power(pi, cr, m);
   return v > d ? `<b style="color:#0a7a2a">${v}</b>` : v;
 }
@@ -3550,7 +3596,7 @@ function render() {
 function res(r) {
   if (r && !r.ok && r.msg) toast(r.msg);
   UI.sel = null; UI.mv = null; render();
-  if(G&&!G.over&&!busy&&(G.selvaPending?.length||G.pending?.length||G.dragonPending?.length)){const match=G;busy=true;(async()=>{try{await resolveSelva();await resolveDragon();if(G===match)await resolveWater();}finally{if(G===match){busy=false;render();}}})();}
+  if(G&&!G.over&&!busy&&(G.selvaPending?.length||G.pending?.length||G.dragonPending?.length||G.plantPending?.length)){const match=G;busy=true;(async()=>{try{await resolveSelva();await resolveDragon();await resolvePlantGrowth();if(G===match)await resolveWater();}finally{if(G===match){busy=false;render();}}})();}
 }
 function askEnergies(c, cost, done, retreat = false) {
   const match = G;
@@ -3704,6 +3750,7 @@ function infoHTML(c, cr, pi) {
     if (c.kind === 'ritual') lines.push('Só pode ser convocado por Chamado da Selva.');
     if (c.id === 'javali') lines.push('Evolui para Cuca, Rasga Mortal ou Curupira.');
     if (c.id === 'boto_cardume') lines.push('Evolui para Homem Boto.');
+    if(c.plantStage){lines.push('Linha de evolução Planta · Forma '+c.plantStage+'/5');if(c.plantStage<5)lines.push('Evolui para '+PLANT_CHAIN[c.plantStage].name+'.');else lines.push('Fúria da Floresta · 2 de dano por carta de Energia Floresta anexada às criaturas aliadas.');}
     if (c.id === 'cuca') lines.push('Feitiço · 1 dano por carta na mão, sem limite.');
     for (const title of c.titles) lines.push(`<strong>${title}</strong> · ${TITULOS[title]}`);
     if (cr?.c) {
@@ -4026,7 +4073,7 @@ function cardPackKey(id){
 }
 function cardPackName(id){const key=cardPackKey(id);return PACKS[key]?.name||(key==='basic_energy'?'Energias básicas':'Sem pacote');}
 function cardAttackValue(c){
- const attacks=(c.moves||[]).filter(m=>!m.perHand&&Number.isFinite(m.d));
+ const attacks=(c.moves||[]).filter(m=>!m.perHand&&!m.perForest&&Number.isFinite(m.d));
  return attacks.length?Math.max(...attacks.map(m=>m.d)):null;
 }
 function cardNameCompare(a,b){return CARDS[a].name.localeCompare(CARDS[b].name,'pt-BR',{sensitivity:'base'})||a.localeCompare(b);}
@@ -4560,6 +4607,7 @@ function leaveField(i, slot, reason,source) {
   log(
     `${unit.c.name} ${reason === 'destroy' ? 'foi derrotada' : 'saiu do campo'} e foi para o descarte.`,
   );
+  if(reason==='destroy')queuePlantGrowth(1-i);
   if(unit.c.id==='dragao_prisma'&&reason==='destroy'&&source===1-i&&home.hand.includes('dragao_renascido'))(G.dragonPending??=[]).push({i:owner});
   if (unit.c.id === 'boto' && !frozen(unit)&&home.disc.includes('e_mares')) G.pending.push({ owner, uid: unit.uid });
 }
@@ -4684,7 +4732,7 @@ async function humanAttack(slot) {
   res(r);
   await sleep(920);
   if (G !== match || match.over) return;
-  await resolveSelva();await resolveDragon();
+  await resolveSelva();await resolveDragon();await resolvePlantGrowth();
   await resolveWater();
   if (G !== match || match.over) return;
   if (extraReady(0, a) && canPay(a, a.c.moves[0].cost) && targets(0).length) {
@@ -4893,7 +4941,7 @@ function aiAttack(a, { energy, discard = 0, bonus = 0, extra = false } = {}) {
   const legal = targets(1, a);
   a.c.moves.forEach((m, mi) => {
     if (!canPay(payer, m.cost)) return;
-    const hit = power(1, a, m) + bonus - (m.perHand ? discard : 0);
+    const hit = power(1, a, m) + bonus - (m.perHand ? discard : 0)+(m.perForest&&energy==='floresta'?m.perForest:0);
     for (const tg of legal) {
       const victim = tg === 'k' ? null : get(enemy, tg);
       const amount = damagePreview(enemy, victim, hit).amount;
@@ -4905,6 +4953,7 @@ function aiAttack(a, { energy, discard = 0, bonus = 0, extra = false } = {}) {
       let score = dealt * 6 + (victim ? (finish ? 75 : 0) : finish ? 10000 : 12);
       if (victim) {
         if (hasTitle(victim, 'Defensor')) score += 12;
+        if(victim.c.plantStage)score+=12+victim.c.plantStage*5;
         if (level >= 1) score += Math.min(4, victim.en.length) * 3 + (tg === 'a' ? 5 : 0);
         if (level >= 2)
           score += (victim.breath || 0) * 2 + (victim.tool ? 6 : 0) + (victim.c.id === 'c6' ? 8 : 0);
@@ -5033,8 +5082,8 @@ function aiEvolution(p) {
       const a = get(p, s);
       if (a.c.id !== c.prev) continue;
       const en = a.en.concat(p.hand.filter((x) => x.startsWith('e_')).map((x) => CARDS[x].e));
-      const ready = c.moves.some((m) => canPay({ en }, m.cost));
-      if (!ready && aiAttack(a)) continue;
+      const ready = c.moves.some((m) => canPay({ en,owner:a.owner }, m.cost));
+      if (!ready && aiAttack(a)&&!c.plantStage) continue;
       if (
         G.level >= 2 &&
         a.c.id === 'c6' &&
@@ -5045,7 +5094,7 @@ function aiEvolution(p) {
       const score =
         (ready ? 30 : 0) +
         (s === 'a' ? 10 : 0) +
-        c.hp +
+        c.hp + (c.plantStage?25+c.plantStage*4:0) +
         (c.id === 'rasga' && targets(1, a).indexOf('k') < 0 ? 12 : 0);
       if (!best || score > best.score) best = { k, s, score };
     }
@@ -5129,7 +5178,7 @@ const TIERS = ['Comum', 'Raro', 'Ultra Raro'],
 const PACKS = {
  howl:{name:'Pacote do Uivar',price:50,tiers:[['c2','c4','c3','totem'],['c9','c7','c5','c1','m1','i1','i2','f1'],['c6','c8','s1','a1']]},
  wild:{name:'Pacote dos Guardiões Selvagens',price:80,tiers:[['javali','m2','s2','vitoria_regia','boto_cardume','isca_pesca'],['boto','cuca','rasga','chamas_selva','redemoinho','peixes'],['boitata','chamado','m3','curupira','saci','grande_riacho','iara']]},
- flora:{name:'Pacote do Bosque Primordial',price:80,tiers:[['troca_suprimentos','evolucao_guiada','chamado_criatura','bosque_energizado','raiz_prisao','colheita_selva','oferta_floral'],['grimorio_vivo','renascer_flora'],['seiva_ritual']]},
+ flora:{name:'Pacote do Bosque Primordial',price:80,tiers:[['troca_suprimentos','evolucao_guiada','chamado_criatura','bosque_energizado','raiz_prisao','colheita_selva','oferta_floral','planta_broto','planta_muda'],['grimorio_vivo','renascer_flora','planta_arvore','planta_ancia'],['seiva_ritual','planta_colosso']]},
  serpentes:{name:'Pacote das Presas Venenosas',price:80,tiers:[['troca_estrategica','antidoto','serpente_venenosa','farejar_ferramentas'],['presa_toxica','serpente_alquimista','armadilha_gelida','vento_gelido'],['transfusao_toxica']]},
  dragoes:{name:'Pacote da Ascensão Dracônica',price:80,tiers:[['e_tripla','reserva_energetica','novo_horizonte','dragao_bebe'],['dragao_brasa','dragao_ventos','dragao_guardiao'],['dragao_prisma','dragao_renascido']]}
 };
