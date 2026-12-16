@@ -1,0 +1,329 @@
+(()=>{
+if(window!==top && location.search==='?referee')return;
+const version='beta-1.0.1',net=$('#net'),panel=net.firstElementChild;
+const key='arcane.beta.nickname', token=crypto.getRandomValues(new Uint32Array(4)).join('-');
+let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
+let nick='',deferred,loading=false;
+try{nick=localStorage.getItem(key)||''}catch{}
+const button=(id,label,disabled=false)=>'<button id="'+id+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
+function display(title,html,actions={}){
+  net.hidden=false;
+  panel.innerHTML='<small>ARCANE DECK　 /　 BETA</small><h2>'+title+'</h2>'+html;
+  for(const [id,fn] of Object.entries(actions)){
+    const b=panel.querySelector('#'+id);
+    if(b)b.onclick=fn;
+  }
+}
+function menu(){
+  display('Online','<div class="modes"><button disabled>Ranqueada · Em breve<small>Dispute posições no ranking competitivo.</small></button><button disabled>Casual · Em breve<small>Encontre adversários automaticamente.</small></button><button id="private">Casual Privado<small>Convide um amigo para jogar por código.</small></button></div>'+button('back','Voltar'),{private:form,back:leave});
+}
+function form(){
+  display('Casual Privado','<label>Apelido <input id="nick" maxlength="22" autocomplete="nickname" value="'+escDeck(nick)+'"></label>'+button('create','Criar sala')+'<hr><label>Código <input id="code" maxlength="8" placeholder="ABC482" autocapitalize="characters"></label>'+button('join','Entrar na sala')+'<p id="error"></p><small>Jogue com pessoas de confiança. O anfitrião processa os dois decks. Algumas redes bloqueiam a conexão.</small>'+button('back','Voltar'),{create:()=>connect(true),join:()=>connect(false),back:menu});
+}
+$('#online').onclick=menu;
+function clearBattle(){
+  frame?.remove();frame=engine=latest=remote=result=null;
+  if(RUN?.online){closeChoice();toMenu();}
+}
+function leave(){
+  send({t:'leave'});
+  clearTimeout(timeout);
+  const old=peer;
+  phase=peer=conn=secret=roster=null;
+  clearBattle();net.hidden=true;
+  setTimeout(()=>old?.destroy(),180);
+}
+function error(msg){
+  leave();
+  display('Conexão interrompida','<p>'+escDeck(msg)+'</p>'+button('retry','Tentar novamente')+button('exit','Menu principal'),{retry:form,exit:leave});
+}
+function send(m){if(conn?.open)conn.send(m);}
+function progress(msg){
+  display('Casual Privado','<p class="pulse">'+msg+'</p>'+button('cancelNet','Cancelar'),{cancelNet:leave});
+}
+async function connect(create){
+  const fail=m=>$('#error').textContent=m;
+  nick=$('#nick').value.trim();
+  if(!/^[\p{L}\p{N} ._-]{1,22}$/u.test(nick))return fail('Use letras, números, espaços, ponto, hífen ou _ no apelido.');
+  if(!navigator.onLine)return fail('Sem internet. Os modos Livre e Rogue continuam disponíveis.');
+  code=create?Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join(''):$('#code').value.trim().toUpperCase();
+  if(!/^[A-Z2-9]{6}$/.test(code))return fail('Código inválido. Confira os seis caracteres.');
+  try{localStorage.setItem(key,nick)}catch{}
+  host=create;seat=host?0:1;deck=activeDeck('training');nonce=received=0;
+  phase='connecting';progress('Conectando ao serviço de salas…');
+  timeout=setTimeout(()=>error('Tempo de conexão esgotado. Confira sua internet e tente outra rede.'),30000);
+  try{
+    if(!window.Peer)await new Promise((ok,no)=>{
+      const script=document.createElement('script');script.src='./peerjs.min.js';script.onload=ok;script.onerror=no;document.head.append(script);
+    });
+    if(phase!=='connecting')return;
+    const p=peer=new Peer(host?'arcane-private-'+code:'arcane-guest-'+crypto.randomUUID(),{secure:true});
+    p.on('open',()=>{
+      if(peer!==p||phase!=='connecting')return;
+      if(host){clearTimeout(timeout);phase='waiting';waiting();}
+      else join();
+    });
+    p.on('connection',c=>{
+      if(p!==peer||!host)return c.close();
+      c.on('open',()=>{
+        const m=c.metadata;
+        if(p!==peer)return c.close();
+        if(m?.version!==version)return reject(c,'Versões incompatíveis. Atualizem o jogo.');
+        if(typeof m.token!=='string'||m.token.length>64||!m.token)return c.close();
+        if(conn||secret&&secret!==m.token)return reject(c,'Sala lotada ou reservada para reconexão.');
+        secret=m.token;bind(c);send({t:'welcome',version});
+        if(phase==='waiting'){
+          phase='lobby';roster=[info(),null];
+        }else sync();
+      });
+    });
+    p.on('disconnected',()=>{if(p===peer&&!p.destroyed)setTimeout(()=>{if(peer===p&&p.disconnected)p.reconnect()},1800)});
+    p.on('error',e=>{
+      if(p!==peer||conn?.open)return;
+      if(phase==='paused')return;
+      error(({ 'peer-unavailable':'Sala inexistente ou encerrada.', 'unavailable-id':'Código em uso. Crie outra sala.' })[e.type]||'Falha no serviço de conexão. Tente outra rede.');
+    });
+  }catch{error('Não foi possível iniciar WebRTC neste navegador.');}
+}
+function reject(c,msg){c.send({t:'error',msg});setTimeout(()=>c.close(),400);}
+function join(){
+  const p=peer;
+  const c=p.connect('arcane-private-'+code,{reliable:true,metadata:{version,token}});
+  c.on('open',()=>{if(peer===p&&!conn)bind(c);else c.close();});
+}
+function waiting(){
+  display('Sala privada','<strong class="code">'+code+'</strong><p class="pulse">Aguardando adversário…</p>'+button('copy','Copiar código')+(navigator.share?button('share','Compartilhar'):'')+button('cancelNet','Cancelar sala'),{
+    copy:async e=>{try{await navigator.clipboard.writeText(code);e.target.textContent='Copiado!'}catch{e.target.textContent='Selecione o código acima'}},
+    share:()=>navigator.share({text:'Arcane Deck · Entre na sala '+code,url:location.href}).catch(()=>{}),cancelNet:leave});
+}
+function bind(c){
+  conn=c;lastSeen=Date.now();clearTimeout(timeout);
+  if(phase==='paused'){phase=previous;net.hidden=true;}
+  c.on('close',()=>pause(c));c.on('error',()=>pause(c));
+  let count=0,epoch=Date.now();
+  c.on('data',m=>{
+    if(conn!==c)return;
+    if(Date.now()-epoch>1000){epoch=Date.now();count=0;}
+    if(++count>60||!m||typeof m.t!=='string')return;
+    lastSeen=Date.now();
+    try{receive(m)}catch(e){console.warn(e);error('Dados inválidos. A sala foi encerrada.');}
+  });
+}
+let previous;
+function pause(c){
+  if(!c||conn!==c)return;
+  conn=null;c.close();previous=phase;phase='paused';
+  display('Partida pausada','<p class="pulse">Conexão perdida. Aguardando reconexão…</p>'+(host?'':button('rejoin','Reconectar'))+button('exit','Menu principal'),{
+    rejoin:()=>{if(peer&&!peer.disconnected)join()},exit:leave});
+  if(!host)for(const ms of [1800,7500,20000]){
+    const room=peer;
+    setTimeout(()=>{if(phase==='paused'&&peer===room&&!room.disconnected)join()},ms);
+  }
+}
+setInterval(()=>{
+  if(!conn)return;
+  if(Date.now()-lastSeen>18000)return pause(conn);
+  send({t:'ping'});
+},4000);
+window.addEventListener('offline',()=>pause(conn));
+window.addEventListener('online',()=>{if(phase==='paused'&&!host&&peer&&!peer.disconnected)join()});
+function info(){
+  return {name:nick,title:deck.name,king:deck.king,cards:deck.cards,ready:false};
+}
+function valid(d){
+  return d&&typeof d.name==='string'&&/^[\p{L}\p{N} ._-]{1,22}$/u.test(d.name)&&typeof d.title==='string'&&d.title.length<=100&&
+    typeof d.king==='string'&&CARDS[d.king]?.type==='king'&&d.cards&&Object.getPrototypeOf(d.cards)===Object.prototype&&
+    Object.keys(d.cards).every(id=>Object.hasOwn(CARDS,id))&&!deckIssues(d.cards,true).length;
+}
+function receive(m){
+  if(m.t==='leave')return error('O adversário saiu da sala.');
+  if(m.t==='ping')return;
+  if(host){
+    if(m.t==='sync')return sync();
+    if(phase==='lobby'){
+      if(m.t==='deck'&&valid(m.d)){
+        roster[1]={...m.d,ready:false};roster[0].ready=false;
+      }else if(m.t==='ready'&&roster[1])roster[1].ready=m.ready===true;
+      else if(m.t==='deck')return error('Deck inválido. Confira o deck do Modo Livre.');
+      else return;
+      return sync();
+    }
+    if(m.t==='act'&&phase==='playing'&&m.match===match&&Number.isSafeInteger(m.id)&&m.id>received){
+      received=m.id;
+      if(!engine?.act(1,m))engine?.schedule();
+    }
+    if(phase==='end'&&['again','lobby'].includes(m.t))vote(1,m.t);
+    return;
+  }
+  switch(m.t){
+    case 'error':return error(String(m.msg).slice(0,100));
+    case 'welcome':
+      if(m.version!==version)return error('Versões incompatíveis.');
+      if(phase==='connecting'||phase==='lobby'){phase='lobby';send({t:'deck',d:info()})}
+      else send({t:'sync'});
+      break;
+    case 'lobby':clearBattle();phase='lobby';roster=m.roster;lobby();break;
+    case 'state':
+      if(m.match!==match){clearBattle();match=m.match}
+      phase='playing';paint(m.view);break;
+    case 'end':phase='end';result=m.result;ready=m.ready;summary();break;
+  }
+}
+function sync(){
+  if(!host||!conn)return;
+  if(phase==='lobby'&&roster.every(Boolean)){
+    send({t:'lobby',roster:roster.map(({name,title,king,ready})=>({name,title,king,ready}))});
+    lobby();
+  }else if(phase==='playing'&&remote){
+    send({t:'state',match,view:remote});paint(latest);
+  }else if(phase==='end'){send({t:'end',result,ready});summary();}
+}
+function lobby(){
+  const me=roster[seat];
+  display('Sala '+code+' · Conectados','<div class="duo">'+roster.map((d,i)=>'<div><small>'+(i?'Convidado':'Anfitrião')+'</small><b>'+escDeck(d.name)+'</b><br>'+escDeck(CARDS[d.king].name)+'<br>'+escDeck(d.title)+'<br>'+(d.ready?'✓ Pronto':'Preparando…')+'</div>').join('')+'</div><label>Deck Livre <select id="selectDeck">'+D.trainingDecks.map((d,i)=>'<option value="'+i+'" '+(d===deck?'selected':'')+'>'+escDeck(d.name)+'</option>').join('')+'</select></label>'+button('ready',me.ready?'Cancelar pronto':'Pronto')+(host?button('start','Iniciar partida',!roster.every(x=>x.ready)):'')+button('exit','Sair da sala'),{
+    ready:()=>{if(!valid(info()))return toast('Escolha um deck válido de 40 a 60 cartas.');
+      if(host){me.ready=!me.ready;sync()}else send({t:'ready',ready:!me.ready});},
+    start:begin,exit:leave});
+  $('#selectDeck').onchange=e=>{
+    deck=D.trainingDecks[+e.target.value];
+    if(host){roster[0]=info();roster[1].ready=false;sync()}else send({t:'deck',d:info()});
+  };
+}
+function begin(){
+  if(!host||!['lobby','end'].includes(phase)||!conn?.open||!roster.every(d=>valid(d)&&d.ready))return;
+  clearBattle();phase='playing';match=crypto.randomUUID();
+  progress('Preparando o tabuleiro…');
+  const f=frame=document.createElement('iframe');
+  f.setAttribute('aria-hidden','true');f.inert=true;
+  f.style.cssText='position:fixed;left:-200vw;top:0;width:100vw;height:100vh;visibility:hidden;pointer-events:none;border:none';f.src='./index.html?referee';
+  f.onload=()=>{
+    if(f!==frame)return;
+    engine=f.contentWindow.createReferee(roster,(a,b)=>{
+      if(f!==frame)return;
+      latest=a;remote=b;sync();
+    },r=>{
+      if(f!==frame)return;
+      result=r;ready=[false,false];
+      if(phase==='paused')previous='end';else phase='end';
+      sync();
+    });
+  };
+  document.body.append(f);
+}
+function vote(i,t){
+  if(t==='lobby'){clearBattle();phase='lobby';roster.forEach(x=>x.ready=false);return sync();}
+  ready[i]=true;
+  if(ready.every(Boolean))begin();else sync();
+}
+function summary(){
+  closeChoice();
+  const w=roster[result.winner],sec=result.seconds;
+  display(result.winner===seat?'Vitória':'Derrota','<p>'+escDeck(w.name)+' venceu com '+escDeck(CARDS[w.king].name)+' · '+Math.floor(sec/60)+'m '+sec%60+'s</p><p>'+escDeck(result.why)+'</p>'+button('again',ready[seat]?'Aguardando…':ready[1-seat]?'Aceitar revanche':'Revanche',ready[seat])+button('return','Retornar ao lobby')+button('exit','Menu principal'),{
+    again:()=>host?vote(0,'again'):send({t:'again'}),return:()=>host?vote(0,'lobby'):send({t:'lobby'}),exit:leave});
+}
+function paint(v){
+  if(!v||latest&&v.revision<latest.revision)return;
+  const fresh=!G||G.tn!==v.tn;
+  latest=v;net.hidden=true;
+  // Rebuild card definitions locally. Never render HTML from the peer.
+  const data=JSON.parse(JSON.stringify(v),(key,x)=>{
+    if(['__proto__','constructor','prototype'].includes(key))throw Error('Invalid field');
+    if(typeof x==='string'&&/[<>"'\x60]/.test(x)&&!['title','label','hint'].includes(key))throw Error('Invalid value');
+    return x;
+  });
+  for(const [i,p] of data.p.entries()){
+    if(!Number.isInteger(p.deck)||p.deck<0||p.deck>200)throw Error('Invalid deck');
+    p.deck=Array(p.deck);
+    if(i){
+      if(!Number.isInteger(p.hand)||p.hand<0||p.hand>200)throw Error('Invalid hand');
+      p.hand=Array(p.hand);
+    }
+    for(const u of [p.act,...p.bench]){
+      if(!u?.c)continue;
+      u.c=CARDS[u.c];
+      if(u.c.id==='dragao_renascido'&&u.copied)u.c={...u.c,moves:[u.copied]};
+    }
+  }
+  if(!RUN?.online){
+    RUN={free:true,online:true,lvl:0};show('game');$('#log').textContent='';
+    $('#abandon').textContent='Sair da sala';
+  }
+  const {p,tn,cur,scen,followUp}=data;
+  G={p,tn,cur,scen,followUp,pending:[],over:false};
+  UI=data.ui;busy=!v.allowed;
+  if(fresh)log('Turno '+tn+' · '+escDeck(p[cur].name));
+  closeChoice();
+  FXQ.push(...data.effects);ANIMQ.push(...data.animations);
+  render();
+  for(const args of data.sounds)sfx(...args);
+  if(v.hint)toast(v.hint);
+  if(v.prompt){
+    const options=v.prompt.options.map((o,i)=>'<button data-netpick="'+i+'" aria-pressed="'+!!o.selected+'" '+(o.disabled?'disabled':'')+'>'+(o.id&&Object.hasOwn(CARDS,o.id)?cardHTML(CARDS[o.id]):'')+escDeck(o.label)+'</button>');
+    const destinations=v.prompt.destinations.map((d,i)=>'<button data-netdest="'+i+'" aria-pressed="'+!!d.selected+'">'+escDeck(d.label)+'</button>').join('');
+    openChoice('<h2>'+escDeck(v.prompt.title)+'</h2>'+destinations+'<div class="netOptions">'+options.join('')+'</div>',null);
+  }
+}
+function action(kind,index,extra={}){
+  if(phase!=='playing'||!conn?.open||!latest?.allowed)return;
+  const a={t:'act',match,id:++nonce,rev:latest.revision,kind,index,...extra};
+  if(host)engine.act(0,a);else send(a);
+}
+window.addEventListener('click',e=>{
+  if(!RUN?.online||!e.target.closest('#game,#modal,#pop'))return;
+  const q=s=>e.target.closest(s);
+  if(q('[data-fullscreen],[data-audio-open],[data-mobile-inspect]'))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(q('#abandon'))return leave();
+  if(q('[data-netdest]'))return action('destination',+q('[data-netdest]').dataset.netdest);
+  if(q('[data-netpick]'))return action('choice',+q('[data-netpick]').dataset.netpick);
+  if(q('[data-equipment]'))return inspectCard(q('[data-equipment]').dataset.equipment);
+  if(q('[data-s="disc"]'))return viewPile(+q('.slot').dataset.p);
+  for(const [kind,s] of Object.entries({hand:'#hand > [data-h]',slot:'#table .slot',button:controls,pass:'#table .pass'})){
+    if(q(s))return action(kind,[...document.querySelectorAll(s)].indexOf(q(s)));
+  }
+},true);
+let drag;
+window.addEventListener('pointerdown',e=>{
+  const h=e.target.closest('[data-h]');
+  if(RUN?.online&&h&&latest?.allowed)drag={x:e.clientX,y:e.clientY,i:+h.dataset.h};
+},true);
+window.addEventListener('pointerup',e=>{
+  const d=drag;drag=null;
+  if(!d||!RUN?.online||Math.hypot(e.clientX-d.x,e.clientY-d.y)<12)return;
+  const dest=document.elementFromPoint(e.clientX,e.clientY)?.closest('#table .slot[data-p="0"]');
+  if(dest)action('drop',d.i,{dest:dest.dataset.s});
+},true);
+window.addEventListener('pointercancel',()=>drag=null);
+window.addEventListener('dragstart',e=>{if(RUN?.online){e.preventDefault();e.stopImmediatePropagation()}},true);
+window.addEventListener('keydown',e=>{if(RUN?.online&&e.key==='Escape'&&!document.querySelector('dialog[open]'))e.stopImmediatePropagation()},true);
+
+// Installation, fullscreen and safe activation between matches.
+const install=$('#installGame');
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)install.hidden=true;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
+window.addEventListener('appinstalled',()=>install.hidden=true);
+install.onclick=async()=>{
+  if(deferred){const event=deferred;deferred=null;await event.prompt();return;}
+  display('Instalar Arcane Deck','<p>No iPhone, abra no Safari, toque em Compartilhar e escolha Adicionar à Tela de Início.</p><p>No Android ou computador, procure Instalar aplicativo no menu do Chrome ou Edge. Aguarde o primeiro carregamento completo.</p><p>O progresso fica neste navegador e pode ser separado no aplicativo. Mantenha os dados originais.</p>'+button('done','Voltar'),{done:()=>net.hidden=true});
+};
+document.addEventListener('click',e=>{
+  if(e.target.closest('#free,#newRun,#resume,#start')&&window.arcaneMobile.enabled&&document.fullscreenEnabled&&!document.fullscreenElement)
+    document.documentElement.requestFullscreen().catch(()=>{});
+},true);
+document.addEventListener('fullscreenchange',()=>{
+  if(document.fullscreenElement)screen.orientation?.lock?.('landscape').catch(()=>{});
+});
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
+    function offer(){
+      if(!reg.waiting||!navigator.serviceWorker.controller||$('#upgrade'))return;
+      const b=document.createElement('button');b.id='upgrade';b.textContent='Atualização disponível · Atualizar';
+      b.onclick=()=>{if(!G&&!phase&&reg.waiting){loading=true;reg.waiting.postMessage('activate')}};
+      $('.menuPanel').prepend(b);
+    }
+    offer();
+    reg.onupdatefound=()=>{const w=reg.installing;w.onstatechange=()=>{if(w.state==='installed')setTimeout(offer,100)}};
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(loading&&!G&&!phase)location.reload()});
+  }).catch(()=>toast('Cache offline indisponível neste navegador.'));
+}
+})();

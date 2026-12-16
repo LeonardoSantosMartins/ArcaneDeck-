@@ -4,6 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Arcane Deck</title>
+    <link rel="manifest" href="./app.webmanifest"><link rel="apple-touch-icon" href="./icon192.png">
+    <meta name="theme-color" content="#20162c"><link rel="stylesheet" href="./beta.css">
     <link rel="icon" id="arcane-favicon">
     <style>
 :root{--pw:min(22vw,300px,calc((100vh - 230px)/1.4))}*{box-sizing:border-box}body{margin:0;background:#120c1c;color:#f1e6c8;font-family:Georgia,serif;height:100vh;overflow:hidden}
@@ -1749,7 +1751,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
     <div id="menu" class="screen on">
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
       <div class="menuPanel">
-        <p class="sub">Reino das Cartas</p>
+        <p class="sub">Reino das Cartas · BETA</p>
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button id="resume" onclick="resumeRun()">Continuar Run</button>
@@ -1761,6 +1763,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         >
           Modo Livre
         </button>
+        <div class="menuRow"><button id="online">Online</button><button id="installGame">Instalar Arcane Deck</button><button data-fullscreen hidden>Tela cheia</button></div>
         <button id="openShop" onclick="openShop()">
           <span>Loja de pacotes</span><span id="wallet"></span>
         </button>
@@ -1774,7 +1777,6 @@ html.mobileDevice #map .routeBar small{font-size:10px}
             ><small>Rei equipado</small><strong id="activeKing"></strong><em id="kingAbility"></em></span
           ><span aria-hidden="true">›</span>
         </button>
-        <button class="mobileOnly" data-fullscreen hidden>Tela cheia</button>
         <p id="stats"></p>
         <div id="saveWarn" hidden>
           Gravação indisponível. O save anterior foi preservado. Verifique o armazenamento do navegador.
@@ -2364,7 +2366,7 @@ const ARCANE_AUDIO=(()=>{
  }
  return {play,unlock,init,recipes};
 })();
-const sfx=(name,channel='fx',delay=0)=>ARCANE_AUDIO.play(name,channel,delay);
+const sfx=(name,channel='fx',delay=0)=>window.referee ? referee.sound(name,channel,delay) : ARCANE_AUDIO.play(name,channel,delay);
 ARCANE_AUDIO.init();
 // A expansão é carregada antes deste script. Somente o resultado bem-sucedido aciona o áudio.
 const applySelvaEntrySilent=applySelvaEntry;
@@ -2597,6 +2599,7 @@ const no = (msg) => ({ ok: false, msg }),
 // Uma única fonte de verdade para Fera Básica: forma e classificação.
 const isB = (card) => basicCreature(card) && hasClass(card, 'Fera');
 function toast(m) {
+  if(window.referee)return referee.toast(m);
   const t = $('#toast');
   t.textContent = m;
   t.classList.add('on');
@@ -2722,6 +2725,7 @@ function draw(i) {
   return true;
 }
 function startTurn(i) {
+  if (window.referee && i === 1) { referee.flip(); i = 0; }
   if (!G || G.over) return;
   tickConditions(i);
   finishRound();
@@ -2858,7 +2862,7 @@ function doAttack(i, tg, mi, use) {
   if (!targets(i).includes(tg))
     return no(tg == 'k' ? 'Um Defensor protege o Rei. Só Voar ignora essa proteção.' : 'Alvo inválido.');
   const ts=SIDE.find(x=>{const t=CARDS[d.bench[+x[1]]?.trap];return t&&(t.anyTrap||crs(d).filter(s=>hasClass(get(d,s),'Fera')).length>=3);}),rdy=!!ts;
-  if (rdy && use === undefined && 1 - i == 0) return { ok: false, trap: d.bench[+ts[1]].trap };
+  if (rdy && use === undefined && (window.referee || 1 - i == 0)) return { ok: false, trap: d.bench[+ts[1]].trap };
   a.att=true;
   // A armadilha resolve antes de qualquer animação, som de ataque ou dano do golpe.
   let stopped=false;
@@ -2995,7 +2999,7 @@ async function resolvePlantGrowth(){
  while(G&&G===match&&!G.over&&G.plantPending?.length){
   const event=G.plantPending.shift(),p=G.p[event.i],list=plantGrowthOptions(p);
   if(!list.length)continue;
-  const ref=event.i===1?choosePlantAI(p,list):await optionalSelvaChoice('Crescimento Contínuo · '+event.name,list);
+  const ref=event.i===1&&!window.referee?choosePlantAI(p,list):await onlineChoice(event.i,()=>optionalSelvaChoice('Crescimento Contínuo · '+event.name,list));
   if(G!==match||G.over)return;
   if(!ref||!['deck','disc'].includes(ref.zone)||!Number.isInteger(ref.n)||!plantEvolution(CARDS[p[ref.zone][ref.n]]))continue;
   const [id]=p[ref.zone].splice(ref.n,1);p.hand.push(id);if(ref.zone==='deck')shuf(p.deck);
@@ -3007,9 +3011,9 @@ async function resolveDragon(){
  const match=G;while(G&&G===match&&!G.over&&G.dragonPending?.length){const ev=G.dragonPending.shift(),p=G.p[ev.i];
  const slots=fieldSlots.filter(s=>!raw(p,s)),moves=p.disc.flatMap((id,n)=>(CARDS[id].moves||[]).map((m,j)=>({id,ref:{n,j},tag:m.n+' · '+m.d+' de dano'})));
  if(!slots.length||!moves.length||!p.hand.includes('dragao_renascido'))continue;
- const to=ev.i===1?slots[0]:await optionalSelvaChoice('Herança Dracônica · Escolha onde convocar',slots.map(s=>({id:'dragao_renascido',ref:s,tag:s==='a'?'Ativo':'Banco '+(+s[1]+1)})));
+ const to=ev.i===1&&!window.referee?slots[0]:await onlineChoice(ev.i,()=>optionalSelvaChoice('Herança Dracônica · Escolha onde convocar',slots.map(s=>({id:'dragao_renascido',ref:s,tag:s==='a'?'Ativo':'Banco '+(+s[1]+1)}))));
  if(G!==match||G.over)return;if(to===null)continue;
- const ref=ev.i===1?moves.slice().sort((a,b)=>{const x=CARDS[a.id].moves[a.ref.j],y=CARDS[b.id].moves[b.ref.j];return (y.d-y.cost.length)-(x.d-x.cost.length);})[0].ref:await optionalSelvaChoice('Herança Dracônica · Escolha o golpe',moves);
+ const ref=ev.i===1&&!window.referee?moves.slice().sort((a,b)=>{const x=CARDS[a.id].moves[a.ref.j],y=CARDS[b.id].moves[b.ref.j];return (y.d-y.cost.length)-(x.d-x.cost.length);})[0].ref:await onlineChoice(ev.i,()=>optionalSelvaChoice('Herança Dracônica · Escolha o golpe',moves));
  if(G!==match||G.over)return;if(ref===null||raw(p,to)||!p.hand.includes('dragao_renascido'))continue;
  const m=CARDS[p.disc[ref.n]]?.moves?.[ref.j];if(!m)continue;
  p.hand.splice(p.hand.indexOf('dragao_renascido'),1);const u=mkCr({...CARDS.dragao_renascido,moves:[{...m,cost:[...m.cost]}]},ev.i);put(p,to,u);NEW.add(u.uid);sfx('evolution');log('Herança Dracônica • Dragão Renascido copia '+m.n+'.');render();
@@ -3571,6 +3575,7 @@ function side(pi, v) {
     .join('');
 }
 function render() {
+  window.referee?.capture();
   if (!G) return;
   const v = validSlots(),
     me = G.p[0];
@@ -3864,7 +3869,7 @@ function pop() {
   place(h, el, true);
 }
 document.addEventListener('mouseover', (e) => {
-  if (window.arcaneMobile?.touchInput || e.sourceCapabilities?.firesTouchEvents) return;
+  if (window.arcaneMobile?.enabled || e.sourceCapabilities?.firesTouchEvents) return;
   if (e.target.closest('#inspect,.rewardSummary,.shopScreen,.lootPanel') || (G && UI.sel)) return;
   if (e.target.closest('.decision')) {
     $('#pop').style.display = 'none';
@@ -4232,6 +4237,7 @@ function rectOf(q) {
   return e ? e.getBoundingClientRect() : null;
 }
 function fly(c, from, to, o = {}) {
+  if (!to.width || !from.width) { o.done?.(); return; }
   c.style.cssText += `;position:fixed;left:${to.left}px;top:${to.top}px;width:${to.width}px;height:${to.height}px;margin:0;z-index:60;pointer-events:none;--cw:${to.width}px;--ch:${to.height}px`;
   document.body.appendChild(c);
   const t0 = `translate(${from.left - to.left}px,${from.top - to.top}px) scale(${from.width / to.width})`,
@@ -4248,6 +4254,7 @@ function fly(c, from, to, o = {}) {
   };
 }
 function runAnims() {
+  if(window.referee){ANIMQ.length=0;return;}
   ANIMQ.splice(0).forEach((a) => {
     try {
       if (a.t == 'draw') {
@@ -4637,7 +4644,7 @@ async function resolveWater() {
     const event = match.pending[0],
       p = match.p[event.owner],
       list = discEn(p).filter((x) => x.id === 'e_mares');
-    const pick = event.owner || !list.length ? list.slice(0, 2).map((x) => x.n) : await askWater(list);
+    const pick = (event.owner && !window.referee) || !list.length ? list.slice(0, 2).map((x) => x.n) : await onlineChoice(event.owner,()=>askWater(list));
     if (match !== G || match.over) return;
     recoverWater(event, pick);
     render();
@@ -4723,7 +4730,14 @@ async function humanAttack(slot) {
   const match = G,
     me = G.p[0],
     a = me.act;
-  const r = doAttack(0, slot, UI.mv);
+  let r = doAttack(0, slot, UI.mv);
+  if (window.referee && r.trap) {
+    busy = true;
+    const use = await referee.choice(1,()=>askTrap(CARDS[r.trap],a));
+    if (G !== match || G.over) return;
+    busy = false;
+    r = doAttack(0,slot,UI.mv,use);
+  }
   if (!r.ok) {
     toast(r.msg);
     return;
@@ -5387,7 +5401,7 @@ const POOL = (t) =>
         arcane: ['spell', 'item', 'trap', 'tool', 'scenario'].includes(c.type),
       })[t],
   );
-const save=()=>SAVE.store(D),encLabel=()=>RUN?.free?'Partida livre':G?.profile?`${G.profile.enemy} · ${G.profile.name} · ${enemyStars(G.profile.rank)}`:'Batalha';
+const save=()=>SAVE.store(D),encLabel=()=>RUN?.online?'Casual Privado':RUN?.free?'Partida livre':G?.profile?`${G.profile.enemy} · ${G.profile.name} · ${enemyStars(G.profile.rank)}`:'Batalha';
 // ---------- geração do mapa
 function genMap() {
   const L = [[{ t: 'start', x: 50 }]],
@@ -5735,6 +5749,7 @@ function battle() {
   startTurn(f);
 }
 function endGame(w, why) {
+  if (window.referee) return referee.finish(w,why);
   if (G.over) return;
   const match = G,
     r = RUN,
@@ -5793,9 +5808,13 @@ function endGame(w, why) {
     <div><button onclick="showMap()">Voltar ao mapa</button><button onclick="toMenu()">Menu</button></div></section>`;
   }, 700);
 }
-D = SAVE.load();
-initDeck();
-toMenu();
+if (window !== top && location.search==='?referee') {
+  D = {trainingDecks:[],rogueDecks:[]};
+} else {
+  D = SAVE.load();
+  initDeck();
+  toMenu();
+}
 
 </script>
     <script>
@@ -5837,7 +5856,7 @@ toMenu();
   const fsSupported = !!(document.fullscreenEnabled && document.documentElement.requestFullscreen);
   function fullscreenLabel() {
     for (const b of fsButtons) {
-      b.hidden = !enabled || !fsSupported;
+      b.hidden = !fsSupported;
       b.textContent = document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia';
     }
   }
@@ -5898,7 +5917,7 @@ toMenu();
     if (dist < 9 && !g.drag) return;
     clearTimeout(g.timer);
     if (!g.drag) {
-      if (!g.hand || !G || G !== g.match || G.cur !== 0 || G.over || busy || G.followUp || UI.alfa || UI.sc || $('#modal').classList.contains('on')) { clean(g); return; }
+      if (RUN?.online || !g.hand || !G || G !== g.match || G.cur !== 0 || G.over || busy || G.followUp || UI.alfa || UI.sc || $('#modal').classList.contains('on')) { clean(g); return; }
       g.oldSel = UI.sel; g.oldMv = UI.mv;
       UI.sel = { t: 'h', i: g.index }; UI.mv = null;
       g.drag = true;
@@ -5931,5 +5950,7 @@ toMenu();
 })();
 
 </script>
+  <section hidden id="net"><article></article></section>
+    <script src="./duel.js"></script><script src="./beta.js"></script>
   </body>
 </html>
