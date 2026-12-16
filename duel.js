@@ -70,6 +70,12 @@ function createReferee(players, publish, finishMatch) {
     if(G.over||a.rev!==revision||!Number.isSafeInteger(a.index)||a.index<0)return false;
     const asking=$('#modal').classList.contains('on');
     if(seat!==(active^(asking?deciding:0))||(!asking&&busy))return false;
+    if(!asking&&a.kind==='drop'){
+      if(G.followUp||UI.alfa||UI.sc||a.index>=G.p[0].hand.length||!fieldSlots.includes(a.dest))return false;
+      revision++;
+      go(pk=>play(0,a.index,a.dest,pk));
+      schedule();return true;
+    }
     const lists={hand:'#hand > [data-h]',slot:'#table .slot',button:controls,pass:'#table .pass'};
     if(asking?a.kind!=='choice':!Object.hasOwn(lists,a.kind))return false;
     const nodes=asking?$('#modal').querySelectorAll(modalControls):document.querySelectorAll(lists[a.kind]);
