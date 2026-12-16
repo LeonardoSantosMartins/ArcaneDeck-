@@ -1743,6 +1743,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
 .newChip{display:inline-grid!important;place-items:center;background:#192920!important;color:#dcf5b5;border:1px solid #a2cf7b;border-radius:50%;font-size:10px;line-height:1;vertical-align:middle}.newChip.tripla,.newChip.dif{background:#35303e!important;border-color:#e7d7b9;color:#fff}.newEnergy{background:radial-gradient(#4b9050,#0d271b)!important;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff}.newEnergy.tripla{background:radial-gradient(#a49a99,#322b3e)!important}.newEnergy .energyEmblem{font-size:calc(var(--cw)*.44);text-shadow:0 0 12px #d5ffbc}.expansionPlaceholder{background:radial-gradient(ellipse at 40% 30%,#456755,#171a2d);display:grid;place-items:center}.expansionPlaceholder>span:not(.titleBadge){font-size:calc(var(--cw)*.35);color:#c5d9b875}.expansionPlaceholder.chama{background:radial-gradient(#824b35,#211526)}.expansionPlaceholder.arcana{background:radial-gradient(#67508e,#1c142d)}.expansionPlaceholder.ar{background:radial-gradient(#577e91,#17212b)}.expPick{flex-wrap:wrap;max-height:54vh;overflow:auto;--cw:100px;--ch:140px}
 
 .shopShelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:14px}.pack.flora .packArt{background:radial-gradient(ellipse at 40% 20%,#3e7552,#101e18 80%);border-color:#9dc37c}.pack.serpentes .packArt{background:radial-gradient(ellipse at 40% 20%,#55713d,#251831 80%);border-color:#b6bf77}.pack.dragoes .packArt{background:radial-gradient(ellipse at 40% 20%,#8b5346,#261c48 80%);border-color:#e0b97b}#map .nd.flora{border-color:#a3db80}#map .nd.serpentes{border-color:#b4cc65}#map .nd.dragoes{border-color:#ed9e68}
+#col .cardOrderControls{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}#col .bar{flex-wrap:wrap}#col #fsort,#col #fpack{min-width:0;max-width:220px}#col #fsortDir{white-space:nowrap;padding:5px 9px}#col .emptyCards{padding:16px;color:#cfc2da}html.mobileDevice #col .cardOrderControls{gap:3px}html.mobileDevice #col #fsort,html.mobileDevice #col #fpack{max-width:155px;font-size:11px}html.mobileDevice #col #fsortDir{font-size:11px;padding:3px 6px}
 </style></head>
   <body>
     <div id="menu" class="screen on">
@@ -1822,6 +1823,17 @@ html.mobileDevice #map .routeBar small{font-size:10px}
           <option value="raro">Raro</option>
           <option value="ultra raro">Ultra Raro</option>
         </select>
+        <div class="cardOrderControls">
+          <select id="fsort" aria-label="Organizar cartas por" title="Organiza a coleção e o deck" onchange="showCol(1)">
+            <option value="name">Ordenar: Nome</option>
+            <option value="type" selected>Ordenar: Tipo</option>
+            <option value="hp">Ordenar: HP</option>
+            <option value="attack">Ordenar: Ataque</option>
+            <option value="pack">Ordenar: Pacote</option>
+          </select>
+          <button id="fsortDir" type="button" aria-label="Inverter ordenação" title="Inverter ordenação" onclick="invertCardOrder()">A–Z ↓</button>
+          <select id="fpack" aria-label="Filtrar por pacote" onchange="showCol(1)"><option value="">Todos os pacotes</option></select>
+        </div>
         <span id="dcount"></span><button id="deckIcon" onclick="chooseDeckIcon()">Ícone do deck</button><button id="clearDeck" onclick="clearDeck()">Esvaziar deck</button>
         <button id="back" onclick="edBack()">Voltar</button>
       </div>
@@ -3684,6 +3696,7 @@ function mv(f, t) {
 function infoHTML(c, cr, pi) {
   let lines = $('#col').classList.contains('on') ? [rarityTag(c.id)] : [];
   if (c.type === 'energy') lines.push(c.e === 'mares' ? 'Energia Mares · Água' : c.name);
+  if($('#col').classList.contains('on'))lines.push('Origem · '+cardPackName(c.id));
   if (cr?.max) lines.push(`Vida · ${cr.hp}/${cr.max}`);
   if (c.type === 'creature') {
     lines.push(`<strong>${FORMA[c.kind]} · ${ENN[c.el]}</strong> · ${classNames(c)}`);
@@ -4003,10 +4016,51 @@ function showCol(f) {
   }
   edRender();
 }
+// A origem vem dos próprios pacotes, sem listas duplicadas de cartas.
+let cardSortReverse=false,lastCardSort='type';
+function cardPackKey(id){
+ const c=CARDS[id];if(!c)return '';
+ if(isBasicEnergy(c))return 'basic_energy';
+ if(c.type==='king')return c.pack||KING_EXPANSIONS[id]||'other';
+ return Object.keys(PACKS).find(key=>PACKS[key].tiers.some(t=>t.includes(id)))||'other';
+}
+function cardPackName(id){const key=cardPackKey(id);return PACKS[key]?.name||(key==='basic_energy'?'Energias básicas':'Sem pacote');}
+function cardAttackValue(c){
+ const attacks=(c.moves||[]).filter(m=>!m.perHand&&Number.isFinite(m.d));
+ return attacks.length?Math.max(...attacks.map(m=>m.d)):null;
+}
+function cardNameCompare(a,b){return CARDS[a].name.localeCompare(CARDS[b].name,'pt-BR',{sensitivity:'base'})||a.localeCompare(b);}
+function cardOrder(a,b,mode,reverse=false){
+ const A=CARDS[a],B=CARDS[b],dir=reverse?-1:1;
+ if(mode==='hp'||mode==='attack'){
+  const x=mode==='hp'?(Number.isFinite(A.hp)?A.hp:null):cardAttackValue(A),y=mode==='hp'?(Number.isFinite(B.hp)?B.hp:null):cardAttackValue(B);
+  // Sem atributo numérico, inclusive golpes exclusivamente variáveis, ficam ao final.
+  if(x===null||y===null)return x===y?cardNameCompare(a,b):x===null?1:-1;
+  return dir*(y-x)||cardNameCompare(a,b);
+ }
+ if(mode==='type')return dir*(TORD.indexOf(A.type)-TORD.indexOf(B.type))||cardNameCompare(a,b);
+ if(mode==='pack')return dir*cardPackName(a).localeCompare(cardPackName(b),'pt-BR',{sensitivity:'base'})||cardNameCompare(a,b);
+ return dir*cardNameCompare(a,b);
+}
+function invertCardOrder(){cardSortReverse=!cardSortReverse;showCol(1);}
+function updateCardOrderControls(){
+ const sort=$('#fsort'),filter=$('#fpack'),button=$('#fsortDir');
+ if(!sort||!filter||!button)return;
+ if(lastCardSort!==sort.value){lastCardSort=sort.value;cardSortReverse=false;}
+ const old=filter.value,options=[['','Todos os pacotes'],...Object.entries(PACKS).map(([id,p])=>[id,p.name]),['basic_energy','Energias básicas'],['other','Sem pacote']];
+ if(filter.options.length!==options.length){filter.replaceChildren(...options.map(([value,label])=>new Option(label,value)));filter.value=old;}
+ const numeric=['hp','attack'].includes(sort.value);
+ button.textContent=numeric?(cardSortReverse?'Menor ↑':'Maior ↓'):(cardSortReverse?'Z–A ↑':'A–Z ↓');
+ button.title=numeric?'Alternar entre maior e menor valor':'Inverter ordem';
+ button.setAttribute('aria-label',button.title);
+}
+
 function edRender() {
+  updateCardOrderControls();
   const q = $('#fq').value.toLowerCase(),
     t = $('#ft').value,
     r = $('#fr').value,
+    sortMode=$('#fsort').value,packFilter=$('#fpack').value,
     d = deckObj(),
     n = dsize(d.cards);
   $('#clearDeck').disabled = !n; $('#deckIcon').hidden=EDR;
@@ -4016,9 +4070,7 @@ function edRender() {
     `${EDR ? 'Deck da Run' : escDeck(d.name)}: <b style="color:${n < 40 || n > 60 ? '#f66' : '#7f7'}">${n}</b>/60 <small>(mín. 40)</small>`;
   $('#kslot').innerHTML =
     `<div class="ci" data-ed="king" data-id="${d.king}">${cardHTML(CARDS[d.king])}</div><div><b>Carta de Rei</b><br><small>Fica fora do deck.<br>${EDR ? 'Fixo durante esta Run.' : 'Clique num Rei da coleção para trocar.'}</small></div>`;
-  const srt = (a, b) =>
-    TORD.indexOf(CARDS[a].type) - TORD.indexOf(CARDS[b].type) ||
-    CARDS[a].name.localeCompare(CARDS[b].name);
+  const srt=(a,b)=>cardOrder(a,b,sortMode,cardSortReverse);
   $('#dgrid').innerHTML =
     Object.keys(d.cards)
       .sort(srt)
@@ -4032,6 +4084,7 @@ function edRender() {
       const c = CARDS[id];
       const terms = [
         c.name,
+        cardPackName(id),
         FORMA[c.kind],
         ENN[c.el],
         ...(c.classifications || []),
@@ -4040,7 +4093,7 @@ function edRender() {
       ]
         .join(' ')
         .toLowerCase();
-      return (!q || terms.includes(q)) && (!t || c.type == t) && (!r || c.rar == r);
+      return (!q || terms.includes(q)) && (!t || c.type == t) && (!r || c.rar == r) && (!packFilter||cardPackKey(id)===packFilter);
     })
     .sort(srt)
     .map((id) => {
@@ -4049,7 +4102,7 @@ function edRender() {
         av = available(id, d);
       return `<div class="ci ${av <= 0 ? 'lock' : ''}" draggable="${av > 0}" data-ed="col" data-id="${id}" title="${av ? 'Adicionar' : 'Inspecionar'} · ${c.name}${o > 4 && Number.isFinite(o) ? ' · Máximo de 4 no deck' : ''}">${cardHTML(c)}<span class="bdg">${isBasicEnergy(c) ? '∞' : c.type == 'king' ? (d.king == id ? 'equipado' : 'Rei') : !o ? 'Bloqueada' : o===Infinity?'∞':av + '/' + o}</span></div>`;
     })
-    .join('');
+    .join('')||'<p class="emptyCards">Nenhuma carta corresponde aos filtros.</p>';
 }
 function edAdd(id) {
   const c = CARDS[id],
