@@ -2618,6 +2618,9 @@ function playerDeck() {
 }
 // Decks fixos dos encontros: quantidades, Rei e identidade próprias.
 const ENEMY_PROFILES = [
+{"id":"elite_flora","enemy":"Guardião das Raízes","name":"Bosque Infinito","role":"Elite","rank":3,"king":"caipora","hp":32,"icon":"raiz_prisao","strategy":"Busca criaturas, dobra energia Floresta e impede movimentação; prepara o ritual e recupera recursos.","cards":{"raiz_prisao":4,"javali":4,"curupira":2,"boitata":2,"chamado":2,"colheita_selva":3,"grimorio_vivo":2,"oferta_floral":2,"renascer_flora":2,"seiva_ritual":2,"bosque_energizado":2,"chamado_criatura":2,"vitoria_regia":2,"e_floresta":12,"e_chama":6,"e_tripla":2}},
+{"id":"elite_serpentes","enemy":"Mestre das Presas","name":"Jardim Venenoso","role":"Elite","rank":3,"king":"caipora","hp":32,"icon":"serpente_venenosa","strategy":"Envenena, transfere dano, recupera energia e usa armadilhas de gelo.","cards":{"serpente_venenosa":4,"serpente_alquimista":4,"raiz_prisao":2,"peixes":2,"iara":2,"boto_cardume":2,"totem":2,"presa_toxica":3,"transfusao_toxica":3,"antidoto":2,"farejar_ferramentas":2,"troca_estrategica":3,"bosque_energizado":2,"armadilha_gelida":3,"vento_gelido":2,"i2":2,"e_floresta":12,"e_mares":4,"e_tripla":2}},
+{"id":"elite_dragoes","enemy":"Domador Celestial","name":"Herança Dracônica","role":"Elite","rank":3,"king":"k1","hp":32,"icon":"dragao_renascido","strategy":"Acelera energias, prepara ataques multicolores e convoca o Dragão Renascido quando o Prismático é derrotado.","cards":{"dragao_prisma":4,"dragao_renascido":3,"dragao_brasa":4,"dragao_bebe":4,"dragao_ventos":3,"dragao_guardiao":3,"novo_horizonte":3,"chamado_criatura":3,"troca_estrategica":2,"i2":3,"reserva_energetica":2,"armadilha_gelida":2,"e_chama":5,"e_ar":4,"e_arcana":4,"e_terra":2,"e_mares":2,"e_floresta":2}},
  {id:'patrulha',enemy:'Floresta Sombria',name:'Patrulha da Lua',role:'Buxinha',rank:0,king:'k1',hp:16,icon:'c3',strategy:'Cartas misturadas, sem combo; joga e ataca aleatoriamente.',cards:{c3:4,c2:3,c1:2,javali:3,peixes:2,c5:1,rasga:1,i1:3,m2:2,s2:1,e_inc:5,e_terra:4,e_ar:3,e_mares:3,e_arcana:3}},
  {id:'viajante',enemy:'Viajante Perdido',name:'Mochila de Retalhos',role:'Buxinha',rank:0,king:'caipora',hp:16,icon:'c2',strategy:'Mistura feras, itens e energias de elementos pouco compatíveis.',cards:{c2:4,c3:3,c4:2,javali:2,boto_cardume:2,saci:1,i1:3,isca_pesca:2,m3:2,s1:1,e_inc:5,e_terra:3,e_ar:4,e_chama:4,e_mares:2}},
  {id:'raposa',enemy:'Raposa Errante',name:'Trilha Confusa',role:'Buxinha',rank:1,king:'k1',hp:20,icon:'c8',strategy:'Criaturas frágeis e magias sem coordenação.',cards:{c8:4,c1:3,c3:3,c4:2,javali:2,curupira:1,cuca:1,m1:2,vitoria_regia:2,m2:2,e_inc:6,e_ar:4,e_terra:3,e_arcana:3,e_chama:2}},
@@ -2701,7 +2704,7 @@ function startTurn(i) {
   log(`— Turno: ${p.name}`);
   if(i===0)sfx('turn','ui',.15);
   render();
-  if (i == 1) runAI();
+  if(G.pending.length||G.dragonPending?.length){const match=G;busy=true;(async()=>{try{await resolveDragon();if(G===match&&!G.over)await resolveWater();}finally{if(G===match){busy=false;render();if(!G.over&&i===1)runAI();}}})();}else if (i == 1) runAI();
 }
 function endTurn() {
   if (!G || busy || $('#audioSettings').open || $('#modal').classList.contains('on') || G.over || G.cur != 0) return;
@@ -2716,7 +2719,7 @@ function applyCondition(unit,type){
  else {if(unit.ice)return false;unit.ice=true;}
  sfx(type==='poison'?'poison':'ice');log(unit.c.name+' recebeu '+(type==='poison'?'Veneno':'Gelo')+'.');return true;
 }
-function clearConditions(unit){if(!unit)return false;const had=!!(unit.poison||unit.ice);delete unit.poison;delete unit.ice;return had;}
+function clearConditions(unit){if(!unit)return false;const had=!!(unit.poison||unit.ice);delete unit.poison;delete unit.ice;delete unit.iceTurn;return had;}
 function tickConditions(next){
  if(!G.tn)return;
  const prev=G.cur;
@@ -2813,7 +2816,7 @@ function doAttack(i, tg, mi, use) {
     return no(tg == 'k' ? 'Um Defensor protege o Rei. Só Voar ignora essa proteção.' : 'Alvo inválido.');
   const ts=SIDE.find(x=>{const t=CARDS[d.bench[+x[1]]?.trap];return t&&(t.anyTrap||crs(d).filter(s=>hasClass(get(d,s),'Fera')).length>=3);}),rdy=!!ts;
   if (rdy && use === undefined && 1 - i == 0) return { ok: false, trap: d.bench[+ts[1]].trap };
-  a.att=true;a.attacks++;
+  a.att=true;
   // A armadilha resolve antes de qualquer animação, som de ataque ou dano do golpe.
   let stopped=false;
   if(rdy&&use!==false){
@@ -2824,7 +2827,7 @@ function doAttack(i, tg, mi, use) {
     if(t.condition&&p.act===a)applyCondition(a,t.condition);
   }
   if(stopped||p.act!==a||G.over||frozen(a)){log('Ataque interrompido pela armadilha.');return ok;}
-  selvaAttack(i);
+  a.attacks++;selvaAttack(i);
   log(`⚔ ${a.c.name} usa ${m.n}!`);
   ANIMQ.push({t:'atk',pi:i,tg});
   sfx(a.c.el||'inc');
@@ -2871,6 +2874,7 @@ function move(i, from, to, idx) {
   return ok;
 }
 function expGroup(label,list,min=1,max=1){return {label,list,min,max};}
+function expPeek(p,limit,filter){return p.deck.slice(0,limit).map((id,ref)=>({id,ref,ok:filter(CARDS[id]),tag:filter(CARDS[id])?'Disponível':'Não corresponde'}));}
 function expZone(p,zone,filter=()=>true,limit=Infinity){return p[zone].slice(0,limit).flatMap((id,ref)=>filter(CARDS[id])?[{id,ref,tag:zone==='hand'?'Mão':zone==='disc'?'Descarte':'Deck'}]:[]);}
 function expUnits(p,filter=()=>true){return crs(p).flatMap(s=>{const u=get(p,s);return filter(u)?[{id:u.c.id,ref:s,tag:(s==='a'?'Ativo':'Banco '+(+s[1]+1))+' · '+u.hp+' HP'}]:[];});}
 function expTake(p,zone,refs,dest='hand',shuffle=false){const cards=refs.map(k=>p[zone][k]);[...refs].sort((a,b)=>b-a).forEach(k=>p[zone].splice(k,1));p[dest].push(...cards);if(shuffle)shuf(p.deck);}
@@ -2885,25 +2889,25 @@ function expPlan(i,k,s){
  case 'evolucao_guiada':return search(c=>c.kind==='evolution','Escolha uma evolução');
  case 'chamado_criatura':return search(creature,'Escolha qualquer criatura');
  case 'bosque_energizado':return plan([],()=>{if(G.scen)G.p[G.scen.o].disc.push(G.scen.id);G.scen={id,o:i};});
- case 'colheita_selva':return plan([expGroup('Escolha até 2 cartas Floresta',expZone(p,'deck',c=>c.e==='floresta'||c.type==='creature'&&c.el==='floresta',5),0,2)],([a])=>expTake(p,'deck',a));
+ case 'colheita_selva':return plan([expGroup('Escolha até 2 cartas Floresta',expPeek(p,5,c=>c.e==='floresta'||c.type==='creature'&&c.el==='floresta'),0,2)],([a])=>expTake(p,'deck',a));
  case 'grimorio_vivo':return search(c=>c.type==='spell','Escolha uma magia');
  case 'oferta_floral':return plan([expGroup('Descarte 2 cartas',H(),2,2),expGroup('Escolha uma criatura',D(creature))],([a,b])=>{expDiscard(p,a,k);expTake(p,'deck',b,'hand',true);});
  case 'renascer_flora':return plan([expGroup('Recupere até 3 cartas',C(c=>c.type==='item'||c.kind==='basic'),1,3)],([a])=>expTake(p,'disc',a));
- case 'seiva_ritual':{const u=get(p,s);if(u?.c.kind!=='ritual'||u.hp>=u.c.hp)return null;return plan([],()=>healSelva(i,s,u.c.hp-u.hp));}
- case 'antidoto':{const u=get(p,s);if(!u||!u.poison&&!u.ice)return null;return plan([],()=>{clearConditions(u);sfx('heal');});}
- case 'presa_toxica':{const u=get(p,s);if(!u||u.tool)return null;return plan([],()=>u.tool=id);}
+ case 'seiva_ritual':{const u=s&&get(p,s);if(u?.c.kind!=='ritual'||u.hp>=u.c.hp)return null;return plan([],()=>healSelva(i,s,u.c.hp-u.hp));}
+ case 'antidoto':{const u=s&&get(p,s);if(!u||!u.poison&&!u.ice)return null;return plan([],()=>{clearConditions(u);sfx('heal');});}
+ case 'presa_toxica':{const u=s&&get(p,s);if(!u||u.tool)return null;return plan([],()=>u.tool=id);}
  case 'transfusao_toxica':{const src=U(u=>u.poison&&u.hp<u.c.hp),dst=U().map(x=>({...x,ref:'own:'+x.ref,tag:'Aliada · '+x.tag})).concat(V().map(x=>({...x,ref:'enemy:'+x.ref,tag:'Adversária · '+x.tag})));return plan([expGroup('Escolha a criatura Envenenada ferida',src),expGroup('Escolha outra criatura',dst)],([[a],[b]])=>{const u=get(p,a),n=u.c.hp-u.hp;healSelva(i,a,n);const [side,t]=b.split(':'),j=side==='own'?i:1-i,v=get(G.p[j],t);v.hp-=n;FXQ.push({pi:j,s:t,t:'-'+n});log('Transfusão Tóxica • '+v.c.name+' recebeu '+n+' de dano.');if(v.hp<=0)leaveField(j,t,'destroy',i);},([[a],[b]])=>b!=='own:'+a);}
- case 'farejar_ferramentas':return plan([expGroup('Escolha uma ferramenta das 6 cartas',expZone(p,'deck',c=>c.type==='tool',6))],([a])=>expTake(p,'deck',a));
+ case 'farejar_ferramentas':return plan([expGroup('Escolha uma ferramenta das 6 cartas',expPeek(p,6,c=>c.type==='tool'))],([a])=>expTake(p,'deck',a));
  case 'vento_gelido':return plan([expGroup('Escolha uma criatura adversária',V(u=>!u.ice))],([[a]])=>applyCondition(get(op,a),'ice'));
  case 'novo_horizonte':if(p.deck.length+p.hand.length-1<5)return null;return plan([],()=>{p.deck.push(...p.hand.splice(0));shuf(p.deck);for(let n=0;n<5&&!G.over;n++)draw(i);});
  default:return null;
  }
 }
-function expChoicesValid(groups,picks){return Array.isArray(picks)&&picks.length===groups.length&&groups.every((g,i)=>Array.isArray(picks[i])&&picks[i].length>=g.min&&picks[i].length<=g.max&&new Set(picks[i]).size===picks[i].length&&picks[i].every(ref=>g.list.some(x=>x.ref===ref)));}
-function expAuto(groups){return groups.map(g=>g.list.slice(0,g.max).map(x=>x.ref));}
+function expChoicesValid(groups,picks){return Array.isArray(picks)&&picks.length===groups.length&&groups.every((g,i)=>Array.isArray(picks[i])&&picks[i].length>=g.min&&picks[i].length<=g.max&&new Set(picks[i]).size===picks[i].length&&picks[i].every(ref=>g.list.some(x=>x.ref===ref&&x.ok!==false)));}
+function expAuto(groups){return groups.map(g=>g.list.filter(x=>x.ok!==false).slice(0,g.max).map(x=>x.ref));}
 function playExpansion(i,k,s,pick,c,fr){
  const p=G.p[i];if(c.type==='spell'&&p.spell)return no('Só uma magia por rodada.');
- const plan=expPlan(i,k,s);if(!plan||plan.groups.some(g=>g.list.length<g.min))return no('Não há cartas ou alvos suficientes para este efeito.');
+ const plan=expPlan(i,k,s);if(!plan||plan.groups.some(g=>g.list.filter(x=>x.ok!==false).length<g.min))return no('Não há cartas ou alvos suficientes para este efeito.');
  if(i===0&&pick===undefined&&plan.groups.length)return {multi:{title:c.name,groups:plan.groups}};
  let picks=pick??expAuto(plan.groups);
  if(i===1&&c.id==='transfusao_toxica'&&plan.groups.length){const a=picks[0][0],b=plan.groups[1].list.find(x=>x.ref.startsWith('enemy:'))||plan.groups[1].list.find(x=>x.ref!=='own:'+a);if(b)picks[1]=[b.ref];}
@@ -2917,8 +2921,8 @@ function expansionChoice(o,finish){
  const match=G,chosen=[],groups=o.groups;let stage=0;const cancel=()=>{closeChoice();if(G===match)render();};
  function page(){if(G!==match||G.over)return cancel();if(stage===groups.length){closeChoice();return finish(chosen);}
   const g=groups[stage],selected=new Set();
-  const dr=()=>{openChoice(`<small>${o.title} · ${stage+1}/${groups.length}</small><h2>${g.label}</h2><p>Selecione ${g.min===g.max?g.min:'até '+g.max} · ${selected.size}</p><div class="row pick expPick">${g.list.map((x,i)=>`<button class="cardChoice" data-exp-pick="${i}" aria-pressed="${selected.has(i)}">${cardHTML(CARDS[x.id])}<span>${x.tag||''}</span></button>`).join('')}</div><div><button id="cancelExp">Cancelar</button><button id="nextExp" ${selected.size<g.min||selected.size>g.max?'disabled':''}>${stage+1===groups.length?'Confirmar':'Próxima escolha'}</button></div>`,cancel);
-  for(const b of modal.querySelectorAll('[data-exp-pick]'))b.onclick=()=>{const n=+b.dataset.expPick;if(selected.has(n))selected.delete(n);else if(selected.size<g.max)selected.add(n);else if(g.max===1){selected.clear();selected.add(n);}dr();};$('#cancelExp').onclick=cancel;$('#nextExp').onclick=()=>{if(selected.size<g.min||selected.size>g.max)return;chosen.push([...selected].map(n=>g.list[n].ref));stage++;page();};};dr();
+  const dr=()=>{openChoice(`<small>${o.title} · ${stage+1}/${groups.length}</small><h2>${g.label}</h2><p>Selecione ${g.min===g.max?g.min:'até '+g.max} · ${selected.size}</p><div class="row pick expPick">${g.list.map((x,i)=>`<button class="cardChoice" data-exp-pick="${i}" aria-pressed="${selected.has(i)}" ${x.ok===false?'disabled':''}>${cardHTML(CARDS[x.id])}<span>${x.tag||''}</span></button>`).join('')}</div><div><button id="cancelExp">Cancelar</button><button id="nextExp" ${selected.size<g.min||selected.size>g.max?'disabled':''}>${stage+1===groups.length?'Confirmar':'Próxima escolha'}</button></div>`,cancel);
+  for(const b of modal.querySelectorAll('[data-exp-pick]'))b.onclick=()=>{const n=+b.dataset.expPick;if(g.list[n].ok===false)return;if(selected.has(n))selected.delete(n);else if(selected.size<g.max)selected.add(n);else if(g.max===1){selected.clear();selected.add(n);}dr();};$('#cancelExp').onclick=cancel;$('#nextExp').onclick=()=>{if(selected.size<g.min||selected.size>g.max)return;chosen.push([...selected].map(n=>g.list[n].ref));stage++;page();};};dr();
  }page();
 }
 function expansionAbility(i,s,pick){
@@ -2931,7 +2935,7 @@ function expansionAbility(i,s,pick){
  const [[to],[n]]=picks;get(p,to).en.push(CARDS[p.deck.splice(n,1)[0]].e);shuf(p.deck);u.expRound=roundNo();sfx('energy');log(u.c.ab.n+' • Energia anexada.');return ok;
 }
 async function resolveDragon(){
- const match=G;while(G===match&&!G.over&&G.dragonPending?.length){const ev=G.dragonPending.shift(),p=G.p[ev.i];
+ const match=G;while(G&&G===match&&!G.over&&G.dragonPending?.length){const ev=G.dragonPending.shift(),p=G.p[ev.i];
  const slots=fieldSlots.filter(s=>!raw(p,s)),moves=p.disc.flatMap((id,n)=>(CARDS[id].moves||[]).map((m,j)=>({id,ref:{n,j},tag:m.n+' · '+m.d+' de dano'})));
  if(!slots.length||!moves.length||!p.hand.includes('dragao_renascido'))continue;
  const to=ev.i===1?slots[0]:await optionalSelvaChoice('Herança Dracônica · Escolha onde convocar',slots.map(s=>({id:'dragao_renascido',ref:s,tag:s==='a'?'Ativo':'Banco '+(+s[1]+1)})));
@@ -3733,7 +3737,7 @@ function pop() {
     el = document.querySelector(`[data-h="${s.i}"]`);
     h =
       infoHTML(c) +
-      (c.kind === 'ritual'
+      (c.reactionOnly?'<div class="hint">Aguarde a derrota de Dragão Prismático.</div>':c.kind === 'ritual'
         ? '<div class="hint">Use Chamado da Selva na mão.</div>'
         : im
           ? `<button data-use="${s.i}">${c.type == 'trap' ? '🪤 Posicionar' : '✨ Usar'}</button>`
@@ -4468,7 +4472,7 @@ function leaveField(i, slot, reason,source) {
     `${unit.c.name} ${reason === 'destroy' ? 'foi derrotada' : 'saiu do campo'} e foi para o descarte.`,
   );
   if(unit.c.id==='dragao_prisma'&&reason==='destroy'&&source===1-i&&home.hand.includes('dragao_renascido'))(G.dragonPending??=[]).push({i:owner});
-  if (unit.c.id === 'boto' && home.disc.includes('e_mares')) G.pending.push({ owner, uid: unit.uid });
+  if (unit.c.id === 'boto' && !frozen(unit)&&home.disc.includes('e_mares')) G.pending.push({ owner, uid: unit.uid });
 }
 function finishRound() {
   if (!G.tn || G.tn % 2 || G.finished === G.tn || G.over) return;
