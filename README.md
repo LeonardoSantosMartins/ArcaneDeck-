@@ -1,3 +1,19 @@
+# Arcane Deck · Beta
+
+[Jogar no navegador](https://leonardosantosmartins.github.io/ArcaneDeck-/)
+
+Em **Online → Casual Privado**, crie uma sala e compartilhe o código de seis caracteres. O convidado entra pelo mesmo menu. Cada um escolhe seu deck Livre e marca **Pronto**. O anfitrião inicia a partida. Fechar a aba do anfitrião encerra a sessão.
+
+O canal de dados usa WebRTC com o PeerJS 1.5.5 distribuído com o jogo (licença em peerjs-LICENSE.txt), sinalização pública e a configuração ICE padrão da biblioteca. A disponibilidade do serviço de retransmissão público pode variar. Redes restritivas podem impedir a conexão. Não há servidor TURN próprio. Use apenas com pessoas de confiança. O anfitrião recebe os dois decks, processa as regras e envia ao convidado apenas a perspectiva dele. O modo privado não concede recompensas.
+
+Use **Instalar Arcane Deck** em um navegador compatível. No iPhone, use Compartilhar no Safari e Adicionar à Tela de Início. Aguarde o carregamento inicial com internet para o cache dos modos locais. O progresso depende do armazenamento deste navegador, perfil e origem. O aplicativo instalado pode ter armazenamento separado. Não limpe os dados do site se quiser conservar o progresso.
+
+## Manutenção
+
+- Antes de publicar mudanças, incremente a versão do cache em sw.js e a versão do protocolo em beta.js. Inclua novos recursos locais no cache.
+- Para testar localmente, sirva o diretório pai por HTTP, abra o jogo em localhost e defina ARCANE_URL com o endereço completo, incluindo a barra final.
+- Com Playwright para Python e Chromium instalados, execute `python tests/smoke.py` na raiz. Para incluir duas sessões com o serviço real de sinalização, defina ARCANE_WEBRTC=1. Os testes usam perfis descartáveis.
+
 # Arcane Deck — Coleção, Run e loja
 
 Extraia a pasta inteira e abra **index.html** no Chrome ou no Edge. O jogo funciona offline. Mantenha juntas as pastas de arte, estilos e scripts.

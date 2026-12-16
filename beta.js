@@ -18,7 +18,7 @@ function menu(){
   display('Online','<div class="modes"><button disabled>Ranqueada · Em breve<small>Dispute posições no ranking competitivo.</small></button><button disabled>Casual · Em breve<small>Encontre adversários automaticamente.</small></button><button id="private">Casual Privado<small>Convide um amigo para jogar por código.</small></button></div>'+button('back','Voltar'),{private:form,back:leave});
 }
 function form(){
-  display('Casual Privado','<label>Apelido <input id="nick" maxlength="22" autocomplete="nickname" value="'+escDeck(nick)+'"></label>'+button('create','Criar sala')+'<hr><label>Código <input id="code" maxlength="8" placeholder="ABC482" autocapitalize="characters"></label>'+button('join','Entrar na sala')+'<p id="error"></p>'+button('back','Voltar'),{create:()=>connect(true),join:()=>connect(false),back:menu});
+  display('Casual Privado','<label>Apelido <input id="nick" maxlength="22" autocomplete="nickname" value="'+escDeck(nick)+'"></label>'+button('create','Criar sala')+'<hr><label>Código <input id="code" maxlength="8" placeholder="ABC482" autocapitalize="characters"></label>'+button('join','Entrar na sala')+'<p id="error"></p><small>Jogue com pessoas de confiança. O anfitrião processa os dois decks. Algumas redes bloqueiam a conexão.</small>'+button('back','Voltar'),{create:()=>connect(true),join:()=>connect(false),back:menu});
 }
 $('#online').onclick=menu;
 function clearBattle(){
@@ -57,7 +57,7 @@ async function connect(create){
       const script=document.createElement('script');script.src='./peerjs.min.js';script.onload=ok;script.onerror=no;document.head.append(script);
     });
     if(phase!=='connecting')return;
-    const p=peer=new Peer(host?'arcane-private-'+code:undefined,{secure:true});
+    const p=peer=new Peer(host?'arcane-private-'+code:'arcane-guest-'+crypto.randomUUID(),{secure:true});
     p.on('open',()=>{
       if(peer!==p||phase!=='connecting')return;
       if(host){clearTimeout(timeout);phase='waiting';waiting();}
@@ -115,7 +115,10 @@ function pause(c){
   conn=null;c.close();previous=phase;phase='paused';
   display('Partida pausada','<p class="pulse">Conexão perdida. Aguardando reconexão…</p>'+(host?'':button('rejoin','Reconectar'))+button('exit','Menu principal'),{
     rejoin:()=>{if(peer&&!peer.disconnected)join()},exit:leave});
-  if(!host)setTimeout(()=>{if(phase==='paused'&&peer&&!peer.disconnected)join()},1500);
+  if(!host)for(const ms of [1800,7500,20000]){
+    const room=peer;
+    setTimeout(()=>{if(phase==='paused'&&peer===room&&!room.disconnected)join()},ms);
+  }
 }
 setInterval(()=>{
   if(!conn)return;
@@ -147,7 +150,7 @@ function receive(m){
     }
     if(m.t==='act'&&phase==='playing'&&m.match===match&&Number.isSafeInteger(m.id)&&m.id>received){
       received=m.id;
-      if(!engine?.act(1,m))sync();
+      if(!engine?.act(1,m))engine?.schedule();
     }
     if(phase==='end'&&['again','lobby'].includes(m.t))vote(1,m.t);
     return;
@@ -156,7 +159,7 @@ function receive(m){
     case 'error':return error(String(m.msg).slice(0,100));
     case 'welcome':
       if(m.version!==version)return error('Versões incompatíveis.');
-      if(phase==='connecting'){phase='lobby';send({t:'deck',d:info()})}
+      if(phase==='connecting'||phase==='lobby'){phase='lobby';send({t:'deck',d:info()})}
       else send({t:'sync'});
       break;
     case 'lobby':clearBattle();phase='lobby';roster=m.roster;lobby();break;
@@ -187,11 +190,12 @@ function lobby(){
   };
 }
 function begin(){
-  if(!host||!conn?.open||!roster.every(d=>valid(d)&&d.ready))return;
+  if(!host||!['lobby','end'].includes(phase)||!conn?.open||!roster.every(d=>valid(d)&&d.ready))return;
   clearBattle();phase='playing';match=crypto.randomUUID();
   progress('Preparando o tabuleiro…');
   const f=frame=document.createElement('iframe');
-  f.hidden=true;f.src='./index.html?referee';
+  f.setAttribute('aria-hidden','true');f.inert=true;
+  f.style.cssText='position:fixed;left:-200vw;top:0;width:100vw;height:100vh;visibility:hidden;pointer-events:none;border:none';f.src='./index.html?referee';
   f.onload=()=>{
     if(f!==frame)return;
     engine=f.contentWindow.createReferee(roster,(a,b)=>{
@@ -255,7 +259,8 @@ function paint(v){
   if(v.hint)toast(v.hint);
   if(v.prompt){
     const options=v.prompt.options.map((o,i)=>'<button data-netpick="'+i+'" aria-pressed="'+!!o.selected+'" '+(o.disabled?'disabled':'')+'>'+(o.id&&Object.hasOwn(CARDS,o.id)?cardHTML(CARDS[o.id]):'')+escDeck(o.label)+'</button>');
-    openChoice('<h2>'+escDeck(v.prompt.title)+'</h2><div class="netOptions">'+options.join('')+'</div>',null);
+    const destinations=v.prompt.destinations.map((d,i)=>'<button data-netdest="'+i+'" aria-pressed="'+!!d.selected+'">'+escDeck(d.label)+'</button>').join('');
+    openChoice('<h2>'+escDeck(v.prompt.title)+'</h2>'+destinations+'<div class="netOptions">'+options.join('')+'</div>',null);
   }
 }
 function action(kind,index,extra={}){
@@ -269,6 +274,7 @@ window.addEventListener('click',e=>{
   if(q('[data-fullscreen],[data-audio-open],[data-mobile-inspect]'))return;
   e.preventDefault();e.stopImmediatePropagation();
   if(q('#abandon'))return leave();
+  if(q('[data-netdest]'))return action('destination',+q('[data-netdest]').dataset.netdest);
   if(q('[data-netpick]'))return action('choice',+q('[data-netpick]').dataset.netpick);
   if(q('[data-equipment]'))return inspectCard(q('[data-equipment]').dataset.equipment);
   if(q('[data-s="disc"]'))return viewPile(+q('.slot').dataset.p);

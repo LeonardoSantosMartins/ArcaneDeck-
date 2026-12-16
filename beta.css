@@ -36,3 +36,25 @@
  html.mobileDevice #deckManager button,html.mobileDevice #col button,html.mobileDevice #map button{touch-action:manipulation}
  html.mobileDevice #hand [data-h]{touch-action:none}
 }
+#modal button[data-netdest][aria-pressed=true]{outline:2px solid gold}
+#menu .menuPanel #online{background:linear-gradient(#574074,#31213f)}
+@media (orientation:landscape) and (max-height:540px){
+ html.mobileDevice #menu .menuPanel{display:grid;grid-template-columns:1fr 1fr;gap:5px;width:min(62vw,520px);align-content:start}
+ html.mobileDevice #menu .menuPanel>*{grid-column:1/-1;margin:0;min-width:0}
+ html.mobileDevice #menu .menuPanel #newRun, html.mobileDevice #menu .menuPanel #free{grid-column:auto}
+ html.mobileDevice #menu .menuPanel .divider{display:none}
+ html.mobileDevice #menu .menuPanel .menuRow button{font-size:13px}
+ html.mobileDevice #menu .menuPanel .sub{font-size:10px}
+ html.mobileDevice #grid,html.mobileDevice #dgrid{--cw:clamp(84px,12.5vw,118px);gap:12px 8px}
+ html.mobileDevice .bar select{max-width:25vw}
+ html.mobileDevice #map #mapTop{flex-wrap:wrap}
+ html.mobileDevice #map #mapBox{--ns:clamp(42px,11dvh,56px)}
+ html.mobileDevice #game #hand{height:calc(var(--ch)*.65)!important}
+ html.mobileDevice #game #pop .hint{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ html.mobileDevice #menu .menuPanel{grid-auto-rows:max-content}
+ html.mobileDevice #menu .menuPanel #kingSwitch{margin:0}
+ html.mobileDevice #menu .menuPanel #stats{line-height:1.4}
+ html.mobileDevice #game.on ~ #pop.pin .hint{font-size:12px}
+}

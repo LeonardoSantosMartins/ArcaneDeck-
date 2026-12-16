@@ -25,6 +25,7 @@ function createReferee(players, publish, finishMatch) {
     const root=$('#modal');
     const buttons=[...root.querySelectorAll(modalControls)];
     return {
+      destinations:[...root.querySelectorAll('#destination option')].map(o=>({label:o.textContent,selected:o.selected})),
       title:[...root.querySelectorAll('small,h2,h3,p')].filter(x=>!x.closest('.card')).map(x=>x.textContent).join(' · '),
       options:buttons.map(b=>{
         const copy=b.cloneNode(true);
@@ -67,9 +68,15 @@ function createReferee(players, publish, finishMatch) {
   }
   function schedule(){clearTimeout(timer);timer=setTimeout(flush,10);}
   function act(seat,a){
-    if(G.over||a.rev!==revision||!Number.isSafeInteger(a.index)||a.index<0)return false;
+    if(G.over||typeof a.kind!=='string'||a.rev!==revision||!Number.isSafeInteger(a.index)||a.index<0)return false;
     const asking=$('#modal').classList.contains('on');
     if(seat!==(active^(asking?deciding:0))||(!asking&&busy))return false;
+    if(asking&&a.kind==='destination'){
+      const select=$('#destination');
+      if(!select?.options[a.index])return false;
+      select.selectedIndex=a.index;
+      revision++;schedule();return true;
+    }
     if(!asking&&a.kind==='drop'){
       if(G.followUp||UI.alfa||UI.sc||a.index>=G.p[0].hand.length||!fieldSlots.includes(a.dest))return false;
       revision++;
