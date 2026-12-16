@@ -1,0 +1,38 @@
+#menu.on{overflow-y:auto}
+#menu .menuPanel{max-height:100%;overflow:auto;scrollbar-width:thin;padding:4px 8px;box-sizing:border-box}
+#menu .menuPanel>*{flex-shrink:0}
+#menu .menuRow button{white-space:normal;line-height:1.15;flex:1;padding-inline:5px}
+#menu #online{color:#ffe7a5;border-color:#be9553}
+#net:not([hidden]){position:fixed;inset:0;z-index:3000;display:grid;place-items:center;background:#080613c9;backdrop-filter:blur(7px);padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left))}
+#net article{box-sizing:border-box;width:min(650px,100%);max-height:94vh;max-height:94dvh;overflow:auto;background:linear-gradient(135deg,#30223e,#151121);color:#eee6dd;padding:clamp(12px,3vh,34px);border:1px solid #b2925c;border-radius:16px;text-align:center;box-shadow:0 12px 55px #0008;font:16px/1.4 system-ui}
+#net h2,#net b,#net .code{font: bold clamp(22px,4vh,34px) Georgia;color:#ffe3a3;margin:8px}
+#net small{display:block;color:#d0bb96;font:13px/1.5 system-ui}
+#net button,#net input,#net select,.netOptions button{font-size:16px;margin:5px;min-height:42px;padding:9px 13px;max-width:95%;white-space:normal}
+#net input,#net select{background:#110d1a;color:#fff;border:1px solid #977245;border-radius:6px;width:min(45vw,230px);user-select:text}
+#net .code{display:block;letter-spacing:.18em;user-select:all}
+#net hr{border:0;border-top:1px solid #ffffff29}
+#net #error{color:#ffbfa8}
+#net .modes button{display:block;width:96%;margin:10px auto}
+#net .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#net .duo>div{background:#0d091966;padding:10px;overflow-wrap:anywhere;border-radius:10px}
+#net .duo b{font-size:18px}
+#net .pulse{animation:signal 1.5s ease-in-out infinite alternate}
+@keyframes signal{to{opacity:.55}}
+#toast.on{z-index:4000}
+.netOptions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;--cw:120px;--ch:168px}
+.netOptions button[aria-pressed=true]{outline:3px solid gold}
+.netOptions .card{margin:auto}
+@media(max-height:540px){
+ #menu .menuPanel{gap:4px}
+ #net article{font-size:14px;padding:10px}
+ #net .duo>div{padding:5px}
+ #net h2{margin:3px}
+ #net p{margin:5px}
+ html.mobileDevice #game aside{overflow-y:auto}
+ html.mobileDevice #game #status{font-size:12px;line-height:1.2}
+ html.mobileDevice #pop.pin button,html.mobileDevice #modal button{min-height:38px}
+ html.mobileDevice #modal .decision{max-height:90dvh;overflow:auto}
+ html.mobileDevice #game .ens{max-width:120%;flex-wrap:wrap}
+ html.mobileDevice #deckManager button,html.mobileDevice #col button,html.mobileDevice #map button{touch-action:manipulation}
+ html.mobileDevice #hand [data-h]{touch-action:none}
+}
