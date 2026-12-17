@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-1.0.1',net=$('#net'),panel=net.firstElementChild;
+const version='beta-1.1.1',net=$('#net'),panel=net.firstElementChild;
 const key='arcane.beta.nickname', token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
 let nick='',deferred,loading=false;
@@ -21,7 +21,9 @@ function form(){
   display('Casual Privado','<label>Apelido <input id="nick" maxlength="22" autocomplete="nickname" value="'+escDeck(nick)+'"></label>'+button('create','Criar sala')+'<hr><label>Código <input id="code" maxlength="8" placeholder="ABC482" autocapitalize="characters"></label>'+button('join','Entrar na sala')+'<p id="error"></p><small>Jogue com pessoas de confiança. O anfitrião processa os dois decks. Algumas redes bloqueiam a conexão.</small>'+button('back','Voltar'),{create:()=>connect(true),join:()=>connect(false),back:menu});
 }
 $('#online').onclick=menu;
+let boardTimer;
 function clearBattle(){
+  clearTimeout(boardTimer);
   frame?.remove();frame=engine=latest=remote=result=null;
   if(RUN?.online){closeChoice();toMenu();}
 }
@@ -37,7 +39,12 @@ function error(msg){
   leave();
   display('Conexão interrompida','<p>'+escDeck(msg)+'</p>'+button('retry','Tentar novamente')+button('exit','Menu principal'),{retry:form,exit:leave});
 }
-function send(m){if(conn?.open)conn.send(m);}
+function send(m){
+  if(!conn?.open)return;
+  // PeerJS BinaryPack compares constructors against the sender's window.
+  // Rebuild iframe data here, including nested arrays and end-of-match results.
+  conn.send(m.t==='state'||m.t==='end'?localPacket(m):m);
+}
 function progress(msg){
   display('Casual Privado','<p class="pulse">'+msg+'</p>'+button('cancelNet','Cancelar'),{cancelNet:leave});
 }
@@ -196,17 +203,30 @@ function begin(){
   const f=frame=document.createElement('iframe');
   f.setAttribute('aria-hidden','true');f.inert=true;
   f.style.cssText='position:fixed;left:-200vw;top:0;width:100vw;height:100vh;visibility:hidden;pointer-events:none;border:none';f.src='./index.html?referee';
+  function failed(reason){
+    if(frame!==f)return;
+    console.error('Falha ao iniciar o tabuleiro',reason);
+    error('O tabuleiro não carregou. Verifique as atualizações nos dois aparelhos e tente novamente.');
+  }
+  boardTimer=setTimeout(()=>failed('timeout'),30000);
+  f.onerror=failed;
   f.onload=()=>{
     if(f!==frame)return;
+    try{
     engine=f.contentWindow.createReferee(roster,(a,b)=>{
       if(f!==frame)return;
-      latest=a;remote=b;sync();
+      try{
+        latest=a;remote=b;sync();
+        clearTimeout(boardTimer);
+      }catch(e){failed(e)}
     },r=>{
       if(f!==frame)return;
+      clearTimeout(boardTimer);
       result=r;ready=[false,false];
       if(phase==='paused')previous='end';else phase='end';
       sync();
     });
+    }catch(e){failed(e)}
   };
   document.body.append(f);
 }
@@ -346,7 +366,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
       try{
         await reg.update();
         if(reg.waiting)offer();
-        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 1.1 · Versão atual';
+        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 1.1.1 · Versão atual';
       }catch{notice.textContent='Não foi possível verificar. Confira sua conexão.'}
     };
     document.addEventListener('visibilitychange',()=>{

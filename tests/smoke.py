@@ -35,6 +35,20 @@ with sync_playwright() as pw:
     p.evaluate("navigator.serviceWorker.ready.then(()=>true)")
     p.evaluate("""()=>{D.deck=activeDeck('rogue');D.deck.cards={...D.col,e_inc:20};startRun()}""")
     save = json.loads(p.evaluate("localStorage.getItem(SAVE.k)"))
+    # PeerJS rejects foreign Object/Array constructors from the game iframe.
+    p.add_script_tag(url="./peerjs.min.js")
+    assert p.evaluate("""()=>{
+      const frame=document.createElement('iframe');
+      document.body.append(frame);
+      const codec=peerjs.util;
+      const view=frame.contentWindow.JSON.parse('{"p":[{"hand":["javali"]}]}');
+      const result=frame.contentWindow.JSON.parse('{"winner":1}');
+      const wire=m=>codec.unpack(codec.pack(localPacket(m)));
+      const ok=wire({t:'state',view}).view.p[0].hand[0]==='javali' &&
+               wire({t:'end',result}).result.winner===1;
+      frame.remove();
+      return ok;
+    }""")
     p.context.set_offline(True)
     p.reload()
     assert save == json.loads(p.evaluate("localStorage.getItem(SAVE.k)"))

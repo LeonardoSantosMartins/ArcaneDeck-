@@ -1,4 +1,4 @@
-const prefix='arcane-deck-pages-',cacheName=prefix+'beta-1.1.0';
+const prefix='arcane-deck-pages-',cacheName=prefix+'beta-1.1.1';
 const files=['index.html','beta.js','duel.js','beta.css','app.webmanifest','icon192.png','icon512.png',
  'peerjs.min.js','encantos-selva.js','encantos-artes.js','Toten.png',
  ...Array.from({length:22},(_,i)=>'assets-bundle-'+String(i).padStart(2,'0')+'.js')];
