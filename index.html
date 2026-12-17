@@ -1290,31 +1290,6 @@ button.mark:hover {
     inset 0 0 0 4px #171022,
     inset 0 0 0 5px #ae915843;
 }
-.pack.wild {
-  background: linear-gradient(#17372f, #0c211e);
-}
-.packArt {
-  height: clamp(175px, 31vh, 320px);
-  background:
-    linear-gradient(transparent 30%, #211834 100%),
-    var(--arc-img-23) center 30% / cover;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 0 12px;
-}
-.wild .packArt {
-  background-image:
-    linear-gradient(transparent 30%, #102622 100%),
-    var(--arc-img-70);
-  background-position: center 15%;
-}
-.packArt h2 {
-  font: normal clamp(22px, 2.05vw, 31px) Georgia;
-  color: #ffe5ac;
-  text-shadow: 0 3px 8px #000;
-  margin: 0;
-}
 .packInfo {
   display: flex;
   flex-direction: column;
@@ -1471,9 +1446,7 @@ button.mark:hover {
     grid-template-columns: 1fr;
     max-width: 460px;
   }
-  .packArt {
-    height: 190px;
-  }
+
   .odds {
     gap: 10px;
   }
@@ -1534,9 +1507,7 @@ button.mark:hover {
   .odds {
     margin-top: 19px;
   }
-  .packArt {
-    height: 29vh;
-  }
+
 }
 
 </style>
@@ -1744,7 +1715,23 @@ html.mobileDevice #map .routeBar small{font-size:10px}
 .statusMark{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid currentColor;background:#141222ec;font-size:15px;line-height:1;flex-shrink:0}.statusMark.poisoned{color:#b1f584;box-shadow:0 0 6px #72b63f}.statusMark.frozen{color:#a6eaff;box-shadow:0 0 6px #4cb6ff}
 .newChip{display:inline-grid!important;place-items:center;background:#192920!important;color:#dcf5b5;border:1px solid #a2cf7b;border-radius:50%;font-size:10px;line-height:1;vertical-align:middle}.newChip.tripla,.newChip.dif{background:#35303e!important;border-color:#e7d7b9;color:#fff}.newEnergy{background:radial-gradient(#4b9050,#0d271b)!important;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff}.newEnergy.tripla{background:radial-gradient(#a49a99,#322b3e)!important}.newEnergy .energyEmblem{font-size:calc(var(--cw)*.44);text-shadow:0 0 12px #d5ffbc}.expansionPlaceholder{background:radial-gradient(ellipse at 40% 30%,#456755,#171a2d);display:grid;place-items:center}.expansionPlaceholder>span:not(.titleBadge){font-size:calc(var(--cw)*.35);color:#c5d9b875}.expansionPlaceholder.chama{background:radial-gradient(#824b35,#211526)}.expansionPlaceholder.arcana{background:radial-gradient(#67508e,#1c142d)}.expansionPlaceholder.ar{background:radial-gradient(#577e91,#17212b)}.expPick{flex-wrap:wrap;max-height:54vh;overflow:auto;--cw:100px;--ch:140px}
 
-.shopShelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:14px}.pack.flora .packArt{background:radial-gradient(ellipse at 40% 20%,#3e7552,#101e18 80%);border-color:#9dc37c}.pack.serpentes .packArt{background:radial-gradient(ellipse at 40% 20%,#55713d,#251831 80%);border-color:#b6bf77}.pack.dragoes .packArt{background:radial-gradient(ellipse at 40% 20%,#8b5346,#261c48 80%);border-color:#e0b97b}#map .nd.flora{border-color:#a3db80}#map .nd.serpentes{border-color:#b4cc65}#map .nd.dragoes{border-color:#ed9e68}
+.shopShelf{grid-template-columns:repeat(auto-fit,minmax(min(100%,186px),1fr));max-width:1090px;gap:12px}
+.pack{--metal:#8395da;background:radial-gradient(ellipse at 50% 25%,color-mix(in srgb,var(--metal) 34%,#120c20),#140e20 72%);padding-top:16px;border-color:#bb965875}
+.pack.wild{--focus:46%;--metal:#48bcb7}
+.pack.flora{--focus:44%;--metal:#95c654}
+.pack.serpentes{--focus:41%;--metal:#b178ea}
+.pack.dragoes{--focus:88%;--metal:#ef8045}
+.packArt{width:min(82%,19vh,190px);min-width:124px;aspect-ratio:0.594;margin:0 auto 14px;position:relative;isolation:isolate;display:flex;align-items:center;flex-direction:column;justify-content:space-between;container-type:inline-size;border-radius:2px;box-shadow:0 10px 12px #060310b0;transition:transform .25s;
+ background:linear-gradient(180deg,#0c0827 6%,transparent 32%,transparent 65%,#100915 93%),var(--portrait) var(--focus,55%) 85%/auto 72% no-repeat,linear-gradient(var(--metal),#140e20 24%)}
+.packArt::before,.packArt::after{content:"";width:100%;height:7%;background:repeating-linear-gradient(90deg,#fff5 0,transparent 1px,#0007 3px),linear-gradient(0deg,#0009,transparent 25%,#fff4 76%,#000b),var(--metal);box-shadow:0 2px 3px #000a}
+.packArt::after{transform:rotate(180deg)}
+.packArt i{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(95deg,#fff3,transparent 19%,#fff3 25%,transparent 32%,transparent 72%,#fff1 76%,transparent 82%),linear-gradient(90deg,#0009,#fff8 2%,#0005 5%,transparent 11%,transparent 89%,#fff4 95%,#0006 98%,#fffb),linear-gradient(0deg,transparent 6%,#0009 7%,#fff3 10%,transparent 14%,transparent 85%,#fff4 90%,#0009 93%,transparent 94%)}
+.packArt b,.packArt strong{position:absolute;width:88%;color:#fff1c5;font:bold 12cqw/1 Georgia;text-shadow:0 2px 2px #130518,0 0 6px #000;letter-spacing:-.055em}
+.packArt b{top:12%;transform:scaleY(1.32);text-transform:uppercase;border-bottom:1px solid #ffe6ad99;padding-bottom:3%}
+.packArt strong{bottom:12%;line-height:.97;font-size:11cqw;letter-spacing:0;text-wrap:balance}
+@media(hover:hover){.pack:hover .packArt{transform:translateY(-4px) rotate(-2deg)}}
+@media(max-height:500px){.shopShelf{grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}.pack{display:flex;align-items:center;padding:10px}.packArt{margin:0 auto;min-width:102px}.packInfo{flex:1;padding:6px}}
+#map .nd.flora{border-color:#a3db80}#map .nd.serpentes{border-color:#b4cc65}#map .nd.dragoes{border-color:#ed9e68}
 #col .cardOrderControls{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}#col .bar{flex-wrap:wrap}#col #fsort,#col #fpack{min-width:0;max-width:220px}#col #fsortDir{white-space:nowrap;padding:5px 9px}#col .emptyCards{padding:16px;color:#cfc2da}html.mobileDevice #col .cardOrderControls{gap:3px}html.mobileDevice #col #fsort,html.mobileDevice #col #fpack{max-width:155px;font-size:11px}html.mobileDevice #col #fsortDir{font-size:11px;padding:3px 6px}
 </style></head>
   <body>
@@ -1775,7 +1762,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 1.2.1 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 1.2.2 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -5302,7 +5289,7 @@ function openShop() {
    .map(([key, p]) => {
      const deficit = p.price - D.gold;
      return `<article class="pack ${key}">
- <div class="packArt"><h2>${p.name}</h2></div>
+ <div class="packArt" role="img" aria-label="${p.name}" style="--portrait:url('${kingArtURL(CARDS[crowns[key]])}')"><i></i><b>Arcane Deck</b><strong>${p.name.replace(/^Pacote d[ao]s? /,'')}</strong></div>
  <div class="packInfo"><small>${D.col[crowns[key]]?'Rei desbloqueado':'Rei · '+Math.min(20,D.kingPacks[key]||0)+'/20 pacotes'}</small><button class="catalog" onclick="contents('${key}')">Ver as ${p.tiers.flat().length} cartas ›</button>
  <button class="buy" data-buy="${key}" ${deficit > 0 || SAVE.blocked ? 'disabled' : ''} onclick="buyPack('${key}')">Comprar · ${coin(p.price)}</button>
  <span>${SAVE.blocked ? 'Gravação indisponível' : deficit > 0 ? `${deficit === 1 ? 'Falta 1 moeda' : 'Faltam ' + deficit + ' moedas'}` : 'Saldo suficiente'}</span></div>
