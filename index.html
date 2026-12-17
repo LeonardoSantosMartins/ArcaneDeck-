@@ -1775,7 +1775,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 1.2.0 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 1.2.1 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -3477,10 +3477,9 @@ const energyFiles = {
   arcana: '6 Arcana',
 };
 const newArtIds=new Set(['dragao_brasa','dragao_prisma','dragao_renascido','dragao_bebe','dragao_ventos','dragao_guardiao','raiz_prisao','aureon','sylvara',...PLANT_CHAIN.map(x=>x.id)]);
-function newArt(c){return './'+encodeURIComponent(({aureon:'Aureon, Rei dos Dragões',sylvara:'Sylvara, Rainha da Floresta'})[c.id]||c.name)+'.png';}
+function newArt(c){if(EXP_IDS.has(c.id)&&!newArtIds.has(c.id))return `./ilustracoes/${c.id}.webp`;return './'+encodeURIComponent(({aureon:'Aureon, Rei dos Dragões',sylvara:'Sylvara, Rainha da Floresta'})[c.id]||c.name)+'.png';}
 function artHTML(c) {
-  if(newArtIds.has(c.id))return `<div class="artw" style="background-image:url('${newArt(c)}')">${c.titles?.length?`<span class="titleBadge">${c.titles.join(' · ')}</span>`:''}</div>`;
-  if(EXP_IDS.has(c.id))return `<div class="artw expansionPlaceholder ${c.el||c.type}"><span>✧</span>${c.titles?.length?`<span class="titleBadge">${c.titles.join(' · ')}</span>`:''}</div>`;
+  if(newArtIds.has(c.id)||EXP_IDS.has(c.id))return `<div class="artw" style="background-image:url('${newArt(c)}')">${c.titles?.length?`<span class="titleBadge">${c.titles.join(' · ')}</span>`:''}</div>`;
   if(SELVA_IDS.has(c.id)){const src=c.id==='totem'?'./Toten.png':globalThis.ENCANTOS_ARTES?.[c.id];const badge=c.titles?.length?`<span class="titleBadge">${c.titles.join(' · ')}</span>`:'';return `<div class="artw" style="background-image:${src?`url('${src}')`:'radial-gradient(ellipse,#335b53,#101c27)'}">${badge}</div>`;}
   const path = artFiles[c.id]
     ? 'referencias/Trocar Imagens das cartas/' + artFiles[c.id] + '.png'
@@ -4054,7 +4053,7 @@ const MENU_SLIDE_MS=40000;
 const KING_EXPANSIONS={caipora:'wild',k1:'howl',sylvara:'flora',aureon:'dragoes'};
 const menuSlideState={index:0,layer:0,timer:null,settle:null,items:null};
 function kingArtURL(c){
-  if(newArtIds.has(c.id))return newArt(c);
+  if(newArtIds.has(c.id)||EXP_IDS.has(c.id))return newArt(c);
   if(c.menuArt)return arcaneAsset(c.menuArt);
   if(SELVA_IDS.has(c.id))return globalThis.ENCANTOS_ARTES?.[c.id]||'';
   return arcaneAsset('assets/'+(artFiles[c.id]?'referencias/Trocar Imagens das cartas/'+artFiles[c.id]+'.png':'cards/'+c.art+'.jpg'));
