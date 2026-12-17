@@ -493,6 +493,8 @@ body:has(#modal.on) #pop.pin {
 #cpane {
   flex-direction: column;
 }
+#col .availableFilter {display:flex;align-items:center;gap:6px;cursor:pointer;min-height:28px;font:15px Georgia;color:#ffe4aa;white-space:nowrap}
+#col #onlyAvailable {width:18px;height:18px;margin:0;accent-color:#ecc57c;cursor:pointer}
 .colCaption {
   padding: 14px 14px 5px;
   color: #ebc78b;
@@ -1763,7 +1765,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 1.2.4 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 1.2.5 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -1842,7 +1844,8 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         </div>
         <div id="cpane">
           <div class="colCaption">
-            Coleção <small>Disponíveis / total · Clique para adicionar</small>
+            <span id="collectionTitle">Coleção</span>
+            <label class="availableFilter"><input type="checkbox" id="onlyAvailable" onchange="showCol(1)">Só cartas disponíveis</label>
           </div>
           <div id="grid"></div>
         </div>
@@ -4157,7 +4160,7 @@ function edRender() {
     d = deckObj(),
     n = dsize(d.cards);
   $('#clearDeck').disabled = !n; $('#deckIcon').hidden=EDR;
-  $('.colCaption').innerHTML =
+  $('#collectionTitle').innerHTML =
     `${EDR ? 'Inventário da Run' : EDM==='training'?'Todas as cartas · Expandido':'Coleção Rogue'} <small>${!EDR&&EDM==='training'?'Cópias ilimitadas · sem recompensas':'Disponíveis / total · Clique para adicionar ou inspecionar'}</small>`;
   $('#dcount').innerHTML =
     `${EDR ? 'Deck da Run' : escDeck(d.name)}: <b style="color:${n < 40 || n > 60 ? '#f66' : '#7f7'}">${n}</b>/60 <small>(mín. 40)</small>`;
@@ -4172,9 +4175,11 @@ function edRender() {
           `<div class="ci" draggable="true" data-ed="deck" data-id="${id}">${cardHTML(CARDS[id])}<span class="bdg">×${d.cards[id]}</span></div>`,
       )
       .join('') || '<p>Deck vazio. Clique ou arraste cartas da coleção.</p>';
+  const onlyAvailable = $('#onlyAvailable').checked;
   $('#grid').innerHTML = Object.keys(CARDS)
     .filter((id) => {
       const c = CARDS[id];
+      if (onlyAvailable && (!available(id, d) || (c.type === 'king' ? EDR : n >= 60))) return false;
       const terms = [
         c.name,
         cardPackName(id),
@@ -4195,7 +4200,9 @@ function edRender() {
         av = available(id, d);
       return `<div class="ci ${av <= 0 ? 'lock' : ''}" draggable="${av > 0}" data-ed="col" data-id="${id}" title="${av ? 'Adicionar' : 'Inspecionar'} · ${c.name}${o > 4 && Number.isFinite(o) ? ' · Máximo de 4 no deck' : ''}">${cardHTML(c)}<span class="bdg">${isBasicEnergy(c) ? '∞' : c.type == 'king' ? (d.king == id ? 'equipado' : o?'Rei':'Bloqueado') : !o ? 'Bloqueada' : o===Infinity?'∞':av + '/' + o}</span></div>`;
     })
-    .join('')||'<p class="emptyCards">Nenhuma carta corresponde aos filtros.</p>';
+    .join('') || (onlyAvailable && n >= 60
+      ? '<p class="emptyCards">Deck cheio. Retire uma carta para adicionar outra.</p>'
+      : '<p class="emptyCards">Nenhuma carta corresponde aos filtros.</p>');
 }
 function edAdd(id) {
   const c = CARDS[id],
