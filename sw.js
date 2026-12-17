@@ -1,4 +1,4 @@
-const prefix='arcane-deck-pages-',cacheName=prefix+'beta-1.2.12';
+const prefix='arcane-deck-pages-',cacheName=prefix+'beta-1.2.13';
 const files=[...'troca_estrategica troca_suprimentos reserva_energetica evolucao_guiada chamado_criatura bosque_energizado colheita_selva grimorio_vivo oferta_floral renascer_flora seiva_ritual antidoto serpente_venenosa presa_toxica serpente_alquimista transfusao_toxica farejar_ferramentas armadilha_gelida vento_gelido novo_horizonte chamado_matilha formacao manada conhecimento_selva cinzas fotossintese adubo flor_renascer nagara ovos mamba coral frasco vampiricas escamas deserto dragao_montanha dragao_arcano ninho chamado_dragoes'.split(' ').map(id=>`ilustracoes/${id}.webp`),
  'index.html','beta.js','duel.js','archetypes.js','beta.css','app.webmanifest','icon192.png','icon512.png',
  'peerjs.min.js','encantos-selva.js','encantos-artes.js','Toten.png',
