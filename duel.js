@@ -39,6 +39,7 @@ function createReferee(players, publish, finishMatch) {
         return {id:b.querySelector('[data-cid]')?.dataset.cid,
           label:copy.textContent.trim()||b.querySelector('.chip')?.title||'Selecionar',
           selected:b.getAttribute('aria-pressed')==='true'||!!b.style.outline,
+          handEligible:b.classList.contains('handEligible'),
           disabled:b.disabled||b.classList.contains('lock')};
       })
     };
