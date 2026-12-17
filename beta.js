@@ -1,10 +1,42 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-1.2.5',net=$('#net'),panel=net.firstElementChild;
+const version='beta-1.2.6',net=$('#net'),panel=net.firstElementChild;
 const key='arcane.beta.nickname', token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
 let nick='',deferred,loading=false;
 try{nick=localStorage.getItem(key)||''}catch{}
+const profileKey='arcane.beta.profile',historyKey='arcane.beta.opponents';
+const uuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+let profile=crypto.randomUUID(),historyCache={};
+try{const saved=localStorage.getItem(profileKey);if(uuidPattern.test(saved||''))profile=saved;else localStorage.setItem(profileKey,profile)}catch{}
+function readHistory(){
+  try{const h=JSON.parse(localStorage.getItem(historyKey)||'{}');if(h&&typeof h==='object'&&!Array.isArray(h))historyCache=h}catch{}
+  return historyCache;
+}
+function score(id){
+  const r=readHistory()[id];
+  return 'Vitórias '+(r?.wins||0)+' / Derrotas '+(r?.losses||0);
+}
+function recordResult(){
+  const opponent=roster?.[1-seat];
+  if(!opponent||!uuidPattern.test(opponent.profile||'')||!uuidPattern.test(match||'')||![0,1].includes(result?.winner))return;
+  const h=readHistory(),r=h[opponent.profile]||{name:opponent.name,wins:0,losses:0,matches:[]};
+  if(r.matches.includes(match))return;
+  r.name=opponent.name;r.matches.push(match);
+  if(result.winner===seat)r.wins++;else r.losses++;
+  r.updated=Date.now();h[opponent.profile]=r;historyCache=h;
+  try{localStorage.setItem(historyKey,JSON.stringify(h))}catch{toast('Histórico indisponível para salvar neste navegador.')}
+}
+function history(){
+  const rows=Object.values(readHistory()).sort((a,b)=>(b.updated||0)-(a.updated||0));
+  display('Histórico de adversários',rows.length?'<div>'+rows.map(r=>'<p><b>'+escDeck(r.name)+'</b><br>Vitórias '+r.wins+' / Derrotas '+r.losses+'</p>').join('')+'</div>'+button('back','Voltar'):'<p>Nenhuma partida concluída ainda.</p>'+button('back','Voltar'),{back:menu});
+}
+function eligible(d){
+  return !!d&&CARDS[d.king]?.type==='king'&&!!D.col[d.king]&&!deckIssues(d.cards).length;
+}
+function rogueDecks(){return D.rogueDecks.filter(eligible)}
+function snapshot(d){return d?{id:d.id,name:d.name,king:d.king,cards:{...d.cards}}:null}
+
 const button=(id,label,disabled=false)=>'<button id="'+id+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
 function display(title,html,actions={}){
   net.hidden=false;
@@ -15,7 +47,7 @@ function display(title,html,actions={}){
   }
 }
 function menu(){
-  display('Online','<div class="modes"><button disabled>Ranqueada · Em breve<small>Dispute posições no ranking competitivo.</small></button><button disabled>Casual · Em breve<small>Encontre adversários automaticamente.</small></button><button id="private">Casual Privado<small>Convide um amigo para jogar por código.</small></button></div>'+button('back','Voltar'),{private:form,back:leave});
+  display('Online','<div class="modes"><button disabled>Ranqueada · Em breve<small>Dispute posições no ranking competitivo.</small></button><button disabled>Casual · Em breve<small>Encontre adversários automaticamente.</small></button><button id="private">Casual Privado<small>Convide um amigo para jogar por código.</small></button><button id="history">Histórico de adversários<small>Vitórias e derrotas contra cada jogador.</small></button></div>'+button('back','Voltar'),{private:form,history,back:leave});
 }
 function form(){
   display('Casual Privado','<label>Apelido <input id="nick" maxlength="22" autocomplete="nickname" value="'+escDeck(nick)+'"></label>'+button('create','Criar sala')+'<hr><label>Código <input id="code" maxlength="8" placeholder="ABC482" autocapitalize="characters"></label>'+button('join','Entrar na sala')+'<p id="error"></p><small>Jogue com pessoas de confiança. O anfitrião processa os dois decks. Algumas redes bloqueiam a conexão.</small>'+button('back','Voltar'),{create:()=>connect(true),join:()=>connect(false),back:menu});
@@ -56,7 +88,9 @@ async function connect(create){
   code=create?Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join(''):$('#code').value.trim().toUpperCase();
   if(!/^[A-Z2-9]{6}$/.test(code))return fail('Código inválido. Confira os seis caracteres.');
   try{localStorage.setItem(key,nick)}catch{}
-  host=create;seat=host?0:1;deck=activeDeck('training');nonce=received=0;
+  const choices=rogueDecks(),active=activeDeck('rogue');
+  if(!choices.length)return fail('Monte um deck Rogue válido de 40 a 60 cartas com seu Rei e cartas desbloqueados.');
+  host=create;seat=host?0:1;deck=snapshot(choices.find(d=>d.id===active?.id)||choices[0]);nonce=received=0;
   phase='connecting';progress('Conectando ao serviço de salas…');
   timeout=setTimeout(()=>error('Tempo de conexão esgotado. Confira sua internet e tente outra rede.'),30000);
   try{
@@ -135,12 +169,12 @@ setInterval(()=>{
 window.addEventListener('offline',()=>pause(conn));
 window.addEventListener('online',()=>{if(phase==='paused'&&!host&&peer&&!peer.disconnected)join()});
 function info(){
-  return {name:nick,title:deck.name,king:deck.king,cards:deck.cards,ready:false};
+  return {profile,name:nick,title:deck.name,king:deck.king,cards:deck.cards,ready:false};
 }
 function valid(d){
-  return d&&typeof d.name==='string'&&/^[\p{L}\p{N} ._-]{1,22}$/u.test(d.name)&&typeof d.title==='string'&&d.title.length<=100&&
+  return d&&typeof d.profile==='string'&&uuidPattern.test(d.profile)&&typeof d.name==='string'&&/^[\p{L}\p{N} ._-]{1,22}$/u.test(d.name)&&typeof d.title==='string'&&d.title.length<=100&&
     typeof d.king==='string'&&CARDS[d.king]?.type==='king'&&d.cards&&Object.getPrototypeOf(d.cards)===Object.prototype&&
-    Object.keys(d.cards).every(id=>Object.hasOwn(CARDS,id))&&!deckIssues(d.cards,true).length;
+    Object.keys(d.cards).every(id=>Object.hasOwn(CARDS,id)&&(isBasicEnergy(CARDS[id])||d.cards[id]<=4))&&!deckIssues(d.cards,true).length;
 }
 function receive(m){
   if(m.t==='leave')return error('O adversário saiu da sala.');
@@ -151,7 +185,7 @@ function receive(m){
       if(m.t==='deck'&&valid(m.d)){
         roster[1]={...m.d,ready:false};roster[0].ready=false;
       }else if(m.t==='ready'&&roster[1])roster[1].ready=m.ready===true;
-      else if(m.t==='deck')return error('Deck inválido. Confira o deck do Modo Livre.');
+      else if(m.t==='deck')return error('Deck inválido. Confira o deck do modo Rogue.');
       else return;
       return sync();
     }
@@ -173,26 +207,27 @@ function receive(m){
     case 'state':
       if(m.match!==match){clearBattle();match=m.match}
       phase='playing';paint(m.view);break;
-    case 'end':phase='end';result=m.result;ready=m.ready;summary();break;
+    case 'end':if(m.match!==match||![0,1].includes(m.result?.winner))return;phase='end';result=m.result;ready=m.ready;summary();break;
   }
 }
 function sync(){
   if(!host||!conn)return;
   if(phase==='lobby'&&roster.every(Boolean)){
-    send({t:'lobby',roster:roster.map(({name,title,king,ready})=>({name,title,king,ready}))});
+    send({t:'lobby',roster:roster.map(({profile,name,title,king,ready})=>({profile,name,title,king,ready}))});
     lobby();
   }else if(phase==='playing'&&remote){
     send({t:'state',match,view:remote});paint(latest);
-  }else if(phase==='end'){send({t:'end',result,ready});summary();}
+  }else if(phase==='end'){send({t:'end',match,result,ready});summary();}
 }
 function lobby(){
-  const me=roster[seat];
-  display('Sala '+code+' · Conectados','<div class="duo">'+roster.map((d,i)=>'<div><small>'+(i?'Convidado':'Anfitrião')+'</small><b>'+escDeck(d.name)+'</b><br>'+escDeck(CARDS[d.king].name)+'<br>'+escDeck(d.title)+'<br>'+(d.ready?'✓ Pronto':'Preparando…')+'</div>').join('')+'</div><label>Deck Livre <select id="selectDeck">'+D.trainingDecks.map((d,i)=>'<option value="'+i+'" '+(d===deck?'selected':'')+'>'+escDeck(d.name)+'</option>').join('')+'</select></label>'+button('ready',me.ready?'Cancelar pronto':'Pronto')+(host?button('start','Iniciar partida',!roster.every(x=>x.ready)):'')+button('exit','Sair da sala'),{
-    ready:()=>{if(!valid(info()))return toast('Escolha um deck válido de 40 a 60 cartas.');
+  const me=roster[seat],choices=rogueDecks();
+  display('Sala '+code+' · Conectados','<div class="duo">'+roster.map((d,i)=>'<div><small>'+(i?'Convidado':'Anfitrião')+'</small><b>'+escDeck(d.name)+'</b><br>'+escDeck(CARDS[d.king].name)+'<br>'+escDeck(d.title)+'<br>'+(i!==seat?'<small>'+score(d.profile)+'</small>':'')+(d.ready?'✓ Pronto':'Preparando…')+'</div>').join('')+'</div><label>Deck Rogue <select id="selectDeck">'+choices.map((d,i)=>'<option value="'+i+'" '+(d.id===deck?.id?'selected':'')+'>'+escDeck(d.name)+'</option>').join('')+'</select></label>'+button('ready',me.ready?'Cancelar pronto':'Pronto')+(host?button('start','Iniciar partida',!roster.every(x=>x.ready)):'')+button('exit','Sair da sala'),{
+    ready:()=>{if(!eligible(deck)||!valid(info()))return toast('Escolha um deck Rogue válido de 40 a 60 cartas da sua coleção.');
       if(host){me.ready=!me.ready;sync()}else send({t:'ready',ready:!me.ready});},
     start:begin,exit:leave});
   $('#selectDeck').onchange=e=>{
-    deck=D.trainingDecks[+e.target.value];
+    const selected=choices[+e.target.value];if(!eligible(selected))return toast('Deck Rogue indisponível.');
+    deck=snapshot(selected);
     if(host){roster[0]=info();roster[1].ready=false;sync()}else send({t:'deck',d:info()});
   };
 }
@@ -237,8 +272,9 @@ function vote(i,t){
 }
 function summary(){
   closeChoice();
+  recordResult();
   const w=roster[result.winner],sec=result.seconds;
-  display(result.winner===seat?'Vitória':'Derrota','<p>'+escDeck(w.name)+' venceu com '+escDeck(CARDS[w.king].name)+' · '+Math.floor(sec/60)+'m '+sec%60+'s</p><p>'+escDeck(result.why)+'</p>'+button('again',ready[seat]?'Aguardando…':ready[1-seat]?'Aceitar revanche':'Revanche',ready[seat])+button('return','Retornar ao lobby')+button('exit','Menu principal'),{
+  display(result.winner===seat?'Vitória':'Derrota','<p>'+escDeck(w.name)+' venceu com '+escDeck(CARDS[w.king].name)+' · '+Math.floor(sec/60)+'m '+sec%60+'s</p><p>'+escDeck(result.why)+'</p><p>Contra '+escDeck(roster[1-seat].name)+' · '+score(roster[1-seat].profile)+'</p>'+button('again',ready[seat]?'Aguardando…':ready[1-seat]?'Aceitar revanche':'Revanche',ready[seat])+button('return','Retornar ao lobby')+button('exit','Menu principal'),{
     again:()=>host?vote(0,'again'):send({t:'again'}),return:()=>host?vote(0,'lobby'):send({t:'lobby'}),exit:leave});
 }
 function paint(v){
@@ -366,7 +402,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
       try{
         await reg.update();
         if(reg.waiting)offer();
-        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 1.2.5 · Versão atual';
+        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 1.2.6 · Versão atual';
       }catch{notice.textContent='Não foi possível verificar. Confira sua conexão.'}
     };
     document.addEventListener('visibilitychange',()=>{
