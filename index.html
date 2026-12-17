@@ -1553,6 +1553,12 @@ html.mobileDevice #game .card:not(.sel) { transform: none; }
   html.mobileDevice #log div { font-size: 10px; padding: 4px; margin: 2px 0; }
   html.mobileDevice #game aside button { font-size: 12px; min-height: 36px; margin: 0; padding: 4px; }
   html.mobileDevice #table { transform: none; margin: 22px 3px 0; }
+  /* Reis em espaços laterais exclusivos, fora do descarte e da linha do Banco. */
+  html.mobileDevice #table .slot[data-s="k"][data-p="0"] { left: 8.5% !important; top: 73% !important; }
+  html.mobileDevice #table .slot[data-s="k"][data-p="1"] { left: 91.5% !important; top: 27% !important; }
+  html.mobileDevice #table .slot[data-s="k"] { z-index: 4; }
+  html.mobileDevice #table .slot[data-s="k"] .khp { font-size: clamp(9px, 2.6dvh, 13px); padding: 1px 4px; bottom: -6px; }
+
   html.mobileDevice #ehand { transform: translate(-50%, -65%); --cw: calc(var(--hcw)*.42); }
   html.mobileDevice #hand { height: calc(var(--ch)*.58) !important; padding-inline: 4px; }
   html.mobileDevice #hand .card.sel { transform: translateY(-32%); }
@@ -1765,7 +1771,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 1.2.9 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 1.2.10 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -4874,7 +4880,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 1.2.9</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 1.2.10</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 1 espaço Ativo, 5 espaços de Banco e 1 Local compartilhado.</p>
