@@ -1,3 +1,9 @@
+function localPacket(packet){
+  return typeof structuredClone==='function'
+    ? structuredClone(packet)
+    : JSON.parse(JSON.stringify(packet));
+}
+
 // Only the host's isolated game frame has a referee and complete decks.
 // Keep seat zero in the engine as the active human so existing actions apply.
 const onlineChoice = (i,ask) => window.referee ? referee.choice(i,ask) : ask();
