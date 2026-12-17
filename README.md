@@ -14,36 +14,19 @@ Use **Configurações → Instalar Arcane Deck** em um navegador compatível. No
 - Para testar localmente, sirva o diretório pai por HTTP, abra o jogo em localhost e defina ARCANE_URL com o endereço completo, incluindo a barra final.
 - Com Playwright para Python e Chromium instalados, execute `python tests/smoke.py` na raiz. Para incluir duas sessões com o serviço real de sinalização, defina ARCANE_WEBRTC=1. Os testes usam perfis descartáveis.
 
-# Arcane Deck — Coleção, Run e loja
+## Coleção e decks
 
-Extraia a pasta inteira e abra **index.html** no Chrome ou no Edge. O jogo funciona offline. Mantenha juntas as pastas de arte, estilos e scripts.
+Contas novas recebem a Matilha da Lua Cheia pronta para jogar, com 40 cartas e o Rei Lobisomem. Monte decks de 40 a 60 cartas, além do Rei. A escolha da capa mostra só a arte e o nome. Os títulos continuam visíveis no combate.
 
-## Como começar
-
-1. Contas novas recebem duas cópias de 10 monstros diferentes sorteados entre os 14. Os dois Reis estão disponíveis e as seis energias são ilimitadas. O deck começa vazio. Se você já tem um deck salvo, pode continuar a usá-lo.
-2. Em **Coleção e deck**, escolha o Rei. Clique nas cartas para montar um deck de 40 a 60 cartas. O Rei fica fora da contagem. Para começar, você pode escolher os 20 monstros recebidos e 20 energias compatíveis com os ataques deles.
-3. O número **1/2** indica uma cópia disponível de duas. Clique em uma carta do deck para retirar uma cópia. Quando todas estiverem equipadas, a carta escurece no inventário e o clique abre a inspeção. Cada carta admite até quatro cópias no deck, exceto energias.
-4. **Partida livre** é um treino contra uma cópia do seu deck. Não concede ouro nem cartas e mantém a Run pausada. Não há distribuição automática de conjuntos após vitórias.
+Na campanha, procure os demais Reis entre as Ultra Raras dos respectivos pacotes. A cada 20 pacotes da mesma expansão sem obter seu Rei, o jogo garante o Rei. Uma cópia repetida de Rei rende 50 moedas. Para as demais cartas colecionáveis, cada cópia além da quarta rende 5 moedas. Os decks livres e o Casual Privado dispensam desbloqueios.
 
 ## Run e recompensas
 
-O mapa permite escolher eventos e inspecionar as recompensas. Em **Editar deck**, equipe manualmente as cartas obtidas. Essa edição vale só para a Run. O botão **Menu** no mapa pausa o progresso. Use **Continuar Run** para voltar.
+A primeira sequência passa por Júnior, Básico, Normal, Avançado, Boss de nível Elite e Master. Depois de Master, uma nova sequência começa em Normal. Use o menu para pausar. A Run continua disponível ao reabrir o jogo.
 
-As três batalhas concedem 10, 30 e 50 moedas. Fenrir, o único chefe, concede 200. Antes de conversões, uma Run completa rende 290 moedas. O saldo da Run é temporário.
-
-| Encerramento | O que fica |
-|---|---|
-| Abandono confirmado ou substituição da Run | A coleção e a carteira permanentes anteriores. Todas as recompensas temporárias se perdem. |
-| Derrota | Até três cartas escolhidas, inclusive cópias repetidas. A seleção fica salva até a confirmação. O ouro da Run se perde. |
-| Vitória sobre o chefe | Todas as cartas e moedas da Run, inclusive as conversões. O deck principal continua como estava. |
-
-## Loja e pacotes
-
-O **Pacote do Uivar** custa 50 moedas e o **Pacote dos Guardiões Selvagens** custa 80. Clique em **Ver as cartas** para consultar cada grupo e quantas cópias possui. A loja usa o saldo permanente. No mapa, os mesmos pacotes são recompensas do evento.
-
-Cada pacote entrega três sorteios independentes. Cada posição tem 80% de chance de Comum, 18% de Raro e 2% de Ultra Raro. As cartas de uma mesma raridade têm chances iguais dentro do pacote e podem se repetir.
-
-Cada carta recebida soma uma cópia. A partir da quinta, cada excedente rende 5 moedas. A tela de abertura identifica as conversões. Durante a Run contam também as cópias temporárias. Se uma compra preencher uma vaga ocupada por uma carta temporária, o excedente temporário vira 5 moedas da própria Run.
+- Depois de vencer um Boss ou Master, você pode sair com todas as cartas e moedas ou arriscar as recompensas na próxima etapa.
+- Se perder, escolha até três cartas para guardar. O ouro temporário se perde.
+- A edição do deck durante a Run vale apenas para aquela campanha.
 
 ## Batalha
 
@@ -77,6 +60,4 @@ A versão atual grava em `arcane_deck_save_v4`. Na primeira abertura, procura pr
 
 Um save ilegível bloqueia a gravação automática para preservar o original. Se outra aba modificar o progresso, recarregue a aba desatualizada antes de continuar.
 
-Use o mesmo navegador, perfil e origem da versão antiga. A disponibilidade de dados em arquivos locais depende das permissões do navegador. Um endereço web e o arquivo local usam armazenamentos separados. Use **Exportar save** e **Importar save** para transferir o progresso entre instalações desta versão. A importação pedirá confirmação e manterá uma cópia local da versão anterior.
-
-Consulte [arquivos e testes](documentacao/ENTREGA.md) para detalhes técnicos.
+Use o mesmo navegador, perfil e origem da versão antiga. A disponibilidade de dados em arquivos locais depende das permissões do navegador. Um endereço web e o arquivo local usam armazenamentos separados.
