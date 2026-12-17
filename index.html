@@ -1523,7 +1523,9 @@ button.mark:hover {
 #rotateNotice h2 { font-size: 28px; font-weight: normal; margin: 0 0 12px; }
 #rotateNotice p { max-width: 300px; line-height: 1.5; margin: 0 auto; }
 .mobileOnly { display: none !important; }
-.touchDragGhost { position: fixed; z-index: 110; pointer-events: none; opacity: .88; transform: translate(-50%, -60%) rotate(-4deg); filter: drop-shadow(0 4px 10px #000); }
+.touchDraggingCard { position: fixed !important; z-index: 120 !important; pointer-events: none !important; transform: none !important; transition: none !important; margin: 0 !important; filter: drop-shadow(0 5px 9px #000b); }
+.touchDraggingCard * { pointer-events: none !important; }
+#hand > .touchHandOrigin { pointer-events: none; }
 .touchDrop { outline: 3px solid #ffe19b !important; box-shadow: 0 0 16px #ffe19b !important; }
 html.mobileDevice #hand { touch-action: none; }
 html.mobileDevice #hand *, html.mobileDevice .slot, html.mobileDevice [data-ed] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -1771,7 +1773,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 1.2.10 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 1.2.11 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -3623,6 +3625,7 @@ function side(pi, v) {
     .join('');
 }
 function render() {
+  window.arcaneMobile?.beforeRender?.();
   if(G)syncLife();
   window.referee?.capture();
   if (!G) return;
@@ -4880,7 +4883,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 1.2.10</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 1.2.11</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 1 espaço Ativo, 5 espaços de Banco e 1 Local compartilhado.</p>
@@ -5989,6 +5992,8 @@ if (window !== top && location.search==='?referee') {
     enabled,
     get paused() { return paused; },
     get touchInput() { return touchInput; },
+    get suppressClick() { return performance.now() < suppressUntil; },
+    beforeRender: () => { if(gesture?.drag) { suppressUntil=performance.now()+500; clean(gesture); } },
     resume: () => paused ? new Promise(resolve => waiters.push(resolve)) : Promise.resolve(),
   };
   document.documentElement.classList.toggle('mobileDevice', enabled);
@@ -6037,18 +6042,58 @@ if (window !== top && location.search==='?referee') {
   }, true);
   function clean(g) {
     clearTimeout(g.timer);
-    g.ghost?.remove();
     g.target?.classList.remove('touchDrop');
-    if (board.hasPointerCapture(g.pointer)) board.releasePointerCapture(g.pointer);
+    if (g.drag) {
+      g.hand?.classList.remove('touchHandOrigin');
+      if (g.card) {
+        g.card.classList.remove('touchDraggingCard');
+        if(g.originalStyle===null)g.card.removeAttribute('style');else g.card.setAttribute('style',g.originalStyle);
+        if (g.hand?.isConnected) g.hand.appendChild(g.card); else g.card.remove();
+      }
+      for (const el of g.highlights||[]) el.classList.toggle('ok',el.dataset.dragOldOk==='1');
+      for (const el of g.highlights||[]) delete el.dataset.dragOldOk;
+      if (G===g.match && UI===g.ui) { UI.sel=g.oldSel; UI.mv=g.oldMv; }
+    }
     gesture = null;
+    if (board.hasPointerCapture(g.pointer)) board.releasePointerCapture(g.pointer);
   }
   function cancelGesture() {
     if (!gesture) return;
-    const g = gesture; clean(g);
-    if (g.drag && G === g.match) { UI.sel = g.oldSel; UI.mv = g.oldMv; render(); }
+    const g=gesture;
+    if(g.drag)suppressUntil=performance.now()+500;
+    clean(g);
   }
-  function targetAt(e) {
-    return document.elementFromPoint(e.clientX, e.clientY)?.closest('.slot[data-p="0"].ok') || null;
+  function targetAt(e,g) {
+    if (!g?.drag || G!==g.match) return null;
+    const slots=[...board.querySelectorAll('#table .slot[data-p="0"].ok')];
+    if(!slots.length)return null;
+    const direct=document.elementFromPoint(e.clientX,e.clientY)?.closest('#table .slot');
+    if(direct&&slots.includes(direct))return direct;
+    const points=[{x:e.clientX,y:e.clientY}];
+    const r=g.card.getBoundingClientRect();
+    points.push({x:r.left+r.width/2,y:r.top+r.height/2});
+    // Prefer a direct hit; otherwise snap to the closest valid slot within a small margin.
+    // A deliberate drop directly on an invalid field slot is not redirected to a neighbor.
+    if(direct && !slots.includes(direct)){
+      const q=direct.getBoundingClientRect();
+      if(e.clientX>q.left+5&&e.clientX<q.right-5&&e.clientY>q.top+5&&e.clientY<q.bottom-5)return null;
+    }
+    let best=null,bestScore=Infinity;
+    for(const slot of slots){
+      const q=slot.getBoundingClientRect();
+      const margin=Math.max(9,Math.min(20,q.width*.26));
+      for(const [i,p] of points.entries()){
+        const dx=Math.max(q.left-p.x,0,p.x-q.right),dy=Math.max(q.top-p.y,0,p.y-q.bottom);
+        if(Math.hypot(dx,dy)>margin)continue;
+        const score=Math.hypot(dx,dy)*2+Math.hypot(p.x-(q.left+q.width/2),p.y-(q.top+q.height/2))*.35+i*3;
+        if(score<bestScore){best=slot;bestScore=score;}
+      }
+    }
+    return best;
+  }
+  function moveCard(g,e){
+    g.card.style.left=(e.clientX-g.offsetX)+'px';
+    g.card.style.top=(e.clientY-g.offsetY)+'px';
   }
   document.addEventListener('pointerdown', e => {
     touchInput = e.pointerType === 'touch';
@@ -6060,7 +6105,7 @@ if (window !== top && location.search==='?referee') {
     const slot = card.closest('.slot');
     const inspectable = hand || slot || card.closest('[data-ed], .pick, .tribute, .received, .foxTop');
     if (!inspectable || (slot?.dataset.p === '1' && card.classList.contains('back'))) return;
-    const g = gesture = { pointer: e.pointerId, x: e.clientX, y: e.clientY, id: card.dataset.cid, hand, match: G, drag: false };
+    const g = gesture = { pointer: e.pointerId, x: e.clientX, y: e.clientY, id: card.dataset.cid, card, hand, match: G, drag: false };
     if (hand) g.index = +hand.dataset.h;
     g.timer = setTimeout(() => {
       if (gesture !== g || paused) return;
@@ -6075,34 +6120,50 @@ if (window !== top && location.search==='?referee') {
     if (dist < 9 && !g.drag) return;
     clearTimeout(g.timer);
     if (!g.drag) {
-      if (RUN?.online || !g.hand || !G || G !== g.match || G.cur !== 0 || G.over || busy || G.followUp || UI.alfa || UI.sc || $('#modal').classList.contains('on')) { clean(g); return; }
-      g.oldSel = UI.sel; g.oldMv = UI.mv;
-      UI.sel = { t: 'h', i: g.index }; UI.mv = null;
-      g.drag = true;
+      if (!g.hand || !g.card.isConnected || !G || G !== g.match || G.cur !== 0 || G.over || busy || G.followUp || UI.alfa || UI.sc || $('#modal').classList.contains('on') || (RUN?.online&&!window.arcaneMobile.canOnlineDrag?.())) { clean(g); return; }
+      g.ui=UI; g.oldSel=UI.sel; g.oldMv=UI.mv;
+      UI.sel={t:'h',i:g.index}; UI.mv=null;
+      const valid=validSlots();
+      g.highlights=[...board.querySelectorAll('#table .slot')];
+      for(const el of g.highlights){
+        el.dataset.dragOldOk=el.classList.contains('ok')?'1':'0';
+        el.classList.toggle('ok',valid[el.dataset.s+el.dataset.p]==='ok');
+      }
+      const rect=g.card.getBoundingClientRect();
+      g.offsetX=g.x-rect.left;g.offsetY=g.y-rect.top;
+      g.originalStyle=g.card.getAttribute('style');
+      g.drag=true;
       sfx('cardDrag','ui');
-      board.setPointerCapture(g.pointer);
-      render();
-      g.ghost = document.createElement('div'); g.ghost.className = 'touchDragGhost';
-      g.ghost.style.cssText = '--cw:70px;--ch:98px';
-      g.ghost.innerHTML = cardHTML(CARDS[g.id]); document.body.append(g.ghost);
+      // Reparent the original DOM node. The empty hand wrapper preserves the hand layout.
+      g.hand.classList.add('touchHandOrigin');
+      g.card.classList.add('touchDraggingCard');
+      g.card.style.setProperty('--cw',rect.width+'px');
+      g.card.style.setProperty('--ch',rect.height+'px');
+      document.body.appendChild(g.card);
+      try{board.setPointerCapture(g.pointer)}catch{}
     }
-    if (e.cancelable) e.preventDefault();
-    g.ghost.style.left = e.clientX + 'px'; g.ghost.style.top = e.clientY + 'px';
+    if(e.cancelable)e.preventDefault();
+    moveCard(g,e);
     g.target?.classList.remove('touchDrop');
-    g.target = targetAt(e); g.target?.classList.add('touchDrop');
+    g.target=targetAt(e,g);g.target?.classList.add('touchDrop');
   }, { capture: true, passive: false });
   document.addEventListener('pointerup', e => {
-    const g = gesture;
-    if (!g || g.pointer !== e.pointerId) return;
-    const target = g.drag ? targetAt(e) : null;
+    const g=gesture;
+    if(!g||g.pointer!==e.pointerId)return;
+    if(g.drag)moveCard(g,e);
+    const target=g.drag?targetAt(e,g):null;
     clean(g);
-    if (!g.drag) return;
-    suppressUntil = performance.now() + 500;
-    if (e.cancelable) e.preventDefault();
-    if (target && G === g.match && G.cur === 0 && !busy && !G.over && !paused) go(pk => play(0, g.index, target.dataset.s, pk));
-    else if (G === g.match) { UI.sel = g.oldSel; UI.mv = g.oldMv; render(); }
+    if(!g.drag)return;
+    suppressUntil=performance.now()+500;
+    if(e.cancelable)e.preventDefault();
+    if(target&&G===g.match&&G.cur===0&&!busy&&!G.over&&!paused&&G.p[0].hand[g.index]===g.id){
+      if(RUN?.online)window.arcaneMobile.onlineDrop?.(g.index,target.dataset.s);
+      else go(pk=>play(0,g.index,target.dataset.s,pk));
+    }
   }, true);
   document.addEventListener('pointercancel', e => { if (gesture?.pointer === e.pointerId) cancelGesture(); }, true);
+  board.addEventListener('lostpointercapture',e=>{if(gesture?.pointer===e.pointerId)cancelGesture();});
+  window.addEventListener('blur',cancelGesture);
   document.addEventListener('contextmenu', e => { if (touchInput && e.target.closest('[data-cid]')) e.preventDefault(); });
   document.addEventListener('dragstart', e => { if (touchInput && e.target.closest('[data-h],[data-ed]')) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 })();
