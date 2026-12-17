@@ -33,7 +33,7 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROME") or None)
     p = client(browser, True)
     p.evaluate("navigator.serviceWorker.ready.then(()=>true)")
-    p.evaluate("""()=>{D.deck=activeDeck('rogue');D.deck.cards={...D.col,e_inc:20};startRun()}""")
+    p.evaluate("""()=>{startRun()}""")
     save = json.loads(p.evaluate("localStorage.getItem(SAVE.k)"))
     # PeerJS rejects foreign Object/Array constructors from the game iframe.
     p.add_script_tag(url="./peerjs.min.js")
@@ -61,6 +61,8 @@ with sync_playwright() as pw:
     p.click("#playModes")
     p.click("#free")
     assert p.evaluate("G.tn>0 && RUN.free")
+    p.reload()
+    print(p.evaluate(Path("tests/archetypes.js").read_text()))
     p.reload()
     print(p.evaluate(Path("tests/rules.js").read_text()))
     p.close()

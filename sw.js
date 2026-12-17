@@ -1,5 +1,5 @@
-const prefix='arcane-deck-pages-',cacheName=prefix+'beta-1.1.1';
-const files=['index.html','beta.js','duel.js','beta.css','app.webmanifest','icon192.png','icon512.png',
+const prefix='arcane-deck-pages-',cacheName=prefix+'beta-1.2.0';
+const files=['index.html','beta.js','duel.js','archetypes.js','beta.css','app.webmanifest','icon192.png','icon512.png',
  'peerjs.min.js','encantos-selva.js','encantos-artes.js','Toten.png',
  ...Array.from({length:22},(_,i)=>'assets-bundle-'+String(i).padStart(2,'0')+'.js')];
 const art=new Set(["Aureon, Rei dos Dragões.png", "Broto Guardião.png", "Colosso Primordial.png", "Dragão Bebê.png", "Dragão Guardião Celeste.png", "Dragão Prismático.png", "Dragão Renascido.png", "Dragão de Brasa.png", "Dragão dos Ventos.png", "Ent Ancestral.png", "Muda Protetora.png", "Raiz Aprisionadora.png", "Sylvara, Rainha da Floresta.png", "Árvore Sentinela.png"].map(encodeURIComponent));
