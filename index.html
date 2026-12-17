@@ -1750,38 +1750,46 @@ html.mobileDevice #map .routeBar small{font-size:10px}
   <body>
     <div id="menu" class="screen on">
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
-      <div class="menuPanel">
+      <div class="menuPanel" id="home">
         <p class="sub">Reino das Cartas · BETA</p>
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button id="resume" onclick="resumeRun()">Continuar Run</button>
+        <button class="primary" id="playModes" data-page="modes">Jogar</button>
+        <button id="collection" onclick="openDeckManager('rogue')">Meus decks</button>
+        <button id="openShop" onclick="openShop()"><span>Loja de pacotes</span><span id="wallet"></span></button>
+        <button data-page="preferences">Configurações</button>
+        <div id="saveWarn" hidden>Gravação indisponível. O save anterior foi preservado.</div>
+      </div>
+      <div class="menuPanel" id="modes" hidden>
+        <p class="sub">Arcane Deck</p><h2>Jogar</h2>
         <button class="primary" id="newRun" onclick="startRun()">Modo Rogue</button>
-        <button
-          id="free"
-          title="Todas as cartas disponíveis, sem recompensas"
-          onclick="freeBattle()"
-        >
-          Modo Livre
-        </button>
-        <div class="menuRow"><button id="online">Online</button><button id="installGame">Instalar Arcane Deck</button><button data-fullscreen hidden>Tela cheia</button></div>
-        <button id="openShop" onclick="openShop()">
-          <span>Loja de pacotes</span><span id="wallet"></span>
-        </button>
-        <div class="menuRow">
-          <button id="collection" onclick="openDeckManager('rogue')">Meus decks</button
-          ><button onclick="openEnemies()">Inimigos</button><button onclick="rules()">Guia de batalha</button>
-        </div>
+        <button id="free" onclick="freeBattle()">Modo Livre</button>
+        <button id="online">Online</button>
+        <div class="menuRow"><button onclick="openEnemies()">Inimigos</button><button onclick="rules()">Guia de batalha</button></div>
+        <button data-page="home">‹ Voltar</button>
+      </div>
+      <div class="menuPanel" id="preferences" hidden>
+        <h2>Configurações</h2>
+        <div class="menuRow"><button data-audio-open>Som</button><button data-fullscreen hidden>Tela cheia</button></div>
+        <button data-page="progressPage">Meu progresso</button>
+        <button id="installGame">Instalar Arcane Deck</button>
+        <button id="checkVersion">Verificar atualizações</button>
+        <small id="versionInfo" role="status">Beta 1.1 · Atualização automática</small>
+        <button data-page="home">‹ Voltar</button>
+      </div>
+      <div class="menuPanel" id="progressPage" hidden>
+        <h2>Meu progresso</h2>
+        <p id="stats"></p>
         <button id="kingSwitch" onclick="openDeckManager('rogue')" title="Gerenciar deck ativo da campanha">
           <span id="activeKingArt"></span
           ><span
             ><small>Rei equipado</small><strong id="activeKing"></strong><em id="kingAbility"></em></span
           ><span aria-hidden="true">›</span>
         </button>
-        <p id="stats"></p>
-        <div id="saveWarn" hidden>
-          Gravação indisponível. O save anterior foi preservado. Verifique o armazenamento do navegador.
-        </div>
-        <div class="saves"><button type="button" data-audio-open>Configurações de som</button><button onclick="resetSave()">Apagar progresso</button></div>
+        <small>O progresso fica salvo neste navegador. Apagar o save remove a coleção, os decks, o ouro e a Run atual deste perfil.</small>
+        <button id="erase" onclick="resetSave()">Apagar progresso</button>
+        <button data-page="preferences">‹ Voltar</button>
       </div>
       <div class="forestCaption">
         <div class="menuExpansionTitles"><div class="menuExpansionSlide"><small>Caipora</small><h2>Pacote dos Guardiões Selvagens</h2></div><div class="menuExpansionSlide" aria-hidden="true"><small></small><h2></h2></div></div>
@@ -2618,7 +2626,16 @@ function show(id) {
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id == id));
   if(id==='menu') startMenuSlideshow(); else stopMenuSlideshow();
 }
+function menuPage(id){
+  for(const panel of document.querySelectorAll('#menu .menuPanel')){
+    panel.hidden=panel.id!==id;
+    if(!panel.hidden)panel.scrollTop=0;
+  }
+  document.querySelector('#menu').scrollTop=0;
+}
+for(const b of document.querySelectorAll('#menu [data-page]'))b.onclick=()=>menuPage(b.dataset.page);
 function toMenu() {
+  menuPage('home');
   G = null;
   UI = {};
   $('#saveWarn').hidden = !SAVE.blocked;
@@ -2638,7 +2655,7 @@ function toMenu() {
   else if (D.purchase) openShop();
 }
 function resetSave() {
-  if (confirm('Apagar coleção e progresso?')) {
+  if (confirm('Apagar a coleção, todos os decks, o ouro e a Run atual neste navegador? Esta ação é irreversível.') && prompt('Digite APAGAR para confirmar.')==='APAGAR') {
     D = SAVE.def();
     SAVE.blocked = false;
     initDeck();
@@ -3431,7 +3448,10 @@ const energyFiles = {
   ar: '5 Ar',
   arcana: '6 Arcana',
 };
+const newArtIds=new Set(['dragao_brasa','dragao_prisma','dragao_renascido','dragao_bebe','dragao_ventos','dragao_guardiao','raiz_prisao','aureon','sylvara',...PLANT_CHAIN.map(x=>x.id)]);
+function newArt(c){return './'+encodeURIComponent(c.name)+'.png';}
 function artHTML(c) {
+  if(newArtIds.has(c.id))return `<div class="artw" style="background-image:url('${newArt(c)}')">${c.titles?.length?`<span class="titleBadge">${c.titles.join(' · ')}</span>`:''}</div>`;
   if(EXP_IDS.has(c.id))return `<div class="artw expansionPlaceholder ${c.el||c.type}"><span>✧</span>${c.titles?.length?`<span class="titleBadge">${c.titles.join(' · ')}</span>`:''}</div>`;
   if(SELVA_IDS.has(c.id)){const src=c.id==='totem'?'./Toten.png':globalThis.ENCANTOS_ARTES?.[c.id];const badge=c.titles?.length?`<span class="titleBadge">${c.titles.join(' · ')}</span>`:'';return `<div class="artw" style="background-image:${src?`url('${src}')`:'radial-gradient(ellipse,#335b53,#101c27)'}">${badge}</div>`;}
   const path = artFiles[c.id]
@@ -4001,6 +4021,7 @@ const MENU_SLIDE_MS=40000;
 const KING_EXPANSIONS={caipora:'wild',k1:'howl',sylvara:'flora',aureon:'dragoes'};
 const menuSlideState={index:0,layer:0,timer:null,settle:null,items:null};
 function kingArtURL(c){
+  if(newArtIds.has(c.id))return newArt(c);
   if(c.menuArt)return arcaneAsset(c.menuArt);
   if(SELVA_IDS.has(c.id))return globalThis.ENCANTOS_ARTES?.[c.id]||'';
   return arcaneAsset('assets/'+(artFiles[c.id]?'referencias/Trocar Imagens das cartas/'+artFiles[c.id]+'.png':'cards/'+c.art+'.jpg'));

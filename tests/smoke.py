@@ -18,6 +18,7 @@ def client(browser, mobile=False):
     return page
 
 def room(page, nick, code=None):
+    page.click("#playModes")
     page.click("#online")
     page.click("#private")
     page.fill("#nick", nick)
@@ -43,6 +44,7 @@ with sync_playwright() as pw:
     p.set_viewport_size({"width":390,"height":844})
     p.wait_for_selector("#rotateNotice[open]")
     p.set_viewport_size({"width":844,"height":390})
+    p.click("#playModes")
     p.click("#free")
     assert p.evaluate("G.tn>0 && RUN.free")
     p.reload()
