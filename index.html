@@ -1765,7 +1765,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 1.2.7 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 1.2.8 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -1865,7 +1865,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
     </dialog>
     <script>
 // Independentes do elemento e dos títulos. Aceita definições ou instâncias em campo.
-const CLASSES = ['Fera', 'Mágica', 'Guerreiro', 'Dragão','Planta','Serpente','Planta Viva'];
+const CLASSES = ['Fera', 'Mágica', 'Guerreiro', 'Dragão','Serpente','Planta Viva'];
 const FORMA = { basic: 'Básica', evolution: 'Evolução', ritual: 'Ritual' };
 const TITULOS = {
   Defensor: 'Protege o Rei contra ataques diretos enquanto estiver no Ativo ou no Banco.',
@@ -2140,7 +2140,7 @@ EL.forEach(
   (e) =>
     (CARDS['e_' + e] = {
       id: 'e_' + e,
-      name: 'Energia ' + (e == 'inc' ? 'Incolor' : e == 'mares' ? 'de Mares' : ENN[e]),
+      name: 'Energia ' + (e == 'inc' ? 'Incolor' : e == 'mares' ? 'de Mares' : e === 'floresta' ? 'da Floresta' : ENN[e]),
       type: 'energy',
       e,
       rar: 'comum',
@@ -2220,7 +2220,7 @@ const EXP_IDS=new Set();
 function expCard(id,name,type,d,opts={}){EXP_IDS.add(id);SELVA_IDS.add(id);O(id,name,type,id,opts.rar||'comum',d,opts);}
 function expCr(id,name,el,hp,ret,moves,opts){EXP_IDS.add(id);SELVA_IDS.add(id);cr(id,name,el,hp,ret,moves,opts);}
 const isBasicEnergy=x=>{const c=typeof x==='string'?CARDS[x]:x;return c?.type==='energy'&&!c.special;};
-CARDS.e_floresta.d='Energia Básica Floresta. Anexe a uma criatura.';
+CARDS.e_floresta.d='Energia Básica da Floresta. Anexe a uma criatura.';
 CARDS.e_tripla={id:'e_tripla',name:'Energia Incolor Tripla',type:'energy',e:'tripla',special:true,rar:'comum',d:'Energia especial. Vale por até 3 energias Incolor, inclusive no recuo. Não substitui energias de cor específica.'};
 EXP_IDS.add('e_tripla');
 expCard('troca_estrategica','Troca Estratégica','item','Troque sua criatura Ativa por uma criatura do Banco sem pagar recuo.');
@@ -2228,9 +2228,9 @@ expCard('troca_suprimentos','Troca de Suprimentos','item','Descarte 3 outras car
 expCard('reserva_energetica','Reserva Energética','item','Escolha exatamente 5 Energias do descarte, devolva ao deck e embaralhe.');
 expCard('evolucao_guiada','Evolução Guiada','spell','Procure uma Criatura de Evolução no deck, adicione à mão e embaralhe.');
 expCard('chamado_criatura','Chamado da Criatura','spell','Procure uma Criatura Básica no deck, adicione à mão e embaralhe. Não pode buscar Evoluções ou Rituais.');
-expCard('bosque_energizado','Bosque Energizado','scenario','Cada Energia Floresta anexada às suas criaturas no Ativo ou Banco vale por 2 energias, tanto para custos quanto para efeitos que contam energias.');
-expCr('raiz_prisao','Raiz Aprisionadora','floresta',7,2,[M('Chicote de Raízes',2,'floresta')],{classifications:['Planta','Mágica'],ab:{n:'Raízes Imóveis',d:'Enquanto estiver em campo, o adversário não pode mover suas criaturas.'}});
-expCard('colheita_selva','Colheita da Floresta','item','Olhe as 5 cartas do topo do deck. Pegue até 2 Energias Floresta ou Criaturas de Floresta; mantenha as demais na ordem.');
+expCard('bosque_energizado','Bosque Energizado','scenario','Cada Energia da Floresta anexada às suas criaturas no Ativo ou Banco vale por 2 energias, tanto para custos quanto para efeitos que contam energias.');
+expCr('raiz_prisao','Raiz Aprisionadora','floresta',7,2,[M('Chicote de Raízes',2,'floresta')],{classifications:['Planta Viva','Mágica'],ab:{n:'Raízes Imóveis',d:'Enquanto estiver em campo, o adversário não pode mover suas criaturas.'}});
+expCard('colheita_selva','Colheita da Floresta','item','Olhe as 5 cartas do topo do deck. Pegue até 2 Energias da Floresta ou Criaturas de Floresta; mantenha as demais na ordem.');
 expCard('grimorio_vivo','Grimório Vivo','item','Neste turno, você pode usar até duas Magias. Não acumula.',{rar:'raro'});
 expCard('oferta_floral','Oferta Floral','item','Descarte 2 outras cartas da mão. Procure qualquer Criatura no deck e adicione à mão.');
 expCard('renascer_flora','Renascer da Flora','item','Recupere até 3 cartas do descarte: Itens ou Criaturas Básicas.',{rar:'raro'});
@@ -2259,16 +2259,16 @@ const PLANT_CHAIN=[
  {id:'planta_ancia',name:'Ent Ancestral',hp:16,ret:3,damage:6,cost:4,rar:'raro'},
  {id:'planta_colosso',name:'Colosso Primordial',hp:22,ret:4,damage:0,cost:6,rar:'ultra raro'}
 ];
-const GROWTH_TEXT='Quando uma criatura adversária for derrotada, escolha uma Criatura de Evolução Planta do seu deck ou descarte e adicione à mão. Embaralhe se buscar no deck.';
+const GROWTH_TEXT='Quando uma criatura adversária for derrotada, escolha uma Criatura de Evolução Planta Viva do seu deck ou descarte e adicione à mão. Embaralhe se buscar no deck.';
 PLANT_CHAIN.forEach((p,j)=>{
  const final=j===PLANT_CHAIN.length-1;
  const m={n:final?'Fúria da Floresta':['Chicote Verde','Raízes Cortantes','Impacto de Galhos','Ira Ancestral'][j],d:p.damage,cost:Array(p.cost).fill('floresta'),...(final?{perForest:2}: {})};
- expCr(p.id,p.name,'floresta',p.hp,p.ret,[m],{classifications:['Planta'],titles:['Defensor'],rar:p.rar,plantStage:j+1,...(j?{prev:PLANT_CHAIN[j-1].id}:{}),...(!final?{ab:{n:'Crescimento Contínuo',d:GROWTH_TEXT},plantGrowth:true}:{d:'Fúria da Floresta: 2 de dano por unidade de Energia Floresta nas criaturas aliadas, contando o dobro com Bosque Energizado.'})});
+ expCr(p.id,p.name,'floresta',p.hp,p.ret,[m],{classifications:['Planta Viva'],titles:['Defensor'],rar:p.rar,plantStage:j+1,...(j?{prev:PLANT_CHAIN[j-1].id}:{}),...(!final?{ab:{n:'Crescimento Contínuo',d:GROWTH_TEXT},plantGrowth:true}:{d:'Fúria da Floresta: 2 de dano por unidade de Energia da Floresta nas criaturas aliadas, contando o dobro com Bosque Energizado.'})});
 });
-function plantEvolution(c){return c?.kind==='evolution'&&hasClass(c,'Planta');}
+function plantEvolution(c){return c?.kind==='evolution'&&hasClass(c,'Planta Viva');}
 
 // Reis novos: disponíveis na seleção de deck, como os Reis originais.
-O('sylvara','Sylvara, Rainha da Floresta','king','sylvara','raro','Sementes da Vida • Uma vez por rodada, escolha uma criatura Básica Planta ou Serpente, ou uma Energia Floresta, no deck. Adicione à mão e embaralhe.',{hp:30,pack:'flora',kingSkill:'Sementes da Vida'});
+O('sylvara','Sylvara, Rainha da Floresta','king','sylvara','raro','Sementes da Vida • Uma vez por rodada, escolha uma criatura Básica Planta Viva ou Serpente, ou uma Energia da Floresta, no deck. Adicione à mão e embaralhe.',{hp:30,pack:'flora',kingSkill:'Sementes da Vida'});
 O('aureon','Aureon, Rei dos Dragões','king','aureon','raro','Forja Dracônica • Uma vez por rodada, descarte 1 carta da mão e anexe uma Energia Básica do deck a um Dragão aliado. Não conta no limite de anexação.',{hp:30,pack:'dragoes',kingSkill:'Forja Dracônica'});
 SELVA_IDS.add('sylvara');SELVA_IDS.add('aureon');
 const kingSkillName=id=>CARDS[id]?.kingSkill||(id==='caipora'?'Guardiã da Floresta':'Uivo do Alfa');
@@ -2671,10 +2671,10 @@ function playerDeck() {
 // Decks fixos dos encontros: quantidades, Rei e identidade próprias.
 const levels=['Júnior','Básico','Normal','Avançado','Elite','Master'];
 const ENEMY_PROFILES = [
-{"id":"deus_flora","enemy":"Yggdrasil, Mestre das Raízes","name":"Raízes Eternas","role":"Master","rank":5,"king":"sylvara","hp":null,"icon":"raiz_prisao","archetype":"Plantas","strategy":"Trava movimentos, dobra energia Floresta e recicla criaturas para proteger e preparar o ritual.","cards":{"raiz_prisao":4,"javali":4,"curupira":3,"boitata":2,"chamado":3,"serpente_venenosa":2,"colheita_selva":4,"bosque_energizado":3,"grimorio_vivo":2,"renascer_flora":3,"seiva_ritual":2,"chamado_criatura":2,"oferta_floral":2,"i2":2,"e_floresta":16,"e_chama":6}},
+{"id":"deus_flora","enemy":"Yggdrasil, Mestre das Raízes","name":"Raízes Eternas","role":"Master","rank":5,"king":"sylvara","hp":null,"icon":"raiz_prisao","archetype":"Plantas","strategy":"Trava movimentos, dobra energia da Floresta e recicla criaturas para proteger e preparar o ritual.","cards":{"raiz_prisao":4,"javali":4,"curupira":3,"boitata":2,"chamado":3,"serpente_venenosa":2,"colheita_selva":4,"bosque_energizado":3,"grimorio_vivo":2,"renascer_flora":3,"seiva_ritual":2,"chamado_criatura":2,"oferta_floral":2,"i2":2,"e_floresta":16,"e_chama":6}},
 {"id":"deus_serpentes","enemy":"Ophion, Mestre das Presas","name":"Epidemia Divina","role":"Master","rank":5,"king":"sylvara","hp":null,"icon":"serpente_alquimista","archetype":"Serpentes","strategy":"Espalha Veneno, impede movimentos, recupera energia e transfere dano; congela os atacantes.","cards":{"serpente_venenosa":4,"serpente_alquimista":4,"raiz_prisao":3,"peixes":3,"iara":2,"boto_cardume":2,"presa_toxica":4,"transfusao_toxica":3,"antidoto":2,"troca_estrategica":3,"bosque_energizado":2,"armadilha_gelida":3,"vento_gelido":2,"i2":2,"e_floresta":15,"e_mares":6}},
 {"id":"deus_dragoes","enemy":"Bahamut, Mestre dos Dragões","name":"Ascensão Celestial","role":"Master","rank":5,"king":"aureon","hp":null,"icon":"dragao_renascido","archetype":"Dragões","strategy":"Acelera energias elementais distintas e fortalece o Dragão Renascido com dragões aliados; usa Voar contra o Rei.","cards":{"dragao_prisma":4,"dragao_renascido":4,"dragao_brasa":4,"dragao_bebe":4,"dragao_ventos":3,"dragao_guardiao":3,"novo_horizonte":3,"chamado_criatura":3,"troca_estrategica":2,"i2":3,"reserva_energetica":2,"armadilha_gelida":2,"e_chama":8,"e_ar":4,"e_arcana":5,"e_terra":2,"e_mares":2,"e_floresta":2}},
-{"id":"elite_flora","enemy":"Guardião das Raízes","name":"Bosque Infinito","role":"Elite","rank":3,"king":"sylvara","hp":32,"icon":"raiz_prisao","strategy":"Busca criaturas, dobra energia Floresta e impede movimentação; prepara o ritual e recupera recursos.","cards":{"raiz_prisao":4,"javali":4,"curupira":2,"boitata":2,"chamado":2,"colheita_selva":3,"grimorio_vivo":2,"oferta_floral":2,"renascer_flora":2,"seiva_ritual":2,"bosque_energizado":2,"chamado_criatura":2,"vitoria_regia":2,"e_floresta":12,"e_chama":6,"e_tripla":2}},
+{"id":"elite_flora","enemy":"Guardião das Raízes","name":"Bosque Infinito","role":"Elite","rank":3,"king":"sylvara","hp":32,"icon":"raiz_prisao","strategy":"Busca criaturas, dobra energia da Floresta e impede movimentação; prepara o ritual e recupera recursos.","cards":{"raiz_prisao":4,"javali":4,"curupira":2,"boitata":2,"chamado":2,"colheita_selva":3,"grimorio_vivo":2,"oferta_floral":2,"renascer_flora":2,"seiva_ritual":2,"bosque_energizado":2,"chamado_criatura":2,"vitoria_regia":2,"e_floresta":12,"e_chama":6,"e_tripla":2}},
 {"id":"elite_serpentes","enemy":"Mestre das Presas","name":"Jardim Venenoso","role":"Elite","rank":3,"king":"sylvara","hp":32,"icon":"serpente_venenosa","strategy":"Envenena, transfere dano, recupera energia e usa armadilhas de gelo.","cards":{"serpente_venenosa":4,"serpente_alquimista":4,"raiz_prisao":2,"peixes":2,"iara":2,"boto_cardume":2,"totem":2,"presa_toxica":3,"transfusao_toxica":3,"antidoto":2,"farejar_ferramentas":2,"troca_estrategica":3,"bosque_energizado":2,"armadilha_gelida":3,"vento_gelido":2,"i2":2,"e_floresta":12,"e_mares":4,"e_tripla":2}},
 {"id":"elite_dragoes","enemy":"Domador Celestial","name":"Herança Dracônica","role":"Elite","rank":3,"king":"aureon","hp":32,"icon":"dragao_renascido","strategy":"Acelera energias, prepara ataques multicolores e convoca o Dragão Renascido quando o Prismático é derrotado.","cards":{"dragao_prisma":4,"dragao_renascido":3,"dragao_brasa":4,"dragao_bebe":4,"dragao_ventos":3,"dragao_guardiao":3,"novo_horizonte":3,"chamado_criatura":3,"troca_estrategica":2,"i2":3,"reserva_energetica":2,"armadilha_gelida":2,"e_chama":5,"e_ar":4,"e_arcana":4,"e_terra":2,"e_mares":2,"e_floresta":2}},
  {id:'patrulha',enemy:'Floresta Sombria',name:'Patrulha da Lua',role:'Buxinha',rank:0,king:'k1',hp:16,icon:'c3',strategy:'Cartas misturadas, sem combo; joga e ataca aleatoriamente.',cards:{c3:4,c2:3,c1:2,javali:3,peixes:2,c5:1,rasga:1,i1:3,m2:2,s2:1,e_inc:5,e_terra:4,e_ar:3,e_mares:3,e_arcana:3}},
@@ -2947,7 +2947,7 @@ function expPlan(i,k,s){
  case 'evolucao_guiada':return search(c=>c.kind==='evolution','Escolha uma evolução');
  case 'chamado_criatura':return search(c=>c.kind==='basic','Escolha uma criatura Básica');
  case 'bosque_energizado':return plan([],()=>{if(G.scen)G.p[G.scen.o].disc.push(G.scen.id);G.scen={id,o:i};});
- case 'colheita_selva':return plan([expGroup('Escolha até 2 cartas Floresta',expPeek(p,5,c=>c.e==='floresta'||isLive(c)),0,2)],([a])=>expTake(p,'deck',a,'hand',true));
+ case 'colheita_selva':return plan([expGroup('Escolha até 2 cartas de Energia da Floresta ou Planta Viva',expPeek(p,5,c=>c.e==='floresta'||isLive(c)),0,2)],([a])=>expTake(p,'deck',a,'hand',true));
  case 'grimorio_vivo':return p.grimoire?null:plan([],()=>{p.grimoire=true;p.spell=false});
  case 'oferta_floral':return plan([expGroup('Descarte 2 cartas',H(),2,2),expGroup('Escolha uma criatura',D(creature))],([a,b])=>{expDiscard(p,a,k);expTake(p,'deck',b,'hand',true);});
  case 'renascer_flora':return plan([expGroup('Recupere até 3 cartas',C(c=>c.type==='item'||c.kind==='basic'),1,3)],([a])=>expTake(p,'disc',a));
@@ -2973,7 +2973,7 @@ function expPlan(i,k,s){
  case 'conhecimento_selva':return plan([],()=>{const n=liveUnits(p).some(fireAlly)?3:2;for(let j=0;j<n&&!G.over;j++)draw(i)});
  case 'adubo':case 'fotossintese':{
    const basic=id==='adubo',zone=basic?'disc':'deck';
-   return plan([expGroup('Escolha uma Planta',U(u=>basic?basicCreature(u)&&hasClass(u,'Planta'):isLive(u))),expGroup('Energias',expZone(p,zone,c=>c.e==='floresta'),1,basic?1:2)],([[t],a])=>{
+   return plan([expGroup('Escolha uma Planta Viva',U(u=>basic?basicCreature(u)&&hasClass(u,'Planta Viva'):isLive(u))),expGroup('Energias',expZone(p,zone,c=>c.e==='floresta'),1,basic?1:2)],([[t],a])=>{
      for(const n of a.sort((a,b)=>b-a)){p[zone].splice(n,1);get(p,t).en.push('floresta')}
      if(!basic)shuf(p.deck);
    });
@@ -3795,7 +3795,7 @@ function infoHTML(c, cr, pi) {
     if (c.id === 'javali') lines.push('Evolui para Cuca, Rasga Mortal ou Curupira.');
     if (c.id === 'boto_cardume') lines.push('Evolui para Homem Boto.');
     if(c.id==='dragao_prisma')lines.push('Exige Chamas, Arcana, Mares, Terra e Ar. Incolor não substitui.');
-    if(c.plantStage){lines.push('Linha de evolução Planta · Forma '+c.plantStage+'/5');if(c.plantStage<5)lines.push('Evolui para '+PLANT_CHAIN[c.plantStage].name+'.');else lines.push('Fúria da Floresta · 2 de dano por unidade de Energia Floresta nas criaturas aliadas, incluindo a duplicação do Bosque Energizado.');}
+    if(c.plantStage){lines.push('Linha de evolução Planta Viva · Forma '+c.plantStage+'/5');if(c.plantStage<5)lines.push('Evolui para '+PLANT_CHAIN[c.plantStage].name+'.');else lines.push('Fúria da Floresta · 2 de dano por unidade de Energia da Floresta nas criaturas aliadas, incluindo a duplicação do Bosque Energizado.');}
     if (c.id === 'cuca') lines.push('Feitiço · 1 dano por carta na mão, sem limite.');
     for (const title of c.titles) lines.push(`<strong>${title}</strong> · ${TITULOS[title]}`);
     if (cr?.c) {
@@ -5248,7 +5248,7 @@ const PACKS = {
  const descriptions={
   "k1": "Uivo do Alfa • Uma vez por rodada, descarte 1 carta da sua mão e convoque uma Fera Básica do seu deck ou descarte em um espaço livre do seu campo.",
   "caipora": "Guardiã da Floresta • Uma vez por rodada, pegue uma criatura Básica com exatamente as classificações Fera e Mágica do seu deck e adicione-a à sua mão. Embaralhe seu deck.",
-  "sylvara": "Seiva Restauradora • Uma vez por rodada, descarte Energias Floresta anexadas às suas criaturas, em pares. Cure 2 HP de uma Planta sua para cada par descartado.",
+  "sylvara": "Seiva Restauradora • Uma vez por rodada, descarte Energias da Floresta anexadas às suas criaturas, em pares. Cure 2 HP de uma Planta Viva sua para cada par descartado.",
   "nagara": "Pacto Venenoso • Uma vez por rodada, envenene uma Serpente sua que ainda não esteja envenenada e compre 1 carta.",
   "aureon": "Forja Dracônica • Uma vez por rodada, descarte 1 carta da sua mão. Anexe uma Energia Básica do seu deck a um Dragão seu e embaralhe seu deck. Não conta no limite de anexação.",
   "m1": "Convoque uma Fera Básica do seu descarte em um espaço livre do seu campo.",
@@ -5271,8 +5271,8 @@ const PACKS = {
   "reserva_energetica": "Pegue exatamente 5 Energias do seu descarte, devolva-as ao seu deck e embaralhe-o.",
   "evolucao_guiada": "Pegue uma criatura de Evolução do seu deck, adicione-a à sua mão e embaralhe seu deck.",
   "chamado_criatura": "Pegue uma criatura Básica do seu deck, adicione-a à sua mão e embaralhe seu deck.",
-  "bosque_energizado": "Enquanto este Local estiver em campo, cada Energia Floresta anexada às suas criaturas no Ativo ou Banco vale por 2 Energias Floresta para custos e efeitos.",
-  "colheita_selva": "Veja as 5 cartas do topo do seu deck. Pegue até 2 cartas entre Energias Floresta e criaturas Planta Viva, adicione-as à sua mão e embaralhe seu deck.",
+  "bosque_energizado": "Enquanto este Local estiver em campo, cada Energia da Floresta anexada às suas criaturas no Ativo ou Banco vale por 2 Energias da Floresta para custos e efeitos.",
+  "colheita_selva": "Veja as 5 cartas do topo do seu deck. Pegue até 2 cartas entre Energias da Floresta e criaturas Planta Viva, adicione-as à sua mão e embaralhe seu deck.",
   "grimorio_vivo": "Nesta rodada, você pode usar até 2 Magias. Este efeito não acumula.",
   "oferta_floral": "Descarte 2 outras cartas da sua mão. Pegue uma criatura do seu deck, adicione-a à sua mão e embaralhe seu deck.",
   "renascer_flora": "Pegue de 1 a 3 cartas do seu descarte entre Itens e criaturas Básicas e adicione-as à sua mão.",
@@ -5289,8 +5289,8 @@ const PACKS = {
   "manada": "Pegue de 1 a 2 cartas Javali do seu descarte e adicione-as à sua mão.",
   "conhecimento_selva": "Compre 2 cartas. Se você controlar uma criatura com exatamente as classificações Fera e Mágica, compre 3 cartas em vez de 2.",
   "cinzas": "Pegue uma Magia de Ritual do seu descarte e adicione-a à sua mão.",
-  "fotossintese": "Anexe de 1 a 2 Energias Floresta do seu deck a uma Planta Viva sua. Embaralhe seu deck.",
-  "adubo": "Anexe uma Energia Floresta do seu descarte a uma Planta Básica sua.",
+  "fotossintese": "Anexe de 1 a 2 Energias da Floresta do seu deck a uma Planta Viva sua. Embaralhe seu deck.",
+  "adubo": "Anexe uma Energia da Floresta do seu descarte a uma Planta Viva Básica sua.",
   "frasco": "Envenene uma criatura sua ou adversária que ainda não esteja envenenada.",
   "vampiricas": "Equipe esta carta a uma criatura sua. Quando ela causar dano de ataque a uma criatura envenenada, cure 2 HP da criatura equipada.",
   "escamas": "Equipe esta carta a uma criatura sua. Enquanto estiver envenenada, ela não perde HP pelo Veneno, mas continua envenenada.",
@@ -5315,7 +5315,7 @@ const PACKS = {
   "boto_cardume": "Uma vez por rodada, se você controlar Peixes, pegue uma Energia Mares do seu descarte e adicione-a à sua mão.",
   "totem": "Descarte esta criatura do seu campo para causar 4 de dano de efeito a uma criatura adversária.",
   "raiz_prisao": "Enquanto esta criatura estiver em campo, o adversário não pode jogar cartas de Local.",
-  "flor_renascer": "Uma vez por rodada, quando você evoluir uma Planta Viva, anexe uma Energia Floresta do seu descarte à criatura evoluída.",
+  "flor_renascer": "Uma vez por rodada, quando você evoluir uma Planta Viva, anexe uma Energia da Floresta do seu descarte à criatura evoluída.",
   "serpente_venenosa": "Uma vez por rodada, mova uma criatura do seu Banco para o Ativo, trocando-a com sua criatura Ativa. Envenene a criatura movida para o Ativo.",
   "serpente_alquimista": "Uma vez por rodada, anexe uma Energia do seu deck a uma Serpente sua. Embaralhe seu deck.",
   "mamba": "Enquanto esta criatura estiver envenenada, seu ataque Mordida Letal causa +6 de dano.",
@@ -5328,7 +5328,7 @@ const PACKS = {
  for(const [id,element] of Object.entries(channels))CARDS[id].ab.d='Uma vez por rodada, anexe uma Energia '+ENN[element]+' do seu deck a um Dragão no seu Banco. Embaralhe seu deck.';
  for(const {id} of PLANT_CHAIN)if(CARDS[id].plantGrowth)CARDS[id].ab.d='Quando uma criatura adversária for destruída, você pode pegar uma Planta Viva do seu deck ou descarte e adicioná-la à sua mão. Se pegar do deck, embaralhe-o.';
  for(const c of Object.values(CARDS))if(isBasicEnergy(c))c.d='Anexe esta Energia a uma criatura sua. Você pode anexar 1 Energia da mão por rodada, exceto por efeitos de cartas.'+(c.e==='inc'?' Energia Incolor pode substituir outros elementos, exceto quando o ataque exigir Energias específicas.':'');
- CARDS.planta_colosso.moves[0].description='Cause 2 de dano para cada Energia Floresta anexada às suas criaturas no Ativo e Banco. Considere os efeitos que multiplicam o valor dessas Energias.';
+ CARDS.planta_colosso.moves[0].description='Cause 2 de dano para cada Energia da Floresta anexada às suas criaturas no Ativo e Banco. Considere os efeitos que multiplicam o valor dessas Energias.';
  CARDS.cuca.moves[0].description='Cause 1 de dano para cada carta na sua mão.';
  CARDS.serpente_venenosa.moves[0].description='Envenene a criatura atingida por este ataque, se ela permanecer em campo.';
  CARDS.dragao_prisma.moves[0].description='Este ataque exige uma Energia de cada elemento: Chamas, Arcana, Mares, Terra e Ar.';
