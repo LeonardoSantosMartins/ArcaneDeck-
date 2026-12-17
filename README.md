@@ -18,7 +18,7 @@ Use **Configurações → Instalar Arcane Deck** em um navegador compatível. No
 
 Contas novas recebem a Matilha da Lua Cheia pronta para jogar, com 40 cartas e o Rei Lobisomem. Monte decks de 40 a 60 cartas, além do Rei. A escolha da capa mostra só a arte e o nome. Os títulos continuam visíveis no combate.
 
-Na campanha, procure os demais Reis entre as Ultra Raras dos respectivos pacotes. A cada 20 pacotes da mesma expansão sem obter seu Rei, o jogo garante o Rei. Uma cópia repetida de Rei rende 50 moedas. Para as demais cartas colecionáveis, cada cópia além da quarta rende 5 moedas. Os decks livres e o Casual Privado dispensam desbloqueios.
+Na campanha, procure os demais Reis entre as Ultra Raras dos respectivos pacotes. A primeira cópia é garantida em até 20 compras de Lua Cheia, 25 de Bosque Primordial, 30 de Guardiões Selvagens, 40 de Presas Venenosas ou 50 de Ascensão Dracônica. Pacotes da Run podem sortear Reis, mas não alteram a contagem da loja. Uma cópia repetida de Rei rende 50 moedas. Para as demais cartas colecionáveis, cada cópia além da quarta rende 5 moedas. Os decks livres e o Casual Privado dispensam desbloqueios.
 
 ## Run e recompensas
 
