@@ -139,9 +139,9 @@ const copyLimit=id=>CARDS[id].type==='king'?1:4;
 const exchange=id=>copyLimit(id)===1?50:5;
 function packDraw(key,run=null){
  const ids=rollPack(key),king=crowns[key];
- if(!D.col[king]&&!(run&&pendingCount(run,king))){
+ if(!run&&!D.col[king]){
    const counts=D.kingPacks??={};counts[key]=(counts[key]||0)+1;
-   if(counts[key]>=20&&!ids.includes(king))ids[2]=king;
+   if(counts[key]>=PACKS[key].guarantee&&!ids.includes(king))ids[2]=king;
  }
  return ids;
 }

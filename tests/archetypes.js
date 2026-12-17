@@ -10,8 +10,17 @@ async()=>{
  for(const [k,v] of Object.entries(crowns)){
    check(PACKS[k].tiers[2].includes(v)&&CARDS[v].rar==='ultra raro',k);
  }
- D.kingPacks.wild=19;
- check(packDraw('wild').includes('caipora'),'pack guarantee');
+ const rng=Math.random;
+ try{
+  Math.random=()=>0;
+  for(const [key,limit] of Object.entries({flora:25,wild:30,serpentes:40,dragoes:50})){
+   const king=crowns[key];
+   D.kingPacks[key]=limit-2;
+   check(!packDraw(key).includes(king)&&D.kingPacks[key]===limit-1,key+' before guarantee');
+   check(!packDraw(key,{loot:[]}).includes(king)&&D.kingPacks[key]===limit-1,key+' run excluded');
+   check(packDraw(key).includes(king)&&D.kingPacks[key]===limit,key+' guarantee');
+  }
+ }finally{Math.random=rng}
  const gold=D.gold;acquire('caipora');acquire('caipora');
  check(D.col.caipora===1&&D.gold===gold+50,'duplicates');
  check(ENEMY_PROFILES.every(e=>!deckIssues(e.cards,true).length&&CARDS[e.king]?.type==='king'&&Object.entries(e.cards).every(([id,n])=>isBasicEnergy(id)||n<=4)),'all enemy decks');

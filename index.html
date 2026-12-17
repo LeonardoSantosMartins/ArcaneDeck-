@@ -1763,7 +1763,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 1.2.3 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 1.2.4 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -5231,11 +5231,11 @@ function aiSupport(id) {
 const TIERS = ['Comum', 'Raro', 'Ultra Raro'],
   ODDS = [80, 18, 2];
 const PACKS = {
- howl:{name:'Pacote da Lua Cheia',stars:1,price:50,tiers:[['c2','c4','c3','totem'],['c9','c7','c5','c1','m1','i1','i2','f1'],['c6','c8','s1','a1']]},
- wild:{name:'Pacote dos Guardiões Selvagens',stars:3,price:80,tiers:[['javali','m2','s2','vitoria_regia','boto_cardume','isca_pesca'],['boto','cuca','rasga','chamas_selva','redemoinho','peixes'],['boitata','chamado','m3','curupira','saci','grande_riacho','iara']]},
- flora:{name:'Pacote do Bosque Primordial',stars:2,price:65,tiers:[['troca_suprimentos','evolucao_guiada','chamado_criatura','bosque_energizado','raiz_prisao','colheita_selva','oferta_floral','planta_broto','planta_muda'],['grimorio_vivo','renascer_flora','planta_arvore','planta_ancia'],['seiva_ritual','planta_colosso']]},
- serpentes:{name:'Pacote das Presas Venenosas',stars:4,price:110,tiers:[['troca_estrategica','antidoto','serpente_venenosa','farejar_ferramentas'],['presa_toxica','serpente_alquimista','armadilha_gelida','vento_gelido'],['transfusao_toxica']]},
- dragoes:{name:'Pacote da Ascensão Dracônica',stars:5,price:140,tiers:[['e_tripla','reserva_energetica','novo_horizonte','dragao_bebe'],['dragao_brasa','dragao_ventos','dragao_guardiao'],['dragao_prisma','dragao_renascido']]}
+ howl:{name:'Pacote da Lua Cheia',stars:1,guarantee:20,price:50,tiers:[['c2','c4','c3','totem'],['c9','c7','c5','c1','m1','i1','i2','f1'],['c6','c8','s1','a1']]},
+ wild:{name:'Pacote dos Guardiões Selvagens',stars:3,guarantee:30,price:80,tiers:[['javali','m2','s2','vitoria_regia','boto_cardume','isca_pesca'],['boto','cuca','rasga','chamas_selva','redemoinho','peixes'],['boitata','chamado','m3','curupira','saci','grande_riacho','iara']]},
+ flora:{name:'Pacote do Bosque Primordial',stars:2,guarantee:25,price:65,tiers:[['troca_suprimentos','evolucao_guiada','chamado_criatura','bosque_energizado','raiz_prisao','colheita_selva','oferta_floral','planta_broto','planta_muda'],['grimorio_vivo','renascer_flora','planta_arvore','planta_ancia'],['seiva_ritual','planta_colosso']]},
+ serpentes:{name:'Pacote das Presas Venenosas',stars:4,guarantee:40,price:110,tiers:[['troca_estrategica','antidoto','serpente_venenosa','farejar_ferramentas'],['presa_toxica','serpente_alquimista','armadilha_gelida','vento_gelido'],['transfusao_toxica']]},
+ dragoes:{name:'Pacote da Ascensão Dracônica',stars:5,guarantee:50,price:140,tiers:[['e_tripla','reserva_energetica','novo_horizonte','dragao_bebe'],['dragao_brasa','dragao_ventos','dragao_guardiao'],['dragao_prisma','dragao_renascido']]}
 };
 </script><script src="./archetypes.js"></script><script>
 for (const pack of Object.values(PACKS)) {
@@ -5285,13 +5285,13 @@ function openShop() {
   $('#shop').innerHTML = `<div class="shopWrap">
  <header><button onclick="toMenu()">‹ &nbsp; Menu</button><div class="purse">Carteira ${coin(D.gold)}</div></header>
  <div class="shopIntro"><small>Arcane Deck</small><h1>Loja de pacotes</h1>
- <p>Cada pacote contém 3 cartas. Rei garantido até o 20º pacote da expansão se ainda estiver bloqueado. Reis repetidos valem 50 de ouro.</p></div>
+ <p>Cada pacote contém 3 cartas. Só compras na loja contam para garantir o primeiro Rei de cada expansão. Reis repetidos valem 50 de ouro.</p></div>
  <div class="shopShelf">${Object.entries(PACKS)
    .map(([key, p]) => {
      const deficit = p.price - D.gold;
      return `<article class="pack ${key}">
  <div class="packArt" role="img" aria-label="${p.name}" style="--portrait:url('${kingArtURL(CARDS[crowns[key]])}')"><i></i><b>Arcane Deck</b><strong>${p.name.replace(/^Pacote d[ao]s? /,'')}</strong></div>
- <div class="packInfo"><span class="packStars" role="img" aria-label="Força do pacote ${p.stars} de 5">${'★'.repeat(p.stars)}<span>${'☆'.repeat(5-p.stars)}</span></span><small>${D.col[crowns[key]]?'Rei desbloqueado':'Rei · '+Math.min(20,D.kingPacks[key]||0)+'/20 pacotes'}</small><button class="catalog" onclick="contents('${key}')">Ver as ${p.tiers.flat().length} cartas ›</button>
+ <div class="packInfo"><span class="packStars" role="img" aria-label="Força do pacote ${p.stars} de 5">${'★'.repeat(p.stars)}<span>${'☆'.repeat(5-p.stars)}</span></span><small>${D.col[crowns[key]]?'Rei desbloqueado':'Rei · '+Math.min(p.guarantee,D.kingPacks[key]||0)+'/'+p.guarantee+' compras'}</small><button class="catalog" onclick="contents('${key}')">Ver as ${p.tiers.flat().length} cartas ›</button>
  <button class="buy" data-buy="${key}" ${deficit > 0 || SAVE.blocked ? 'disabled' : ''} onclick="buyPack('${key}')">Comprar · ${coin(p.price)}</button>
  <span>${SAVE.blocked ? 'Gravação indisponível' : deficit > 0 ? `${deficit === 1 ? 'Falta 1 moeda' : 'Faltam ' + deficit + ' moedas'}` : 'Saldo suficiente'}</span></div>
  </article>`;
