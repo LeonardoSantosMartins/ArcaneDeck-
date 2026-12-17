@@ -49,13 +49,14 @@ function createReferee(players, publish, finishMatch) {
       const unit=u=>{
         if(!u)return null;
         if(u.trap)return {trap:k?true:u.trap};
+        if(u.support)return {support:u.support};
         const v={...u,owner:u.owner^other,c:u.c.id};
         if(u.summoner!=null)v.summoner=u.summoner^other;
         if(u.c.id==='dragao_renascido')v.copied=u.c.moves[0];
         return v;
       };
       return {...src,act:unit(src.act),bench:src.bench.map(unit),deck:src.deck.length,
-        hand:k?src.hand.length:src.hand,trap:null};
+        hand:k?src.hand.length-(src.support?1:0):src.hand,support:k?null:src.support,trap:null};
     });
     const asking=$('#modal').classList.contains('on');
     const allowed=asking?deciding===other:!other&&!busy;
@@ -86,7 +87,7 @@ function createReferee(players, publish, finishMatch) {
     if(!asking&&a.kind==='drop'){
       if(G.followUp||UI.alfa||UI.sc||a.index>=G.p[0].hand.length||!fieldSlots.includes(a.dest))return false;
       revision++;
-      go(pk=>play(0,a.index,a.dest,pk));
+      playFromHand(a.index,a.dest);
       schedule();return true;
     }
     const lists={hand:'#hand > [data-h]',slot:'#table .slot',button:controls,pass:'#table .pass'};
