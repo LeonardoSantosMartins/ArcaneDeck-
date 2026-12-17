@@ -1,7 +1,8 @@
-const prefix='arcane-deck-pages-',cacheName=prefix+'beta-1.0.1';
+const prefix='arcane-deck-pages-',cacheName=prefix+'beta-1.1.0';
 const files=['index.html','beta.js','duel.js','beta.css','app.webmanifest','icon192.png','icon512.png',
  'peerjs.min.js','encantos-selva.js','encantos-artes.js','Toten.png',
  ...Array.from({length:22},(_,i)=>'assets-bundle-'+String(i).padStart(2,'0')+'.js')];
+const art=new Set(["Aureon, Rei dos Dragões.png", "Broto Guardião.png", "Colosso Primordial.png", "Dragão Bebê.png", "Dragão Guardião Celeste.png", "Dragão Prismático.png", "Dragão Renascido.png", "Dragão de Brasa.png", "Dragão dos Ventos.png", "Ent Ancestral.png", "Muda Protetora.png", "Raiz Aprisionadora.png", "Sylvara, Rainha da Floresta.png", "Árvore Sentinela.png"].map(encodeURIComponent));
 const root=self.registration.scope;
 self.oninstall=e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(files.map(x=>new Request(new URL(x,root),{cache:'reload'})))));
 self.onmessage=e=>{if(e.data==='activate')self.skipWaiting()};
@@ -13,6 +14,17 @@ self.onfetch=e=>{
  const r=e.request;
  if(r.method!=='GET'||!r.url.startsWith(root))return;
  const path=r.url.slice(root.length).split('?')[0]||'index.html';
+ if(art.has(path)){
+   e.respondWith((async()=>{
+     const cache=await caches.open(cacheName);
+     const hit=await cache.match(r);
+     if(hit)return hit;
+     const response=await fetch(r);
+     if(response.ok)await cache.put(r,response.clone()).catch(()=>{});
+     return response;
+   })());
+   return;
+ }
  if(!files.includes(path))return;
  e.respondWith(caches.open(cacheName).then(async c=>await c.match(new URL(path,root))||fetch(r)));
 };

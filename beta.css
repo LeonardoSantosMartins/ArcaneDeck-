@@ -39,7 +39,7 @@
 #modal button[data-netdest][aria-pressed=true]{outline:2px solid gold}
 #menu .menuPanel #online{background:linear-gradient(#574074,#31213f)}
 @media (orientation:landscape) and (max-height:540px){
- html.mobileDevice #menu .menuPanel{display:grid;grid-template-columns:1fr 1fr;gap:5px;width:min(62vw,520px);align-content:start}
+ html.mobileDevice #menu .menuPanel{display:flex;gap:5px;width:clamp(208px,34vw,320px)}
  html.mobileDevice #menu .menuPanel>*{grid-column:1/-1;margin:0;min-width:0}
  html.mobileDevice #menu .menuPanel #newRun, html.mobileDevice #menu .menuPanel #free{grid-column:auto}
  html.mobileDevice #menu .menuPanel .divider{display:none}
@@ -57,4 +57,22 @@
  html.mobileDevice #menu .menuPanel #kingSwitch{margin:0}
  html.mobileDevice #menu .menuPanel #stats{line-height:1.4}
  html.mobileDevice #game.on ~ #pop.pin .hint{font-size:12px}
+}
+
+#menu .menuPanel[hidden],#menu button[hidden]{display:none!important}
+#menu .menuPanel h2{margin:0 0 5px;font:normal clamp(22px,4.5vh,36px) Georgia;color:#ffe4ac}
+#menu .menuPanel small,#menu #stats{font:14px/1.4 system-ui;color:#dfd3c2;white-space:normal}
+#menu #stats{margin:0}
+#menu #erase{color:#ffb9ab;border-color:#a45e58}
+#menu button[data-page=home],#menu #progressPage button[data-page]{background:#161123b0;color:#e6c990}
+@media(orientation:landscape){
+ html.mobileDevice #menu .menuPanel{width:clamp(208px,34vw,340px);display:flex;gap:clamp(4px,1.5dvh,10px);max-height:100%;margin-block:auto}
+ html.mobileDevice #menu .menuPanel:not(#home){width:clamp(245px,37vw,360px)}
+ html.mobileDevice #menu #progressPage{width:clamp(280px,46vw,390px)}
+ html.mobileDevice #menu .menuPanel h1{font-size:clamp(21px,3.35vw,36px)}
+ html.mobileDevice #menu .menuPanel .sub{font-size:10px;letter-spacing:.15em}
+ html.mobileDevice #menu .menuPanel button{min-height:39px;padding:5px 7px}
+ html.mobileDevice #menu .menuPanel small,html.mobileDevice #menu #stats{font-size:12px}
+ html.mobileDevice #menu .menuPanel #kingSwitch{min-height:64px}
+ html.mobileDevice #menu .menuPanel #kingSwitch small{font-size:10px}
 }

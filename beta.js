@@ -313,17 +313,50 @@ document.addEventListener('click',e=>{
 document.addEventListener('fullscreenchange',()=>{
   if(document.fullscreenElement)screen.orientation?.lock?.('landscape').catch(()=>{});
 });
+const check=$('#checkVersion'),notice=$('#versionInfo');
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
   navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
-    function offer(){
-      if(!reg.waiting||!navigator.serviceWorker.controller||$('#upgrade'))return;
-      const b=document.createElement('button');b.id='upgrade';b.textContent='Atualização disponível · Atualizar';
-      b.onclick=()=>{if(!G&&!phase&&reg.waiting){loading=true;reg.waiting.postMessage('activate')}};
-      $('.menuPanel').prepend(b);
+    let pending=false,checked=Date.now();
+    function activate(){
+      if(!pending||!reg.waiting||loading||document.hidden||G||phase||!net.hidden||
+        !$('#menu').classList.contains('on')||$('#modal').classList.contains('on')||document.querySelector('dialog[open]'))return;
+      loading=true;
+      notice.textContent='Aplicando atualização…';
+      reg.waiting.postMessage('activate');
     }
-    offer();
-    reg.onupdatefound=()=>{const w=reg.installing;w.onstatechange=()=>{if(w.state==='installed')setTimeout(offer,100)}};
-    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(loading&&!G&&!phase)location.reload()});
-  }).catch(()=>toast('Cache offline indisponível neste navegador.'));
-}
+    function offer(){
+      if(!reg.waiting||!navigator.serviceWorker.controller)return;
+      pending=true;
+      notice.textContent='Atualização pronta. Será aplicada no menu.';
+      toast('Atualização pronta. Aplicando no menu principal.');
+      setTimeout(activate,1200);
+    }
+    function watch(w){
+      if(!w)return;
+      w.addEventListener('statechange',()=>{
+        if(w.state==='installed')setTimeout(offer,100);
+        if(w.state==='redundant')notice.textContent='Download interrompido. A versão atual foi mantida.';
+      });
+    }
+    watch(reg.installing);offer();
+    reg.onupdatefound=()=>watch(reg.installing);
+    check.onclick=async()=>{
+      checked=Date.now();
+      notice.textContent='Verificando…';
+      try{
+        await reg.update();
+        if(reg.waiting)offer();
+        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 1.1 · Versão atual';
+      }catch{notice.textContent='Não foi possível verificar. Confira sua conexão.'}
+    };
+    document.addEventListener('visibilitychange',()=>{
+      if(!document.hidden&&Date.now()-checked>300000)check.click();
+    });
+    setInterval(()=>{if(pending)activate()},3000);
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{
+      if(loading&&!G&&!phase)location.reload();
+      else if(loading)notice.textContent='Atualização instalada. Reabra o jogo após a partida.';
+    });
+  }).catch(()=>{notice.textContent='Cache offline indisponível.';check.disabled=true});
+}else check.hidden=true;
 })();

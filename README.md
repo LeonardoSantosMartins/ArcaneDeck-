@@ -2,11 +2,11 @@
 
 [Jogar no navegador](https://leonardosantosmartins.github.io/ArcaneDeck-/)
 
-Em **Online → Casual Privado**, crie uma sala e compartilhe o código de seis caracteres. O convidado entra pelo mesmo menu. Cada um escolhe seu deck Livre e marca **Pronto**. O anfitrião inicia a partida. Fechar a aba do anfitrião encerra a sessão.
+Em **Jogar → Online → Casual Privado**, crie uma sala e compartilhe o código de seis caracteres. O convidado entra pelo mesmo menu. Cada um escolhe seu deck Livre e marca **Pronto**. O anfitrião inicia a partida. Fechar a aba do anfitrião encerra a sessão.
 
 O canal de dados usa WebRTC com o PeerJS 1.5.5 distribuído com o jogo (licença em peerjs-LICENSE.txt), sinalização pública e a configuração ICE padrão da biblioteca. A disponibilidade do serviço de retransmissão público pode variar. Redes restritivas podem impedir a conexão. Não há servidor TURN próprio. Use apenas com pessoas de confiança. O anfitrião recebe os dois decks, processa as regras e envia ao convidado apenas a perspectiva dele. O modo privado não concede recompensas.
 
-Use **Instalar Arcane Deck** em um navegador compatível. No iPhone, use Compartilhar no Safari e Adicionar à Tela de Início. Aguarde o carregamento inicial com internet para o cache dos modos locais. O progresso depende do armazenamento deste navegador, perfil e origem. O aplicativo instalado pode ter armazenamento separado. Não limpe os dados do site se quiser conservar o progresso.
+Use **Configurações → Instalar Arcane Deck** em um navegador compatível. No iPhone, use Compartilhar no Safari e Adicionar à Tela de Início. Aguarde o carregamento inicial com internet para o cache dos modos locais. O progresso depende do armazenamento deste navegador, perfil e origem. O aplicativo instalado pode ter armazenamento separado. Não limpe os dados do site se quiser conservar o progresso.
 
 ## Manutenção
 
