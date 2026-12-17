@@ -1527,6 +1527,8 @@ button.mark:hover {
 .touchDraggingCard * { pointer-events: none !important; }
 #hand > .touchHandOrigin { pointer-events: none; }
 .touchDrop { outline: 3px solid #ffe19b !important; box-shadow: 0 0 16px #ffe19b !important; }
+.supportBadge{position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);z-index:4;white-space:nowrap;color:#ffe6a0;background:#28173c;border:1px solid #d3ab60;border-radius:6px;padding:2px 4px;font:clamp(8px,1.5vh,12px) system-ui;pointer-events:none}
+.slot:has(.supportBadge){outline:2px solid #d3ab60;box-shadow:0 0 10px #d3ab6077}
 html.mobileDevice #hand { touch-action: none; }
 html.mobileDevice #hand *, html.mobileDevice .slot, html.mobileDevice [data-ed] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 html.mobileDevice .mobileOnly:not([hidden]) { display: inline-flex !important; align-items: center; justify-content: center; }
@@ -1773,7 +1775,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 1.2.11 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 1.2.12 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -3014,10 +3016,10 @@ function playExpansion(i,k,s,pick,c,fr){
  p.hand.splice(k,1);plan.run(picks);
  if(c.type==='spell'){countSpell(p);p.disc.push(c.id);}else if(c.type==='item')p.disc.push(c.id);
  log(p.name+' usa '+c.name+'.');sfx(c.type==='spell'?'spell':c.type==='scenario'?'skillForest':'item');
- ANIMQ.push({t:'play',pi:i,s:c.type==='scenario'?'sc':s,type:c.type,id:c.id,from:fr});return ok;
+ ANIMQ.push({t:'play',pi:i,s:c.type==='scenario'?'sc':p.support?.id===c.id?'disc':s,type:c.type,id:c.id,from:fr});return ok;
 }
-function expansionChoice(o,finish){
- const match=G,chosen=[],groups=o.groups;let stage=0;const cancel=()=>{closeChoice();if(G===match)render();};
+function expansionChoice(o,finish,onCancel){
+ const match=G,chosen=[],groups=o.groups;let stage=0;const cancel=()=>{closeChoice();if(onCancel)onCancel();else if(G===match)render();};
  function page(){if(G!==match||G.over)return cancel();if(stage===groups.length){closeChoice();return finish(chosen);}
   const g=groups[stage],selected=new Set();
   const dr=()=>{openChoice(`<small>${o.title} · ${stage+1}/${groups.length}</small><h2>${g.label}</h2><p>Selecione ${g.min===g.max?g.min:'até '+g.max} · ${selected.size}</p><div class="row pick expPick">${g.list.map((x,i)=>`<button class="cardChoice" data-exp-pick="${i}" aria-pressed="${selected.has(i)}" ${x.ok===false?'disabled':''}>${cardHTML(CARDS[x.id])}<span>${x.tag||''}</span></button>`).join('')}</div><div><button id="cancelExp">Cancelar</button><button id="nextExp" ${selected.size<g.min||selected.size>g.max?'disabled':''}>${stage+1===groups.length?'Confirmar':'Próxima escolha'}</button></div>`,cancel);
@@ -3072,6 +3074,60 @@ function expAI(id){const p=G.p[1],k=p.hand.indexOf(id),c=CARDS[id];if(k<0||!c)re
  return play(1,k);
 }
 
+const isSupportCard=c=>c?.type==='spell'||c?.type==='item';
+// The pending card reserves a real bench slot. Its hand index is retained internally
+// until commit so all existing effect pick references remain stable.
+function playFromHand(k,s){
+ const match=G,p=G?.p[0],id=p?.hand[k],c=CARDS[id];
+ if(!p||G.over||G.cur!==0||busy||G.followUp||p.support)return;
+ if(!isSupportCard(c))return go(pk=>play(0,k,s,pk));
+ if(!SIDE.includes(s)||raw(p,s))return toast('Coloque a carta em um espaço livre do Banco.');
+ if(c.type==='spell'&&p.spell)return toast('Limite de Magias atingido.');
+ const stage={id,index:k,slot:s};p.support=stage;put(p,s,{support:id});
+ UI.sel=null;UI.mv=null;busy=true;
+ log(p.name+' posiciona '+c.name+' no Banco.');
+ render();
+ const current=()=>G===match&&!G.over&&p.support===stage;
+ const release=()=>{
+   if(p.support!==stage)return;
+   if(raw(p,s)?.support===id)put(p,s,null);
+   delete p.support;
+ };
+ const cancel=()=>{
+   if(G!==match||p.support!==stage)return;
+   release();busy=false;closeChoice();UI.sel=null;UI.mv=null;render();
+ };
+ const finish=r=>{
+   if(G!==match||p.support!==stage)return;
+   release();busy=false;closeChoice();res(r);
+ };
+ const chooseEffect=target=>{
+   if(!current())return;
+   const fn=pk=>play(0,k,target,pk);
+   const r=fn();
+   const commit=pk=>{if(current())finish(fn(pk));};
+   if(r?.multi)return expansionChoice(r.multi,commit,cancel);
+   if(r?.ritual)return ritualChoice(r.ritual,commit,cancel);
+   if(r?.enpick)return enPick(r.enpick,commit,cancel);
+   if(r?.choose)return chooser(r.choose.title,r.choose.list,commit,cancel);
+   finish(r);
+ };
+ setTimeout(()=>{
+   if(!current())return;
+   if(c.tgt){
+     const list=expUnits(p,u=>{
+       if(id==='i1')return hasClass(u,'Fera')&&u.hp<u.c.hp+(u.lifeAura||0);
+       if(id==='vitoria_regia')return u.hp<u.c.hp;
+       if(id==='seiva_ritual')return ['ritual','evolution'].includes(u.c.kind)&&u.hp<u.c.hp;
+       if(id==='antidoto')return !!(u.poison||u.ice);
+       return true;
+     });
+     if(!list.length)return finish(no('Não há criaturas válidas para este efeito.'));
+     return chooser(c.name+' · Escolha uma criatura',list,chooseEffect,cancel);
+   }
+   chooseEffect(undefined);
+ },380);
+}
 function play(i, k, s, pick) {
   const p = G.p[i],
     id = p.hand[k],
@@ -3081,10 +3137,10 @@ function play(i, k, s, pick) {
   let r, tsl;
   if (s !== undefined && !['a', ...SIDE].includes(s)) s = undefined;
   if(c.type==='scenario'&&liveUnits(G.p[1-i]).some(u=>u.c.id==='raiz_prisao'&&!frozen(u)))return no('Raiz Aprisionadora impede jogar Locais.');
-  const fr = i
+  const fr = p.support?.id===id&&p.support.index===k ? rectOf(`[data-p="${i}"][data-s="${p.support.slot}"]`) : i
     ? { left: innerWidth / 2 - 30, top: -90, width: 60, height: 84 }
     : rectOf(`[data-h="${k}"]`);
-  if (['spell', 'item', 'trap'].includes(c.type) && !benchFree(p))
+  if (['spell', 'item', 'trap'].includes(c.type) && !benchFree(p) && !(p.support?.id===id&&p.support.index===k))
     return no('Sem slot livre no Banco: magias, itens e armadilhas ocupam um slot.');
   if(EXP_IDS.has(id)&&!['energy','creature','trap'].includes(c.type))return playExpansion(i,k,s,pick,c,fr);
   if (c.type == 'creature') {
@@ -3162,7 +3218,7 @@ function play(i, k, s, pick) {
   ANIMQ.push({
     t: 'play',
     pi: i,
-    s: c.type == 'scenario' ? 'sc' : c.type == 'trap' ? tsl : s,
+    s: c.type == 'scenario' ? 'sc' : c.type == 'trap' ? tsl : p.support?.id===id?'disc':s,
     type: c.type,
     id,
     from: fr,
@@ -3547,18 +3603,11 @@ function validSlots() {
     const c = CARDS[me.hand[s.i]];
     ['a', ...SIDE].forEach((x) => {
       const e = get(me, x);
-      if (
-        c.ritualTarget &&
-        !raw(me, x) &&
-        !me.spell &&
-        benchFree(me) &&
-        me.hand.includes(c.ritualTarget) &&
-        handRefs(me, 'javali').length >= 3
-      )
+      if (isSupportCard(c) && SIDE.includes(x) && !raw(me,x) && !me.support && (c.type!=='spell'||!me.spell))
         o[x + 0] = 'ok';
       if (c.type == 'creature' && c.kind !== 'ritual'&&!c.reactionOnly && canNormalSummon(me) && (c.prev ? e && e.c.id == c.prev : !raw(me, x)))
         o[x + 0] = 'ok';
-      if ((c.type == 'energy' || c.tgt) && e) o[x + 0] = 'ok';
+      if ((c.type == 'energy' || (c.tgt&&!isSupportCard(c))) && e) o[x + 0] = 'ok';
       if (c.type == 'trap' && x != 'a' && !raw(me, x)) o[x + 0] = 'ok';
     });
   } else if (s.t == 'c') {
@@ -3605,6 +3654,7 @@ function slotHTML(pi, s, lbl, v) {
         ) +
         `<div class="kb" style="top:auto;bottom:2px;font-size:13px;background:#000b;border-radius:8px;padding:0 5px">${p.disc.length}</div>`
       : '';
+  else if (raw(p,s)?.support) h=cardHTML(CARDS[raw(p,s).support])+'<span class="supportBadge">Em resolução</span>';
   else if (raw(p, s) && raw(p, s).trap)
     h = pi ? `<div class="card back"></div>` : cardHTML(CARDS[raw(p, s).trap]);
   else if (c) {
@@ -3632,7 +3682,7 @@ function render() {
   const v = validSlots(),
     me = G.p[0];
   $('#board').innerHTML =
-    `<div id="ehand">${'<div class="card back"></div>'.repeat(Math.min(G.p[1].hand.length, 9))}</div><div id="table">${side(1, v)}${slotHTML(0, 'sc', 'Cenário', v)}${side(0, v)}<button class="pass" ${G.cur || G.over ? 'disabled' : ''} onclick="endTurn()">Passar Turno</button></div><div id="hand">${me.hand.map((id, i) => `<div data-h="${i}" draggable="true">${cardHTML(CARDS[id]).replace('class="card', 'class="card' + (UI.sel && UI.sel.t == 'h' && UI.sel.i == i ? ' sel' : ''))}</div>`).join('')}</div>`;
+    `<div id="ehand">${'<div class="card back"></div>'.repeat(Math.min(G.p[1].hand.length, 9))}</div><div id="table">${side(1, v)}${slotHTML(0, 'sc', 'Cenário', v)}${side(0, v)}<button class="pass" ${G.cur || G.over ? 'disabled' : ''} onclick="endTurn()">Passar Turno</button></div><div id="hand">${me.hand.map((id, i) => `<div data-h="${i}" draggable="true" ${me.support?.index===i?'hidden style="display:none"':''}>${cardHTML(CARDS[id]).replace('class="card', 'class="card' + (UI.sel && UI.sel.t == 'h' && UI.sel.i == i ? ' sel' : ''))}</div>`).join('')}</div>`;
   $('#status').innerHTML =
     `${encLabel()} · Rodada ${roundNo()}<br> ${G.over ? 'fim' : G.cur == 0 ? 'seu turno' : 'turno inimigo…'}<br>Energia: ${me.attached}/${me.maxAtt} · Magia: ${(me.castCount||0)+'/'+(me.grimoire?2:1)}<br>Convocações: ${me.normalSummons||0}/${NORMAL_SUMMON_LIMIT}<br>${kingSkillName(me.king)} · ${me.alfa ? 'usado' : 'livre'}${G.scen && G.scen.camp && G.scen.o == 0 ? ` · Campos: ${me.sc ? 'usado' : 'livre'}` : ''}<br>Mão inimiga: ${G.p[1].hand.length}`;
   pop();
@@ -3768,7 +3818,7 @@ document.addEventListener('click', (e) => {
   }
   if (sel && sel.t == 'h') {
     if (pi != 0) return toast('Escolha um espaço do seu lado.');
-    return go((pk) => play(0, sel.i, s, pk));
+    return playFromHand(sel.i,s);
   }
   if (sel && sel.t == 'c') {
     if (pi == 1) {
@@ -3867,15 +3917,15 @@ function pop() {
       return;
     }
     const c = CARDS[id],
-      im = ['spell', 'scenario'].includes(c.type) || (c.type == 'item' && !c.tgt);
+      im = c.type === 'scenario';
     el = document.querySelector(`[data-h="${s.i}"]`);
     h =
       infoHTML(c) +
       (c.reactionOnly?'<div class="hint">Aguarde a derrota de Dragão Prismático.</div>':c.kind === 'ritual'
         ? '<div class="hint">Use Chamado da Selva na mão.</div>'
         : im
-          ? `<button data-use="${s.i}">${c.type == 'trap' ? '🪤 Posicionar' : '✨ Usar'}</button>`
-          : '<div class="hint">Clique num espaço destacado (ou arraste).</div>');
+          ? `<button data-use="${s.i}">✨ Usar</button>`
+          : isSupportCard(c)?'<div class="hint">Coloque esta carta em um espaço livre do Banco para ativar o efeito.</div>':'<div class="hint">Clique num espaço destacado (ou arraste).</div>');
   } else if (s.t == 'sc') {
     el = document.querySelector('[data-s="sc"]');
     if(G.scen?.id==='deserto'){place(infoHTML(CARDS.deserto)+'<button data-desert>Recuperar Energia Arcana</button>',el,true);return;}
@@ -3964,7 +4014,7 @@ document.addEventListener('drop', (e) => {
   if (!G || G.followUp || !sl || !UI.sel || UI.sel.t != 'h' || busy || G.cur != 0) return;
   e.preventDefault();
   if (sl.dataset.p != '0') return toast('Solte no seu lado do campo.');
-  go((pk) => play(0, UI.sel.i, sl.dataset.s, pk));
+  playFromHand(UI.sel.i,sl.dataset.s);
 });
 // ---------- coleção
 const TORD = ['king', 'creature', 'spell', 'item', 'tool', 'scenario', 'trap', 'energy'],
@@ -4272,7 +4322,7 @@ function go(fn) {
   if (r && r.choose) return chooser(r.choose.title, r.choose.list, (pk) => res(fn(pk)));
   res(r);
 }
-function chooser(title, list, cb) {
+function chooser(title, list, cb, onCancel) {
   const m = $('#modal');
   let sel = -1;
   m.classList.add('on');
@@ -4290,7 +4340,8 @@ function chooser(title, list, cb) {
     m.classList.remove('on');
     cb(list[sel].ref);
   };
-  window.pkNo = () => m.classList.remove('on');
+  window.pkNo = () => {m.classList.remove('on');m.escape=null;onCancel?.();};
+  m.escape=onCancel?window.pkNo:null;
   dr();
 }
 function rectOf(q) {
@@ -4467,7 +4518,7 @@ function aiCampos(me) {
   sfx('skillForest');
   log('🌾 Campos Abertos: o adversário busca uma criatura Incolor.');
 }
-function enPick(o, cb) {
+function enPick(o, cb, onCancel) {
   const m = $('#modal');
   let pk = [];
   m.classList.add('on');
@@ -4484,7 +4535,8 @@ function enPick(o, cb) {
     m.classList.remove('on');
     cb(pk);
   };
-  window.epc = () => m.classList.remove('on');
+  window.epc = () => {m.classList.remove('on');m.escape=null;onCancel?.();};
+  m.escape=onCancel?window.epc:null;
   dr();
 }
 function askTrap(c, a) {
@@ -4578,7 +4630,7 @@ function ritual(i, spell, slot, pick) {
     G.cur !== i ||
     p.spell ||
     !p.hand.includes(spell.id) ||
-    !benchFree(p) ||
+    (!benchFree(p)&&p.support?.id!==spell.id) ||
     spell.type !== 'spell' ||
     spell.id !== 'chamado' ||
     id !== 'boitata' ||
@@ -4827,11 +4879,11 @@ async function humanAttack(slot) {
   startTurn(1);
 }
 
-function ritualChoice(o, finish) {
+function ritualChoice(o, finish, onCancel) {
   const indices = new Set(),
     cancel = () => {
       closeChoice();
-      render();
+      if(onCancel)onCancel();else render();
     };
   let hp = 0;
   openChoice(
@@ -4883,7 +4935,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 1.2.11</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 1.2.12</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 1 espaço Ativo, 5 espaços de Banco e 1 Local compartilhado.</p>
@@ -4900,7 +4952,7 @@ function rules() {
  <p>Para atacar, selecione sua criatura Ativa, o ataque e um alvo válido. Você pode atacar criaturas adversárias no Ativo ou Banco ou o Rei, respeitando os títulos. O ataque encerra o turno, exceto quando a Cuca utiliza Ataque Extra. Dano de efeito não é dano de ataque.</p>
  <p>Para mover uma criatura, selecione a origem e um destino permitido. O custo é determinado pelo recuo da criatura Ativa e pode ser pago com qualquer Energia anexada à criatura movida; descarte as Energias escolhidas. A criatura Ativa pode trocar com uma criatura do Banco. Homem Boto tem recuo 0 e só pode recuar uma vez por rodada. Mover uma criatura não é convocá-la.</p>
  <h3>5. Tipos de cartas e condições</h3>
- <p>Uma criatura possui uma forma (Básica, Evolução ou Ritual), um elemento e classificações, como Fera, Mágica, Planta Viva, Dragão e Serpente. Magias e Itens precisam de um espaço livre no Banco para serem usados e vão ao descarte após resolverem. Posicione Armadilhas viradas para baixo em um espaço livre no Banco; ative-as quando sua condição for atendida. Ferramentas são equipadas a criaturas. Um novo Local substitui o anterior.</p>
+ <p>Uma criatura possui uma forma (Básica, Evolução ou Ritual), um elemento e classificações, como Fera, Mágica, Planta Viva, Dragão e Serpente. Coloque Magias e Itens em um espaço livre do Banco, virados para cima. Eles ocupam esse espaço enquanto o efeito é resolvido e vão ao descarte após a resolução. Se cancelar antes de confirmar, a carta retorna à mão. Posicione Armadilhas viradas para baixo em um espaço livre no Banco; ative-as quando sua condição for atendida. Ferramentas são equipadas a criaturas. Um novo Local substitui o anterior.</p>
  <p>Uma criatura envenenada perde 1 HP a cada troca de turno. Uma criatura congelada não pode atacar nem utilizar habilidades enquanto estiver sob Gelo, que dura até o fim do próximo turno de seu controlador. Quando uma criatura for destruída, envie-a e suas cartas anexadas ao descarte, salvo efeitos específicos.</p>
  <h3>6. Títulos especiais</h3>${Object.entries(TITULOS).map(([t,d])=>`<p><b>${t}</b> · ${d}</p>`).join('')}
  <h3>7. Ritual do Boitatá</h3>
@@ -6158,7 +6210,7 @@ if (window !== top && location.search==='?referee') {
     if(e.cancelable)e.preventDefault();
     if(target&&G===g.match&&G.cur===0&&!busy&&!G.over&&!paused&&G.p[0].hand[g.index]===g.id){
       if(RUN?.online)window.arcaneMobile.onlineDrop?.(g.index,target.dataset.s);
-      else go(pk=>play(0,g.index,target.dataset.s,pk));
+      else playFromHand(g.index,target.dataset.s);
     }
   }, true);
   document.addEventListener('pointercancel', e => { if (gesture?.pointer === e.pointerId) cancelGesture(); }, true);
