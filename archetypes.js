@@ -20,17 +20,16 @@ function addCards(){
  expCard('conhecimento_selva','Conhecimento da Selva','spell','Compre 2 cartas ou 3 se controlar uma criatura com exatamente Fera e Mágica.');
  expCard('cinzas','Cinzas do Boitatá','item','Recupere uma Magia Ritual do descarte.');
  c.sylvara.name='Sylvara';c.sylvara.kingSkill='Seiva Restauradora';
- c.sylvara.d='Seiva Restauradora • Uma vez por rodada, cure uma Planta aliada em 2 por par de cartas de Energia Floresta descartadas das suas criaturas.';
+ c.sylvara.d='Seiva Restauradora • Uma vez por rodada, cure uma Planta Viva aliada em 2 por par de cartas de Energia da Floresta descartadas das suas criaturas.';
  for(const {id} of PLANT_CHAIN){
-   c[id].classifications.push('Planta Viva');
    if(c[id].plantGrowth)c[id].ab.d='Sempre que uma criatura adversária for derrotada, busque uma Planta Viva no deck ou descarte e adicione à mão. Embaralhe se buscar no deck.';
  }
  c.raiz_prisao.ab={n:'Raízes Dominantes',d:'Enquanto estiver em campo, o adversário não pode jogar Locais.'};
- c.colheita_selva.d='Olhe as 5 cartas do topo do deck. Pegue até 2 Energias Floresta ou criaturas Planta Viva e embaralhe as demais no deck.';
+ c.colheita_selva.d='Olhe as 5 cartas do topo do deck. Pegue até 2 Energias da Floresta ou criaturas Planta Viva e embaralhe as demais no deck.';
  c.renascer_flora.type='spell';
- expCard('fotossintese','Fotossíntese','spell','Anexe até 2 Energias Floresta do deck a uma Planta Viva aliada. Embaralhe.');
- expCard('adubo','Adubo Natural','item','Anexe uma Energia Floresta do descarte a uma Planta Básica aliada.');
- expCr('flor_renascer','Flor do Renascimento','floresta',6,1,[M('Espinhos',2,'floresta,floresta')],{classifications:['Planta'],ab:{n:'Nutrientes',d:'Uma vez por rodada, ao evoluir uma Planta Viva, anexe uma Energia Floresta do descarte à criatura evoluída.'}});
+ expCard('fotossintese','Fotossíntese','spell','Anexe até 2 Energias da Floresta do deck a uma Planta Viva aliada. Embaralhe.');
+ expCard('adubo','Adubo Natural','item','Anexe uma Energia da Floresta do descarte a uma Planta Viva Básica aliada.');
+ expCr('flor_renascer','Flor do Renascimento','floresta',6,1,[M('Espinhos',2,'floresta,floresta')],{classifications:['Planta Viva'],ab:{n:'Nutrientes',d:'Uma vez por rodada, ao evoluir uma Planta Viva, anexe uma Energia da Floresta do descarte à criatura evoluída.'}});
  expCard('nagara','Nagara','king','Pacto Venenoso • Uma vez por rodada, envenene uma Serpente aliada sem Veneno e compre uma carta.',{hp:30,pack:'serpentes',kingSkill:'Pacto Venenoso'});
  for(const id of ['serpente_venenosa','serpente_alquimista']){
    c[id].el='arcana';c[id].moves[0].cost=['arcana'];
@@ -93,11 +92,11 @@ function nourish(p,u){
 }
 function royalChoice(i,pick){
  const p=G.p[i],forest=p.king==='sylvara';
- const targets=expUnits(p,u=>forest?hasClass(u,'Planta')&&u.hp<u.c.hp:isSnake(u)&&!u.poison);
- const groups=[expGroup(forest?'Planta ferida':'Serpente para envenenar',targets)];
+ const targets=expUnits(p,u=>forest?hasClass(u,'Planta Viva')&&u.hp<u.c.hp:isSnake(u)&&!u.poison);
+ const groups=[expGroup(forest?'Planta Viva ferida':'Serpente para envenenar',targets)];
  if(forest){
    const list=crs(p).flatMap(s=>get(p,s).en.flatMap((e,n)=>e==='floresta'?[{id:'e_floresta',ref:s+'_'+n,tag:get(p,s).c.name+' · '+s+' #'+(n+1)}]:[]));
-   groups.push(expGroup('Descarte pares de cartas Floresta',list,2,list.length-list.length%2));
+   groups.push(expGroup('Descarte pares de cartas de Energia da Floresta',list,2,list.length-list.length%2));
  }
  if(groups.some(g=>g.list.length<g.min))return no('Sem alvos ou energias suficientes.');
  if(!i&&pick===undefined)return {multi:{title:kingSkillName(p.king),groups}};
