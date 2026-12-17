@@ -1765,7 +1765,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 1.2.6 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 1.2.7 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -3479,7 +3479,7 @@ function artHTML(c) {
   return `<div class="artw" style="background-image:url('${arcaneAsset('assets/'+path)}')">${badge}</div>`;
 }
 function dmgTxt(c, cr, pi, m) {
-  if (!cr?.c || pi === undefined || !G) return m.perForest?'2 × energias Floresta no campo':m.perHand ? '1 por carta na mão' : m.d;
+  if (!cr?.c || pi === undefined || !G) return m.perForest?'2 ×':m.perHand ? '1 ×' : m.d;
   const d = m.perForest?m.perForest*forestEnergyCards(G.p[pi]):m.perHand ? G.p[pi].hand.length : m.d;
   const v = power(pi, cr, m);
   return v > d ? `<b style="color:#0a7a2a">${v}</b>` : v;
@@ -3503,19 +3503,17 @@ function cardHTML(c, cr, pi) {
     ? c.moves
         .map(
           (m) =>
-            `<div class="mvr"><span>${m.n} · ${dmgTxt(c, cr, pi, m)}</span><span>${m.cost.map(chip).join('')}</span></div>`,
+            `<div class="mvr"><span>${m.n} · ${dmgTxt(c, cr, pi, m)}</span><span>${m.cost.map(chip).join('')}</span></div>${m.description ? `<div class="abr">${m.description}</div>` : ""}`,
         )
         .join('') +
       (c.ab ? `<div class="abr"><b>${c.ab.n}</b> · ${c.ab.d}</div>` : '') +
-      (c.id === 'rasga'
-        ? '<div class="abr"><b>Voar</b> · Pode atacar o Rei mesmo diante de Defensor.</div>'
-        : '')
+      ""
     : `<div class="abr big">${c.d || ''}</div>`;
   const type = cre ? classNames(c) : c.id==='grande_riacho'?'Local · Mares':c.ritualTarget ? 'Magia de Ritual' : TIPO[c.type];
   const requirement = c.prev
     ? 'Evolui de ' + CARDS[c.prev].name
     : c.kind === 'ritual'
-      ? 'Requer ' + Object.values(CARDS).find((m) => m.ritualTarget === c.id).name
+      ? 'Ritual: ' + Object.values(CARDS).find((m) => m.ritualTarget === c.id).name
       : '';
   return `<div class="card t-${c.type}" data-cid="${c.id}" style="background-image:url(${arcaneAsset('assets/frames/'+c.type+'.png')})">
  <div class="ttl ${c.name.length > 18 ? 'long' : ''}">${c.name}</div>
@@ -3524,7 +3522,7 @@ function cardHTML(c, cr, pi) {
  ${artHTML(c)}
  <div class="tipo">${type}</div><div class="box ${cre ? 'b1' : 'b2'}">${detail}</div>
  ${cre ? `<div class="rec">Recuo ${((cr&&G)?retreatCost(cr):c.ret) ? Array((cr&&G)?retreatCost(cr):c.ret).fill(chip('inc')).join('') : 0}</div>` : ''}
- ${c.type === 'spell' ? '<div class="rec sp">Uma magia por turno</div>' : ''}</div>`;
+ ${c.type === 'spell' ? '<div class="rec sp">1 Magia por rodada</div>' : ''}</div>`;
 }
 function validSlots() {
   const s = UI.sel;
@@ -4968,7 +4966,7 @@ function displayInspection(html) {
 function inspectCard(id, back) {
   const c = CARDS[id];
   displayInspection(`<h2 id="inspectTitle">${c.name}</h2>${rarityTag(id)}<div class="largeView">${cardHTML(c)}</div>
- ${c.type === 'tool' ? `<p>${c.d}</p>` : ''}
+ ${c.type === 'creature' ? `<div class="cardFullRules">${c.kind==='ritual'?`<p><b>Convocação por Ritual</b> · Só pode ser convocada pela Magia de Ritual ${escDeck(Object.values(CARDS).find(m=>m.ritualTarget===c.id)?.name||'correspondente')}.</p>`:c.prev?`<p><b>Evolução</b> · Evolui de ${escDeck(CARDS[c.prev].name)}.</p>`:''}${c.moves.map(m=>`<p><b>${escDeck(m.n)}</b> · ${m.description||('Cause '+m.d+' de dano ao alvo do ataque.')}</p>`).join('')}${c.ab?`<p><b>${escDeck(c.ab.n)}</b> · ${escDeck(c.ab.d)}</p>`:''}${c.titles.map(t=>`<p><b>${escDeck(t)}</b> · ${escDeck(TITULOS[t])}</p>`).join('')}</div>` : `<p class="cardFullRules">${escDeck(c.d||'')}${c.type==='scenario'?' Ao jogar este Local, envie o Local anterior ao descarte.':c.type==='trap'?' Coloque esta Armadilha virada para baixo em um espaço livre do Banco.':''}</p>`}
  <div>${back ? '<button data-pile-back>Voltar à pilha</button>' : ''}<button data-close>Fechar</button></div>`);
   if (back) inspector.querySelector('[data-pile-back]').onclick = back;
 }
@@ -5245,6 +5243,103 @@ const PACKS = {
  dragoes:{name:'Pacote da Ascensão Dracônica',stars:5,guarantee:50,price:140,tiers:[['e_tripla','reserva_energetica','novo_horizonte','dragao_bebe'],['dragao_brasa','dragao_ventos','dragao_guardiao'],['dragao_prisma','dragao_renascido']]}
 };
 </script><script src="./archetypes.js"></script><script>
+// Textos oficiais das cartas. Apenas apresentação: nenhum efeito ou atributo de combate é alterado.
+(()=>{
+ const descriptions={
+  "k1": "Uivo do Alfa • Uma vez por rodada, descarte 1 carta da sua mão e convoque uma Fera Básica do seu deck ou descarte em um espaço livre do seu campo.",
+  "caipora": "Guardiã da Floresta • Uma vez por rodada, pegue uma criatura Básica com exatamente as classificações Fera e Mágica do seu deck e adicione-a à sua mão. Embaralhe seu deck.",
+  "sylvara": "Seiva Restauradora • Uma vez por rodada, descarte Energias Floresta anexadas às suas criaturas, em pares. Cure 2 HP de uma Planta sua para cada par descartado.",
+  "nagara": "Pacto Venenoso • Uma vez por rodada, envenene uma Serpente sua que ainda não esteja envenenada e compre 1 carta.",
+  "aureon": "Forja Dracônica • Uma vez por rodada, descarte 1 carta da sua mão. Anexe uma Energia Básica do seu deck a um Dragão seu e embaralhe seu deck. Não conta no limite de anexação.",
+  "m1": "Convoque uma Fera Básica do seu descarte em um espaço livre do seu campo.",
+  "m2": "Mova a criatura Ativa adversária para um espaço livre do Banco adversário, sem pagar seu custo de recuo.",
+  "i1": "Cure 2 HP de uma Fera sua.",
+  "i2": "Anexe uma Energia da sua mão a uma criatura sua. Não conta no limite de anexação da rodada.",
+  "a1": "Quando o adversário declarar um ataque, se você controlar pelo menos 3 Feras, você pode ativar esta Armadilha. Cause 3 de dano à criatura atacante.",
+  "f1": "Equipe esta carta a uma Fera sua. O primeiro ataque dela em cada rodada causa +2 de dano.",
+  "s1": "Enquanto este Local estiver em campo, os ataques das suas Feras do elemento Incolor causam +1 de dano.",
+  "s2": "Uma vez por rodada, descarte 1 carta da sua mão. Pegue uma criatura do elemento Incolor do seu deck, adicione-a à sua mão e embaralhe seu deck.",
+  "m3": "Pegue de 1 a 3 Energias do seu descarte e adicione-as à sua mão.",
+  "chamado": "Descarte exatamente 3 cartas Javali da sua mão e convoque Boitatá | Cobra de Fogo da sua mão em um espaço livre do seu campo.",
+  "chamas_selva": "Cause 5 de dano à criatura Ativa adversária. Se você controlar uma criatura do elemento Chamas, cause também 1 de dano a cada criatura do Banco adversário.",
+  "redemoinho": "O adversário devolve todas as cartas da própria mão ao deck, embaralha o deck e compra 2 cartas.",
+  "vitoria_regia": "Cure 2 HP de uma criatura sua. Se Grande Riacho estiver em campo, cure 6 HP em vez de 2.",
+  "grande_riacho": "Uma vez por rodada, cada jogador pode curar 1 HP de uma criatura sua do elemento Mares. O custo de recuo de todas as criaturas Mares é reduzido em 1 (mínimo 0).",
+  "isca_pesca": "Pegue uma carta Peixes do seu deck ou descarte e adicione-a à sua mão. Se pegar do deck, embaralhe-o.",
+  "troca_estrategica": "Mova uma criatura do seu Banco para o Ativo, trocando-a com sua criatura Ativa sem pagar o custo de recuo.",
+  "troca_suprimentos": "Descarte 3 outras cartas da sua mão. Pegue uma criatura, um Item e uma Energia Básica do seu deck. Adicione essas 3 cartas à sua mão e embaralhe seu deck.",
+  "reserva_energetica": "Pegue exatamente 5 Energias do seu descarte, devolva-as ao seu deck e embaralhe-o.",
+  "evolucao_guiada": "Pegue uma criatura de Evolução do seu deck, adicione-a à sua mão e embaralhe seu deck.",
+  "chamado_criatura": "Pegue uma criatura Básica do seu deck, adicione-a à sua mão e embaralhe seu deck.",
+  "bosque_energizado": "Enquanto este Local estiver em campo, cada Energia Floresta anexada às suas criaturas no Ativo ou Banco vale por 2 Energias Floresta para custos e efeitos.",
+  "colheita_selva": "Veja as 5 cartas do topo do seu deck. Pegue até 2 cartas entre Energias Floresta e criaturas Planta Viva, adicione-as à sua mão e embaralhe seu deck.",
+  "grimorio_vivo": "Nesta rodada, você pode usar até 2 Magias. Este efeito não acumula.",
+  "oferta_floral": "Descarte 2 outras cartas da sua mão. Pegue uma criatura do seu deck, adicione-a à sua mão e embaralhe seu deck.",
+  "renascer_flora": "Pegue de 1 a 3 cartas do seu descarte entre Itens e criaturas Básicas e adicione-as à sua mão.",
+  "seiva_ritual": "Restaure todo o HP de uma criatura de Evolução ou de Ritual sua.",
+  "antidoto": "Remova todas as condições especiais de uma criatura sua (Veneno e Gelo).",
+  "presa_toxica": "Equipe esta carta a uma criatura sua. Enquanto ela estiver envenenada, seus ataques causam +2 de dano.",
+  "transfusao_toxica": "Cure até 3 HP de uma criatura sua envenenada. Cause a mesma quantidade de dano de efeito a uma criatura adversária.",
+  "farejar_ferramentas": "Veja as 6 cartas do topo do seu deck. Se houver uma Ferramenta, pegue uma e adicione-a à sua mão. Embaralhe seu deck inteiro.",
+  "armadilha_gelida": "Quando o adversário declarar um ataque, você pode ativar esta Armadilha. Congele a criatura atacante e cancele o ataque.",
+  "vento_gelido": "Congele uma criatura adversária que ainda não esteja congelada.",
+  "novo_horizonte": "Devolva todas as outras cartas da sua mão ao seu deck, embaralhe-o e compre 5 cartas.",
+  "chamado_matilha": "Pegue de 1 a 2 Feras Básicas de nomes diferentes do seu deck, adicione-as à sua mão e embaralhe seu deck.",
+  "formacao": "Quando uma Fera sua for atacada, você pode ativar esta Armadilha. Reduza o dano do ataque em 1 para cada outra Fera sua em campo, até 4.",
+  "manada": "Pegue de 1 a 2 cartas Javali do seu descarte e adicione-as à sua mão.",
+  "conhecimento_selva": "Compre 2 cartas. Se você controlar uma criatura com exatamente as classificações Fera e Mágica, compre 3 cartas em vez de 2.",
+  "cinzas": "Pegue uma Magia de Ritual do seu descarte e adicione-a à sua mão.",
+  "fotossintese": "Anexe de 1 a 2 Energias Floresta do seu deck a uma Planta Viva sua. Embaralhe seu deck.",
+  "adubo": "Anexe uma Energia Floresta do seu descarte a uma Planta Básica sua.",
+  "frasco": "Envenene uma criatura sua ou adversária que ainda não esteja envenenada.",
+  "vampiricas": "Equipe esta carta a uma criatura sua. Quando ela causar dano de ataque a uma criatura envenenada, cure 2 HP da criatura equipada.",
+  "escamas": "Equipe esta carta a uma criatura sua. Enquanto estiver envenenada, ela não perde HP pelo Veneno, mas continua envenenada.",
+  "deserto": "Uma vez por rodada, cada jogador que controlar uma Serpente envenenada pode pegar uma Energia Arcana do próprio descarte e adicioná-la à própria mão.",
+  "ninho": "Uma vez por rodada, quando um Dragão seu for destruído, adicione uma Energia Básica anexada a ele à sua mão em vez de enviá-la ao descarte.",
+  "chamado_dragoes": "Pegue de 1 a 2 Dragões Básicos de elementos diferentes do seu deck, adicione-os à sua mão e embaralhe seu deck.",
+  "e_tripla": "Energia Especial. Quando anexada, vale por até 3 Energias Incolores, inclusive para pagar o custo de recuo. Não substitui Energias de elementos específicos."
+};
+ const abilities={
+  "c1": "Quando esta criatura for convocada, você pode pegar uma Armadilha do seu deck e adicioná-la à sua mão. Embaralhe seu deck.",
+  "c6": "Os ataques das suas outras Feras Básicas causam +2 de dano para cada outra Fera Básica sua em campo, inclusive de mesmo nome. Este efeito não acumula com outras fontes de Instinto da Matilha.",
+  "c7": "Aplica o efeito de Instinto da Matilha. Enquanto estiver em campo, suas outras Feras recebem +1 de HP máximo.",
+  "c8": "Uma vez por rodada, inclusive no Banco, veja as 3 cartas do topo do seu deck. Se houver uma Fera Básica, pegue uma e adicione-a à sua mão. Embaralhe seu deck.",
+  "c9": "Uma vez por rodada, quando outra Fera sua receber dano, reduza esse dano em 1.",
+  "cuca": "Depois que esta criatura realizar seu primeiro ataque na rodada, descarte 1 carta da sua mão para permitir que ela ataque mais uma vez.",
+  "boto": "Quando esta criatura for enviada do campo ao descarte, você pode pegar até 2 Energias Mares do seu descarte e adicioná-las à sua mão.",
+  "boitata": "Quando esta criatura for convocada por Ritual, você pode sacrificar 5, 10 ou 15 HP do seu Rei, mantendo pelo menos 1 HP. Enquanto ela estiver em campo e não estiver congelada, os ataques das suas criaturas com exatamente Fera e Mágica causam dano adicional igual ao HP sacrificado.",
+  "curupira": "Uma vez por rodada, quando o adversário realizar um ataque, você pode pegar uma Energia do seu deck e adicioná-la à sua mão. Embaralhe seu deck.",
+  "saci": "Uma vez por rodada, quando esta criatura for convocada, você pode descartar uma Energia anexada a uma criatura adversária.",
+  "iara": "Uma vez por rodada, mova uma criatura do Banco adversário para o Ativo adversário, trocando-a com a criatura Ativa sem pagar o custo de recuo.",
+  "peixes": "Quando esta criatura for convocada, você pode pegar outra carta Peixes do seu deck, revelá-la e adicioná-la à sua mão. Embaralhe seu deck.",
+  "boto_cardume": "Uma vez por rodada, se você controlar Peixes, pegue uma Energia Mares do seu descarte e adicione-a à sua mão.",
+  "totem": "Descarte esta criatura do seu campo para causar 4 de dano de efeito a uma criatura adversária.",
+  "raiz_prisao": "Enquanto esta criatura estiver em campo, o adversário não pode jogar cartas de Local.",
+  "flor_renascer": "Uma vez por rodada, quando você evoluir uma Planta Viva, anexe uma Energia Floresta do seu descarte à criatura evoluída.",
+  "serpente_venenosa": "Uma vez por rodada, mova uma criatura do seu Banco para o Ativo, trocando-a com sua criatura Ativa. Envenene a criatura movida para o Ativo.",
+  "serpente_alquimista": "Uma vez por rodada, anexe uma Energia do seu deck a uma Serpente sua. Embaralhe seu deck.",
+  "mamba": "Enquanto esta criatura estiver envenenada, seu ataque Mordida Letal causa +6 de dano.",
+  "coral": "Quando esta criatura estiver no Ativo e for envenenada, você pode envenenar a criatura Ativa adversária.",
+  "dragao_bebe": "Enquanto esta criatura estiver em campo, seus Dragões Renascidos recebem +1 de HP máximo.",
+  "dragao_renascido": "Quando seu Dragão Prismático for destruído pelo adversário, você pode convocar esta criatura da sua mão em um espaço livre do seu campo. Copie um ataque de uma criatura do seu descarte e anexe até 2 Energias Básicas de elementos diferentes do seu descarte a esta criatura."
+};
+ for(const [id,description] of Object.entries(descriptions))if(CARDS[id])CARDS[id].d=description;
+ for(const [id,description] of Object.entries(abilities))if(CARDS[id]?.ab)CARDS[id].ab.d=description;
+ for(const [id,element] of Object.entries(channels))CARDS[id].ab.d='Uma vez por rodada, anexe uma Energia '+ENN[element]+' do seu deck a um Dragão no seu Banco. Embaralhe seu deck.';
+ for(const {id} of PLANT_CHAIN)if(CARDS[id].plantGrowth)CARDS[id].ab.d='Quando uma criatura adversária for destruída, você pode pegar uma Planta Viva do seu deck ou descarte e adicioná-la à sua mão. Se pegar do deck, embaralhe-o.';
+ for(const c of Object.values(CARDS))if(isBasicEnergy(c))c.d='Anexe esta Energia a uma criatura sua. Você pode anexar 1 Energia da mão por rodada, exceto por efeitos de cartas.'+(c.e==='inc'?' Energia Incolor pode substituir outros elementos, exceto quando o ataque exigir Energias específicas.':'');
+ CARDS.planta_colosso.moves[0].description='Cause 2 de dano para cada Energia Floresta anexada às suas criaturas no Ativo e Banco. Considere os efeitos que multiplicam o valor dessas Energias.';
+ CARDS.cuca.moves[0].description='Cause 1 de dano para cada carta na sua mão.';
+ CARDS.serpente_venenosa.moves[0].description='Envenene a criatura atingida por este ataque, se ela permanecer em campo.';
+ CARDS.dragao_prisma.moves[0].description='Este ataque exige uma Energia de cada elemento: Chamas, Arcana, Mares, Terra e Ar.';
+ Object.assign(TITULOS,{
+  Defensor:'Enquanto esta criatura estiver no Ativo ou Banco, o seu Rei não pode ser atacado diretamente, exceto por criaturas com Voar.',
+  Voar:'Esta criatura pode atacar o Rei adversário mesmo que o adversário controle uma criatura com Defensor.',
+  Mergulhar:'Esta criatura só pode ser atacada por criaturas com Mergulhar. Ela ainda pode receber dano de efeitos.',
+  Pulo:'No fim da rodada, devolva esta criatura e suas cartas anexadas à mão do proprietário, sem enviá-las ao descarte.'
+ });
+})();
+
 for (const pack of Object.values(PACKS)) {
   pack.tiers.forEach((group, n) => group.forEach((id) => (CARDS[id].rar = TIERS[n].toLowerCase())));
 }
