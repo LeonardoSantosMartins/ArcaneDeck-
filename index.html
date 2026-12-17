@@ -1527,6 +1527,12 @@ button.mark:hover {
 .touchDraggingCard * { pointer-events: none !important; }
 #hand > .touchHandOrigin { pointer-events: none; }
 .touchDrop { outline: 3px solid #ffe19b !important; box-shadow: 0 0 16px #ffe19b !important; }
+/* Green = eligible hand card; gold = already selected. */
+#hand > [data-h].handEligible > .card,
+#modal .handEligible:not([aria-pressed="true"]) > .card {outline:3px solid #69f78d!important;box-shadow:0 0 12px 3px #45ef6a99!important;}
+#hand > [data-h].handUnavailable > .card {filter:brightness(.48) saturate(.65);}
+#modal .handEligible[aria-pressed="true"] > .card {outline:3px solid #ffdc88!important;box-shadow:0 0 10px #ffd76d99!important;}
+#hand > [data-h].handEligible {z-index:6;}
 .supportBadge{position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);z-index:4;white-space:nowrap;color:#ffe6a0;background:#28173c;border:1px solid #d3ab60;border-radius:6px;padding:2px 4px;font:clamp(8px,1.5vh,12px) system-ui;pointer-events:none}
 .slot:has(.supportBadge){outline:2px solid #d3ab60;box-shadow:0 0 10px #d3ab6077}
 html.mobileDevice #hand { touch-action: none; }
@@ -1775,7 +1781,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 1.2.12 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 1.2.13 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -3022,7 +3028,9 @@ function expansionChoice(o,finish,onCancel){
  const match=G,chosen=[],groups=o.groups;let stage=0;const cancel=()=>{closeChoice();if(onCancel)onCancel();else if(G===match)render();};
  function page(){if(G!==match||G.over)return cancel();if(stage===groups.length){closeChoice();return finish(chosen);}
   const g=groups[stage],selected=new Set();
-  const dr=()=>{openChoice(`<small>${o.title} · ${stage+1}/${groups.length}</small><h2>${g.label}</h2><p>Selecione ${g.min===g.max?g.min:'até '+g.max} · ${selected.size}</p><div class="row pick expPick">${g.list.map((x,i)=>`<button class="cardChoice" data-exp-pick="${i}" aria-pressed="${selected.has(i)}" ${x.ok===false?'disabled':''}>${cardHTML(CARDS[x.id])}<span>${x.tag||''}</span></button>`).join('')}</div><div><button id="cancelExp">Cancelar</button><button id="nextExp" ${selected.size<g.min||selected.size>g.max?'disabled':''}>${stage+1===groups.length?'Confirmar':'Próxima escolha'}</button></div>`,cancel);
+  const fromHand=g.list.some(x=>x.tag==='Mão');
+  const dr=()=>{openChoice(`<small>${o.title} · ${stage+1}/${groups.length}</small><h2>${g.label}</h2><p>Selecione ${g.min===g.max?g.min:'até '+g.max} · ${selected.size}</p><div class="row pick expPick">${g.list.map((x,i)=>`<button class="cardChoice ${fromHand&&x.ok!==false?'handEligible':''}" data-exp-pick="${i}" aria-pressed="${selected.has(i)}" ${x.ok===false?'disabled':''}>${cardHTML(CARDS[x.id])}<span>${x.tag||''}</span></button>`).join('')}</div><div><button id="cancelExp">Cancelar</button><button id="nextExp" ${selected.size<g.min||selected.size>g.max?'disabled':''}>${stage+1===groups.length?'Confirmar':'Próxima escolha'}</button></div>`,cancel);
+  setHandChoices(fromHand?g.list.filter(x=>x.ok!==false).map(x=>x.ref):null);
   for(const b of modal.querySelectorAll('[data-exp-pick]'))b.onclick=()=>{const n=+b.dataset.expPick;if(g.list[n].ok===false)return;if(selected.has(n))selected.delete(n);else if(selected.size<g.max)selected.add(n);else if(g.max===1){selected.clear();selected.add(n);}dr();};$('#cancelExp').onclick=cancel;$('#nextExp').onclick=()=>{if(selected.size<g.min||selected.size>g.max)return;chosen.push([...selected].map(n=>g.list[n].ref));stage++;page();};};dr();
  }page();
 }
@@ -3674,6 +3682,21 @@ function side(pi, v) {
     .map((x) => slotHTML(pi, x[0], x[1], v))
     .join('');
 }
+function refreshHandHighlights(){
+ const hand=G?.p[0]?.hand||[];
+ const refs=Array.isArray(UI.handEligible)?UI.handEligible:(UI.alfa||UI.sc)?hand.map((_,i)=>i):null;
+ const eligible=refs===null?null:new Set(refs);
+ for(const el of document.querySelectorAll('#hand > [data-h]')){
+   const allowed=eligible?.has(+el.dataset.h)&&!el.hidden;
+   el.classList.toggle('handEligible',!!allowed);
+   el.classList.toggle('handUnavailable',eligible!==null&&!allowed&&!el.hidden);
+ }
+}
+function setHandChoices(refs){
+ UI.handEligible=refs===null?null:[...new Set(refs)];
+ refreshHandHighlights();
+ window.referee?.schedule();
+}
 function render() {
   window.arcaneMobile?.beforeRender?.();
   if(G)syncLife();
@@ -3685,6 +3708,7 @@ function render() {
     `<div id="ehand">${'<div class="card back"></div>'.repeat(Math.min(G.p[1].hand.length, 9))}</div><div id="table">${side(1, v)}${slotHTML(0, 'sc', 'Cenário', v)}${side(0, v)}<button class="pass" ${G.cur || G.over ? 'disabled' : ''} onclick="endTurn()">Passar Turno</button></div><div id="hand">${me.hand.map((id, i) => `<div data-h="${i}" draggable="true" ${me.support?.index===i?'hidden style="display:none"':''}>${cardHTML(CARDS[id]).replace('class="card', 'class="card' + (UI.sel && UI.sel.t == 'h' && UI.sel.i == i ? ' sel' : ''))}</div>`).join('')}</div>`;
   $('#status').innerHTML =
     `${encLabel()} · Rodada ${roundNo()}<br> ${G.over ? 'fim' : G.cur == 0 ? 'seu turno' : 'turno inimigo…'}<br>Energia: ${me.attached}/${me.maxAtt} · Magia: ${(me.castCount||0)+'/'+(me.grimoire?2:1)}<br>Convocações: ${me.normalSummons||0}/${NORMAL_SUMMON_LIMIT}<br>${kingSkillName(me.king)} · ${me.alfa ? 'usado' : 'livre'}${G.scen && G.scen.camp && G.scen.o == 0 ? ` · Campos: ${me.sc ? 'usado' : 'livre'}` : ''}<br>Mão inimiga: ${G.p[1].hand.length}`;
+  refreshHandHighlights();
   pop();
   FXQ.splice(0).forEach((f) => {
     if(f.t[0]==='+')sfx('heal');
@@ -3767,12 +3791,12 @@ document.addEventListener('click', (e) => {
   if (abb) return go((pk) => ability(0, abb.dataset.ab, pk));
   if (use) return go((pk) => play(0, +use.dataset.use, undefined, pk));
   if (q('[data-alfa]')) {
-    UI.alfa = 1;
-    return toast('Clique na carta da mão que deseja descartar.');
+    UI.alfa = 1; UI.sc=0; refreshHandHighlights();
+    return toast('Clique em uma carta destacada em verde para descartar.');
   }
   if (q('[data-sc]')) {
-    UI.sc = 1;
-    return toast('Clique na carta da mão que deseja descartar.');
+    UI.sc = 1; UI.alfa=0; refreshHandHighlights();
+    return toast('Clique em uma carta destacada em verde para descartar.');
   }
   if (q('#pop')) return;
   const h = q('[data-h]'),
@@ -3781,11 +3805,11 @@ document.addEventListener('click', (e) => {
   if (h) {
     const k = +h.dataset.h;
     if (UI.alfa) {
-      UI.alfa = 0;
+      UI.alfa = 0; refreshHandHighlights();
       return alfa(k);
     }
     if (UI.sc) {
-      UI.sc = 0;
+      UI.sc = 0; refreshHandHighlights();
       return campos(k);
     }
     UI.mv = null;
@@ -3801,7 +3825,7 @@ document.addEventListener('click', (e) => {
   }
   const pi = +sl.dataset.p,
     s = sl.dataset.s;
-  UI.alfa = UI.sc = 0;
+  UI.alfa = UI.sc = 0; refreshHandHighlights();
   if (s == 'sc') {
     if (G.scen && ((G.scen.camp && G.scen.o == 0)||['grande_riacho','deserto'].includes(G.scen.id))) {
       UI.sel = { t: 'sc' };
@@ -4448,6 +4472,7 @@ document.addEventListener('keydown', (e) => {
   if ($('#inspect').open) return;
   const m = $('#modal');
   if (e.key === 'Escape' && m.classList.contains('on') && m.escape) return m.escape();
+  if(e.key==='Escape'&&!m.classList.contains('on')&&(UI.alfa||UI.sc)){UI.alfa=UI.sc=0;refreshHandHighlights();return;}
   if (e.key == 'Escape' && m.classList.contains('on') && m.dataset.v) {
     m.classList.remove('on');
     m.dataset.v = '';
@@ -4785,6 +4810,7 @@ function closeChoice() {
   modal.escape = null;
   modal.classList.remove('on');
   modal.innerHTML = '';
+  setHandChoices(null);
 }
 function askWater(list) {
   return new Promise((resolve) => {
@@ -4823,10 +4849,11 @@ function askExtra(a) {
     openChoice(
       `<small>Cuca • 2º ataque</small><h2>Ataque Extra</h2>
     <p>Descarte 1 carta da mão. O próximo golpe causará <b>${power(0, a, a.c.moves[0]) - 1}</b> de dano antes das defesas.</p>
-    <div class="row pick">${p.hand.map((id, k) => `<button class="cardChoice" data-extra="${k}" aria-label="Descartar ${CARDS[id].name}">${cardHTML(CARDS[id])}</button>`).join('')}</div>
+    <div class="row pick">${p.hand.map((id, k) => `<button class="cardChoice handEligible" data-extra="${k}" aria-label="Descartar ${CARDS[id].name}">${cardHTML(CARDS[id])}</button>`).join('')}</div>
     <div><button id="skip">Encerrar turno</button><button id="payExtra" disabled>Descartar e atacar</button></div>`,
       () => finish(null),
     );
+    setHandChoices(p.hand.map((_,i)=>i));
     let k = null;
     $('#skip').onclick = () => finish(null);
     $('#payExtra').onclick = () => finish(k);
@@ -4891,13 +4918,14 @@ function ritualChoice(o, finish, onCancel) {
  <div class="ceremony"><div class="summoned">${cardHTML(CARDS.boitata)}
  <label>Convocar em <select id="destination">${o.slots.map((s) => `<option value="${s}" ${s === o.slot ? 'selected' : ''}>${s === 'a' ? 'Ativo' : 'Banco ' + (+s[1] + 1)}</option>`).join('')}</select></label></div>
  <div class="rites"><h3>1 · Escolha 3 Javalis da mão <b id="tributes">0/3</b></h3>
- <div class="row tribute">${o.boars.map((k, j) => `<button data-tribute="${k}" aria-pressed="false" class="cardChoice">${cardHTML(CARDS.javali)}<span>Javali ${j + 1}</span></button>`).join('')}</div>
+ <div class="row tribute">${o.boars.map((k, j) => `<button data-tribute="${k}" aria-pressed="false" class="cardChoice handEligible">${cardHTML(CARDS.javali)}<span>Javali ${j + 1}</span></button>`).join('')}</div>
  <h3>2 · Sopro da Cobra de Fogo</h3><p>Sacrifique HP do seu Rei para dar o mesmo bônus de dano às aliadas com Fera <strong>e</strong> Mágica enquanto o Boitatá estiver em campo.</p>
  <div class="row payments">${[0, 5, 10, 15].map((n) => `<button data-hp="${n}" aria-pressed="${!n}" ${n >= o.hp ? 'disabled title="O Rei precisa manter 1 HP"' : ''}>${n ? n + ' HP' : 'Sem Sopro'}</button>`).join('')}</div>
  <p id="afterPay" aria-live="polite"></p></div></div>
  <div><button id="cancelRitual">Cancelar</button><button id="invoke" disabled>Convocar Boitatá</button></div>`,
     cancel,
   );
+  setHandChoices(o.boars);
   function update() {
     $('#tributes').textContent = indices.size + '/3';
     $('#invoke').disabled = indices.size !== 3;
@@ -4935,7 +4963,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 1.2.12</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 1.2.13</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 1 espaço Ativo, 5 espaços de Banco e 1 Local compartilhado.</p>
@@ -4952,7 +4980,7 @@ function rules() {
  <p>Para atacar, selecione sua criatura Ativa, o ataque e um alvo válido. Você pode atacar criaturas adversárias no Ativo ou Banco ou o Rei, respeitando os títulos. O ataque encerra o turno, exceto quando a Cuca utiliza Ataque Extra. Dano de efeito não é dano de ataque.</p>
  <p>Para mover uma criatura, selecione a origem e um destino permitido. O custo é determinado pelo recuo da criatura Ativa e pode ser pago com qualquer Energia anexada à criatura movida; descarte as Energias escolhidas. A criatura Ativa pode trocar com uma criatura do Banco. Homem Boto tem recuo 0 e só pode recuar uma vez por rodada. Mover uma criatura não é convocá-la.</p>
  <h3>5. Tipos de cartas e condições</h3>
- <p>Uma criatura possui uma forma (Básica, Evolução ou Ritual), um elemento e classificações, como Fera, Mágica, Planta Viva, Dragão e Serpente. Coloque Magias e Itens em um espaço livre do Banco, virados para cima. Eles ocupam esse espaço enquanto o efeito é resolvido e vão ao descarte após a resolução. Se cancelar antes de confirmar, a carta retorna à mão. Posicione Armadilhas viradas para baixo em um espaço livre no Banco; ative-as quando sua condição for atendida. Ferramentas são equipadas a criaturas. Um novo Local substitui o anterior.</p>
+ <p>Uma criatura possui uma forma (Básica, Evolução ou Ritual), um elemento e classificações, como Fera, Mágica, Planta Viva, Dragão e Serpente. Quando um efeito pedir uma carta da mão, as cartas disponíveis ficam destacadas em verde; as escolhidas em uma janela de seleção ficam douradas. Coloque Magias e Itens em um espaço livre do Banco, virados para cima. Eles ocupam esse espaço enquanto o efeito é resolvido e vão ao descarte após a resolução. Se cancelar antes de confirmar, a carta retorna à mão. Posicione Armadilhas viradas para baixo em um espaço livre no Banco; ative-as quando sua condição for atendida. Ferramentas são equipadas a criaturas. Um novo Local substitui o anterior.</p>
  <p>Uma criatura envenenada perde 1 HP a cada troca de turno. Uma criatura congelada não pode atacar nem utilizar habilidades enquanto estiver sob Gelo, que dura até o fim do próximo turno de seu controlador. Quando uma criatura for destruída, envie-a e suas cartas anexadas ao descarte, salvo efeitos específicos.</p>
  <h3>6. Títulos especiais</h3>${Object.entries(TITULOS).map(([t,d])=>`<p><b>${t}</b> · ${d}</p>`).join('')}
  <h3>7. Ritual do Boitatá</h3>
