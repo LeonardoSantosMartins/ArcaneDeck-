@@ -1756,7 +1756,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button class="primary" id="newRun" onclick="startRun()">Modo Rogue</button>
         <button id="free" onclick="freeBattle()">Modo Livre</button>
         <button id="online">Online</button>
-        <div class="menuRow"><button onclick="openEnemies()">Inimigos</button><button onclick="rules()">Guia de batalha</button></div>
+        <div class="menuRow"><button onclick="openEnemies()">Inimigos</button><button onclick="rules()">Manual de regras</button></div>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="preferences" hidden>
@@ -1765,7 +1765,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 1.2.8 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 1.2.9 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -2699,6 +2699,8 @@ function enemyProfile(l,boss,run=RUN){if(run?.endless===true)return enemyById(ru
 function enemyDeck(l,boss,run=RUN){return Object.entries(enemyProfile(l,boss,run).cards).flatMap(([id,n])=>Array(n).fill(id));}
 const enemyStars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 function enemyHP(p,kingMax){return p.hp??kingMax*(p.role==='Master'?3:2);}
+const NORMAL_SUMMON_LIMIT=2;
+const canNormalSummon=p=>(p.normalSummons||0)<NORMAL_SUMMON_LIMIT;
 function mkP(name, hp, deck, max, king = 'k1') {
   const p = {
     name,
@@ -2712,6 +2714,7 @@ function mkP(name, hp, deck, max, king = 'k1') {
     bench: [null, null, null, null, null],
     trap: null,
     attached: 0,
+    normalSummons: 0,
     maxAtt: 1,
     spell: false,
     alfa: false,
@@ -2748,6 +2751,7 @@ function startTurn(i) {
   G.cur = i;
   markFrozenTurn(i);
   p.attached = 0;
+  p.normalSummons = 0;
   p.maxAtt = 1;
   p.spell = false;p.grimoire=false;p.castCount=0;
   p.alfa = p.sc = false;
@@ -3078,6 +3082,7 @@ function play(i, k, s, pick) {
   if (c.type == 'creature') {
     if(c.reactionOnly)return no('Esta criatura só pode ser convocada por sua habilidade de reação.');
     if (c.kind === 'ritual') return no('Boitatá só pode ser convocado com Chamado da Selva.');
+    if (!canNormalSummon(p)) return no('Limite de 2 convocações normais por turno atingido. Evoluções também contam.');
     if (!s) return no('Escolha um espaço.');
     const o = get(p, s);
     if (c.prev) {
@@ -3100,9 +3105,10 @@ function play(i, k, s, pick) {
       const n = mkCr(c);
       put(p, s, n);
       NEW.add(n.uid);
-      log(`${p.name} invoca ${c.name}.`);
+      log(`${p.name} convoca ${c.name}.`);
       selvaEntry(i,n);
     }
+    p.normalSummons=(p.normalSummons||0)+1;
   } else if (c.type == 'energy') {
     if (p.attached >= p.maxAtt) return no('Limite de anexação de energia deste turno.');
     const cr = s && get(p, s);
@@ -3250,7 +3256,7 @@ function invokeAlpha(i, k, pick) {
 // ---------- IA
 async function weakEnemyTurn(me,step,wait,match){
  const choose=list=>list.length?list[Math.floor(Math.random()*list.length)]:null;
- for(let n=0;n<3;n++){const plays=me.hand.flatMap((id,k)=>{const c=CARDS[id];if(c.kind==='basic'&&!c.reactionOnly&&freeSlot(me))return [{k,s:freeSlot(me)}];if(c.prev)return crs(me).filter(s=>get(me,s).c.id===c.prev).map(s=>({k,s}));return [];});const q=choose(plays);if(!q||!play(1,q.k,q.s).ok)break;await step();}
+ for(let n=0;n<NORMAL_SUMMON_LIMIT&&canNormalSummon(me);n++){const plays=me.hand.flatMap((id,k)=>{const c=CARDS[id];if(c.kind==='basic'&&!c.reactionOnly&&freeSlot(me))return [{k,s:freeSlot(me)}];if(c.prev)return crs(me).filter(s=>get(me,s).c.id===c.prev).map(s=>({k,s}));return [];});const q=choose(plays);if(!q||!play(1,q.k,q.s).ok)break;await step();}
  if(!me.act){const s=choose(SIDE.filter(s=>get(me,s)));if(s&&move(1,s,'a').ok)await step();}
  const energy=choose(me.hand.map((id,k)=>({id,k})).filter(x=>CARDS[x.id].type==='energy')),slot=choose(crs(me));if(energy&&slot&&play(1,energy.k,slot).ok)await step();
  if(Math.random()<.45&&benchFree(me)){const q=choose(me.hand.map((id,k)=>({id,k})).filter(x=>['item','spell','scenario','trap','tool'].includes(CARDS[x.id].type)&&!CARDS[x.id].ritualTarget));if(q){const c=CARDS[q.id],s=c.tgt?choose(crs(me)):c.type==='trap'?benchFree(me):undefined;if((!c.tgt||s)&&play(1,q.k,s).ok)await step();}}
@@ -3324,7 +3330,7 @@ async function runAI() {
         await step();
     };
     await summon();
-    for (let n = 0; n < 8 && !G.over; n++) {
+    for (let n = 0; n < NORMAL_SUMMON_LIMIT && canNormalSummon(me) && !G.over; n++) {
       const evo = aiEvolution(me);
       if (evo && play(1, evo.k, evo.s).ok) {
         await step();
@@ -3542,7 +3548,7 @@ function validSlots() {
         handRefs(me, 'javali').length >= 3
       )
         o[x + 0] = 'ok';
-      if (c.type == 'creature' && c.kind !== 'ritual'&&!c.reactionOnly && (c.prev ? e && e.c.id == c.prev : !raw(me, x)))
+      if (c.type == 'creature' && c.kind !== 'ritual'&&!c.reactionOnly && canNormalSummon(me) && (c.prev ? e && e.c.id == c.prev : !raw(me, x)))
         o[x + 0] = 'ok';
       if ((c.type == 'energy' || c.tgt) && e) o[x + 0] = 'ok';
       if (c.type == 'trap' && x != 'a' && !raw(me, x)) o[x + 0] = 'ok';
@@ -3619,7 +3625,7 @@ function render() {
   $('#board').innerHTML =
     `<div id="ehand">${'<div class="card back"></div>'.repeat(Math.min(G.p[1].hand.length, 9))}</div><div id="table">${side(1, v)}${slotHTML(0, 'sc', 'Cenário', v)}${side(0, v)}<button class="pass" ${G.cur || G.over ? 'disabled' : ''} onclick="endTurn()">Passar Turno</button></div><div id="hand">${me.hand.map((id, i) => `<div data-h="${i}" draggable="true">${cardHTML(CARDS[id]).replace('class="card', 'class="card' + (UI.sel && UI.sel.t == 'h' && UI.sel.i == i ? ' sel' : ''))}</div>`).join('')}</div>`;
   $('#status').innerHTML =
-    `${encLabel()} · Rodada ${roundNo()}<br> ${G.over ? 'fim' : G.cur == 0 ? 'seu turno' : 'turno inimigo…'}<br>Energia: ${me.attached}/${me.maxAtt} · Magia: ${(me.castCount||0)+'/'+(me.grimoire?2:1)}<br>${kingSkillName(me.king)} · ${me.alfa ? 'usado' : 'livre'}${G.scen && G.scen.camp && G.scen.o == 0 ? ` · Campos: ${me.sc ? 'usado' : 'livre'}` : ''}<br>Mão inimiga: ${G.p[1].hand.length}`;
+    `${encLabel()} · Rodada ${roundNo()}<br> ${G.over ? 'fim' : G.cur == 0 ? 'seu turno' : 'turno inimigo…'}<br>Energia: ${me.attached}/${me.maxAtt} · Magia: ${(me.castCount||0)+'/'+(me.grimoire?2:1)}<br>Convocações: ${me.normalSummons||0}/${NORMAL_SUMMON_LIMIT}<br>${kingSkillName(me.king)} · ${me.alfa ? 'usado' : 'livre'}${G.scen && G.scen.camp && G.scen.o == 0 ? ` · Campos: ${me.sc ? 'usado' : 'livre'}` : ''}<br>Mão inimiga: ${G.p[1].hand.length}`;
   pop();
   FXQ.splice(0).forEach((f) => {
     if(f.t[0]==='+')sfx('heal');
@@ -4868,20 +4874,33 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck</small><h2>Guia de batalha</h2>
- <div class="manual"><h3>Turno e rodada</h3>
- <p>Uma rodada inclui um turno de cada lado. Anexe 1 energia e use até 1 magia por turno. Incolor serve como coringa. Energias anexadas permanecem após um golpe. O primeiro turno da partida não permite atacar.</p>
- <p>Selecione a carta e o espaço verde ou arraste. Para atacar, escolha a criatura no Ativo, o golpe e o alvo vermelho. O ataque encerra o turno, exceto quando a Cuca usa Ataque Extra. Para recuar, selecione a criatura Ativa e um espaço vazio ou outra criatura do Banco. O custo é pago com as energias anexadas à criatura que recua; uma troca não altera os demais atributos das criaturas. Homem Boto tem 1 recuo gratuito por rodada.</p>
- <h3>Títulos especiais</h3>${Object.entries(TITULOS)
-   .map(([t, d]) => `<p><b>${t}</b> · ${d}</p>`)
-   .join('')}
- <h3>A Guardiã e o Ritual</h3>
- <p>A Caipora busca uma Básica com exatamente Fera e Mágica no deck. Jogue Cuca, Rasga Mortal ou Curupira sobre um Javali para evoluir. Homem Boto evolui sobre Boto Rosa. O Sopro exige as duas classificações juntas.</p>
- <p>Com Chamado da Selva, Boitatá e 3 Javalis na mão, escolha a Magia e clique em Usar. Reserve um espaço no Banco. Você pode dispensar o Sopro ou sacrificar 5, 10 ou 15 HP, mantendo pelo menos 1 HP.</p>
- <p>Monte o deck com 40 a 60 cartas. São permitidas até 4 cópias por carta, exceto energias. Em Partida livre a IA copia seu deck para um treino sem recompensas.</p>
- <h3>Recompensas da Run</h3>
- <p>Após vencer um Boss ou Master, resgate tudo ou continue. A Run não tem limite de regiões. Na derrota, escolha até 3 cartas. Receba 5 de ouro por cópia excedente ou 50 por Rei repetido.</p>
- <p>Astúcia revela até 3 cartas do topo. O Instinto da Matilha conta inclusive Feras Básicas repetidas. A Rajada Prismática exige as cinco cores indicadas, sem coringas.</p></div>
+    `<small>Arcane Deck · Beta 1.2.9</small><h2>Manual de regras</h2>
+ <div class="manual">
+ <h3>1. Objetivo e preparação</h3>
+ <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 1 espaço Ativo, 5 espaços de Banco e 1 Local compartilhado.</p>
+ <h3>2. Turno e rodada</h3>
+ <p>Uma rodada é composta por um turno de cada jogador. No início do seu turno, compre 1 carta. Você pode realizar até 2 convocações normais, anexar 1 Energia da mão e usar 1 Magia por turno, salvo efeitos que concedam ações adicionais. Habilidades e Itens seguem suas próprias condições. Não é permitido atacar no primeiro turno da partida.</p>
+ <h3>3. Convocações</h3>
+ <p><b>Convocação normal (máximo 2 por turno):</b> convoque uma criatura Básica da sua mão em um espaço livre do Ativo ou Banco. Cada criatura convocada dessa forma consome uma das duas convocações.</p>
+ <p><b>Evolução:</b> coloque a criatura de Evolução da mão sobre a criatura indicada na carta, no Ativo ou Banco. Cada Evolução consome uma convocação normal. Energias e Ferramentas permanecem anexadas; o dano recebido é preservado, respeitando o mínimo de 1 HP. Uma criatura pode evoluir novamente no mesmo turno se cumprir os requisitos e ainda houver uma convocação normal disponível.</p>
+ <p><b>Convocação por Ritual:</b> use a Magia de Ritual correspondente e cumpra seus requisitos. Não consome uma convocação normal, mas a Magia utiliza o limite de Magias do turno.</p>
+ <p><b>Convocação especial:</b> realizada por um efeito de carta ou habilidade que convoca uma criatura, como Ressurgimento Lunar, Uivo do Alfa e Herança Dracônica. É uma convocação extra e não consome o limite de 2 convocações normais. Respeite as condições do efeito e os espaços livres.</p>
+ <p><b>Exemplo:</b> convoque uma criatura Básica e evolua outra: você utilizou 2/2 convocações normais. Ainda pode realizar uma convocação especial ou por Ritual, caso cumpra os requisitos.</p>
+ <h3>4. Energias, ataques e movimento</h3>
+ <p>As Energias anexadas permanecem após o ataque. Energia Incolor pode substituir outros elementos, exceto em ataques que exigem Energias específicas. Energia da Floresta é a Energia verde. A Rajada Prismática exige Chamas, Arcana, Mares, Terra e Ar; Fúria da Floresta exige Energias da Floresta.</p>
+ <p>Para atacar, selecione sua criatura Ativa, o ataque e um alvo válido. Você pode atacar criaturas adversárias no Ativo ou Banco ou o Rei, respeitando os títulos. O ataque encerra o turno, exceto quando a Cuca utiliza Ataque Extra. Dano de efeito não é dano de ataque.</p>
+ <p>Para mover uma criatura, selecione a origem e um destino permitido. O custo é determinado pelo recuo da criatura Ativa e pode ser pago com qualquer Energia anexada à criatura movida; descarte as Energias escolhidas. A criatura Ativa pode trocar com uma criatura do Banco. Homem Boto tem recuo 0 e só pode recuar uma vez por rodada. Mover uma criatura não é convocá-la.</p>
+ <h3>5. Tipos de cartas e condições</h3>
+ <p>Uma criatura possui uma forma (Básica, Evolução ou Ritual), um elemento e classificações, como Fera, Mágica, Planta Viva, Dragão e Serpente. Magias e Itens precisam de um espaço livre no Banco para serem usados e vão ao descarte após resolverem. Posicione Armadilhas viradas para baixo em um espaço livre no Banco; ative-as quando sua condição for atendida. Ferramentas são equipadas a criaturas. Um novo Local substitui o anterior.</p>
+ <p>Uma criatura envenenada perde 1 HP a cada troca de turno. Uma criatura congelada não pode atacar nem utilizar habilidades enquanto estiver sob Gelo, que dura até o fim do próximo turno de seu controlador. Quando uma criatura for destruída, envie-a e suas cartas anexadas ao descarte, salvo efeitos específicos.</p>
+ <h3>6. Títulos especiais</h3>${Object.entries(TITULOS).map(([t,d])=>`<p><b>${t}</b> · ${d}</p>`).join('')}
+ <h3>7. Ritual do Boitatá</h3>
+ <p>Com Chamado da Selva, Boitatá e 3 Javalis na mão, use a Magia de Ritual. Descarte os 3 Javalis e convoque Boitatá em um espaço livre, reservando também espaço no Banco para a Magia. Você pode sacrificar 0, 5, 10 ou 15 HP do Rei, deixando pelo menos 1 HP. O bônus do Sopro aplica-se às suas criaturas com exatamente Fera e Mágica enquanto Boitatá estiver em campo e não estiver congelado.</p>
+ <h3>8. Coleção e modos de jogo</h3>
+ <p>No Rogue, monte decks com as cartas e Reis desbloqueados. São permitidas até 4 cópias de cada carta, exceto Energias Básicas, respeitando a coleção. Energias Básicas não têm limite de cópias. No Modo Livre, use a coleção de treino e enfrente uma IA com uma cópia do seu deck, sem recompensas. No Casual Privado online, escolha um deck válido do Rogue; as partidas não alteram a campanha e o histórico por adversário fica salvo no navegador.</p>
+ <h3>9. Recompensas do Rogue</h3>
+ <p>Após vencer um Boss ou Master, resgate as recompensas ou continue a Run. A Run não tem limite de regiões. Ao perder, escolha até 3 cartas conquistadas; ao abandonar, perca as recompensas pendentes. Cópias excedentes rendem 5 de ouro e Reis repetidos rendem 50 de ouro. Os pacotes comprados na loja contam para a garantia de Rei de sua expansão; pacotes da Run não contam.</p>
+ </div>
  <button id="closeRules">Voltar</button>`,
     cancel,
   );
@@ -5134,6 +5153,7 @@ function aiHowl() {
   return invokeAlpha(1, k, pick);
 }
 function aiEvolution(p) {
+  if(!canNormalSummon(p))return null;
   let best = null;
   for (const [k, id] of p.hand.entries()) {
     const c = CARDS[id];
@@ -5246,12 +5266,12 @@ const PACKS = {
 // Textos oficiais das cartas. Apenas apresentação: nenhum efeito ou atributo de combate é alterado.
 (()=>{
  const descriptions={
-  "k1": "Uivo do Alfa • Uma vez por rodada, descarte 1 carta da sua mão e convoque uma Fera Básica do seu deck ou descarte em um espaço livre do seu campo.",
+  "k1": "Uivo do Alfa • Uma vez por rodada, descarte 1 carta da sua mão e convoque especialmente uma Fera Básica do seu deck ou descarte em um espaço livre do seu campo. Não conta no limite de convocações normais.",
   "caipora": "Guardiã da Floresta • Uma vez por rodada, pegue uma criatura Básica com exatamente as classificações Fera e Mágica do seu deck e adicione-a à sua mão. Embaralhe seu deck.",
   "sylvara": "Seiva Restauradora • Uma vez por rodada, descarte Energias da Floresta anexadas às suas criaturas, em pares. Cure 2 HP de uma Planta Viva sua para cada par descartado.",
   "nagara": "Pacto Venenoso • Uma vez por rodada, envenene uma Serpente sua que ainda não esteja envenenada e compre 1 carta.",
   "aureon": "Forja Dracônica • Uma vez por rodada, descarte 1 carta da sua mão. Anexe uma Energia Básica do seu deck a um Dragão seu e embaralhe seu deck. Não conta no limite de anexação.",
-  "m1": "Convoque uma Fera Básica do seu descarte em um espaço livre do seu campo.",
+  "m1": "Convoque especialmente uma Fera Básica do seu descarte em um espaço livre do seu campo. Esta convocação não conta no limite de convocações normais.",
   "m2": "Mova a criatura Ativa adversária para um espaço livre do Banco adversário, sem pagar seu custo de recuo.",
   "i1": "Cure 2 HP de uma Fera sua.",
   "i2": "Anexe uma Energia da sua mão a uma criatura sua. Não conta no limite de anexação da rodada.",
@@ -5260,7 +5280,7 @@ const PACKS = {
   "s1": "Enquanto este Local estiver em campo, os ataques das suas Feras do elemento Incolor causam +1 de dano.",
   "s2": "Uma vez por rodada, descarte 1 carta da sua mão. Pegue uma criatura do elemento Incolor do seu deck, adicione-a à sua mão e embaralhe seu deck.",
   "m3": "Pegue de 1 a 3 Energias do seu descarte e adicione-as à sua mão.",
-  "chamado": "Descarte exatamente 3 cartas Javali da sua mão e convoque Boitatá | Cobra de Fogo da sua mão em um espaço livre do seu campo.",
+  "chamado": "Descarte exatamente 3 cartas Javali da sua mão e convoque por Ritual Boitatá | Cobra de Fogo da sua mão em um espaço livre do seu campo. Não conta no limite de convocações normais.",
   "chamas_selva": "Cause 5 de dano à criatura Ativa adversária. Se você controlar uma criatura do elemento Chamas, cause também 1 de dano a cada criatura do Banco adversário.",
   "redemoinho": "O adversário devolve todas as cartas da própria mão ao deck, embaralha o deck e compra 2 cartas.",
   "vitoria_regia": "Cure 2 HP de uma criatura sua. Se Grande Riacho estiver em campo, cure 6 HP em vez de 2.",
@@ -5321,7 +5341,7 @@ const PACKS = {
   "mamba": "Enquanto esta criatura estiver envenenada, seu ataque Mordida Letal causa +6 de dano.",
   "coral": "Quando esta criatura estiver no Ativo e for envenenada, você pode envenenar a criatura Ativa adversária.",
   "dragao_bebe": "Enquanto esta criatura estiver em campo, seus Dragões Renascidos recebem +1 de HP máximo.",
-  "dragao_renascido": "Quando seu Dragão Prismático for destruído pelo adversário, você pode convocar esta criatura da sua mão em um espaço livre do seu campo. Copie um ataque de uma criatura do seu descarte e anexe até 2 Energias Básicas de elementos diferentes do seu descarte a esta criatura."
+  "dragao_renascido": "Quando seu Dragão Prismático for destruído pelo adversário, você pode convocar especialmente esta criatura da sua mão em um espaço livre do seu campo, sem consumir uma convocação normal. Copie um ataque de uma criatura do seu descarte e anexe até 2 Energias Básicas de elementos diferentes do seu descarte a esta criatura."
 };
  for(const [id,description] of Object.entries(descriptions))if(CARDS[id])CARDS[id].d=description;
  for(const [id,description] of Object.entries(abilities))if(CARDS[id]?.ab)CARDS[id].ab.d=description;
