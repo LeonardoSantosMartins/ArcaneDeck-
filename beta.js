@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-1.2.10',net=$('#net'),panel=net.firstElementChild;
+const version='beta-1.2.11',net=$('#net'),panel=net.firstElementChild;
 const key='arcane.beta.nickname', token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
 let nick='',deferred,loading=false;
@@ -326,6 +326,7 @@ function action(kind,index,extra={}){
 }
 window.addEventListener('click',e=>{
   if(!RUN?.online||!e.target.closest('#game,#modal,#pop'))return;
+  if(window.arcaneMobile.suppressClick&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation();return;}
   const q=s=>e.target.closest(s);
   if(q('[data-fullscreen],[data-audio-open],[data-mobile-inspect]'))return;
   e.preventDefault();e.stopImmediatePropagation();
@@ -338,12 +339,16 @@ window.addEventListener('click',e=>{
     if(q(s))return action(kind,[...document.querySelectorAll(s)].indexOf(q(s)));
   }
 },true);
+window.arcaneMobile.canOnlineDrag=()=>phase==='playing'&&!!conn?.open&&!!latest?.allowed;
+window.arcaneMobile.onlineDrop=(i,dest)=>action('drop',i,{dest});
 let drag;
 window.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch')return;
   const h=e.target.closest('[data-h]');
   if(RUN?.online&&h&&latest?.allowed)drag={x:e.clientX,y:e.clientY,i:+h.dataset.h};
 },true);
 window.addEventListener('pointerup',e=>{
+  if(e.pointerType==='touch')return;
   const d=drag;drag=null;
   if(!d||!RUN?.online||Math.hypot(e.clientX-d.x,e.clientY-d.y)<12)return;
   const dest=document.elementFromPoint(e.clientX,e.clientY)?.closest('#table .slot[data-p="0"]');
@@ -402,7 +407,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
       try{
         await reg.update();
         if(reg.waiting)offer();
-        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 1.2.10 · Versão atual';
+        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 1.2.11 · Versão atual';
       }catch{notice.textContent='Não foi possível verificar. Confira sua conexão.'}
     };
     document.addEventListener('visibilitychange',()=>{
