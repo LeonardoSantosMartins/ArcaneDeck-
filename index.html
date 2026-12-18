@@ -3696,7 +3696,7 @@ function slotHTML(pi, s, lbl, v) {
       : '';
   else if (raw(p,s)?.support) h=cardHTML(CARDS[raw(p,s).support])+'<span class="supportBadge">Em resolução</span>';
   else if (raw(p, s) && raw(p, s).trap)
-    h = pi ? `<div class="card back"></div>` : cardHTML(CARDS[raw(p, s).trap]);
+    h = `<div class="card back" aria-label="Armadilha oculta"></div>`;
   else if (c) {
     const bonus = fireBonus(pi, c);
     h = `<div class="cr"><div class="ens">${c.en.map(chip).join('')}</div><div class="${NEW.has(c.uid) ? 'pop' : ''}">${cardHTML(c.c, c, pi)}</div>${indicators(c, pi)}${bonus ? `<span class="bonus" title="Sopro da Cobra de Fogo">+${bonus}</span>` : ''}</div>`;
@@ -3818,6 +3818,7 @@ document.addEventListener('click', (e) => {
   if (q('[data-guardian]')) return go((pk) => guardian(0, pk));
   if(q('[data-desert]'))return res(desert(0));
   if(q('[data-riacho]'))return go(pk=>healRiacho(0,pk));
+  if(q('[data-stage-move]')) { UI.mv=null; render(); return toast('Escolha um espaço destacado para movimentar.'); }
   if (mvb) {
     UI.mv = +mvb.dataset.mv;
     return render();
@@ -3832,7 +3833,7 @@ document.addEventListener('click', (e) => {
     UI.sc = 1; UI.alfa=0; refreshHandHighlights();
     return toast('Clique em uma carta destacada em verde para descartar.');
   }
-  if (q('#pop')) return;
+  if (q('#pop,.sideLook')) return;
   const h = q('[data-h]'),
     sl = q('.slot'),
     sel = UI.sel;
@@ -3877,6 +3878,9 @@ document.addEventListener('click', (e) => {
   if (sel && sel.t == 'h') {
     if (pi != 0) return toast('Escolha um espaço do seu lado.');
     return playFromHand(sel.i,s);
+  }
+  if ((raw(G.p[pi],s)?.trap || pi === 1) && !(sel?.t === 'c' && sel.s === 'a' && UI.mv != null && pi === 1)) {
+    UI.sel = null; UI.mv = null; return render();
   }
   if (sel && sel.t == 'c') {
     if (pi == 1) {
@@ -3951,6 +3955,7 @@ function place(h, el, pin) {
   const P = $('#pop');
   P.innerHTML = h;
   P.className = pin ? 'pin' : '';
+  if(pin && $('#game').classList.contains('on') && UI.sel && ['c','k','sc'].includes(UI.sel.t)) P.classList.add('fieldInspect');
   P.style.display = 'flex';
   const L =
     ($('#game').classList.contains('on') && !$('#modal').classList.contains('on')) ||
@@ -4024,6 +4029,8 @@ function pop() {
       });
     if (c.c.ab?.act && c.c.id !== 'cuca')
       {const used=frozen(c)||(['iara','boto_cardume'].includes(c.c.id)?selvaUsed(c):activePowers.includes(c.c.id)?c.expRound===roundNo():c.ab);h += `<button data-ab="${s.s}" ${used ? 'disabled' : ''}>★ ${c.c.ab.n}${used ? ' · Usada' : ''}</button>`;}
+    const destinations=fieldSlots.filter(x=>moveCheck(me,s.s,x).ok);
+    h+=`<button data-stage-move ${destinations.length?'':'disabled'}>${s.s==='a'?'↩ Recuar':'↔ Mover'} · ${retreatCost(me.act)} energia(s)</button>`;
     h += `<div class="hint">${G.followUp ? 'Ataque Extra • Escolha outro alvo ou ataque o mesmo.' : (s.s == 'a' && c.c.moves.length ? (G.tn === 1 ? 'Não se ataca no primeiro turno. ' : !c.c.moves.some((m) => canPay(c, m.cost)) ? 'Faltam energias para atacar. ' : 'Escolha o golpe e o alvo vermelho. ') : '') + (s.s === 'a' && usedRetreat(c) ? '' : (s.s === 'a' ? (energyTotal(c.en,c.owner) >= retreatCost(c) ? 'Recuo: clique num espaço livre ou numa criatura do Banco para trocar.' : 'Energias insuficientes para recuar.') : 'Clique num espaço vazio para mover.'))}</div>`;
   }
   if (window.arcaneMobile?.enabled) {
@@ -4034,7 +4041,7 @@ function pop() {
 }
 document.addEventListener('mouseover', (e) => {
   if (window.arcaneMobile?.enabled || e.sourceCapabilities?.firesTouchEvents) return;
-  if (e.target.closest('#inspect,.rewardSummary,.shopScreen,.lootPanel,#table .slot') || (G && UI.sel)) return;
+  if (e.target.closest('#inspect,.rewardSummary,.shopScreen,.lootPanel,#table .slot,#pop,.sideLook') || (G && (UI.sel || document.querySelector('.sideLook')))) return;
   if (e.target.closest('.decision')) {
     $('#pop').style.display = 'none';
     return;
