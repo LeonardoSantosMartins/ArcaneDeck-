@@ -39,6 +39,17 @@ async()=>{
   check(pi===0?$('.sideLook [data-cid="formacao"]'):$('.sideLook .card.back')&&!$('.sideLook [data-cid]'),'Trap ownership inspection '+pi);
  }
  Stage.clearPreview();UI={};render();
+ G.p[0].hand.push('i2','e_terra');render();
+ $('#hand [data-h="1"]').click();
+ check($('#pop.handInspect').getBoundingClientRect().left<innerWidth/4,'Left hand preview');
+ $('.slot[data-p="0"][data-s="b0"]').click();
+ await wait(1050);
+ check(document.querySelectorAll('[data-energy-slot]').length===1&&$('.energyRecipient[data-s="a"]'),'Only eligible ally');
+ $('[data-energy-slot="a"]').click();
+ check(G.p[0].act.en.includes('terra')&&!$('.energyRecipient'),'Energy attached on board');
+ UI={sel:{t:'c',s:'a'},mv:0};render();
+ check($('#pop').style.display==='none','Attack preview hidden');
+ UI={};render();
  playFromHand(0,'b0');
  check($('.supportBadge')&&G.p[0].support.id==='chamas_selva','Spell on bench');
  await wait(1100);

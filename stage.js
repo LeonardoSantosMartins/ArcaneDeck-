@@ -26,6 +26,7 @@ window.Stage=(()=>{
   else {const h=previewHTML(+pi,s,id);if(preview.innerHTML!==h)preview.innerHTML=h;}
  }
  function reset(){
+  clearTargets();
   document.querySelectorAll('.sideLook,.matchIntro,.turnCaption,.resolution').forEach(n=>n.remove());
  }
  function versus(players){
@@ -153,5 +154,41 @@ window.Stage=(()=>{
   };
   return true;
  }
- return {reset,refreshPreview,clearPreview,versus,note,support,animate,sealed,introActive:()=>!!find('.matchIntro')};
+ function clearTargets(){
+  find('#modal')?.classList.remove('targetingEnergy');
+  document.querySelectorAll('.energyRecipient').forEach(n=>n.classList.remove('energyRecipient'));
+ }
+ function positionTargets(){
+  for(const b of document.querySelectorAll('#modal.targetingEnergy [data-energy-slot]')){
+   const node=slot(0,b.dataset.energySlot);
+   if(!node)continue;
+   node.classList.add('energyRecipient');
+   const {left,top,width,height}=node.getBoundingClientRect();
+   Object.assign(b.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
+  }
+ }
+ function energyTargets(slots,pick){
+  if(!Array.isArray(slots)||!slots.length||slots.some(s=>!fieldSlots.includes(s)))return;
+  clearPreview();clearTargets();
+  const m=find('#modal');
+  find('#pop').style.display='none';
+  m.replaceChildren();m.classList.add('on','targetingEnergy');m.dataset.v='';
+  for(const [index,s] of slots.entries()){
+   const b=document.createElement('button');
+   b.dataset.energySlot=s;
+   b.setAttribute('aria-label','Anexar energia · '+(get(G.p[0],s)?.c.name||s)+' · '+(s==='a'?'Ativo':'Banco '+(+s[1]+1)));
+   b.onclick=()=>pick(index);m.append(b);
+  }
+  const bar=document.createElement('div');
+  bar.className='pickEnergyBar';
+  bar.textContent='Escolha quem recebe a energia';
+  const cancel=document.createElement('button');
+  cancel.textContent='Cancelar';cancel.onclick=()=>pick(slots.length);
+  bar.append(cancel);m.append(bar);
+  m.escape=()=>cancel.click();
+  positionTargets();
+  window.referee?.schedule();
+ }
+ window.addEventListener('resize',()=>requestAnimationFrame(positionTargets));
+ return {energyTargets,clearTargets,reset,refreshPreview,clearPreview,versus,note,support,animate,sealed,introActive:()=>!!find('.matchIntro')};
 })();
