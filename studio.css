@@ -191,3 +191,32 @@ body #game.on ~ #pop.pin.fieldInspect :is(.hint,.pst),.sideLook :is(.hint,.pst){
  }
  body #game.on ~ #pop.pin.fieldInspect button .chip{width:12px;height:12px;margin-right:-4px}
 }
+
+/* Hand preview faces the field from the left edge. */
+body #game.on ~ #pop.pin.fieldInspect.handInspect{
+ right:auto!important;
+ transform:translateY(-50%) perspective(1050px) rotateY(16deg) rotateZ(-5deg)
+}
+#modal.on.targetingEnergy{
+ position:fixed;inset:0;background:transparent;backdrop-filter:none;padding:0;
+ margin:0;overflow:hidden;transform:none;display:block
+}
+#modal.targetingEnergy button[data-energy-slot]{
+ position:absolute;margin:0;padding:0;min-width:0;min-height:0;max-width:none;
+ border:2px solid #a1ff9a;border-radius:6px;background:transparent;
+ box-shadow:0 0 0 2px #14c85c,0 0 14px 4px #15ed68bd;cursor:pointer;transform:none
+}
+#modal.targetingEnergy button[data-energy-slot]:is(:hover,:focus-visible){
+ background:#8aff8f25;outline:2px solid white;outline-offset:3px
+}
+#game .slot.energyRecipient{outline:3px solid #66ff80;box-shadow:0 0 13px #25ff73}
+.pickEnergyBar{position:absolute;top:5%;left:50%;transform:translateX(-50%);background:#0d221bf5;
+ border:1px solid #60de91;color:#e0ffe6;display:flex;align-items:center;gap:14px;
+ font:600 clamp(13px,1.2vw,17px) system-ui;padding:4px 6px 4px 14px;border-radius:9px;white-space:nowrap}
+#modal .pickEnergyBar button{margin:0;font-size:13px;padding:6px 10px}
+#game.on:has(~ #pop.handInspect[style*="display: flex"]) aside{
+ visibility:hidden
+}
+body #game.on ~ #pop.handInspect.pin.fieldInspect{
+ --pw:min(18vw,32dvh,238px);left:max(1.5vw,env(safe-area-inset-left,0px))!important
+}

@@ -121,6 +121,7 @@ function channel(i,s,pick){
  if(u.expRound===roundNo()||G.followUp)return no('Habilidade indisponível.');
  const targets=expUnits(p,x=>swap?x!==p.act:el?x!==p.act&&isDragon(x):isSnake(x));
  const groups=[expGroup(swap?'Promover e envenenar':'Receber energia',targets)];
+ if(!swap)groups[0].fieldEnergy=true;
  if(!swap)groups.push(expGroup('Escolha uma energia',expZone(p,'deck',c=>c.type==='energy'&&(!el||c.e===el))));
  if(groups.some(g=>!g.list.length))return no('Sem alvos ou energias disponíveis.');
  if(!i&&pick===undefined)return {multi:{title:u.c.ab.n,groups}};
