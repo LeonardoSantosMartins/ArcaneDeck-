@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-1.3.0',net=$('#net'),panel=net.firstElementChild;
+const version='beta-1.3.1',net=$('#net'),panel=net.firstElementChild;
 const key='arcane.beta.nickname', token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
 let nick='',deferred,loading=false;
@@ -274,11 +274,13 @@ let presentedMatch;
 function summary(){
   closeChoice();
   recordResult();
+  Stage.reset();
   if(presentedMatch!==match){presentedMatch=match;const won=result.winner===seat;Studio.finale(won,roster[seat].king,roster[seat].name);sfx(won?"win":"loss");}
   const w=roster[result.winner],sec=result.seconds;
   display(result.winner===seat?'Vitória':'Derrota','<p>'+escDeck(w.name)+' venceu com '+escDeck(CARDS[w.king].name)+' · '+Math.floor(sec/60)+'m '+sec%60+'s</p><p>'+escDeck(result.why)+'</p><p>Contra '+escDeck(roster[1-seat].name)+' · '+score(roster[1-seat].profile)+'</p>'+button('again',ready[seat]?'Aguardando…':ready[1-seat]?'Aceitar revanche':'Revanche',ready[seat])+button('return','Retornar ao lobby')+button('exit','Menu principal'),{
     again:()=>host?vote(0,'again'):send({t:'again'}),return:()=>host?vote(0,'lobby'):send({t:'lobby'}),exit:leave});
 }
+let introMatch;
 function paint(v){
   if(!v||latest&&v.revision<latest.revision)return;
   const fresh=!G||G.tn!==v.tn;
@@ -308,6 +310,7 @@ function paint(v){
   }
   const {p,tn,cur,scen,followUp}=data;
   G={p,tn,cur,scen,followUp,pending:[],over:false};
+  if(introMatch!==match){introMatch=match;Stage.versus(p);}
   closeChoice();
   UI=data.ui;busy=!v.allowed;
   if(fresh)log('Turno '+tn+' · '+escDeck(p[cur].name));
@@ -409,7 +412,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
       try{
         await reg.update();
         if(reg.waiting)offer();
-        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 1.3.0 · Versão atual';
+        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 1.3.1 · Versão atual';
       }catch{notice.textContent='Não foi possível verificar. Confira sua conexão.'}
     };
     document.addEventListener('visibilitychange',()=>{
