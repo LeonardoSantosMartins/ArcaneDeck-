@@ -6,14 +6,24 @@ window.Stage=(()=>{
  const later=(node,ms)=>setTimeout(()=>node.remove(),ms);
  const opened=new WeakSet();
  function clearPreview(){find('.sideLook')?.remove()}
+ function fieldId(pi,s){
+  const p=G?.p[pi];if(!p)return null;
+  if(s==='k')return p.king;
+  if(s==='sc')return G.scen?.id;
+  const entry=raw(p,s);
+  return entry?.trap?(pi===0?entry.trap:'hidden-trap'):entry?.support||entry?.c?.id;
+ }
+ function previewHTML(pi,s,id){
+  if(id==='hidden-trap')return '<div class="bigc"><div class="card back"></div></div><div class="pst">Armadilha oculta do adversário</div>';
+  const p=G.p[pi],c=CARDS[id],unit=s==='k'?{hp:p.hp,max:p.max}:s==='sc'?null:get(p,s);
+  if(!c)return '';
+  return infoHTML(c,unit,pi)+(c.type==='trap'?'<div class="hint">Sua armadilha está oculta no campo.</div>':pi===0&&G.cur!==0?'<div class="hint">Ações disponíveis no seu turno.</div>':'');
+ }
  function refreshPreview(){
-  const preview=find('.sideLook');
-  if(!preview)return;
+  const preview=find('.sideLook');if(!preview)return;
   const {pi,s,id}=preview.dataset;
-  const p=G?.p[pi];
-  const actual=p&&(s==='k'?p.king:s==='sc'?G.scen?.id:get(p,s)?.c?.id||raw(p,s)?.support||raw(p,s)?.trap);
-  if(actual!==id||G.over)clearPreview();
-  else preview.innerHTML=cardHTML(CARDS[id],s==='k'?{hp:p.hp}:s==='sc'?null:get(p,s),+pi);
+  if(!G||G.over||fieldId(+pi,s)!==id)clearPreview();
+  else {const h=previewHTML(+pi,s,id);if(preview.innerHTML!==h)preview.innerHTML=h;}
  }
  function reset(){
   document.querySelectorAll('.sideLook,.matchIntro,.turnCaption,.resolution').forEach(n=>n.remove());
@@ -89,21 +99,28 @@ window.Stage=(()=>{
    note((c?.name||owner.name)+' · '+(a.move||'Ataque')+' → '+(a.target||target(G.p[1-pi],a.tg)||'Criatura'));
   }else if(t==='move'&&pi===1)note('Reposicionou · '+(target(owner,s)||'Criatura'));
  }
- // Capture before online click routing. Keep attack and targeting handlers intact.
+ // Own actionable cards use the existing #pop controls, including online referee routing.
  window.addEventListener('click',e=>{
   if(window.referee||!find('#game.on')||!G||G.over||find('#modal.on,dialog[open]'))return;
+  if(e.target.closest('#pop,.sideLook'))return;
   clearPreview();
   const d=e.target.closest('#table .slot');
-  if(!d||e.target.closest('[data-equipment]')||G.followUp||UI.mv!=null||UI.sel?.t==='h')return;
-  const {p,s}=d.dataset,pi=+p,id=d.querySelector('[data-cid]')?.dataset.cid;
-  if(!CARDS[id]||['deck','disc'].includes(s)||d.matches('.ok,.tgt'))return;
-  const board=G,source=G.p[pi],unit=s==='k'?{hp:source.hp}:/^[ab]/.test(s)?get(source,s):null;
-  const preview=document.createElement('aside');
-  Object.assign(preview.dataset,{pi,s,id});preview.className='sideLook';preview.innerHTML=cardHTML(CARDS[id],unit,pi);
+  if(!d||e.target.closest('[data-equipment]')||G.followUp||UI.alfa||UI.sc||UI.sel?.t==='h')return;
+  const {p,s}=d.dataset,pi=+p;
+  if(['deck','disc'].includes(s)||d.matches('.ok,.tgt'))return;
+  const id=fieldId(pi,s);
+  if(id!=='hidden-trap'&&!CARDS[id])return;
+  if(pi===1&&UI.sel?.t==='c'&&UI.mv!=null)return;
+  const playable=pi===0&&G.cur===0&&!busy&&(
+   s==='k'||!!get(G.p[0],s)||(s==='sc'&&G.scen&&((G.scen.camp&&G.scen.o===0)||['grande_riacho','deserto'].includes(id)))
+  );
+  if(playable)return;
+  const board=G;
   requestAnimationFrame(()=>{
-   if((G!==board&&!RUN?.online)||!G||G.over||!find('#game.on')||find('#modal.on,dialog[open]'))return;
+   if((G!==board&&!RUN?.online)||!G||G.over||fieldId(pi,s)!==id||!find('#game.on')||find('#modal.on,dialog[open]'))return;
+   const preview=document.createElement('section');
+   Object.assign(preview.dataset,{pi,s,id});preview.className='sideLook';preview.innerHTML=previewHTML(pi,s,id);
    clearPreview();document.body.append(preview);
-   if(!UI.sel)find('#pop').style.display='none';
   });
  },true);
  window.addEventListener('keydown',e=>{if(e.key==='Escape')clearPreview()});
