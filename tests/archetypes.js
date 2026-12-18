@@ -51,7 +51,7 @@ async()=>{
  unit(q,'a','raiz_prisao');p.hand=['s1','deserto'];
  check(!play(0,0).ok&&!play(0,1).ok&&moveCheck(p,'a','b2').ok,'root blocks locations only');
  p.deck=['planta_broto','planta_muda','raiz_prisao','e_floresta','planta_colosso'];p.disc=[];
- check(plantGrowthOptions(p).length===3,'living plants');
+ check(plantGrowthOptions(p).map(x=>x.id).join(',')==='planta_broto,planta_muda,raiz_prisao,planta_colosso','living plants');
  p.king='nagara';p.alfa=false;p.hand=['mamba'];a=unit(p,'a','ovos');
  check(newKingAbility(0,[['a']]).ok&&play(0,0,'a').ok,'poison egg');
  a=p.act;a.tool='presa_toxica';
