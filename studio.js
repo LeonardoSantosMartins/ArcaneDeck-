@@ -73,9 +73,8 @@ window.Studio=(()=>{
   loss:[110,460,15,14,12,7,5,3,0,null],pack:[130.81,225,0,7,12,16,19,23,26,31]
  };
  function scene(){
+  if(!$('#game.on'))return 'menu';
   if(performance.now()<until)return special;
-  if($('#map.on'))return 'map';
-  if($('#col.on,#deckManager.on,#enemyCatalog.on'))return 'editor';
   if($('#game.on')&&G)return G.over?'':G.profile?.role==='Master'?'master':G.boss?'boss':G.aiRank>=4?'elite':'battle';
   return 'menu';
  }
@@ -90,7 +89,6 @@ window.Studio=(()=>{
   step++;next=now+ms;
  },50);
  function cue(name){
-  if(name==='pack'){special='pack';until=performance.now()+1800}
 
   if(!reduced()&&name==='gold'&&!G?.over)document.querySelector('.purse')?.animate([{filter:'brightness(2)'},{filter:'none'}],480);
   if(!G||!$('#game.on')||G.over)return;

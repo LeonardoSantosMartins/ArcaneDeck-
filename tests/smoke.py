@@ -69,6 +69,8 @@ with sync_playwright() as pw:
     print(p.evaluate(Path("tests/studio.js").read_text()))
     p.set_viewport_size({"width":1366,"height":768})
     print(p.evaluate(Path("tests/studio.js").read_text()))
+    p.reload()
+    print(p.evaluate(Path("tests/stage.js").read_text()))
     p.close()
     if os.getenv("ARCANE_WEBRTC") == "1":
         a, b = client(browser), client(browser, True)

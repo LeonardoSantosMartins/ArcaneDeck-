@@ -1752,7 +1752,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
 @media(max-height:500px){.shopShelf{grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}.pack{display:flex;align-items:center;padding:10px}.packArt{margin:0 auto;min-width:102px}.packInfo{flex:1;padding:6px}}
 #map .nd.flora{border-color:#a3db80}#map .nd.serpentes{border-color:#b4cc65}#map .nd.dragoes{border-color:#ed9e68}
 #col .cardOrderControls{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}#col .bar{flex-wrap:wrap}#col #fsort,#col #fpack{min-width:0;max-width:220px}#col #fsortDir{white-space:nowrap;padding:5px 9px}#col .emptyCards{padding:16px;color:#cfc2da}html.mobileDevice #col .cardOrderControls{gap:3px}html.mobileDevice #col #fsort,html.mobileDevice #col #fpack{max-width:155px;font-size:11px}html.mobileDevice #col #fsortDir{font-size:11px;padding:3px 6px}
-</style><link rel="stylesheet" href="./studio.css"></head>
+</style><link rel="stylesheet" href="./studio.css"><script src="./stage.js"></script></head>
   <body>
     <div id="menu" class="screen on">
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
@@ -1781,7 +1781,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 1.3.0 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 1.3.1 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -2639,10 +2639,12 @@ function log(m) {
   l.insertAdjacentHTML('beforeend', `<div>${m}</div>`);
   while (l.children.length > 300) l.firstChild.remove();
   l.scrollTop = l.scrollHeight;
+  if(!window.referee&&G?.cur===1&&!G.over)window.Stage?.note(l.lastElementChild.textContent);
 }
 const chip = (e) => ['floresta','tripla','dif'].includes(e)?`<span class="chip newChip ${e}" title="${ENN[e]}">${e==='dif'?'≠':gem(e)}</span>`:
   `<span class="chip" style="background-image:url(${arcaneAsset('assets/icons/'+e+'.png')})" title="${ENN[e]}"></span>`;
 function show(id) {
+  window.Stage?.reset();
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id == id));
   if(id==='menu') startMenuSlideshow(); else stopMenuSlideshow();
 }
@@ -2907,7 +2909,7 @@ function doAttack(i, tg, mi, use) {
   let stopped=false,shield=0;
   if(rdy&&use!==false){
     const t=CARDS[d.bench[+ts[1]].trap];d.disc.push(t.id);d.bench[+ts[1]]=null;
-    log(`🪤 ${t.name} ativada!`);ANIMQ.push({t:'trigger',pi:1-i,s:ts});sfx('trap');
+    log(`🪤 ${t.name} ativada!`);ANIMQ.push({t:'trigger',pi:1-i,s:ts,id:t.id});sfx('trap');
     if(t.id==='formacao')shield=Math.min(4,liveUnits(d).filter(x=>hasClass(x,'Fera')).length-1);
     if(t.dmg)dmg(i,'a',t.dmg,1-i);
     if(t.cancelAttack)stopped=true;
@@ -2916,7 +2918,7 @@ function doAttack(i, tg, mi, use) {
   if(stopped||p.act!==a||G.over||frozen(a)){log('Ataque interrompido pela armadilha.');return ok;}
   a.attacks++;selvaAttack(i);
   log(`⚔ ${a.c.name} usa ${m.n}!`);
-  ANIMQ.push({t:'atk',pi:i,tg,id:a.c.id});
+  ANIMQ.push({t:'atk',pi:i,tg,id:a.c.id,move:m.n,target:tg==='k'?CARDS[d.king].name:get(d,tg)?.c?.name});
   sfx(a.c.el||'inc');
   const n=Math.max(0,power(i,a,m)-shield),victim=get(d,tg),drain=a.tool==='vampiricas'&&victim?.poison&&damagePreview(d,victim,n).amount>0;
   if(isB(a.c.id)&&crs(p).some(s=>get(p,s)!==a&&get(p,s).c.id==='c6'&&!frozen(get(p,s)))&&crs(p).some(s=>isB(get(p,s).c.id)&&get(p,s).c.name!==a.c.name))sfx('skillPack','fx',.07);
@@ -3023,7 +3025,7 @@ function expPlan(i,k,s){
 }
 function expChoicesValid(groups,picks){return Array.isArray(picks)&&picks.length===groups.length&&groups.every((g,i)=>Array.isArray(picks[i])&&picks[i].length>=g.min&&picks[i].length<=g.max&&new Set(picks[i]).size===picks[i].length&&picks[i].every(ref=>g.list.some(x=>x.ref===ref&&x.ok!==false)));}
 function expAuto(groups){return groups.map(g=>g.list.filter(x=>x.ok!==false).slice(0,g.max).map(x=>x.ref));}
-function playExpansion(i,k,s,pick,c,fr){
+function playExpansion(i,k,s,pick,c,fr,bench){
  const p=G.p[i];if(c.type==='spell'&&p.spell)return no('Limite de Magias atingido.');
  const plan=expPlan(i,k,s);if(!plan||plan.groups.some(g=>g.list.filter(x=>x.ok!==false).length<g.min))return no('Não há cartas ou alvos suficientes para este efeito.');
  if(i===0&&pick===undefined&&plan.groups.length)return {multi:{title:c.name,groups:plan.groups}};
@@ -3032,7 +3034,7 @@ function playExpansion(i,k,s,pick,c,fr){
  p.hand.splice(k,1);plan.run(picks);
  if(c.type==='spell'){countSpell(p);p.disc.push(c.id);}else if(c.type==='item')p.disc.push(c.id);
  log(p.name+' usa '+c.name+'.');sfx(c.type==='spell'?'spell':c.type==='scenario'?'skillForest':'item');
- ANIMQ.push({t:'play',pi:i,s:c.type==='scenario'?'sc':p.support?.id===c.id?'disc':s,type:c.type,id:c.id,from:fr});return ok;
+ ANIMQ.push({t:'play',pi:i,s:c.type==='scenario'?'sc':p.support?.id===c.id?'disc':s,type:c.type,id:c.id,from:fr,bench});return ok;
 }
 function expansionChoice(o,finish,onCancel){
  const match=G,chosen=[],groups=o.groups;let stage=0;const cancel=()=>{closeChoice();if(onCancel)onCancel();else if(G===match)render();};
@@ -3144,7 +3146,7 @@ function playFromHand(k,s){
      return chooser(c.name+' · Escolha uma criatura',list,chooseEffect,cancel);
    }
    chooseEffect(undefined);
- },380);
+ },850);
 }
 function play(i, k, s, pick) {
   const p = G.p[i],
@@ -3160,7 +3162,8 @@ function play(i, k, s, pick) {
     : rectOf(`[data-h="${k}"]`);
   if (['spell', 'item', 'trap'].includes(c.type) && !benchFree(p) && !(p.support?.id===id&&p.support.index===k))
     return no('Sem slot livre no Banco: magias, itens e armadilhas ocupam um slot.');
-  if(EXP_IDS.has(id)&&!['energy','creature','trap'].includes(c.type))return playExpansion(i,k,s,pick,c,fr);
+  const bench=isSupportCard(c)?p.support?.slot||benchFree(p):undefined;
+  if(EXP_IDS.has(id)&&!['energy','creature','trap'].includes(c.type))return playExpansion(i,k,s,pick,c,fr,bench);
   if (c.type == 'creature') {
     if(c.reactionOnly)return no('Esta criatura só pode ser convocada por sua habilidade de reação.');
     if (c.kind === 'ritual') return no('Boitatá só pode ser convocado com Chamado da Selva.');
@@ -3238,12 +3241,19 @@ function play(i, k, s, pick) {
     pi: i,
     s: c.type == 'scenario' ? 'sc' : c.type == 'trap' ? tsl : p.support?.id===id?'disc':s,
     type: c.type,
+    bench,
     id,
     from: fr,
   });
   return ok;
 }
-function ability(i, s, pick) {
+function ability(i, s, pick){
+  const source=s,id=get(G.p[i],s)?.c?.id;
+  const outcome=resolveAbility(i, s, pick);
+  if(outcome?.ok&&id)ANIMQ.push({t:'skill',pi:i,s:source,id});
+  return outcome;
+}
+function resolveAbility(i, s, pick) {
   const p = G.p[i],
     c = get(p, s);
   if (G.over || G.cur != i) return no('Não é seu turno.');
@@ -3331,6 +3341,7 @@ function invokeAlpha(i, k, pick) {
   NEW.add(n.uid);
   selvaEntry(i,n);
   p.alfa = true;
+  ANIMQ.push({t:'skill',pi:i,s:'k',id:p.king},{t:'play',pi:i,s,id:c.id,type:'creature'});
   sfx('skillHowl');
   log(`🐺 Uivo do Alfa de ${p.name} convoca ${c.name}.`);
   return true;
@@ -3364,9 +3375,16 @@ async function runAI() {
       if (G !== match || G.over) throw cancelled;
     };
     const step = async () => {
-      render(); await resolveSelva();await resolveDragon();await resolvePlantGrowth(); if(G!==match||G.over)throw cancelled; await resolveWater(); await wait(550);
+      const support=ANIMQ.find(a=>a.pi===1&&a.t==='play'&&['item','spell'].includes(a.type));
+      if(support&&!G.over){
+        Stage.support(1,support.id,support.bench);
+        await wait(1250);
+      }
+      render();await resolveSelva();await resolveDragon();await resolvePlantGrowth();
+      if(G!==match||G.over)throw cancelled;
+      await resolveWater();await wait(support?930:1340);
     };
-    await wait(600);
+    await wait(Stage.introActive()?2450:1050);
     if(G.aiRank<=1){await weakEnemyTurn(me,step,wait,match);}else{
     if (me.king === 'caipora') {
       const r = guardian(1);
@@ -3713,6 +3731,7 @@ function setHandChoices(refs){
 }
 function render() {
   window.arcaneMobile?.beforeRender?.();
+  window.Stage?.refreshPreview();
   if(G)syncLife();
   window.referee?.capture();
   if (!G) return;
@@ -4015,7 +4034,7 @@ function pop() {
 }
 document.addEventListener('mouseover', (e) => {
   if (window.arcaneMobile?.enabled || e.sourceCapabilities?.firesTouchEvents) return;
-  if (e.target.closest('#inspect,.rewardSummary,.shopScreen,.lootPanel') || (G && UI.sel)) return;
+  if (e.target.closest('#inspect,.rewardSummary,.shopScreen,.lootPanel,#table .slot') || (G && UI.sel)) return;
   if (e.target.closest('.decision')) {
     $('#pop').style.display = 'none';
     return;
@@ -4156,8 +4175,7 @@ function kingArtURL(c){
 }
 function menuSlideItems(){
   const kings=Object.values(CARDS).filter(c=>c.type==='king');
-  // Caipora permanece como primeira imagem; futuros Reis entram automaticamente.
-  kings.sort((a,b)=>Number(b.id==='caipora')-Number(a.id==='caipora'));
+
   return kings.map(c=>({id:c.id,name:c.name,url:kingArtURL(c),title:PACKS[c.pack||KING_EXPANSIONS[c.id]]?.name||c.expansion||'Reino das Cartas'})).filter(c=>c.url);
 }
 function stopMenuSlideshow(){
@@ -4192,6 +4210,7 @@ function drawMenuSlide(index,animate){
 function startMenuSlideshow(){
   const s=menuSlideState;stopMenuSlideshow();
   s.items=menuSlideItems();if(!s.items.length)return;
+  if(!s.started){s.index=Math.floor(Math.random()*s.items.length);s.started=true}
   s.index%=s.items.length;
   drawMenuSlide(s.index,false);
   if(s.items.length<2||document.hidden)return;
@@ -4411,6 +4430,7 @@ function runAnims() {
   if(window.referee){ANIMQ.length=0;return;}
   ANIMQ.splice(0).forEach((a) => {
     try {
+      window.Stage?.animate(a);
       window.Studio?.action(a);
       if(window.Studio?.reduced())return;
       if (a.t == 'draw') {
@@ -4438,6 +4458,7 @@ function runAnims() {
         const sq = a.s == 'sc' ? '[data-s="sc"]' : `[data-p="${a.pi}"][data-s="${a.s}"]`,
           d = a.s ? document.querySelector(sq) : null,
           inner = d && d.firstElementChild;
+        if (a.bench || a.type==='creature') return;
         if (!a.from) return;
         if (a.t == 'move' || ['creature', 'trap'].includes(a.type) || (a.type == 'scenario' && inner)) {
           if (!inner) return;
@@ -4615,6 +4636,12 @@ const roundNo = () => Math.ceil(G.tn / 2);
 const usedRetreat = (unit) => unit.c.id === 'boto' && unit.retreated === roundNo();
 
 function newKingAbility(i,pick){
+  const source='k',id=G.p[i].king;
+  const outcome=resolveNewKingAbility(i,pick);
+  if(outcome?.ok&&id)ANIMQ.push({t:'skill',pi:i,s:source,id});
+  return outcome;
+}
+function resolveNewKingAbility(i,pick){
  const p=G.p[i];if(G.over||G.cur!==i||G.followUp||p.alfa||!['sylvara','aureon','nagara'].includes(p.king))return no('Habilidade do Rei indisponível.');
  if(p.king!=='aureon')return royalChoice(i,pick);
  const groups=[expGroup('Descarte uma carta da mão',expZone(p,'hand')),expGroup('Escolha um Dragão aliado',expUnits(p,isDragon)),expGroup('Escolha uma Energia Básica',expZone(p,'deck',isBasicEnergy))];
@@ -4633,7 +4660,13 @@ function newKingAbility(i,pick){
  p.alfa=true;sfx('energy');log(kingSkillName(p.king)+' • '+p.name+' usou a habilidade do Rei.');return ok;
 }
 
-function guardian(i, pick) {
+function guardian(i, pick){
+  const source='k',id=G.p[i].king;
+  const outcome=resolveGuardian(i, pick);
+  if(outcome?.ok&&id)ANIMQ.push({t:'skill',pi:i,s:source,id});
+  return outcome;
+}
+function resolveGuardian(i, pick) {
   const p = G.p[i];
   if (G.over || G.cur !== i || p.king !== 'caipora' || p.alfa || G.followUp)
     return no('Guardiã da Floresta indisponível.');
@@ -4984,7 +5017,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 1.3.0</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 1.3.1</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 1 espaço Ativo, 5 espaços de Banco e 1 Local compartilhado.</p>
@@ -5515,6 +5548,7 @@ function rewardTile({ id, converted }, n, label = '+1 cópia') {
  <strong>${CARDS[id].name}</strong>
  ${converted ? `<span class="exchange">Convertida · ${coin('+'+exchange(id))}</span>` : `<span>${label}</span>`}</div>`;
 }
+function packWrapper(key){const p=PACKS[key];return `<div class="packArt" role="img" aria-label="${p.name}" style="--portrait:url('${kingArtURL(CARDS[crowns[key]])}')"><i></i><b>Arcane Deck</b><strong>${p.name.replace(/^Pacote d[ao]s? /,'')}</strong></div>`;}
 function openShop() {
   show('shop');
   $('#pop').style.display = 'none';
@@ -5526,7 +5560,7 @@ function openShop() {
    .map(([key, p]) => {
      const deficit = p.price - D.gold;
      return `<article class="pack ${key}">
- <div class="packArt" role="img" aria-label="${p.name}" style="--portrait:url('${kingArtURL(CARDS[crowns[key]])}')"><i></i><b>Arcane Deck</b><strong>${p.name.replace(/^Pacote d[ao]s? /,'')}</strong></div>
+ ${packWrapper(key)}
  <div class="packInfo"><span class="packStars" role="img" aria-label="Força do pacote ${p.stars} de 5">${'★'.repeat(p.stars)}<span>${'☆'.repeat(5-p.stars)}</span></span><small>${D.col[crowns[key]]?'Rei desbloqueado':'Rei · '+Math.min(p.guarantee,D.kingPacks[key]||0)+'/'+p.guarantee+' compras'}</small><button class="catalog" onclick="contents('${key}')">Ver as ${p.tiers.flat().length} cartas ›</button>
  <button class="buy" data-buy="${key}" ${deficit > 0 || SAVE.blocked ? 'disabled' : ''} onclick="buyPack('${key}')">Comprar · ${coin(p.price)}</button>
  <span>${SAVE.blocked ? 'Gravação indisponível' : deficit > 0 ? `${deficit === 1 ? 'Falta 1 moeda' : 'Faltam ' + deficit + ' moedas'}` : 'Saldo suficiente'}</span></div>
@@ -5578,12 +5612,13 @@ function buyPack(key) {
     openShop();
     return;
   }
-  sfx('pack');if(loot.some(x=>CARDS[x.id].rar==='ultra raro'))sfx('rare','fx',.55);if(loot.some(x=>x.converted))sfx('gold','fx',.85);
+
   openShop();
 }
 function showPurchase() {
   const receipt = D.purchase;
   const { pack, loot, adjusted } = receipt;
+  if(Stage.sealed(receipt,pack,loot,showPurchase))return;
   modal.classList.add('on');
   modal.dataset.v = '';
   modal.innerHTML = `<section class="rewardSummary">
@@ -5931,7 +5966,11 @@ function claim(id) {
   ids.forEach((id) => acquire(id, RUN));
   RUN.kingHp += gain;
   save();
-  sfx(t==='heal'?'heal':ids.length===3?'pack':'item');if(ids.some(id=>CARDS[id].rar==='ultra raro'))sfx('rare','fx',.55);if(RUN.loot.slice(RUN.receipt.start).some(x=>x.converted))sfx('gold','fx',.85);
+  if(ids.length!==3){
+    sfx(t==='heal'?'heal':'item');
+    if(ids.some(id=>CARDS[id].rar==='ultra raro'))sfx('rare','fx',.55);
+    if(RUN.loot.slice(RUN.receipt.start).some(x=>x.converted))sfx('gold','fx',.85);
+  }
   showReceipt();
 }
 function showReceipt() {
@@ -5941,6 +5980,7 @@ function showReceipt() {
     start === undefined
       ? ids.map((id) => ({ id, converted: false }))
       : RUN.loot.slice(start, start + ids.length);
+  if(Stage.sealed(receipt,t,entries,showReceipt))return;
   const m = $('#modal');
   $('#pop').style.display = 'none';
   m.dataset.v = '';
@@ -6013,6 +6053,7 @@ function battle() {
   );
   const f = Math.random() < 0.5 ? 0 : 1;
   log(f ? '🎲 O adversário começa.' : '🎲 Você começa.');
+  Stage.versus(G.p);
   startTurn(f);
 }
 function endGame(w, why) {
@@ -6028,6 +6069,7 @@ function endGame(w, why) {
   G.p.forEach((p) => crs(p).forEach((s) => stopBreath(get(p, s))));
   const win = w === 0,
     earned = !r.free && win ? (G.boss ? (G.profile?.role==='Master'?300:200) : 10 + 20 * (r.endless?Math.min(r.lvl,5):r.lvl)) : 0;
+  Stage.reset();
   window.Studio?.finale(win,G.p[0].king);
   sfx(win?'win':'loss','fx',.35);if(earned)sfx('gold','fx',1.6);
   // A partida livre não participa do progresso, mesmo com uma Run pausada.
