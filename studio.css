@@ -116,8 +116,8 @@
 .matchIntro b,.matchIntro em{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 .matchIntro b{font:italic bold min(15vw,28vh) Georgia;color:#fff4cf;text-shadow:0 5px #9e5327,0 6px 22px #000}
 .matchIntro em{top:92%;background:#0e0c1ada;border:1px solid #d6b87877;padding:6px 18px;border-radius:20px;font:14px system-ui}
-.sideLook{position:fixed;right:4vw;top:48%;transform:translateY(-50%) perspective(850px) rotateY(-21deg) rotateZ(8deg);--cw:min(25vw,43vh,345px);--ch:calc(var(--cw)*1.4);z-index:68;pointer-events:none;filter:drop-shadow(0 14px 16px #040211dd)}
-.sideLook>.card{box-shadow:3px 2px 0 #ae9162,0 0 0 1px #ebd6aa}
+.sideLook{position:fixed;right:max(4vw,5vh,calc(env(safe-area-inset-right,0px) + 28px));top:50%;transform:translateY(-50%);--cw:min(23vw,43vh,320px);--cw:min(23vw,43dvh,320px);--ch:calc(var(--cw)*1.4);width:var(--cw);height:var(--ch);padding:0;display:block;background:none;z-index:68;pointer-events:none;filter:drop-shadow(0 14px 16px #040211dd)}
+.sideLook>.card{margin:0;transform:perspective(850px) rotateY(-16deg) rotateZ(6deg);transform-origin:center;box-shadow:3px 2px 0 #ae9162,0 0 0 1px #ebd6aa}
 .turnCaption{position:fixed;pointer-events:none;left:50%;top:1.5vh;transform:translateX(-50%);z-index:76;max-width:68vw;text-align:center;color:#fff3d1;font:500 clamp(13px,1.1vw,19px)/1.35 system-ui;border:1px solid #d4ac62aa;border-radius:7px;background:#100e22f2;box-shadow:0 4px 14px #05021199;padding:7px 15px}
 .resolution{position:absolute;inset:0;pointer-events:none;z-index:8}
 .resolution .card,.slot:has(.supportBadge) .card{outline:2px solid #ffdb7b;box-shadow:0 0 16px #ffd66c}
@@ -139,7 +139,8 @@
  .matchIntro .duelist{animation:duelLeft .44s both}
  .matchIntro .duelist:nth-child(2){animation-name:duelRight}
  .matchIntro b{animation:veil .4s .35s both}
- .sideLook,.turnCaption{animation:enterSide .2s both}
+ .sideLook{animation:veil .2s both}
+ .turnCaption{animation:enterSide .2s both}
  #tearPack.torn{animation:tear .31s ease-in both}
  .revealRow,.resolution{animation:veil .25s}
 }
