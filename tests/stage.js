@@ -28,6 +28,17 @@ async()=>{
  await wait(100);
  check($('.sideLook [data-cid="c6"]'),'Field preview');
  Stage.clearPreview();
+ $('.slot[data-p="0"][data-s="a"] .card').click();
+ check($('#pop').classList.contains('fieldInspect')&&$('#pop [data-mv]')&&$('#pop [data-stage-move]'),'Native field action panel');
+ check($('#pop [data-mv]').disabled,'Unaffordable attack disabled');
+ G.p[0].bench[1]={trap:'formacao'};G.p[1].bench[1]={trap:'formacao'};UI={};render();
+ for(const pi of [0,1]){
+  const target=$('.slot[data-p="'+pi+'"][data-s="b1"]');
+  check(target.querySelector('.card.back')&&!target.querySelector('[data-cid]'),'Trap hidden '+pi);
+  target.querySelector('.card').click();await wait(80);
+  check(pi===0?$('.sideLook [data-cid="formacao"]'):$('.sideLook .card.back')&&!$('.sideLook [data-cid]'),'Trap ownership inspection '+pi);
+ }
+ Stage.clearPreview();UI={};render();
  playFromHand(0,'b0');
  check($('.supportBadge')&&G.p[0].support.id==='chamas_selva','Spell on bench');
  await wait(1100);
