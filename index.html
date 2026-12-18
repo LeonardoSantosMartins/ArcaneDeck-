@@ -1752,7 +1752,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
 @media(max-height:500px){.shopShelf{grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}.pack{display:flex;align-items:center;padding:10px}.packArt{margin:0 auto;min-width:102px}.packInfo{flex:1;padding:6px}}
 #map .nd.flora{border-color:#a3db80}#map .nd.serpentes{border-color:#b4cc65}#map .nd.dragoes{border-color:#ed9e68}
 #col .cardOrderControls{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}#col .bar{flex-wrap:wrap}#col #fsort,#col #fpack{min-width:0;max-width:220px}#col #fsortDir{white-space:nowrap;padding:5px 9px}#col .emptyCards{padding:16px;color:#cfc2da}html.mobileDevice #col .cardOrderControls{gap:3px}html.mobileDevice #col #fsort,html.mobileDevice #col #fpack{max-width:155px;font-size:11px}html.mobileDevice #col #fsortDir{font-size:11px;padding:3px 6px}
-</style></head>
+</style><link rel="stylesheet" href="./studio.css"></head>
   <body>
     <div id="menu" class="screen on">
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
@@ -1781,7 +1781,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 1.2.13 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 1.3.0 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -1867,7 +1867,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         </div>
       </div>
     </div>
-    <dialog id="audioSettings" aria-labelledby="audioTitle"><h2 id="audioTitle">Configurações de som</h2><p>Controle o volume dos efeitos e dos botões.</p><label>Efeitos sonoros <output data-out="fx"></output><input type="range" data-vol="fx" min="0" max="100" step="1"></label><label>Interface <output data-out="ui"></output><input type="range" data-vol="ui" min="0" max="100" step="1"></label><label class="audioMute"><input type="checkbox" data-audio-mute> Silenciar tudo</label><div class="audioButtons"><button type="button" data-audio-test>Testar sons</button><button type="button" data-audio-close>Fechar</button></div></dialog>
+    <dialog id="audioSettings" aria-labelledby="audioTitle"><h2 id="audioTitle">Configurações de som</h2><p>Ajuste cada canal de áudio.</p><label>Música <output data-out="music"></output><input type="range" data-vol="music" min="0" max="100"></label><label>Efeitos sonoros <output data-out="fx"></output><input type="range" data-vol="fx" min="0" max="100" step="1"></label><label>Interface <output data-out="ui"></output><input type="range" data-vol="ui" min="0" max="100" step="1"></label><label class="audioMute"><input type="checkbox" data-audio-mute> Silenciar tudo</label><div class="audioButtons"><button type="button" data-audio-test>Testar sons</button><button type="button" data-audio-close>Fechar</button></div></dialog>
     <dialog id="inspect" aria-labelledby="inspectTitle"></dialog>
     <div id="pop"></div>
     <div id="modal" role="dialog" aria-modal="true"></div>
@@ -2291,10 +2291,10 @@ const kingSkillName=id=>CARDS[id]?.kingSkill||(id==='caipora'?'Guardiã da Flore
 
 // Arcane Deck — sintetizador original de efeitos, sem dependências externas.
 const ARCANE_AUDIO=(()=>{
- const key='arcane_audio_v1',defaults={fx:0.55,ui:0.35,muted:false};
+ const key='arcane_audio_v1',defaults={music:.28,fx:0.55,ui:0.35,muted:false};
  let prefs={...defaults},ctx,master,fxBus,uiBus,noiseBuffer,voices=0,last={};
  const clamp=v=>Math.max(0,Math.min(1,Number(v)||0));
- try{const p=JSON.parse(localStorage.getItem(key)||'null');if(p&&typeof p==='object')prefs={fx:clamp(p.fx??defaults.fx),ui:clamp(p.ui??defaults.ui),muted:p.muted===true};}catch{}
+ try{const p=JSON.parse(localStorage.getItem(key)||'null');if(p&&typeof p==='object')prefs={music:clamp(p.music??defaults.music),fx:clamp(p.fx??defaults.fx),ui:clamp(p.ui??defaults.ui),muted:p.muted===true};}catch{}
  function persist(){try{localStorage.setItem(key,JSON.stringify(prefs));}catch{}}
  function mix(){if(!ctx)return;const t=ctx.currentTime;master.gain.setTargetAtTime(prefs.muted?0:0.72,t,.025);fxBus.gain.setTargetAtTime(prefs.fx,t,.025);uiBus.gain.setTargetAtTime(prefs.ui,t,.025);}
  function unlock(){
@@ -2338,6 +2338,7 @@ const ARCANE_AUDIO=(()=>{
   move:(b,t)=>noise(b,t,1600,350,.21,.12),
   summon:(b,t)=>{noise(b,t,900,210,.35,.12);tone(b,t,100,45,.28,.16,'sine');notes(b,t+.08,[392,523,659],.065,.07);},
   energy:(b,t)=>{tone(b,t,320,820,.19,.09,'sine');notes(b,t+.05,[660,990],.055,.07,.17);},
+  floresta:(b,t)=>{noise(b,t,800,3400,.32,.07);notes(b,t,[330,494,659],.065,.08,.36);},
   inc:(b,t)=>{noise(b,t,2500,650,.17,.17);tone(b,t+.09,155,48,.19,.18,'triangle');},
   chama:(b,t)=>{noise(b,t,180,3200,.38,.18,'lowpass');noise(b,t+.08,3400,500,.32,.11);tone(b,t+.1,95,38,.29,.13,'triangle');},
   mares:(b,t)=>{noise(b,t,1100,420,.35,.17,'bandpass',2.4);for(let j=0;j<4;j++)tone(b,t+.06*j,280+j*100,105+j*70,.16,.045,'sine');},
@@ -2364,7 +2365,7 @@ const ARCANE_AUDIO=(()=>{
  function play(name,channel='fx',delay=0){
    try{if(!ctx||prefs.muted||ctx.state!=='running'||document.hidden||!prefs[channel]||!recipes[name])return;const now=ctx.currentTime;if(now-(last[name]??-10)<(name==='click'?.045:.07))return;last[name]=now;recipes[name](channel==='ui'?uiBus:fxBus,now+.012+Math.max(0,delay));}catch{}
  }
- function syncUI(){const d=document.getElementById('audioSettings');if(!d)return;for(const k of ['fx','ui']){d.querySelector('[data-vol="'+k+'"]').value=Math.round(prefs[k]*100);d.querySelector('[data-out="'+k+'"]').textContent=Math.round(prefs[k]*100)+'%';}d.querySelector('[data-audio-mute]').checked=prefs.muted;document.querySelectorAll('[data-audio-open]').forEach(b=>{b.textContent=prefs.muted?'Som: desligado':'Configurações de som';});}
+ function syncUI(){const d=document.getElementById('audioSettings');if(!d)return;for(const k of ['music','fx','ui']){d.querySelector('[data-vol="'+k+'"]').value=Math.round(prefs[k]*100);d.querySelector('[data-out="'+k+'"]').textContent=Math.round(prefs[k]*100)+'%';}d.querySelector('[data-audio-mute]').checked=prefs.muted;document.querySelectorAll('[data-audio-open]').forEach(b=>{b.textContent=prefs.muted?'Som: desligado':'Configurações de som';});}
  function open(){unlock();syncUI();const d=document.getElementById('audioSettings');if(d&&!d.open)d.showModal();}
  function init(){
   document.addEventListener('pointerdown',unlock,{capture:true,passive:true});
@@ -2374,14 +2375,23 @@ const ARCANE_AUDIO=(()=>{
   document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&!b.disabled&&!b.hasAttribute('data-audio-test'))play('click','ui');},true);
   document.querySelectorAll('[data-audio-open]').forEach(b=>b.addEventListener('click',open));
   const d=document.getElementById('audioSettings');if(!d)return;
-  d.addEventListener('input',e=>{const k=e.target.dataset.vol;if(k==='fx'||k==='ui'){prefs[k]=clamp(e.target.value/100);mix();persist();syncUI();}else if(e.target.hasAttribute('data-audio-mute')){prefs.muted=e.target.checked;mix();persist();syncUI();}});
+  d.addEventListener('input',e=>{const k=e.target.dataset.vol;if(k==='music'||k==='fx'||k==='ui'){prefs[k]=clamp(e.target.value/100);mix();persist();syncUI();}else if(e.target.hasAttribute('data-audio-mute')){prefs.muted=e.target.checked;mix();persist();syncUI();}});
   d.querySelector('[data-audio-test]').addEventListener('click',()=>{unlock();play('cardHover','ui');play('cardDrag','ui',.18);play('cardSelect','ui',.48);play('skillForest','fx',.68);});
   d.querySelector('[data-audio-close]').addEventListener('click',()=>d.close());
   syncUI();
  }
- return {play,unlock,init,recipes};
+ return {play,unlock,init,recipes,beat(root,note,bass,duration){
+   if(!ctx||!prefs.music||prefs.muted||ctx.state!=='running'||document.hidden)return;
+   const t=ctx.currentTime+.02,amp=prefs.music*.12,f=n=>root*2**(n/12);
+   if(bass!==null)for(const n of [bass,bass+7])tone(master,t,f(n),f(n),duration*5,amp,'sine');
+   if(note!==null){tone(master,t,f(note),f(note),duration*2.7,amp,'triangle');tone(master,t+.06,f(note+12),f(note+12),duration*1.5,amp*.24);}
+ }};
 })();
-const sfx=(name,channel='fx',delay=0)=>window.referee ? referee.sound(name,channel,delay) : ARCANE_AUDIO.play(name,channel,delay);
+const sfx=(name,channel='fx',delay=0)=>{
+ if(window.referee)return referee.sound(name,channel,delay);
+ ARCANE_AUDIO.play(name,channel,delay);
+ window.Studio?.cue(name);
+};
 ARCANE_AUDIO.init();
 // A expansão é carregada antes deste script. Somente o resultado bem-sucedido aciona o áudio.
 const applySelvaEntrySilent=applySelvaEntry;
@@ -2630,7 +2640,7 @@ function log(m) {
   while (l.children.length > 300) l.firstChild.remove();
   l.scrollTop = l.scrollHeight;
 }
-const chip = (e) => ['floresta','tripla','dif'].includes(e)?`<span class="chip newChip ${e}" title="${ENN[e]}">${e==='floresta'?'🌿':e==='tripla'?'③':'≠'}</span>`:
+const chip = (e) => ['floresta','tripla','dif'].includes(e)?`<span class="chip newChip ${e}" title="${ENN[e]}">${e==='dif'?'≠':gem(e)}</span>`:
   `<span class="chip" style="background-image:url(${arcaneAsset('assets/icons/'+e+'.png')})" title="${ENN[e]}"></span>`;
 function show(id) {
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id == id));
@@ -2897,7 +2907,7 @@ function doAttack(i, tg, mi, use) {
   let stopped=false,shield=0;
   if(rdy&&use!==false){
     const t=CARDS[d.bench[+ts[1]].trap];d.disc.push(t.id);d.bench[+ts[1]]=null;
-    log(`🪤 ${t.name} ativada!`);sfx('trap');
+    log(`🪤 ${t.name} ativada!`);ANIMQ.push({t:'trigger',pi:1-i,s:ts});sfx('trap');
     if(t.id==='formacao')shield=Math.min(4,liveUnits(d).filter(x=>hasClass(x,'Fera')).length-1);
     if(t.dmg)dmg(i,'a',t.dmg,1-i);
     if(t.cancelAttack)stopped=true;
@@ -2906,7 +2916,7 @@ function doAttack(i, tg, mi, use) {
   if(stopped||p.act!==a||G.over||frozen(a)){log('Ataque interrompido pela armadilha.');return ok;}
   a.attacks++;selvaAttack(i);
   log(`⚔ ${a.c.name} usa ${m.n}!`);
-  ANIMQ.push({t:'atk',pi:i,tg});
+  ANIMQ.push({t:'atk',pi:i,tg,id:a.c.id});
   sfx(a.c.el||'inc');
   const n=Math.max(0,power(i,a,m)-shield),victim=get(d,tg),drain=a.tool==='vampiricas'&&victim?.poison&&damagePreview(d,victim,n).amount>0;
   if(isB(a.c.id)&&crs(p).some(s=>get(p,s)!==a&&get(p,s).c.id==='c6'&&!frozen(get(p,s)))&&crs(p).some(s=>isB(get(p,s).c.id)&&get(p,s).c.name!==a.c.name))sfx('skillPack','fx',.07);
@@ -3570,8 +3580,12 @@ function classNames(c) {
     )
     .join(' ');
 }
+function gem(e){
+ const shape=e==='floresta'?'<path fill="currentColor" d="M22 72Q9 34 82 15Q88 85 32 77L70 33Q38 57 22 84L16 81Z"/>':'<g stroke="currentColor" fill="none" stroke-width="7"><circle cx="50" cy="34" r="18"/><circle cx="33" cy="62" r="18"/><circle cx="67" cy="62" r="18"/></g>';
+ return `<svg class="gem ${e}" viewBox="0 0 100 100" aria-hidden="true">${shape}</svg>`;
+}
 function cardHTML(c, cr, pi) {
-  if(c.type==='energy'&&['floresta','tripla'].includes(c.e))return `<div class="card t-energy newEnergy ${c.e}" data-cid="${c.id}"><div class="energyEmblem">${c.e==='floresta'?'🌿':'③'}</div><span class="energyName">${c.name}</span><span class="energyRule">${c.d}</span></div>`;
+  if(c.type==='energy'&&['floresta','tripla'].includes(c.e))return `<div class="card t-energy gemCard ${c.e}" data-cid="${c.id}"><img draggable="false" alt="" src="${arcaneAsset('assets/referencias/Cartas de energia/1 Incolor Card.png')}">${gem(c.e)}<span class="energyName">${c.name}</span><span class="energyRule">${c.d}</span></div>`;
   if (c.type == 'energy')
     return `<div class="card t-energy" data-cid="${c.id}" style=""><img alt="${c.name}" draggable="false" src="${arcaneAsset('assets/referencias/Cartas de energia/'+energyFiles[c.e]+' Card.png')}"><span class="energyName">${c.name}</span><span class="energyRule">${c.d}</span></div>`;
   const hp = cr ? cr.hp : c.hp,
@@ -3711,6 +3725,7 @@ function render() {
   refreshHandHighlights();
   pop();
   FXQ.splice(0).forEach((f) => {
+    window.Studio?.impact(f);
     if(f.t[0]==='+')sfx('heal');
     const e = document.querySelector(`[data-p="${f.pi}"][data-s="${f.s}"]`);
     if (e) {
@@ -4070,7 +4085,7 @@ function normalizeDecks(data){
 function initDeck(){normalizeDecks(D);SAVE.store(D);}
 function escDeck(s){return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function openDeckManager(mode='rogue'){EDR=false;EDM=mode==='training'?'training':'rogue';EDID=null;closeChoice();$('#pop').style.display='none';show('deckManager');renderDeckManager();}
-function deckIconArt(id){const c=CARDS[id]||CARDS.k1;return c.type==='energy'?(energyFiles[c.e]?`<div class="artw" style="background-image:url('${arcaneAsset('assets/referencias/Cartas de energia/'+energyFiles[c.e]+' Card.png')}')"></div>`:`<div class="artw newEnergy ${c.e}">${chip(c.e)}</div>`):artHTML({...c,titles:[]});}
+function deckIconArt(id){const c=CARDS[id]||CARDS.k1;return c.type==='energy'?(energyFiles[c.e]?`<div class="artw" style="background-image:url('${arcaneAsset('assets/referencias/Cartas de energia/'+energyFiles[c.e]+' Card.png')}')"></div>`:`<div class="artw newEnergy ${c.e}">${gem(c.e)}</div>`):artHTML({...c,titles:[]});}
 
 function openEnemies(){closeChoice();$('#pop').style.display='none';show('enemyCatalog');renderEnemies(0);}
 function renderEnemies(index=0,filter='Todos'){
@@ -4081,10 +4096,13 @@ function renderEnemies(index=0,filter='Todos'){
   const groups=[['Criaturas',rows=>rows.filter(([id])=>CARDS[id].type==='creature')],['Magias, itens, ferramentas e locais',rows=>rows.filter(([id])=>!['creature','energy'].includes(CARDS[id].type))],['Energias',rows=>rows.filter(([id])=>CARDS[id].type==='energy')]];
   wrap.innerHTML=`<header class="ecHead"><div><h2>Bestiário · Inimigos</h2><p>Conheça os adversários da campanha Rogue e seus decks completos.</p></div><button data-ec-menu>Voltar ao menu</button></header>
   <div class="dmActions">${['Todos',...levels,'Boss'].map(role=>`<button data-ec-filter="${role}" aria-pressed="${role===filter}">${role} · ${role==='Todos'?ENEMY_PROFILES.length:ENEMY_PROFILES.filter(x=>enemyMatches(x,role)).length}</button>`).join('')}</div><div class="ecList">${ENEMY_PROFILES.map((x,i)=>filter!=='Todos'&&!enemyMatches(x,filter)?'':`<button class="ecEnemy" data-ec-index="${i}" aria-pressed="${x===p}"><span class="ecArt">${deckIconArt(x.icon)}</span><span><strong>${escDeck(x.enemy)}</strong><small>${escDeck(x.name)}</small><small>${x.role==='Boss'?'Boss · ':''}${x.difficulty} · <span class="enemyStars" aria-label="${x.rank} de 5 estrelas">${enemyStars(x.rank)}</span></small></span></button>`).join('')}</div>
-  <section class="ecSummary"><h3>${escDeck(p.enemy)} — ${escDeck(p.name)}</h3><p>${escDeck(p.strategy)}</p><div class="ecMeta"><span>${p.role==='Boss'?'Boss · ':''}${p.difficulty} <b class="enemyStars">${enemyStars(p.rank)}</b> (${p.rank}/5)</span><span>Vida do Rei: ${p.hp===null?(p.role==='Master'?'3×':'2×')+' HP máximo do seu Rei':p.hp+' HP'}</span><span>${count(entries)} cartas + Rei</span><span>${count(entries.filter(([id])=>CARDS[id].type==='energy'))} energias</span></div></section>
+  <section class="ecSummary"><div class="royalPortrait">${deckIconArt(p.king)}</div><div class="lineage">${p.role==='Master'?'Master · Deus':p.role==='Boss'?'Chefe':p.role==='Elite'?'Elite':'Buxinha'} · ${title(p.king)}</div><h3>${escDeck(p.enemy)} — ${escDeck(p.name)}</h3><p>${escDeck(p.strategy)}</p><div class="ecMeta"><span>${p.role==='Boss'?'Boss · ':''}${p.difficulty} <b class="enemyStars">${enemyStars(p.rank)}</b> (${p.rank}/5)</span><span>Vida do Rei: ${p.hp===null?(p.role==='Master'?'3×':'2×')+' HP máximo do seu Rei':p.hp+' HP'}</span><span>${count(entries)} cartas + Rei</span><span>${count(entries.filter(([id])=>CARDS[id].type==='energy'))} energias</span></div></section>
   <div class="ecGroup"><h3>Rei equipado · fora do deck</h3><div class="ecCards">${tile(p.king,1)}</div></div>
   ${groups.map(([name,select])=>{const rows=select(entries);return rows.length?`<section class="ecGroup"><h3>${name} · ${count(rows)} cartas</h3><div class="ecCards">${rows.map(([id,q])=>tile(id,q)).join('')}</div></section>`:'';}).join('')}
   <p class="ecHelp">Selecione uma carta para ampliar. As listas são as mesmas usadas pela IA. As cartas são embaralhadas a cada combate. No Modo Livre a IA continua usando uma cópia do deck de treino ativo.</p>`;
+  const list=wrap.querySelector('.ecList'),selected=list.querySelector('[aria-pressed=true]');
+  list.onwheel=e=>{if(!e.deltaX&&e.deltaY&&!e.ctrlKey){const before=list.scrollLeft;list.scrollLeft+=e.deltaY;if(before!==list.scrollLeft)e.preventDefault();}};
+  if(selected)list.scrollLeft=selected.offsetLeft-list.offsetLeft-(list.clientWidth-selected.offsetWidth)/2;
   wrap.onclick=e=>{const b=e.target.closest('[data-ec-index],[data-ec-card],[data-ec-menu],[data-ec-filter]');if(!b)return;if(b.hasAttribute('data-ec-menu'))return toMenu();if(b.hasAttribute('data-ec-filter')){const f=b.dataset.ecFilter;const i=ENEMY_PROFILES.findIndex(x=>f==='Todos'||enemyMatches(x,f));renderEnemies(Math.max(0,i),f);return;}if(b.hasAttribute('data-ec-index')){renderEnemies(+b.dataset.ecIndex,filter);wrap.scrollTop=0;return;}if(CARDS[b.dataset.ecCard])inspectCard(b.dataset.ecCard);};
 }
 
@@ -4393,6 +4411,8 @@ function runAnims() {
   if(window.referee){ANIMQ.length=0;return;}
   ANIMQ.splice(0).forEach((a) => {
     try {
+      window.Studio?.action(a);
+      if(window.Studio?.reduced())return;
       if (a.t == 'draw') {
         const dk = rectOf(`[data-p="${a.pi}"][data-s="deck"]`);
         if (!dk) return;
@@ -4728,6 +4748,7 @@ function leaveField(i, slot, reason,source) {
   if (!unit) return;
   const owner = unit.owner ?? i,
     home = G.p[owner];
+  if(reason==='destroy')ANIMQ.push({t:'fall',pi:i,s:slot,id:unit.c.id});
   put(p, slot, null);
   stopBreath(unit);
   if(reason==='destroy'&&G.scen?.id==='ninho'&&isDragon(unit)&&home.nest!==roundNo()){
@@ -4963,7 +4984,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 1.2.13</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 1.3.0</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 1 espaço Ativo, 5 espaços de Banco e 1 Local compartilhado.</p>
@@ -5073,9 +5094,13 @@ function displayInspection(html) {
 }
 function inspectCard(id, back) {
   const c = CARDS[id];
-  displayInspection(`<h2 id="inspectTitle">${c.name}</h2>${rarityTag(id)}<div class="largeView">${cardHTML(c)}</div>
- ${c.type === 'creature' ? `<div class="cardFullRules">${c.kind==='ritual'?`<p><b>Convocação por Ritual</b> · Só pode ser convocada pela Magia de Ritual ${escDeck(Object.values(CARDS).find(m=>m.ritualTarget===c.id)?.name||'correspondente')}.</p>`:c.prev?`<p><b>Evolução</b> · Evolui de ${escDeck(CARDS[c.prev].name)}.</p>`:''}${c.moves.map(m=>`<p><b>${escDeck(m.n)}</b> · ${m.description||('Cause '+m.d+' de dano ao alvo do ataque.')}</p>`).join('')}${c.ab?`<p><b>${escDeck(c.ab.n)}</b> · ${escDeck(c.ab.d)}</p>`:''}${c.titles.map(t=>`<p><b>${escDeck(t)}</b> · ${escDeck(TITULOS[t])}</p>`).join('')}</div>` : `<p class="cardFullRules">${escDeck(c.d||'')}${c.type==='scenario'?' Ao jogar este Local, envie o Local anterior ao descarte.':c.type==='trap'?' Coloque esta Armadilha virada para baixo em um espaço livre do Banco.':''}</p>`}
- <div>${back ? '<button data-pile-back>Voltar à pilha</button>' : ''}<button data-close>Fechar</button></div>`);
+  displayInspection(`<section class="folio"><div class="printView">${cardHTML(c)}</div>
+ <div class="readPanel"><header><div class="origin">${cardPackName(id)} · ${rarityTag(id)}</div>
+ <h2 id="inspectTitle">${escDeck(c.name)}</h2></header>
+ <div class="readBody" tabindex="0"><div class="facts">${[TIPO[c.type],FORMA[c.kind],ENN[c.el||c.e],c.hp&&c.hp+' HP',c.type==='creature'&&classNames(c),c.type==='creature'&&'Recuo '+c.ret].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')}</div>
+ ${c.type === 'creature' ? `<div class="cardFullRules">${c.kind==='ritual'?`<p><b>Convocação por Ritual</b> · Só pode ser convocada pela Magia de Ritual ${escDeck(Object.values(CARDS).find(m=>m.ritualTarget===c.id)?.name||'correspondente')}.</p>`:c.prev?`<p><b>Evolução</b> · Evolui de ${escDeck(CARDS[c.prev].name)}.</p>`:''}${c.moves.map(m=>`<p><b>${escDeck(m.n)} · ${dmgTxt(c,null,null,m)}</b><span class="costLine">${m.cost.map(e=>chip(e)).join('')} ${m.cost.map(e=>ENN[e]).join(' + ')}</span>${m.description||''}</p>`).join('')}${c.ab?`<p><b>${escDeck(c.ab.n)}</b> · ${escDeck(c.ab.d)}</p>`:''}${c.titles.map(t=>`<p><b>${escDeck(t)}</b> · ${escDeck(TITULOS[t])}</p>`).join('')}</div>` : `<p class="cardFullRules">${escDeck(c.d||'')}${c.type==='scenario'?' Ao jogar este Local, envie o Local anterior ao descarte.':c.type==='trap'?' Coloque esta Armadilha virada para baixo em um espaço livre do Banco.':''}</p>`}
+ </div><footer>${back ? '<button data-pile-back>Voltar à pilha</button>' : ''}<button data-close>Fechar</button></footer></div></section>`);
+  inspector.scrollTop=0;
   if (back) inspector.querySelector('[data-pile-back]').onclick = back;
 }
 function viewPile(pi) {
@@ -6003,6 +6028,7 @@ function endGame(w, why) {
   G.p.forEach((p) => crs(p).forEach((s) => stopBreath(get(p, s))));
   const win = w === 0,
     earned = !r.free && win ? (G.boss ? (G.profile?.role==='Master'?300:200) : 10 + 20 * (r.endless?Math.min(r.lvl,5):r.lvl)) : 0;
+  window.Studio?.finale(win,G.p[0].king);
   sfx(win?'win':'loss','fx',.35);if(earned)sfx('gold','fx',1.6);
   // A partida livre não participa do progresso, mesmo com uma Run pausada.
   if (!r.free) {
@@ -6250,6 +6276,6 @@ if (window !== top && location.search==='?referee') {
 
 </script>
   <section hidden id="net"><article></article></section>
-    <script src="./duel.js"></script><script src="./beta.js"></script>
+    <script src="./studio.js"></script><script src="./duel.js"></script><script src="./beta.js"></script>
   </body>
 </html>

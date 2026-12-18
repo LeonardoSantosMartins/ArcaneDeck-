@@ -1,0 +1,106 @@
+/* Card stock, embossed symbols and inspection */
+.gemCard.floresta img{filter:sepia(.94) hue-rotate(74deg) saturate(2.5)}
+.gemCard.tripla img{filter:sepia(.24) hue-rotate(214deg) saturate(1.45)}
+.gem{display:block;border-radius:50%;background:radial-gradient(circle at 36% 30%,#efffb2,#87d745 34%,#317035 69%,#124431);color:#143f21;box-shadow:inset 1px 2px 4px #fff5,inset -2px -2px 4px #0004}
+.gem.tripla{background:radial-gradient(circle at 38% 33%,white,#ccc9df 45%,#817d97 74%,#494555);color:#393449}
+.gemCard .gem{width:56%;left:22%;top:26%;height:auto}
+.artw .gem{width:55%;max-height:85%}
+.newChip .gem{height:100%;width:100%}
+#inspect[open]:has(.folio){padding:0;width:min(94vw,940px);height:min(92dvh,620px);overflow:hidden;background:linear-gradient(115deg,#342545,#131224 48%);border:1px solid #b29461}
+.folio{height:100%;display:grid;grid-template-columns:40% 60%;text-align:left}
+.printView,.fallen{--ch:calc(var(--cw)*1.4)}
+.printView{display:grid;place-items:center;background:radial-gradient(ellipse,#99639f55,transparent 70%);--cw:min(32vw,54dvh,316px)}
+.printView>.card{transform:rotate(-3deg);box-shadow:0 20px 34px #060415bb,0 0 0 1px #ffd17888}
+.readPanel{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;padding:clamp(10px,3vh,30px) 5%;background:#0e0f1e7a;border-left:1px solid #ebc77d38}
+.readPanel header{border-bottom:1px solid #ead59b44}
+.origin,.lineage{color:#dbc294;font:12px system-ui;letter-spacing:.06em;text-transform:uppercase}
+#inspect .origin .tier{font-size:11px;padding:2px 5px}
+#inspect .folio h2{font: bold clamp(20px,3vw,34px) Georgia;margin:6px 0 10px;color:#fff2ce}
+.readBody{overflow:auto;scrollbar-color:#ac9168 transparent;padding:10px 8px 6px 0;overscroll-behavior:contain}
+.facts{display:flex;flex-wrap:wrap;gap:5px}
+.facts>span{background:#373051;border:1px solid #bfa6ff33;border-radius:4px;color:#f1e5ff;padding:4px 7px;font:13px system-ui}
+#inspect .readBody .cardFullRules{max-width:none;text-align:left;margin:8px 0}
+#inspect .readBody p{font:clamp(14px,1.2vw,17px)/1.5 system-ui;color:#e3dfea;margin:8px 0;padding:9px 0;border-top:1px solid #ffffff17}
+.readBody b{color:#ffda8d}.costLine{display:flex;align-items:center;gap:4px;color:#bcd4eb;font-size:12px;margin:5px 0;flex-wrap:wrap}
+.costLine .chip{width:16px;height:16px}
+.readPanel footer{text-align:right;padding-top:6px;border-top:1px solid #ead59b44}
+#inspect .readPanel button{margin:0 4px;padding:7px 18px;background:#392853;color:#ffe4ab;border:1px solid #dbb970;border-radius:5px}
+#enemyCatalog .ecList{display:flex;overflow:auto;scroll-snap-type:x proximity;padding:4px 0 9px;scrollbar-color:#b29769 #161227}
+#enemyCatalog .ecEnemy{flex:0 0 clamp(176px,19vw,238px);scroll-snap-align:center;background:linear-gradient(115deg,#29243e,#151529);padding:5px}
+#enemyCatalog .ecEnemy[aria-pressed=true]{background:linear-gradient(115deg,#44325a,#28203c);border-color:#ffd87a}
+#enemyCatalog .ecArt{height:72px;flex-basis:62px;clip-path:polygon(0 0,100% 0,86% 100%,0 100%)}
+#enemyCatalog .ecSummary{position:relative;isolation:isolate;text-align:left;padding:18px 32% 18px 20px;min-height:130px;background:linear-gradient(110deg,#1f1933,#143342);border:1px solid #65c9b255}
+.royalPortrait{position:absolute;inset:0 0 0 55%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 56%);overflow:hidden}
+.royalPortrait .artw{position:absolute;inset:0;width:100%;height:100%;background-size:cover;background-position:center top;margin:0}
+#enemyCatalog .ecMeta{justify-content:flex-start}
+#enemyCatalog .ecSummary h3{margin:6px 0;color:#fff1c6}
+@media(max-height:500px){
+ #enemyCatalog .ecArt{height:55px;flex-basis:45px}
+ #enemyCatalog .ecSummary{padding:10px 25% 10px 12px}
+ .readPanel{padding:9px 4%}
+ .origin{font-size:10px}
+}
+/* Combat */
+.spark{position:fixed;pointer-events:none;z-index:99990;font:bold 19px Georgia;text-shadow:0 0 6px currentColor,0 0 12px currentColor}
+.spark.wave{height:46px;width:46px;margin:-23px;border:3px solid;border-radius:50%;box-shadow:0 0 16px currentColor,inset 0 0 14px currentColor}
+.wave.terra,.wave.arcana{border-radius:12%;border-style:dashed}
+.wave.ar,.wave.mares{border-width:1px 5px;scale:1.3 .65}
+.wave.inc{border-radius:0;border-width:0 4px;scale:.35 1;rotate:35deg}
+.wave.floresta{border-radius:70% 0}
+.spark.cue{white-space:nowrap;font-size:clamp(14px,2vw,25px);text-shadow:0 2px 4px #000,0 0 8px #000;background:linear-gradient(90deg,transparent,#110820e6 16% 84%,transparent);padding:4px 23px}
+.fallen{--cw:min(8vw,11vh);width:var(--cw)}
+.slot[data-s=a] .cr{filter:drop-shadow(0 0 5px #ffe28c90)}
+.slot .ens,.slot .bonus,.slot .mark{filter:drop-shadow(0 1px 3px #000)}
+.slot .titleBadge{background:#241331ea;border-color:#fcd37c}
+.slot .poisoned{background:#62138d;color:white;box-shadow:0 0 9px #dd54fd}
+.slot .frozen{background:#105373;color:white;box-shadow:0 0 9px #7bdfff}
+.decisive{position:fixed;inset:0;z-index:1000000;display:grid;align-items:center;background:#060418cf;--dir:1;--accent:#ffdc80;overflow:hidden;cursor:pointer}
+.decisive.loss{--dir:-1;--accent:#ffa59b}
+.charge{position:relative;height:62vh;overflow:hidden;transform:skewY(-5deg);background:linear-gradient(110deg,#0d0b28,#432751);border-block:3px solid var(--accent);box-shadow:0 0 45px #0b051a}
+.loss .charge{transform:skewY(5deg);background:#41122d}
+.royalImage{position:absolute;inset:0 22% 0 -2%;background-size:cover;background-position:center top;mask-image:linear-gradient(90deg,#000 54%,transparent 99%)}
+.loss .royalImage{inset:0 -2% 0 22%;mask-image:linear-gradient(270deg,#000 54%,transparent)}
+.verdict{position:absolute;inset:0 7% 0 auto;display:flex;flex-direction:column;justify-content:center;text-align:right;color:white;text-shadow:0 3px 10px #090519,0 0 24px #080614;font:clamp(16px,2vw,32px) Georgia;max-width:78%;overflow-wrap:anywhere}
+.loss .verdict{inset:0 auto 0 7%;text-align:left}
+.verdict strong{font:bold italic min(12vw,21vh) Georgia;color:var(--accent);line-height:1.15}
+.verdict small{font:bold 1em system-ui;letter-spacing:.09em}
+@media(prefers-reduced-motion:no-preference){
+ .screen.on:not(#game),.folio{animation:veil .2s ease-out}
+ .slot .statusMark{animation:statusAura 1.4s ease-in-out infinite alternate}
+ .received>.rewardTile{animation:reveal .55s both}
+ .received>.rewardTile:nth-child(2){animation-delay:.13s}
+ .received>.rewardTile:nth-child(3){animation-delay:.26s}
+ .packArt:active{transform:scale(.96)}
+ .decisive{animation:fadeRoyal 2.24s both}
+ .royalImage{animation:charge 2.24s both}
+ .verdict{animation:reveal .47s .22s both}
+ #enemyCatalog .ecEnemy:hover,.ecCard:hover{filter:brightness(1.19)}
+}
+@keyframes veil{from{opacity:.4}}
+@keyframes statusAura{to{filter:brightness(1.45)}}
+@keyframes reveal{from{opacity:0;transform:perspective(520px) rotateY(60deg) translateY(20px) scale(.86)}}
+@keyframes fadeRoyal{0%,100%{opacity:0}10%,85%{opacity:1}}
+@keyframes charge{0%{transform:translateX(calc(-110% * var(--dir)))}20%{transform:translateX(calc(-4% * var(--dir)))}85%{transform:translateX(calc(5% * var(--dir))) scale(1.06)}100%{transform:translateX(calc(120% * var(--dir)))}}
+/* Foil reflections, combat trails and compact controls */
+#enemyCatalog .ecList{scrollbar-width:thin;touch-action:pan-x pan-y}
+#enemyCatalog .ecEnemy{transition:background .15s,border-color .15s}
+#enemyCatalog .dmActions button[aria-pressed=true]{background:linear-gradient(135deg,#795a28,#4b3542);border-color:#ffe2a2;color:white}
+#enemyCatalog .ecCard{transition:filter .16s}
+#enemyCatalog .ecGroup h3{border-bottom:1px solid #c0a56842;padding-bottom:6px}
+#inspect .readPanel footer button:focus-visible{outline:2px solid #efca7c;outline-offset:2px}
+#inspect .readPanel .origin{line-height:1.35}
+#inspect .readBody .classIcon{font-size:inherit}
+#game .slot .ens{z-index:4;pointer-events:none;max-width:118%;flex-wrap:wrap;row-gap:2px}
+#game .slot .ens .chip{box-shadow:0 0 0 1px #f8e7bf91,0 2px 4px #0e071f}
+#game [data-equipment]{border:1px solid #ffda75;border-radius:50%;background:#24112a;box-shadow:0 0 8px #f3b53d99}
+#game .slot .bonus{color:#fff3ae;background:#472543;border:1px solid #ffce6d;border-radius:5px}
+.verdict small{font-size:clamp(14px,3.2vw,34px);max-width:46vw}
+.decisive .royalImage{transform-origin:50% 10%}
+@media(prefers-reduced-motion:no-preference){
+ .charge:after{content:"";position:absolute;inset:0;background:linear-gradient(112deg,transparent 40%,#ffffff66 50%,transparent 60%);animation:slash 1s .2s both;pointer-events:none}
+ .slot[data-s=a] .cr{animation:focusGlow 2.8s infinite alternate ease-in-out}
+ #shop .packArt i{overflow:hidden}
+ #shop .packArt i:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 34%,#fff5 48%,transparent 60%);animation:slash .95s .14s both}
+}
+@keyframes slash{from{transform:translateX(-105%)}to{transform:translateX(105%)}}
+@keyframes focusGlow{to{filter:drop-shadow(0 0 8px #ffcf6999)}}
