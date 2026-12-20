@@ -76,3 +76,48 @@
  html.mobileDevice #menu .menuPanel #kingSwitch{min-height:64px}
  html.mobileDevice #menu .menuPanel #kingSwitch small{font-size:10px}
 }
+
+/* Mesa de duelo em perspectiva */
+#game #board {
+ perspective: 155vh;
+ perspective-origin: 50% 44%;
+ background:
+ radial-gradient(ellipse 31% 53% at 13% 44%, #dd913d80, transparent 80%),
+ radial-gradient(ellipse 49% 63% at 59% 79%, #8db7d46b, transparent 85%),
+ radial-gradient(ellipse at 50% 44%, #695144, #372920 77%, #1b1414);
+}
+html #game #board #table {
+ transform: rotateX(26deg) scaleY(1.045);
+ transform-origin: center;
+ margin-bottom: 4.6vh;
+ background: transparent;
+ box-shadow: none;
+ border: 0;
+}
+#board #table .slot {
+ border-radius: 7%;
+ background: linear-gradient(145deg,#fff9ef50,#f6eee426);
+ border: 1px solid #fffae7aa;
+}
+#board #table .slot:not(.ok,.tgt,.sel,.supportBadge,.act) {
+ box-shadow: inset 0 0 3px #fff4, 0 2px 3px #170e0c55;
+}
+#board #table .slot::before {background-image:none}
+#board #table .slot > i {color:#fff7e5;opacity:.9;text-shadow:0 1px 3px #25170e}
+#board #table .slot .card {filter:drop-shadow(0 2px 0 #18131a) drop-shadow(0 4px 3px #140e0ca6)}
+#game #board #table .pass {
+ color:#fff3cf;background:linear-gradient(#50384b,#251a29);
+ border:1px solid #edc987;border-radius:6px;
+}
+#game #board #table .pass:enabled {
+ box-shadow:0 3px 0 #271621,0 0 3vh 1vh #ffb33e99,0 0 10vh 3vh #ffab3180;
+}
+#board #hand > [data-h] {filter:drop-shadow(0 -2px 5px #170e1288)}
+@media (orientation:landscape) and (max-height:540px) {
+ html #game #board #table {transform:rotateX(22deg) scaleY(1.015)}
+}
+
+#game.on ~ #pop .bigc {
+ transform: perspective(95vh) rotateY(-12deg) rotateZ(5deg) scale(.9);
+ filter: drop-shadow(0 8px 10px #110c10aa);
+}
