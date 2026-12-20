@@ -84,12 +84,12 @@ async function connect(create){
   const fail=m=>$('#error').textContent=m;
   nick=$('#nick').value.trim();
   if(!/^[\p{L}\p{N} ._-]{1,22}$/u.test(nick))return fail('Use letras, números, espaços, ponto, hífen ou _ no apelido.');
-  if(!navigator.onLine)return fail('Sem internet. Os modos Livre e Rogue continuam disponíveis.');
+  if(!navigator.onLine)return fail('Sem internet. Os modos Livre e Aventura continuam disponíveis.');
   code=create?Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join(''):$('#code').value.trim().toUpperCase();
   if(!/^[A-Z2-9]{6}$/.test(code))return fail('Código inválido. Confira os seis caracteres.');
   try{localStorage.setItem(key,nick)}catch{}
   const choices=rogueDecks(),active=activeDeck('rogue');
-  if(!choices.length)return fail('Monte um deck Rogue válido de 40 a 60 cartas com seu Rei e cartas desbloqueados.');
+  if(!choices.length)return fail('Monte um deck de Aventura válido de 40 a 60 cartas com seu Rei e cartas desbloqueados.');
   host=create;seat=host?0:1;deck=snapshot(choices.find(d=>d.id===active?.id)||choices[0]);nonce=received=0;
   phase='connecting';progress('Conectando ao serviço de salas…');
   timeout=setTimeout(()=>error('Tempo de conexão esgotado. Confira sua internet e tente outra rede.'),30000);
@@ -185,7 +185,7 @@ function receive(m){
       if(m.t==='deck'&&valid(m.d)){
         roster[1]={...m.d,ready:false};roster[0].ready=false;
       }else if(m.t==='ready'&&roster[1])roster[1].ready=m.ready===true;
-      else if(m.t==='deck')return error('Deck inválido. Confira o deck do modo Rogue.');
+      else if(m.t==='deck')return error('Deck inválido. Confira o deck do modo Aventura.');
       else return;
       return sync();
     }
@@ -221,12 +221,12 @@ function sync(){
 }
 function lobby(){
   const me=roster[seat],choices=rogueDecks();
-  display('Sala '+code+' · Conectados','<div class="duo">'+roster.map((d,i)=>'<div><small>'+(i?'Convidado':'Anfitrião')+'</small><b>'+escDeck(d.name)+'</b><br>'+escDeck(CARDS[d.king].name)+'<br>'+escDeck(d.title)+'<br>'+(i!==seat?'<small>'+score(d.profile)+'</small>':'')+(d.ready?'✓ Pronto':'Preparando…')+'</div>').join('')+'</div><label>Deck Rogue <select id="selectDeck">'+choices.map((d,i)=>'<option value="'+i+'" '+(d.id===deck?.id?'selected':'')+'>'+escDeck(d.name)+'</option>').join('')+'</select></label>'+button('ready',me.ready?'Cancelar pronto':'Pronto')+(host?button('start','Iniciar partida',!roster.every(x=>x.ready)):'')+button('exit','Sair da sala'),{
-    ready:()=>{if(!eligible(deck)||!valid(info()))return toast('Escolha um deck Rogue válido de 40 a 60 cartas da sua coleção.');
+  display('Sala '+code+' · Conectados','<div class="duo">'+roster.map((d,i)=>'<div><small>'+(i?'Convidado':'Anfitrião')+'</small><b>'+escDeck(d.name)+'</b><br>'+escDeck(CARDS[d.king].name)+'<br>'+escDeck(d.title)+'<br>'+(i!==seat?'<small>'+score(d.profile)+'</small>':'')+(d.ready?'✓ Pronto':'Preparando…')+'</div>').join('')+'</div><label>Deck de Aventura <select id="selectDeck">'+choices.map((d,i)=>'<option value="'+i+'" '+(d.id===deck?.id?'selected':'')+'>'+escDeck(d.name)+'</option>').join('')+'</select></label>'+button('ready',me.ready?'Cancelar pronto':'Pronto')+(host?button('start','Iniciar partida',!roster.every(x=>x.ready)):'')+button('exit','Sair da sala'),{
+    ready:()=>{if(!eligible(deck)||!valid(info()))return toast('Escolha um deck de Aventura válido de 40 a 60 cartas da sua coleção.');
       if(host){me.ready=!me.ready;sync()}else send({t:'ready',ready:!me.ready});},
     start:begin,exit:leave});
   $('#selectDeck').onchange=e=>{
-    const selected=choices[+e.target.value];if(!eligible(selected))return toast('Deck Rogue indisponível.');
+    const selected=choices[+e.target.value];if(!eligible(selected))return toast('Deck de Aventura indisponível.');
     deck=snapshot(selected);
     if(host){roster[0]=info();roster[1].ready=false;sync()}else send({t:'deck',d:info()});
   };
@@ -375,7 +375,7 @@ install.onclick=async()=>{
   display('Instalar Arcane Deck','<p>No iPhone, abra no Safari, toque em Compartilhar e escolha Adicionar à Tela de Início.</p><p>No Android ou computador, procure Instalar aplicativo no menu do Chrome ou Edge. Aguarde o primeiro carregamento completo.</p><p>O progresso fica neste navegador e pode ser separado no aplicativo. Mantenha os dados originais.</p>'+button('done','Voltar'),{done:()=>net.hidden=true});
 };
 document.addEventListener('click',e=>{
-  if(e.target.closest('#free,#newRun,#resume,#start')&&window.arcaneMobile.enabled&&document.fullscreenEnabled&&!document.fullscreenElement)
+  if(e.target.closest('#free,#adventureMode,#start')&&window.arcaneMobile.enabled&&document.fullscreenEnabled&&!document.fullscreenElement)
     document.documentElement.requestFullscreen().catch(()=>{});
 },true);
 document.addEventListener('fullscreenchange',()=>{
