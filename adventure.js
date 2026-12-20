@@ -26,7 +26,7 @@ const owned=(s,id)=>isBasicEnergy(id)?Infinity:(s.inventory[id]||0);
 const name=id=>CARDS[id]?.name||id;
 function deckErrors(s,cards=s.deck){
  const n=dsize(cards), errors=[];if(n<40||n>60)errors.push('O deck precisa de 40 a 60 cartas ('+n+').');
- if(!Object.keys(cards).some(id=>basicCreature(CARDS[id])&&!CARDS[id]?.reactionOnly&&cards[id]>0))errors.push('Inclua uma criatura Básica.');
+ if(!Object.keys(cards).some(id=>CARDS[id]&&basicCreature(CARDS[id])&&!CARDS[id]?.reactionOnly&&cards[id]>0))errors.push('Inclua uma criatura Básica.');
  for(const [id,q] of Object.entries(cards))if(!CARDS[id]||CARDS[id].type==='king'||!Number.isInteger(q)||q<1||q>Math.min(60,owned(s,id)))errors.push('Quantidade inválida: '+name(id));
  return errors;
 }
@@ -153,7 +153,7 @@ function specialAction(action,id){
  if(type==='camp'&&action==='rest'){const old=s.kingHp;s.kingHp=Math.min(s.kingMax,s.kingHp+10);notes=['+'+(s.kingHp-old)+' HP'];text='O Rei descansa junto à fogueira.';}
  else if(type==='chest'&&action==='open'){const loot=pick(s,['c3','c8','i1','antidoto','totem'].filter(x=>CARDS[x]));notes=[reward(s,loot)];text='O baú revela uma carta esquecida.';}
  else if(type==='merchant'&&action==='buy'&&stock(s).includes(id)){const cost=price(id);if(s.gold<cost)return;s.gold-=cost;notes=['−'+cost+' moedas',reward(s,id)];text='O mercador conclui a negociação.';}
- else if(type==='merchant'&&action==='trade'&&owned(s,'c3')>0&&CARDS.antidoto){notes=apply(s,outcome('',spend('c3'),card('antidoto'))).notes;text='O mercador aceita o lobo em troca do Antídoto.';}
+ else if(type==='merchant'&&action==='trade'&&!s.merchantBought?.trade&&owned(s,'c3')>0&&CARDS.antidoto){notes=apply(s,outcome('',spend('c3'),card('antidoto'))).notes;text='O mercador aceita o lobo em troca do Antídoto.';}
  else if(action==='leave'){text='Você continua sua jornada.';}
  else return;
  s.history.push({position:s.position,event:node.id,choice:action,result:text});s.report={title:special[node.id].title,text,notes};
@@ -217,7 +217,7 @@ function draw(){draft=null;if(!state)return startScreen();if(state.phase==='map'
 function inventory(){
  if(!state)return;draft??=clone(state.deck);
  const s=state,errors=deckErrors(s,draft),ids=Object.keys(CARDS).filter(id=>CARDS[id].type!=='king'&&(owned(s,id)>0||draft[id]));
- const prev=root.querySelector('.ad-cards')?.getBoundingClientRect().top,scroll=root.scrollTop;
+ const scroll=root.scrollTop;
  set(header(false)+'<main class="ad-page"><div class="ad-toolbar"><h2>Inventário da aventura · '+dsize(draft)+' / 60</h2><p class="ad-muted">Rei fixo · Energia básica disponível livremente · Cartas ganhas podem ser equipadas.</p>'+(errors.length?'<p class="ad-error">'+esc(errors[0])+'</p>':'')+actionButton('saveDeck','Salvar deck','',!!errors.length)+actionButton('cancelDeck','Voltar')+'</div><div class="ad-cards">'+ids.map(id=>{const n=draft[id]||0,max=owned(s,id);return '<div class="ad-card"><div data-a="inspect" data-id="'+id+'">'+cardHTML(CARDS[id])+'</div><small>'+esc(name(id))+' · '+n+'/'+(max===Infinity?'∞':max)+'</small>'+actionButton('minus','−',id,!n)+actionButton('plus','+',id,n>=max||dsize(draft)>=60)+'</div>';}).join('')+'</div></main>');
  root.scrollTop=scroll;
 }
