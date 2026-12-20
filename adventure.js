@@ -27,7 +27,7 @@ const PLACE_EVENTS={home:[],village:['village','poison'],road:['bridge','fox'],w
 const NPC_NAMES=['Mira','Elias','Nara','Tomas','Iria','Breno','Selene','Oren'];
 const NPCS={village:'morador da vila',road:'viajante',woods:'rastreador',river:'pescador',camp:'mercador ambulante',ruins:'arqueóloga',shrine:'guardião do altar'};
 function newWorld(s){
- const origin=s.origin, names=shuffle(s,NPC_NAMES),profiles=['fenrir','curupira'].map(enemyById).filter(Boolean),targets=profiles.filter(p=>p.king!==s.king),p=pick(s,targets.length?targets:profiles);
+ const origin=s.origin, names=shuffle(s,NPC_NAMES),profiles=['fenrir','curupira','cacador','elite_serpentes','elite_flora','elite_dragoes'].map(enemyById).filter(Boolean),p=pick(s,profiles);
  const npc=Object.fromEntries(Object.keys(NPCS).map((k,i)=>[k,names[i]])),relative=pick(s,['seu irmão','sua irmã','seu antigo mestre','sua melhor amiga']),incident=pick(s,['theft','death','missing']),object=pick(s,['um grimório herdado','uma carta ancestral','um amuleto de família']),relic=pick(s,['grimorio_vivo','raiz_prisao','totem'].filter(id=>CARDS[id])),haven=pick(s,['a Aldeia das Raízes','o Refúgio do Rio Velado','o Bosque dos Peregrinos']);
  const truth=origin==='revenge'?(incident==='theft'?'Durante a noite, alguém invadiu sua casa e roubou '+object+'.':incident==='death'?'Você perdeu '+relative+' durante um ataque à sua vila.':'Após um ataque, '+relative+' desapareceu sem deixar notícias.'):origin==='knowledge'?'Seu mestre deixou anotações sobre '+name(relic)+', uma carta cuja origem permanece um mistério.':origin==='refuge'?'A região onde você vivia tornou-se insegura. Rumores falam de '+haven+', mas ninguém sabe ao certo se ainda existe.':'Você recebeu um mapa incompleto de um viajante. Ele menciona ruínas, criaturas raras e uma passagem que ninguém conseguiu explorar por inteiro.';
  const suspect=p?.enemy||'Guardião da floresta';
@@ -40,7 +40,7 @@ function worldReport(s,title,text,notes=[]){s.report={title,text,notes};s.phase=
 function worldKnown(w){return PLACES[w.location].links.filter(k=>k!=='hideout'||w.campaign.found.length>=3||w.campaign.status==='complete');}
 function worldReveal(w){for(const k of worldKnown(w))if(!w.known.includes(k))w.known.push(k);}
 function worldEvent(s,id){s.route.push({type:'event',id});s.position=s.route.length-1;s.phase='event';s.report=null;}
-function worldBattle(s,id,boss=false,ambush=false){s.route.push({type:boss?'boss':'battle',id});s.position=s.route.length-1;prepareBattle(s,id,boss);if(ambush){const trap=Object.keys(s.pending.cards).find(k=>CARDS[k]?.type==='trap'&&s.pending.cards[k]>0);if(trap)s.pending.ambushTrap=trap;} }
+function worldBattle(s,id,boss=false,ambush=false){s.route.push({type:boss?'boss':'battle',id});s.position=s.route.length-1;prepareBattle(s,id,boss);if(ambush){const trap=Object.keys(s.pending.cards).find(k=>CARDS[k]?.type==='trap'&&s.pending.cards[k]>0);if(trap)s.pending.ambushTrap=trap;s.pending.ambush=true;} }
 function worldTravel(id){
  if(state?.phase!=='map'||!state.world||!worldKnown(state.world).includes(id))return;
  const s=clone(state),w=s.world,from=w.location;if(!w.supplied)return toast('Pegue seus recursos em casa antes de partir.');
@@ -314,7 +314,7 @@ function eventView(){
 }
 function battleView(){
  const s=state,p=enemyById(s.pending.id),errors=deckErrors(s);
- story(p.enemy,p.icon,(s.report?s.report.text+' ':'')+p.strategy+' · '+enemyHP(p,s.kingMax)+' HP.'+(errors.length?' '+errors[0]:''),actionButton('battle','Enfrentar '+p.enemy,'',!!errors.length)+actionButton('inventory','Editar deck'));
+ story(p.enemy,p.icon,(s.report?s.report.text+' ':'')+p.strategy+' · '+enemyHP(p,s.kingMax)+' HP.'+(errors.length?' '+errors[0]:''),actionButton('battle','Enfrentar '+p.enemy,'',!!errors.length)+(s.pending.ambush?Object.keys(s.deck).filter(id=>CARDS[id]?.type==='trap'&&s.deck[id]>0).map(id=>actionButton('counterTrap','Preparar '+name(id)+' antes do combate',id,!!errors.length)).join(''):'')+actionButton('inventory','Editar deck'));
 }
 function report(){
  const s=state,r=s.report||{title:'Fim da aventura',text:'A jornada terminou.',notes:[]},end=['won','lost'].includes(s.phase);
@@ -328,16 +328,17 @@ function inventory(){
  set(header(false)+'<main class="ad-page"><div class="ad-toolbar"><h2>Inventário da aventura · '+dsize(draft)+' / 60</h2><p class="ad-muted">Rei fixo · Energia básica disponível livremente · Cartas ganhas podem ser equipadas.</p>'+(errors.length?'<p class="ad-error">'+esc(errors[0])+'</p>':'')+actionButton('saveDeck','Salvar deck','',!!errors.length)+actionButton('cancelDeck','Voltar')+'</div><div class="ad-cards">'+ids.map(id=>{const n=draft[id]||0,max=owned(s,id);return '<div class="ad-card"><div data-a="inspect" data-id="'+id+'">'+cardHTML(CARDS[id])+'</div><small>'+esc(name(id))+' · '+n+'/'+(max===Infinity?'∞':max)+'</small>'+actionButton('minus','−',id,!n)+actionButton('plus','+',id,n>=max||dsize(draft)>=60)+'</div>';}).join('')+'</div></main>');
  root.scrollTop=scroll;
 }
-function launch(){
+function launch(counterTrap){
  if(state?.phase!=='battle'||deckErrors(state).length||window.referee)return;
- const s=state,p=enemyById(s.pending.id),hp=enemyHP(p,s.kingMax),boss=s.pending.boss;
+ const s=state,p=enemyById(s.pending.id),hp=enemyHP(p,s.kingMax),boss=s.pending.boss;if(!s.pending.ambush||CARDS[counterTrap]?.type!=='trap'||!s.deck[counterTrap])counterTrap=null;
  // Adventure is not D.run. All the actual combat rules and AI are shared.
  RUN={adventure:true,endless:true,king:s.king,kingHp:s.kingHp,kingMax:s.kingMax,deck:clone(s.deck),lvl:s.position-1,enemyRoute:[],loot:[],gold:0,phase:'battle'};
  UI={};busy=false;FXQ.length=ANIMQ.length=0;NEW.clear();
  closeChoice();$('#pop').style.display='none';$('#abandon').textContent='Pausar aventura';
  const enemy=Object.entries(s.pending.cards).flatMap(([id,n])=>Array(n).fill(id));const trap=s.pending.ambushTrap;if(trap&&enemy.includes(trap))enemy.splice(enemy.indexOf(trap),1);
- G={level:RUN.lvl,aiRank:p.rank,profile:p,p:[mkP('Você',s.kingHp,playerDeck(),s.kingMax,s.king),mkP(p.enemy,hp,enemy,hp,p.king)],pending:[],cur:0,over:false,scen:null,tn:0,boss};
- if(trap)G.p[1].bench[0]={trap};
+ const ownDeck=playerDeck();if(counterTrap)ownDeck.splice(ownDeck.indexOf(counterTrap),1);
+ G={level:RUN.lvl,aiRank:p.rank,profile:p,p:[mkP('Você',s.kingHp,ownDeck,s.kingMax,s.king),mkP(p.enemy,hp,enemy,hp,p.king)],pending:[],cur:0,over:false,scen:null,tn:0,boss};
+ if(trap)G.p[1].bench[0]={trap};if(counterTrap)G.p[0].bench[0]={trap:counterTrap};
  $('#log').innerHTML='';show('game');log('⚔ Aventura: '+esc(p.enemy));if(trap)log('O inimigo preparou uma armadilha no Banco.');if(boss)sfx('boss');Stage.versus(G.p);startTurn(Math.random()<.5?0:1);
 }
 const oldEnd=endGame;
@@ -364,7 +365,7 @@ function click(e){
  if(a==='enterWorld')return enterWorld();
  if(a==='backDeck'){if(state?.phase!=='origin')return;try{localStorage.removeItem(KEY);state=null;startScreen();}catch(e){toast('Não foi possível voltar.');}return;}
  if(a==='restart'||a==='abandonAdventure'){if(a==='restart'?!['won','lost'].includes(state?.phase):state?.phase!=='map')return;if(!confirm(a==='restart'?'Começar outra aventura? O registro atual será substituído.':'Abandonar a aventura atual? Você perderá somente o progresso e os recursos deste modo.'))return;try{localStorage.removeItem(KEY);state=null;startScreen();}catch(e){toast('Não foi possível remover o save.');}return;}
- if(a==='advance')return advance(+id);if(a==='choice')return finishChoice(+id);if(a==='special')return specialAction(id);if(a==='buy')return specialAction('buy',id);if(a==='next')return next();if(a==='battle')return launch();if(a==='inventory')return inventory();if(a==='inspect')return inspectCard(id);
+ if(a==='advance')return advance(+id);if(a==='choice')return finishChoice(+id);if(a==='special')return specialAction(id);if(a==='buy')return specialAction('buy',id);if(a==='next')return next();if(a==='battle')return launch();if(a==='counterTrap')return launch(id);if(a==='inventory')return inventory();if(a==='inspect')return inspectCard(id);
  if(a==='cancelDeck'){draft=null;return draw();}
  if(a==='plus'||a==='minus'){if(!draft||!CARDS[id])return;const n=draft[id]||0;if(a==='plus'&&n<owned(state,id)&&dsize(draft)<60)draft[id]=n+1;if(a==='minus'&&n>0){if(n===1)delete draft[id];else draft[id]=n-1;}return inventory();}
  if(a==='saveDeck'&&draft&&!deckErrors(state,draft).length){const s=clone(state);s.deck=clone(draft);if(persist(s))draw();}
