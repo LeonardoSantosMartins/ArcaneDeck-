@@ -24,6 +24,7 @@ const style=document.createElement('style');style.textContent=`
 `;document.head.appendChild(style);
 const btn=document.querySelector('#adventureMode')||document.createElement('button');btn.id='adventureMode';btn.classList.add('primary');btn.textContent='Modo Aventura';if(!btn.isConnected)document.querySelector('#modes').insertBefore(btn,document.querySelector('#free'));
 let state=null, storageError='', draft=null;
+window.ArcaneAdventure={clearMemory(){state=null;draft=null;storageError='';}};
 const rng=s=>{s.rng=(Math.imul(s.rng,1664525)+1013904223)>>>0;return s.rng/4294967296;};
 const pick=(s,a)=>a[Math.floor(rng(s)*a.length)];
 const shuffle=(s,a)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng(s)*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
