@@ -1791,7 +1791,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
             ><small>Rei equipado</small><strong id="activeKing"></strong><em id="kingAbility"></em></span
           ><span aria-hidden="true">›</span>
         </button>
-        <small>A coleção e os decks ficam salvos neste navegador. A Aventura utiliza um salvamento independente.</small>
+        <small>A coleção, os decks e o progresso da Aventura ficam salvos neste navegador. Apagar progresso reinicia também a história.</small>
         <button id="erase" onclick="resetSave()">Apagar progresso</button>
         <button data-page="preferences">‹ Voltar</button>
       </div>
@@ -2672,12 +2672,23 @@ function toMenu() {
 
 }
 function resetSave() {
-  if (confirm('Apagar a coleção, os decks e os dados antigos deste perfil? O save independente da Aventura será preservado. Esta ação é irreversível.') && prompt('Digite APAGAR para confirmar.')==='APAGAR') {
-    D = SAVE.def();
-    SAVE.blocked = false;
-    initDeck();
+  if (!confirm('Apagar todo o progresso deste perfil, incluindo coleção, decks e Modo Aventura (história, escolhas, cartas e moedas)? Esta ação é irreversível.') || prompt('Digite APAGAR para confirmar.')!=='APAGAR') return;
+  const fresh=normalizeDecks(SAVE.def());
+  SAVE.blocked=false;
+  if(!SAVE.store(fresh))return;
+  D=fresh;
+  try {
+    localStorage.removeItem('arcane_adventure_v1');
+    localStorage.removeItem(SAVE.previous);
+    localStorage.removeItem(SAVE.legacy);
+    window.ArcaneAdventure?.clearMemory();
+  } catch(e) {
     toMenu();
+    toast('Coleção reiniciada, mas não foi possível apagar todos os outros saves. Tente novamente.');
+    return;
   }
+  toMenu();
+  toast('Progresso apagado, incluindo o Modo Aventura.');
 }
 // ---------- decks
 function energies() {
