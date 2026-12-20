@@ -283,7 +283,7 @@ function worldView(){
  if(w.location==='village'){if(!w.side.delivery)actions+=button('world:job','Falar com a curandeira · pedido de ajuda');else if(w.side.delivery==='active')actions+=button('world:deliver','Entregar Antídoto à curandeira','',!owned(s,'antidoto'));}
  for(const id of PLACE_EVENTS[w.location]||[])actions+=button('world:event',w.completed[id]?'✓ '+EventDatabase[id].title:'Investigar: '+EventDatabase[id].title,id,!!w.completed[id]);
  if(['woods','ruins'].includes(w.location))actions+=button('world:hunt','Investigar atividade hostil','',!!w.side['hunt_'+w.location]);
- if(w.location==='hideout'&&c.status==='active'){actions+=button('world:goal','Enfrentar o guardião do território','',c.found.length<3);if(canPeace(s))actions+=button('world:peace',c.origin==='knowledge'?'Estudar e registrar o segredo':c.origin==='refuge'?'Negociar abrigo com os habitantes':'Registrar a descoberta sem lutar');}
+ if(w.location==='hideout'&&c.status==='active'){actions+=button('world:goal','Confrontar '+(enemyById(c.target)?.enemy||'o guardião do território'),'',c.found.length<3);if(canPeace(s))actions+=button('world:peace',c.origin==='knowledge'?'Estudar e registrar o segredo':c.origin==='refuge'?'Negociar abrigo com os habitantes':'Registrar a descoberta sem lutar');}
  }
  const coords={home:[12,70],village:[28,57],road:[43,33],woods:[59,22],river:[42,80],camp:[57,55],ruins:[75,43],shrine:[74,79],hideout:[91,25]};
  const edges=Object.entries(PLACES).flatMap(([k,v])=>v.links.filter(j=>k<j&&w.known.includes(k)&&w.known.includes(j)).map(j=>'<line x1="'+coords[k][0]+'" y1="'+coords[k][1]+'" x2="'+coords[j][0]+'" y2="'+coords[j][1]+'" stroke="#a48b55" stroke-width=".7" stroke-dasharray="2 1"/>')).join('');
@@ -348,7 +348,7 @@ endGame=function(w,why){
  const s=clone(state),match=G,win=w===0,p=enemyById(s.pending.id),boss=s.pending.boss;
  G.over=true;busy=false;UI={};G.pending.length=0;G.p.forEach(x=>crs(x).forEach(k=>stopBreath(get(x,k))));
  s.kingHp=Math.max(0,G.p[0].hp);const notes=[];
- if(win){const gold=boss?10:1+Math.floor(rng(s)*5);s.gold+=gold;notes.push('+'+gold+' moedas');const pool=Object.keys(p.cards).filter(id=>CARDS[id]&&CARDS[id].type!=='king'&&!isBasicEnergy(id));if(pool.length)notes.push(reward(s,pick(s,pool)));s.phase=boss&&!s.world?'won':'result';if(s.world&&s.pending.job)s.world.side[s.pending.job]='done';if(s.world&&s.pending.goal){s.world.campaign.status='complete';s.world.campaign.resolution='battle';notes.push(goalEnding(s.world.campaign,true));}}
+ if(win){const gold=boss?10:1+Math.floor(rng(s)*5);s.gold+=gold;notes.push('+'+gold+' moedas');const pool=Object.keys(p.cards).filter(id=>CARDS[id]&&CARDS[id].type!=='king'&&!isBasicEnergy(id));if(pool.length)notes.push(reward(s,pick(s,pool)));s.phase=boss&&!s.world?'won':'result';if(s.world&&s.pending.job)s.world.side[s.pending.job]='done';if(s.world&&s.pending.goal){s.world.campaign.status='complete';s.world.campaign.resolution='battle';if(s.world.campaign.origin==='knowledge')notes.push(reward(s,s.world.campaign.relic));notes.push(goalEnding(s.world.campaign,true));}}
  else s.phase='lost';
  s.history.push({position:s.position,event:p.id,choice:'batalha',result:win?'Derrotou '+p.enemy:'Derrotado por '+p.enemy});s.pending=null;s.report={title:win?(boss?'Guardião derrotado!':'Vitória!'):'O Rei caiu',text:String(why).replace(/<[^>]*>/g,''),notes};
  const saved=persist(s);
