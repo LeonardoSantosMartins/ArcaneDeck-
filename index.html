@@ -1760,16 +1760,14 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <p class="sub">Reino das Cartas · BETA</p>
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
-        <button id="resume" onclick="resumeRun()">Continuar Run</button>
         <button class="primary" id="playModes" data-page="modes">Jogar</button>
         <button id="collection" onclick="openDeckManager('rogue')">Meus decks</button>
-        <button id="openShop" onclick="openShop()"><span>Loja de pacotes</span><span id="wallet"></span></button>
         <button data-page="preferences">Configurações</button>
         <div id="saveWarn" hidden>Gravação indisponível. O save anterior foi preservado.</div>
       </div>
       <div class="menuPanel" id="modes" hidden>
         <p class="sub">Arcane Deck</p><h2>Jogar</h2>
-        <button class="primary" id="newRun" onclick="startRun()">Modo Rogue</button>
+        <button class="primary" id="adventureMode">Modo Aventura</button>
         <button id="free" onclick="freeBattle()">Modo Livre</button>
         <button id="online">Online</button>
         <div class="menuRow"><button onclick="openEnemies()">Inimigos</button><button onclick="rules()">Manual de regras</button></div>
@@ -1793,12 +1791,12 @@ html.mobileDevice #map .routeBar small{font-size:10px}
             ><small>Rei equipado</small><strong id="activeKing"></strong><em id="kingAbility"></em></span
           ><span aria-hidden="true">›</span>
         </button>
-        <small>O progresso fica salvo neste navegador. Apagar o save remove a coleção, os decks, o ouro e a Run atual deste perfil.</small>
+        <small>A coleção e os decks ficam salvos neste navegador. A Aventura utiliza um salvamento independente.</small>
         <button id="erase" onclick="resetSave()">Apagar progresso</button>
         <button data-page="preferences">‹ Voltar</button>
       </div>
       <div class="forestCaption">
-        <div class="menuExpansionTitles"><div class="menuExpansionSlide"><small>Caipora</small><h2>Pacote dos Guardiões Selvagens</h2></div><div class="menuExpansionSlide" aria-hidden="true"><small></small><h2></h2></div></div>
+        <div class="menuExpansionTitles"><div class="menuExpansionSlide"><small>Caipora</small><h2>Guardiões Selvagens</h2></div><div class="menuExpansionSlide" aria-hidden="true"><small></small><h2></h2></div></div>
         <p id="setStatus"></p>
       </div>
     </div>
@@ -1845,10 +1843,10 @@ html.mobileDevice #map .routeBar small{font-size:10px}
             <option value="type" selected>Ordenar: Tipo</option>
             <option value="hp">Ordenar: HP</option>
             <option value="attack">Ordenar: Ataque</option>
-            <option value="pack">Ordenar: Pacote</option>
+            <option value="pack">Ordenar: Expansão</option>
           </select>
           <button id="fsortDir" type="button" aria-label="Inverter ordenação" title="Inverter ordenação" onclick="invertCardOrder()">A–Z ↓</button>
-          <select id="fpack" aria-label="Filtrar por pacote" onchange="showCol(1)"><option value="">Todos os pacotes</option></select>
+          <select id="fpack" aria-label="Filtrar por expansão" onchange="showCol(1)"><option value="">Todas as expansões</option></select>
         </div>
         <span id="dcount"></span><button id="deckIcon" onclick="chooseDeckIcon()">Ícone do deck</button><button id="clearDeck" onclick="clearDeck()">Esvaziar deck</button>
         <button id="back" onclick="edBack()">Voltar</button>
@@ -2668,17 +2666,13 @@ function toMenu() {
   EDR = false; EDM = 'rogue'; EDID = null;
   $('#modal').classList.remove('on');
   $('#stats').textContent =
-    `Runs: ${D.runs} · Vitórias: ${D.wins} · Recorde: ${D.best} batalhas · Cartas: ${Object.keys(D.col).filter((id) => !isBasicEnergy(id) && D.col[id] > 0).length} · Deck: ${dsize(D.deck.cards)}`;
-  $('#newRun').textContent=D.run?'Continuar Rogue':'Modo Rogue';
-  $('#resume').style.display = D.run ? '' : 'none';
-  $('#wallet').innerHTML = coin(D.gold);
+    `Cartas: ${Object.keys(D.col).filter((id) => !isBasicEnergy(id) && D.col[id] > 0).length} · Deck: ${dsize(D.deck.cards)}`;
   $('#collection').textContent = 'Meus decks';
   show('menu');
-  if (D.loss) showLoss();
-  else if (D.purchase) openShop();
+
 }
 function resetSave() {
-  if (confirm('Apagar a coleção, todos os decks, o ouro e a Run atual neste navegador? Esta ação é irreversível.') && prompt('Digite APAGAR para confirmar.')==='APAGAR') {
+  if (confirm('Apagar a coleção, os decks e os dados antigos deste perfil? O save independente da Aventura será preservado. Esta ação é irreversível.') && prompt('Digite APAGAR para confirmar.')==='APAGAR') {
     D = SAVE.def();
     SAVE.blocked = false;
     initDeck();
@@ -4127,7 +4121,7 @@ function renderEnemies(index=0,filter='Todos'){
   const title=id=>CARDS[id].name;
   const tile=(id,q)=>`<button class="ecCard" data-ec-card="${id}" title="Ampliar ${escDeck(title(id))}" aria-label="${escDeck(title(id))}, ${q} cópia(s)">${cardHTML(CARDS[id])}<span class="ecQty">×${q}</span><span class="ecCardName">${escDeck(title(id))}</span></button>`;
   const groups=[['Criaturas',rows=>rows.filter(([id])=>CARDS[id].type==='creature')],['Magias, itens, ferramentas e locais',rows=>rows.filter(([id])=>!['creature','energy'].includes(CARDS[id].type))],['Energias',rows=>rows.filter(([id])=>CARDS[id].type==='energy')]];
-  wrap.innerHTML=`<header class="ecHead"><div><h2>Bestiário · Inimigos</h2><p>Conheça os adversários da campanha Rogue e seus decks completos.</p></div><button data-ec-menu>Voltar ao menu</button></header>
+  wrap.innerHTML=`<header class="ecHead"><div><h2>Bestiário · Inimigos</h2><p>Conheça os adversários e seus decks completos.</p></div><button data-ec-menu>Voltar ao menu</button></header>
   <div class="dmActions">${['Todos',...levels,'Boss'].map(role=>`<button data-ec-filter="${role}" aria-pressed="${role===filter}">${role} · ${role==='Todos'?ENEMY_PROFILES.length:ENEMY_PROFILES.filter(x=>enemyMatches(x,role)).length}</button>`).join('')}</div><div class="ecList">${ENEMY_PROFILES.map((x,i)=>filter!=='Todos'&&!enemyMatches(x,filter)?'':`<button class="ecEnemy" data-ec-index="${i}" aria-pressed="${x===p}"><span class="ecArt">${deckIconArt(x.icon)}</span><span><strong>${escDeck(x.enemy)}</strong><small>${escDeck(x.name)}</small><small>${x.role==='Boss'?'Boss · ':''}${x.difficulty} · <span class="enemyStars" aria-label="${x.rank} de 5 estrelas">${enemyStars(x.rank)}</span></small></span></button>`).join('')}</div>
   <section class="ecSummary"><div class="royalPortrait">${deckIconArt(p.king)}</div><div class="lineage">${p.role==='Master'?'Master · Deus':p.role==='Boss'?'Chefe':p.role==='Elite'?'Elite':'Buxinha'} · ${title(p.king)}</div><h3>${escDeck(p.enemy)} — ${escDeck(p.name)}</h3><p>${escDeck(p.strategy)}</p><div class="ecMeta"><span>${p.role==='Boss'?'Boss · ':''}${p.difficulty} <b class="enemyStars">${enemyStars(p.rank)}</b> (${p.rank}/5)</span><span>Vida do Rei: ${p.hp===null?(p.role==='Master'?'3×':'2×')+' HP máximo do seu Rei':p.hp+' HP'}</span><span>${count(entries)} cartas + Rei</span><span>${count(entries.filter(([id])=>CARDS[id].type==='energy'))} energias</span></div></section>
   <div class="ecGroup"><h3>Rei equipado · fora do deck</h3><div class="ecCards">${tile(p.king,1)}</div></div>
@@ -4141,8 +4135,8 @@ function renderEnemies(index=0,filter='Todos'){
 
 function renderDeckManager(){
   const mode=EDM,training=mode==='training',list=deckList(mode),active=activeDeck(mode),wrap=$('#deckManager');
-  wrap.innerHTML=`<div class="dmHead"><div><h2>${training?'Modo Expandido · Treino':'Campanha Rogue · Meus decks'}</h2><p>${training?'Todas as cartas desbloqueadas · sem recompensas':'Conquiste cartas e ouro durante a campanha.'}</p></div><button data-dm="menu">Menu</button></div>
-  <div class="dmActions"><button data-dm="rogue" aria-pressed="${!training}">Rogue</button><button data-dm="training" aria-pressed="${training}">Livre · Expandido</button></div>
+  wrap.innerHTML=`<div class="dmHead"><div><h2>${training?'Modo Expandido · Treino':'Aventura · Meus decks'}</h2><p>${training?'Todas as cartas desbloqueadas · sem recompensas':'Prepare seu deck inicial com as cartas da coleção.'}</p></div><button data-dm="menu">Menu</button></div>
+  <div class="dmActions"><button data-dm="rogue" aria-pressed="${!training}">Aventura</button><button data-dm="training" aria-pressed="${training}">Livre · Expandido</button></div>
   <div class="dmNote">Deck ativo: <b>${escDeck(active.name)}</b> · ${list.length} deck(s) · Clique na arte para ativar ou em ⋯ para editar. Volte ao menu principal para jogar.</div>
   <div class="dmGrid">${list.map((d,i)=>`<article class="dmTile ${d===active?'active':''}"><button class="dmCover" data-dm="select" data-i="${i}" title="${escDeck(d.name)}" aria-pressed="${d===active}" aria-label="Ativar ${escDeck(d.name)}">${deckIconArt(d.icon)}<span class="dmTitle"><strong>${escDeck(d.name)}</strong><small>${dsize(d.cards)}/60 cartas · ${deckIssues(d.cards,training).length?'Incompleto':'Pronto'}</small></span></button>${d===active?'<span class="dmActiveFlag">✓ ATIVO</span>':''}<button class="dmOptions" data-dm="options" data-i="${i}" title="Opções do deck" aria-label="Opções de ${escDeck(d.name)}">⋯</button></article>`).join('')}<button class="dmNew" data-dm="new"><span aria-hidden="true">+</span>Criar deck</button></div>`;
   function dispatch(a,d){
@@ -4160,7 +4154,7 @@ function renderDeckManager(){
     if(a==='icon'){EDID=d.id;return chooseDeckIcon();}
     if(a==='rename')return deckNameDialog(d);
     if(a==='select'){D[activeField(mode)]=d.id;if(!training)D.deck=d;SAVE.store(D);return renderDeckManager();}
-    if(a==='delete'){if(!confirm('Excluir o deck "'+d.name+'"? A coleção e a Run atual serão preservadas.'))return;list.splice(list.indexOf(d),1);if(!list.length)list.push(freshDeck(training?'Treino Livre':'Novo deck'));if(!list.some(x=>x.id===D[activeField(mode)]))D[activeField(mode)]=list[0].id;if(!training)D.deck=activeDeck(mode);SAVE.store(D);renderDeckManager();}
+    if(a==='delete'){if(!confirm('Excluir o deck "'+d.name+'"? A coleção e a aventura atual serão preservadas.'))return;list.splice(list.indexOf(d),1);if(!list.length)list.push(freshDeck(training?'Treino Livre':'Novo deck'));if(!list.some(x=>x.id===D[activeField(mode)]))D[activeField(mode)]=list[0].id;if(!training)D.deck=activeDeck(mode);SAVE.store(D);renderDeckManager();}
   }
   wrap.onclick=e=>{const button=e.target.closest('[data-dm]');if(button)dispatch(button.dataset.dm,list[+button.dataset.i]);};
 }
@@ -4190,7 +4184,7 @@ function kingArtURL(c){
 function menuSlideItems(){
   const kings=Object.values(CARDS).filter(c=>c.type==='king');
 
-  return kings.map(c=>({id:c.id,name:c.name,url:kingArtURL(c),title:PACKS[c.pack||KING_EXPANSIONS[c.id]]?.name||c.expansion||'Reino das Cartas'})).filter(c=>c.url);
+  return kings.map(c=>({id:c.id,name:c.name,url:kingArtURL(c),title:(PACKS[c.pack||KING_EXPANSIONS[c.id]]?.name||c.expansion||'Reino das Cartas').replace(/^Pacote /,'')})).filter(c=>c.url);
 }
 function stopMenuSlideshow(){
   const s=menuSlideState;
@@ -4241,7 +4235,7 @@ function menuKing() {
   $('#setStatus').textContent =
     dsize(D.deck.cards) < 40
       ? 'Monte um deck de 40 a 60 cartas para começar.'
-      : 'Ganhe cartas no mapa ou abra pacotes na loja.';
+      : 'Explore o mundo e encontre cartas no Modo Aventura.';
 }
 function showCol(f) {
   if (!f) {
@@ -4258,7 +4252,7 @@ function cardPackKey(id){
  if(c.type==='king')return c.pack||KING_EXPANSIONS[id]||'other';
  return Object.keys(PACKS).find(key=>PACKS[key].tiers.some(t=>t.includes(id)))||'other';
 }
-function cardPackName(id){const key=cardPackKey(id);return PACKS[key]?.name||(key==='basic_energy'?'Energias básicas':'Sem pacote');}
+function cardPackName(id){const key=cardPackKey(id);return PACKS[key]?.name||(key==='basic_energy'?'Energias básicas':'Sem expansão');}
 function cardAttackValue(c){
  const attacks=(c.moves||[]).filter(m=>!m.perHand&&!m.perForest&&Number.isFinite(m.d));
  return attacks.length?Math.max(...attacks.map(m=>m.d)):null;
@@ -4281,7 +4275,7 @@ function updateCardOrderControls(){
  const sort=$('#fsort'),filter=$('#fpack'),button=$('#fsortDir');
  if(!sort||!filter||!button)return;
  if(lastCardSort!==sort.value){lastCardSort=sort.value;cardSortReverse=false;}
- const old=filter.value,options=[['','Todos os pacotes'],...Object.entries(PACKS).map(([id,p])=>[id,p.name]),['basic_energy','Energias básicas'],['other','Sem pacote']];
+ const old=filter.value,options=[['','Todas as expansões'],...Object.entries(PACKS).map(([id,p])=>[id,p.name]),['basic_energy','Energias básicas'],['other','Sem expansão']];
  if(filter.options.length!==options.length){filter.replaceChildren(...options.map(([value,label])=>new Option(label,value)));filter.value=old;}
  const numeric=['hp','attack'].includes(sort.value);
  button.textContent=numeric?(cardSortReverse?'Menor ↑':'Maior ↓'):(cardSortReverse?'Z–A ↑':'A–Z ↓');
@@ -4299,7 +4293,7 @@ function edRender() {
     n = dsize(d.cards);
   $('#clearDeck').disabled = !n; $('#deckIcon').hidden=EDR;
   $('#collectionTitle').innerHTML =
-    `${EDR ? 'Inventário da Run' : EDM==='training'?'Todas as cartas · Expandido':'Coleção Rogue'} <small>${!EDR&&EDM==='training'?'Cópias ilimitadas · sem recompensas':'Disponíveis / total · Clique para adicionar ou inspecionar'}</small>`;
+    `${EDR ? 'Inventário da Run' : EDM==='training'?'Todas as cartas · Expandido':'Coleção de Aventura'} <small>${!EDR&&EDM==='training'?'Cópias ilimitadas · sem recompensas':'Disponíveis / total · Clique para adicionar ou inspecionar'}</small>`;
   $('#dcount').innerHTML =
     `${EDR ? 'Deck da Run' : escDeck(d.name)}: <b style="color:${n < 40 || n > 60 ? '#f66' : '#7f7'}">${n}</b>/60 <small>(mín. 40)</small>`;
   $('#kslot').innerHTML =
@@ -4346,7 +4340,7 @@ function edAdd(id) {
   const c = CARDS[id],
     d = deckObj();
   if (!c) return;
-  if (!owned(id)) return toast('Ganhe esta carta na Run ou na loja.');
+  if (!owned(id)) return toast('Carta indisponível na coleção inicial. Experimente o Modo Livre ou encontre cartas durante a Aventura.');
   if (c.type == 'king') {
     if (EDR) return toast('O Rei não pode ser trocado durante a Run.');
     d.king = id;
@@ -5067,9 +5061,9 @@ function rules() {
  <h3>7. Ritual do Boitatá</h3>
  <p>Com Chamado da Selva, Boitatá e 3 Javalis na mão, use a Magia de Ritual. Descarte os 3 Javalis e convoque Boitatá em um espaço livre, reservando também espaço no Banco para a Magia. Você pode sacrificar 0, 5, 10 ou 15 HP do Rei, deixando pelo menos 1 HP. O bônus do Sopro aplica-se às suas criaturas com exatamente Fera e Mágica enquanto Boitatá estiver em campo e não estiver congelado.</p>
  <h3>8. Coleção e modos de jogo</h3>
- <p>No Rogue, monte decks com as cartas e Reis desbloqueados. São permitidas até 4 cópias de cada carta, exceto Energias Básicas, respeitando a coleção. Energias Básicas não têm limite de cópias. No Modo Livre, use a coleção de treino e enfrente uma IA com uma cópia do seu deck, sem recompensas. No Casual Privado online, escolha um deck válido do Rogue; as partidas não alteram a campanha e o histórico por adversário fica salvo no navegador.</p>
- <h3>9. Recompensas do Rogue</h3>
- <p>Após vencer um Boss ou Master, resgate as recompensas ou continue a Run. A Run não tem limite de regiões. Ao perder, escolha até 3 cartas conquistadas; ao abandonar, perca as recompensas pendentes. Cópias excedentes rendem 5 de ouro e Reis repetidos rendem 50 de ouro. Os pacotes comprados na loja contam para a garantia de Rei de sua expansão; pacotes da Run não contam.</p>
+ <p>Na Aventura, escolha um deck inicial com as cartas e Reis disponíveis na coleção. São permitidas até 4 cópias de cada carta, exceto Energias Básicas. No Modo Livre, use a coleção de treino e enfrente uma IA com uma cópia do seu deck, sem recompensas. No Casual Privado online, escolha um deck válido da coleção de Aventura; as partidas não alteram a história e o histórico por adversário fica salvo no navegador.</p>
+ <h3>9. Exploração e recompensas da Aventura</h3>
+ <p>Escolha uma motivação e explore o mundo. Obtenha cartas em acontecimentos, batalhas, baús e comerciantes. O inventário da Aventura é independente da coleção inicial. Cópias acima de quatro são convertidas em moedas: comum 1, rara 3, super rara 7 e ultra rara 15. A vida do Rei persiste entre batalhas e a derrota encerra a jornada.</p>
  </div>
  <button id="closeRules">Voltar</button>`,
     cancel,
