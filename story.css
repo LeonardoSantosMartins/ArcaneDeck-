@@ -1,0 +1,131 @@
+/* A Era das Raízes Partidas · todos os seletores são locais à aventura. */
+#adventure.screen {
+  --gold:#f1d399; --line:#aa905a80; --sea:#143638;
+  height:100dvh; color:#eee9db; scroll-padding-top:5rem;
+  background:linear-gradient(170deg,#07151bdd,#051315f5 80%),url('story/17.jpg') center/cover;
+  font:15px/1.45 'Segoe UI',sans-serif; scrollbar-color:#988058 #081718;
+}
+#adventure.screen :is(h1,h2,h3){font-family:Georgia,serif;line-height:1.13;font-weight:normal;color:var(--gold)}
+#adventure.screen .ad-head{background:#061618f5;border-color:var(--line);box-shadow:0 2px 18px #0005;padding:10px 2vw;flex-shrink:0}
+#adventure.screen .ad-head h2{font-size:clamp(16px,1.8vw,24px)}
+#adventure.screen :is(.ad-kicker,.ad-head small,.chronicle small,.questline small){color:#a7d8cb;font:600 11px/1.35 'Segoe UI',sans-serif;text-transform:uppercase;letter-spacing:.16em}
+#adventure.screen button:not(.ad-node,.ad-world-node,.ad-origin,.card){
+  margin:0;background:linear-gradient(115deg,#1f4342,#0e282b);border:1px solid var(--line);color:#f7ebd3;
+  border-radius:5px;min-height:40px;padding:8px 14px;font:600 14px/1.35 'Segoe UI',sans-serif;transition:filter .18s,border-color .18s
+}
+#adventure.screen button:is(:hover,:focus-visible):enabled{border-color:#f2d698;filter:brightness(1.23)}
+#adventure.screen button:focus-visible{outline:2px solid #b1efe0;outline-offset:2px}
+#adventure.screen :is(.questline,.ad-deck,.ad-prologue,.decisions) button:first-of-type, #adventure.screen button[data-a="world:supplies"]{
+  background:linear-gradient(110deg,#ffdf9a,#d5ac6b);border-color:#fce2b2;color:#1c2520;box-shadow:0 3px 15px #0004
+}
+#adventure.screen button[data-a=abandonAdventure]{background:none;color:#dfa498;border-color:#ad686550}
+#adventure.screen .ad-page{max-width:1240px;padding:clamp(12px,2vw,28px);min-height:auto}
+#adventure.screen .ad-intro{margin:clamp(12px,4vh,48px) auto;text-shadow:0 2px 12px #000}
+#adventure.screen .ad-intro h2{margin:.3em 0}
+#adventure.screen .ad-intro p{margin:.5em 0}
+#adventure.screen .ad-decks{display:flex;justify-content:center;flex-wrap:wrap}
+#adventure.screen .ad-deck{width:clamp(215px,24vw,300px);padding:18px}
+#adventure.screen .ad-deck h3{margin-top:14px;font-size:22px}
+#adventure.screen :is(.ad-deck,.ad-card,.ad-story,.ad-origin,.ad-world-local,.ad-report){
+  border:1px solid var(--line);border-radius:8px;background:linear-gradient(155deg,#153434f5,#091d20fa);box-shadow:0 10px 28px #0005
+}
+#adventure.screen .ad-report{text-align:left;max-width:780px}
+#adventure.screen .ad-report h3{margin-top:1em}
+#adventure.screen .ad-report button{margin:4px 4px 0 0}
+#adventure.screen .ad-origin-art{width:100%;height:clamp(135px,27vh,300px)}
+#adventure.screen .ad-origin-copy{padding:16px}
+#adventure.screen .ad-origin-copy h3{font-size:21px}
+#adventure.screen .ad-origin-copy p{color:#e8e3d5;font-weight:400;font-size:14px}
+#adventure.screen .ad-story-body h2{font-size:clamp(23px,3vw,38px)}
+#adventure.screen .ad-toolbar{background:#081a1b}
+#adventure.screen .ad-log{border-left:2px solid #7cb1a9;padding-left:12px}
+#adventure.screen .chronicle{
+  display:grid;grid-template-columns:54% 46%;grid-template-rows:minmax(0,1fr);flex:1;min-height:0;background:#081819;
+}
+#adventure .chronicle aside{
+  display:flex;flex-direction:column;justify-content:flex-end;text-shadow:0 2px 8px #000;
+  padding:clamp(24px,4vw,72px);background:linear-gradient(0deg,#041213f5,transparent 41%),linear-gradient(270deg,#081819,transparent 17%),var(--scene) center/cover
+}
+#adventure.screen .chronicle aside h2{font-size:clamp(24px,3.2vw,56px);margin-top:8px;color:#fff0cd}
+#adventure .chronicle article{
+  overflow:auto;overscroll-behavior:contain;scrollbar-color:#987c50 #071618;min-width:0;
+  display:flex;flex-direction:column;padding:clamp(22px,4vw,78px);padding-left:2vw;
+  background:radial-gradient(ellipse at right top,#163734,transparent 75%);
+}
+#adventure .chronicle article>*{flex-shrink:0}
+#adventure .chronicle article>:first-child{margin-top:auto}
+#adventure .chronicle h1{font-size:clamp(28px,3.1vw,54px);margin:.35em 0}
+#adventure .chronicle p{white-space:pre-line;font:clamp(16px,1.25vw,21px)/1.6 Georgia,serif;margin:.4em 0}
+#adventure .chronicle blockquote{margin:12px 0;border-left:2px solid #c5a465;padding:10px 16px;background:#b5965812;color:#f6d99e}
+#adventure .decisions{display:grid;gap:8px;margin:20px 0}
+#adventure.screen .decisions button{padding:14px;text-align:left;font-size:15px}
+#adventure .chronicle footer{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px;margin-bottom:auto}
+#adventure.screen .chronicle footer button{background:none;color:#b6ded6;border-color:#6aaba54d}
+#adventure .questline{
+  display:flex;justify-content:space-between;align-items:center;gap:14px;padding:clamp(16px,2.2vw,30px);
+  background:linear-gradient(90deg,#061619 3%,#102325eb 37%,#07141440 77%,#061619ac),var(--scene) 70% 40%/cover;
+  border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 22px #0004;text-shadow:0 2px 6px #000
+}
+#adventure .questline button,#adventure .ad-world-top button{flex-shrink:0;max-width:40%}
+#adventure.screen .questline h3{font-size:clamp(19px,2.2vw,32px);margin-top:5px}
+#adventure .ad-world-top{margin:18px 0 10px}
+#adventure.screen .ad-world-map{
+  isolation:isolate;margin-bottom:18px;height:clamp(310px,45vh,470px);
+  background:linear-gradient(140deg,#153c3ab3,#0b2528b8),url('story/22.jpg') center/cover;
+  box-shadow:inset 0 0 65px #031214,0 5px 0 #463a28,0 12px 16px #0005
+}
+#adventure .ad-world-map::before{content:'';position:absolute;inset:-25%;pointer-events:none;
+  background:radial-gradient(ellipse 50% 9% at 40% 37%,#b6e7e030,transparent),radial-gradient(ellipse 40% 13% at 65% 72%,#dfcfac26,transparent);
+  animation:story-fog 17s ease-in-out infinite alternate
+}
+#adventure .ad-world-map line{stroke:#ebd396;stroke-width:2;stroke-dasharray:5 5;vector-effect:non-scaling-stroke}
+#adventure.screen .ad-world-node{background:linear-gradient(#355b50,#0b2323);box-shadow:0 5px 0 #061819,0 9px 13px #0009}
+#adventure.screen .ad-world-node:disabled{opacity:.76}
+#adventure.screen .ad-world-node.current{border-color:#ffe09b!important;box-shadow:0 5px 0 #765e31,0 0 18px #ffca65}
+#adventure.screen .ad-world-node small{width:max-content;max-width:114px;top:42px;padding:2px 6px;border-radius:4px;background:#031314e8;font:600 11px/1.2 'Segoe UI',sans-serif}
+#adventure.screen .ad-world-node[data-id=hideout] small{left:auto;right:-8px;transform:none}
+#adventure .ad-world-node[data-id=camp]::before{content:'';position:absolute;inset:-8px;border-radius:50%;pointer-events:none;animation:story-embers 1.3s ease-in-out infinite alternate}
+@keyframes story-fog{to{transform:translate3d(17%,3%,0)}}
+@keyframes story-embers{from{box-shadow:0 0 11px #ef6b2280}to{box-shadow:0 0 26px #ffad46c7}}
+@media(max-width:960px){
+  #adventure .ad-head .ad-origin-tag,#adventure .ad-head .ad-stats span:first-child{display:none}
+  #adventure.screen .chronicle{grid-template-columns:46% 54%}
+  #adventure.screen .ad-world-layout{grid-template-columns:1fr}
+  #adventure.screen .ad-head .ad-stats{gap:7px;font-size:12px}
+}
+@media(max-height:560px){
+  #adventure.screen .ad-head{padding:4px 8px;gap:4px}
+  #adventure.screen .ad-head small{display:none}
+  #adventure.screen .ad-head h2{font-size:14px;max-width:24vw}
+  #adventure.screen button:not(.ad-node,.ad-world-node,.ad-origin,.card){font-size:13px;min-height:36px;padding:7px 10px}
+  #adventure.screen .ad-origin-art{height:92px}
+  #adventure.screen .ad-origin-copy{padding:8px}
+  #adventure.screen .ad-origin-copy h3{font-size:16px}
+  #adventure.screen .ad-origin-copy p{font-size:12px}
+  #adventure.screen .chronicle article{padding:14px}
+  #adventure .chronicle h1{font-size:23px}
+  #adventure .chronicle p{font-size:15px;line-height:1.42}
+  #adventure .decisions{margin:10px 0;gap:6px}
+  #adventure .chronicle footer{padding-top:8px}
+  #adventure .ad-world-top{margin:8px 0}
+  #adventure.screen .ad-intro h2{font-size:26px}
+  #adventure.screen .ad-intro{margin:5px auto 12px;font-size:13px}
+}
+@media(max-width:600px) and (orientation:portrait){
+  #adventure.screen .chronicle{display:block;min-height:auto}
+  #adventure .chronicle aside{min-height:34vh}
+  #adventure .chronicle article{padding:18px}
+  #adventure .questline{align-items:stretch;flex-direction:column}
+  #adventure .questline button{max-width:none}
+  #adventure.screen .ad-world-node small{max-width:76px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  #adventure .ad-world-map::before,#adventure .ad-world-node[data-id=camp]::before{animation:none}
+}
+
+#adventure.screen .chronicle aside{width:100%;max-width:none;position:static;box-sizing:border-box;align-self:stretch;height:auto;min-width:0}
+#adventure.screen .chronicle h1{letter-spacing:.025em;line-height:1.1}
+#adventure .chronicle .decisions button{min-height:42px}
+#adventure .ad-page details{margin:12px auto;color:#f1ce92;background:#081c20;padding:14px;border:1px solid #97704460;border-radius:9px}
+#adventure .ad-page summary{cursor:pointer;font-weight:bold}
+#adventure .ad-page details button{margin:6px 4px;padding:10px}

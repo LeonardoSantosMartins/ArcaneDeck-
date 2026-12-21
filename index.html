@@ -1767,7 +1767,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
       </div>
       <div class="menuPanel" id="modes" hidden>
         <p class="sub">Arcane Deck</p><h2>Jogar</h2>
-        <button class="primary" id="adventureMode">Modo Aventura</button>
+        <button class="primary" id="adventureMode">Modo História</button>
         <button id="free" onclick="freeBattle()">Modo Livre</button>
         <button id="online">Online</button>
         <div class="menuRow"><button onclick="openEnemies()">Inimigos</button><button onclick="rules()">Manual de regras</button></div>
@@ -2678,7 +2678,7 @@ function resetSave() {
   if(!SAVE.store(fresh))return;
   D=fresh;
   try {
-    localStorage.removeItem('arcane_adventure_v1');
+    localStorage.removeItem('arcane_adventure_v1');localStorage.removeItem('arcane_adventure_v2');
     localStorage.removeItem(SAVE.previous);
     localStorage.removeItem(SAVE.legacy);
     window.ArcaneAdventure?.clearMemory();
@@ -6350,6 +6350,6 @@ if (window !== top && location.search==='?referee') {
 
 </script>
   <section hidden id="net"><article></article></section>
-    <script src="./studio.js"></script><script src="./duel.js"></script><script src="./beta.js"></script><script src="./adventure.js"></script>
-  </body>
+    <script src="./studio.js"></script><script src="./duel.js"></script><script src="./beta.js"></script><script src="./story-data.js"></script><script src="./adventure.js"></script>
+  <link rel="stylesheet" href="./story.css"></body>
 </html>
