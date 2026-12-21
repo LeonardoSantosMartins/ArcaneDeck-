@@ -335,9 +335,39 @@ function map(){
 }
 
 // A single persisted transition per action. Tokens reject clicks from stale scenes.
+const openings=[
+ {title:'Um chamado do Rei',body:'Você acorda e acende o fogão. Antes de terminar o café, dois guardas batem à porta. Trazem uma ordem com o selo do Rei. Uma carroça real desapareceu na névoa. O Rei quer que você leve seu grimório à oficina de André e descubra o que aconteceu.',choices:['Aceitar a missão','Recusar e enfrentar os guardas'],results:['Você aceita o chamado. Os guardas entregam o fragmento encontrado na estrada. O símbolo nele coincide com o do seu grimório. Você parte para a oficina.','Os guardas recuam após o duelo. O mensageiro deixa a ordem do Rei e o fragmento sobre a mesa. Você segue para a oficina por conta própria, levando a pedra e o grimório.']},
+ {title:'Feras no quintal',body:'Você termina de cuidar da casa quando ouve rosnados no quintal. Algo pesado esbarra na cerca. Pela janela, você vê sombras se movendo perto do galinheiro.',choices:['Investigar o quintal','Esperar as feras passarem','Gritar para chamar atenção'],results:['Você segue as marcas até uma carroça quebrada. Entre as tábuas há uma pedra com o mesmo símbolo do seu grimório. Um batedor do Rei pede que você leve a pista ao ferreiro André.','Quando os rosnados cessam, uma mensageira do Rei chega à porta. Ela traz uma pedra achada perto da carroça que as feras rodeavam. O Rei pede que você leve a pista e seu grimório até André.','O grito dispersa a matilha. Uma guarda que vinha seguindo as feras chega ao quintal e pede ajuda em nome do Rei. Ela entrega a pedra que encontrou na trilha e indica a oficina de André.']},
+ {title:'Água por baixo da porta',body:'Você acorda com água fria nos pés. O córrego subiu durante a madrugada. Do outro lado da cerca, alguém chama por ajuda. Um embrulho preso ao portão traz o selo do Rei.',choices:['Ajudar quem está do outro lado','Recolher o embrulho e buscar terreno alto'],results:['Você puxa a mensageira para cima do muro. Ela salvou uma pedra encontrada junto à carroça real e pede que você a leve à oficina com seu grimório.','Você abre o embrulho no alto da encosta. Dentro há uma pedra e uma ordem do Rei. Ele pede que você descubra, com o ferreiro André, por que a carroça não chegou.']},
+ {title:'Fumaça na estrada',body:'Ao abrir a janela, você avista fumaça perto da estrada. Um cavalo sem cavaleiro para junto à cerca. Na sela há uma bolsa fechada com o selo do Rei.',choices:['Seguir a fumaça','Examinar a bolsa'],results:['Você encontra o mensageiro perto de uma carroça tombada. Ele entrega uma pedra marcada e pede que você leve a pista e seu grimório ao ferreiro André, a mando do Rei.','Na bolsa há uma pedra e um pedido do Rei. Leve o fragmento à oficina de André. A marca na pedra é igual à da capa do seu grimório.']}
+];
+function openingScene(s){
+ const o=openings[s.book.opening];
+ page(s,22,'Casa · Vale da Bruma',o.title,o.body,o.choices.map((label,i)=>actionButton('opening',label,String(i))).join(''),stats(s)+actionButton('journal','Diário'));
+}
+function finishOpening(s,i){
+ const b=s.book,o=openings[b.opening];
+ b.openingChoice=i;
+ b.done.push(0);
+ b.answers[0]=ARCOS[0].choices[0].flag; // Completion marker for saves using the original chapter IDs.
+ b.active=null;b.step=0;
+ worldReport(s,o.title,o.results[i]);
+ s.report.narrative=true;
+}
+function openingAction(id){
+ if(state?.phase!=='map'||state.book?.active!==0||state.book.openingChoice!=null)return;
+ const s=clone(state),o=openings[s.book.opening];
+ if(!o||!['0','1','2'].includes(id)||!o.choices[+id])return;
+ if(s.book.opening===0&&id==='1'){
+  worldBattle(s,'patrulha');s.pending.openingChoice=1;
+  s.report={title:'Guardas do Rei',text:'Você recusou a ordem. Os guardas bloqueiam a saída e desafiam você.',notes:[]};
+ }else finishOpening(s,+id);
+ worldCommit(s);
+}
+const merchants={1:'Tenho um Local da feira para negociar. Aceito um Item ou três moedas.',7:'Tenho uma carta da guarda costeira. Aceito um Item ou três moedas.',8:'Posso oferecer uma carta da corte em troca de uma Criatura ou três moedas.'};
 function beginBook(s){
  const order=shuffle(s,[3,5,7]);
- s.book={order,culprit:Math.floor(rng(s)*3),variants:ARCOS.map(()=>rng(s)<.5),done:[],active:null,step:0,answers:{},wins:{},barter:{}};
+ s.book={opening:Math.floor(rng(s)*openings.length),order,culprit:Math.floor(rng(s)*3),variants:ARCOS.map(()=>rng(s)<.5),done:[],active:null,step:0,answers:{},wins:{},barter:{}};
 }
 function validBook(b){
  if(!b||!Array.isArray(b.done)||!Array.isArray(b.order)||[...b.order].sort().join()!=='3,5,7'||!Number.isInteger(b.step)||b.step<0||b.step>5)return false;
@@ -361,7 +391,7 @@ const goods=['i1','antidoto','chamado_matilha','isca_pesca','planta_broto','vent
 
 // One scene on the way to each destination. The opening road has two linked encounters.
 const roads={
- bones:['Estrada de Brumavale',9,'Uma mão na terra','Leônidas segue à frente para avisar a oficina. Já é noite quando você ouve um raspar de unhas na terra. Uma mão de esqueleto acena entre as raízes. O resto do corpo parece soterrado. Quando você se abaixa, a mão aponta para uma pá enferrujada.',[
+ bones:['Estrada de Brumavale',9,'Uma mão na terra','Você toma a estrada para a oficina. Já é noite quando você ouve um raspar de unhas na terra. Uma mão de esqueleto acena entre as raízes. O resto do corpo parece soterrado. Quando você se abaixa, a mão aponta para uma pá enferrujada.',[
  ['Pegar a pá e ajudar','Você cava a noite inteira. Quando o sol nasce, o último osso se solta. A caveira corre para a sombra do seu grimório e bate duas vezes na capa. Você abre o livro. Ela se transforma numa carta.',{time:'Amanhecer',ally:'Ossírio',gift:'vig_9',voice:['Ossírio','guardião das lembranças','m','Eu sou Ossírio. Leve-me com você. Não posso andar sob a luz do dia. Sei ouvir os mortos e aposto que ainda vou ser útil.']}],
  ['Deixar a mão e seguir pela trilha','Você contorna a cova. Durante uma hora ainda ouve os dedos batendo na pá. Mais adiante encontra uma fogueira abandonada e descansa ao calor das brasas.',{time:'Madrugada',hp:2}],
  ['Atacar a mão','Você ergue a pá e golpeia a mão. Os dedos se desfazem, mas uma farpa de osso corta seu braço. No fundo da cova restam três moedas e uma marca queimada na terra.',{time:'Noite',hp:-2,gold:3}]
@@ -477,6 +507,7 @@ function linear(s){
  const b=s.book;
  if(!b){const copy=clone(s);beginBook(copy);if(persist(copy))draw();return}
  if(b.road)return travelScene(s);
+ if(b.active===0&&openings[b.opening]&&b.step<4)return openingScene(s);
  if(b.active!==null)return scene(s);
  const paths=available(b);
  if(!paths.length)return set(header()+'<main class="ad-page"><div class="ad-report"><h2>O fim da jornada</h2>'+actionButton('journal','Diário')+legacy(s)+actionButton('abandonAdventure','Iniciar nova história')+'</div></main>');
@@ -495,7 +526,7 @@ function personal(s){
 }
 function legacy(s){
  const b=s.book;
- return '<p data-narrate>'+esc(personal(s))+'</p>'+b.done.map(i=>'<p><b>'+esc(ARCOS[i].place)+'</b> · <span data-narrate>'+esc(DESFECHOS[b.answers[i]]||ARCOS[i].closing)+'</span></p>').join('')+'<h3>Cartas obtidas</h3><p>'+esc(s.rewards.filter(r=>!r.converted).map(r=>name(r.id)).join(' · ')||'Nenhuma')+'</p>';
+ return '<p data-narrate>'+esc(personal(s))+'</p>'+b.done.map(i=>'<p><b>'+esc(ARCOS[i].place)+'</b> · <span data-narrate>'+esc(i===0&&openings[b.opening]&&b.openingChoice!=null?openings[b.opening].results[b.openingChoice]:DESFECHOS[b.answers[i]]||ARCOS[i].closing)+'</span></p>').join('')+'<h3>Cartas obtidas</h3><p>'+esc(s.rewards.filter(r=>!r.converted).map(r=>name(r.id)).join(' · ')||'Nenhuma')+'</p>';
 }
 
 
@@ -523,13 +554,14 @@ const effects=[
  [[0,0,1],[0,3,0]],[[2,-1,1],[-1,3,0]], [[-2,0,1],[0,4,-1]], [[-2,2,0],[1,-1,1]], [[2,-2,1],[-1,3,-1]], [[-2,2,1],[1,-1,0]], [[-1,1,1],[2,0,0]], [[0,3,1],[1,2,-1]], [[1,-2,1],[-1,3,0]], [[-2,0,1],[0,3,0],[2,-1,-1]], [[-2,2,1],[2,-1,0]], [[-2,2,1],[1,1,-1]], [[-1,-2,1],[-2,3,0]], [[-2,0,1],[0,2,-1],[1,-1,0]], [[1,0,1],[0,2,0]]
 ];
 const goalText={revenge:'Encontrar a prova do ataque à sua casa',knowledge:'Descobrir a origem do grimório',adventure:'Desenhar o mapa das passagens perdidas',refuge:'Encontrar um lar protegido da névoa'};
-function goal(s){if(s.book.done.length===15)return 'Jornada concluída';return goalText[s.origin]+' · '+(s.book.done.length<3?'Siga a marca da pedra':s.book.done.length<9?'Reúna as provas das três regiões':s.book.done.length<13?'Descubra quem falsificou os votos':'Decida o futuro das passagens')}
+function goal(s){if(openings[s.book.opening]&&!s.book.done.includes(0))return 'Descobrir o que aconteceu perto de casa';if(s.book.done.length===15)return 'Jornada concluída';return goalText[s.origin]+' · '+(s.book.done.length<3?'Siga a marca da pedra':s.book.done.length<9?'Reúna as provas das três regiões':s.book.done.length<13?'Descubra quem falsificou os votos':'Decida o futuro das passagens')}
 function allies(s){return s.book.allies||[]}
 function stats(s){return '<div class="routeStats">♥ '+s.kingHp+'/'+s.kingMax+'　 ◈ '+s.gold+' moedas　 ✦ '+allies(s).length+' aliados</div>'}
 function visual(id,caption=''){return '<div class="storyTile">'+cardHTML(CARDS[id])+'<strong>'+esc(name(id))+'</strong><small>'+esc(caption)+'</small></div>'}
 function journal(s){
  const b=s.book,seen=[...b.done,...(b.active===null||b.road?[]:[b.active])];
  set(header()+'<main class="ad-page"><div class="ad-report memories">'+actionButton('worldBack','Voltar')+stats(s)+'<h2>Meu diário</h2><h3>Objetivo</h3><p>'+esc(goal(s))+'</p><p data-narrate>'+esc(s.world.campaign.truth)+'</p><h3>Aliados</h3><p>Ter pelo menos um aliado reduz em 1 a perda de vida nas decisões.</p><p>'+esc(allies(s).join(' · ')||'Ainda sem aliados')+'</p>'+(b.travel?.length?'<h3>Memórias da estrada</h3>'+[...b.travel].reverse().map(x=>'<p><b>'+esc(x.title+' · '+x.time)+'</b><br>'+esc(x.label)+'<br>'+esc(x.notes.join(' · '))+'</p>').join(''):'')+seen.reverse().map(n=>{
+ if(n===0&&openings[b.opening]){const o=openings[b.opening];return '<h3>'+esc(o.title)+'</h3><p data-narrate>'+esc(b.openingChoice!=null?o.results[b.openingChoice]:o.body)+'</p>';}
  const row=stops[n],c=ARCOS[n].choices.find(x=>x.flag===b.answers[n]);
  return '<h3>'+esc(row[0]+' · '+row[1])+'</h3><p data-narrate>'+esc(row[5])+'</p>'+(c?'<p>'+esc(c.label)+' · '+esc(b.changes?.[n]||'Decisão registrada')+'</p>':'')+(b.wins[n]?'<p>Duelo vencido</p>':'')+(b.barter[n]==='buy'?'<p>Compra · −3 moedas</p>':b.barter[n]?'<p>Troca realizada</p>':'');
  }).join('')+actionButton('abandonAdventure','Recomeçar história')+'</div></main>');
@@ -568,9 +600,10 @@ function scene(s){
  }
  if(b.step>=4)return page(s,a.art,a.place,a.title,a.choices.find(x=>x.flag===b.answers[n]).result,actionButton('finishOld','Continuar',String(n)));
  const mark=[1,6,11].includes(n)?v.trace:n===13?v.name+' — '+v.motive:n===14?personal(s):'';
- let options=a.choices.map((c,k)=>{const change=deal(s,n,k);return actionButton('review',c.label,n+':'+k,!change.ok,change.summary+(!change.ok?' · Recursos insuficientes':''))}).join('');
- if(r[8]&&!b.wins[n])options+=actionButton('challenge','Duelo · '+enemyById(r[8]).enemy,String(n),false,'Vitória rende uma carta e 2 moedas. Derrota encerra a jornada.');
- if(r[6]&&!b.barter[n]){
+ let options=a.choices.map((c,k)=>actionButton('commit',c.label,n+':'+k,!deal(s,n,k).ok)).join('');
+ if(r[8]&&!b.wins[n])options+=actionButton('challenge','Duelo · '+enemyById(r[8]).enemy,String(n),false,'Derrota encerra a jornada.');
+ if(merchants[n]&&r[6]&&!b.barter[n]){
+  r[4]+=' '+merchants[n];
   if(validOffers(s).length)options+=actionButton('shop','Trocar '+r[6]+' por '+name('vig_'+r[7]),String(n));
   if(owned(s,'vig_'+r[7])<4&&s.gold>=3)options+=actionButton('store','Comprar '+name('vig_'+r[7])+' · 3 moedas',String(n));
  }
@@ -595,15 +628,14 @@ function encounter(cmd,token){
  if(state?.phase!=='map'||!state.book||!validBook(state.book))return;
  const s=clone(state),b=s.book,n=b.active;
  if(cmd==='arc'&&n===null&&available(b).includes(+token)){routeTo(s,+token);return worldCommit(s)}
- if(n===null||b.road)return;
+ if(n===null||b.road||n===0&&openings[b.opening]&&b.step<4)return;
  const [key,k]=token.split(':');if(key!==String(n))return;
  const r=stops[n],a=ARCOS[n],item='vig_'+r[7],back=actionButton('worldBack','Voltar sem alterar');
  if(b.step>=4){if(cmd!=='finishOld')return;b.done.push(n);b.active=null;b.step=0;return worldCommit(s)}
- if(cmd==='review'||cmd==='commit'){
+ if(cmd==='commit'){
   if(!/^\d+$/.test(k)||!a.choices[k])return;
   const d=deal(s,n,+k);if(!d.ok)return;
-  if(cmd==='commit')return settle(s,n,+k);
-  return showOffer(s,a.choices[k].label,d.summary,d.full?'':visual(d.id,'Recompensa'),actionButton('commit','Confirmar decisão definitiva',token)+back);
+  return settle(s,n,+k);
  }
  if(cmd==='challenge'&&r[8]&&!b.wins[n]){
   worldBattle(s,r[8],n===13||n===2);s.pending.chapter=n;return worldCommit(s);
@@ -614,7 +646,7 @@ function encounter(cmd,token){
   s.deck.e_floresta=(s.deck.e_floresta||0)+1;s.kingHp=Math.min(s.kingMax,s.kingHp+3);b.treated=true;s.lastGift='e_floresta';
   worldReport(s,'Raízes tratadas','A floresta devolve uma parte da força do seu Rei.',['Antídoto entregue']);s.report.gift='e_floresta';return worldCommit(s);
  }
- if(!r[6]||b.barter[n])return;
+ if(!merchants[n]||!r[6]||b.barter[n])return;
  if(cmd==='store'||cmd==='pay'){
   if(s.gold<3||owned(s,item)>=4)return;
   if(cmd==='store')return showOffer(s,'Comprar carta','Você gasta 3 moedas e encerra o comércio deste encontro.',visual(item,'3 moedas'),actionButton('pay','Confirmar compra',key)+back);
@@ -685,13 +717,14 @@ const oldEnd=endGame;
 endGame=function(w,why){
  if(!RUN?.adventure)return oldEnd(w,why);
  if(!G||G.over)return;
- const s=clone(state),match=G,win=w===0,p=enemyById(s.pending.id),boss=s.pending.boss;
+ const s=clone(state),openingChoice=s.pending.openingChoice,match=G,win=w===0,p=enemyById(s.pending.id),boss=s.pending.boss;
  G.over=true;busy=false;UI={};G.pending.length=0;G.p.forEach(x=>crs(x).forEach(k=>stopBreath(get(x,k))));
  s.kingHp=Math.max(0,G.p[0].hp);const notes=[];
  if(win){if(s.pending.chapter!=null){s.book.wins[s.pending.chapter]=true;s.gold+=2;notes.push('+2 moedas');}const pool=Object.keys(p.cards).filter(id=>CARDS[id]&&CARDS[id].type!=='king'&&!isBasicEnergy(id));if(pool.length)notes.push(reward(s,pick(s,pool)));s.phase=boss&&!s.world?'won':'result';if(s.world&&s.pending.job)s.world.side[s.pending.job]='done';if(s.world&&s.pending.goal){s.world.campaign.status='complete';s.world.campaign.resolution='battle';if(s.world.campaign.origin==='knowledge')notes.push(reward(s,s.world.campaign.relic));notes.push(goalEnding(s.world.campaign,true));}}
  else s.phase='lost';
  s.history.push({position:s.position,event:p.id,choice:'batalha',result:win?'Derrotou '+p.enemy:'Derrotado por '+p.enemy});s.pending=null;s.report={title:win?(boss?'Guardião derrotado!':'Vitória!'):'O Rei caiu',text:String(why).replace(/<[^>]*>/g,''),notes};
  if(win&&s.lastGift&&notes.includes('Carta recebida · '+name(s.lastGift)))s.report.gift=s.lastGift;
+ if(win&&openingChoice!=null){finishOpening(s,openingChoice);s.report.notes=notes;}
  const saved=persist(s);
  Stage.reset();window.Studio?.finale(win,G.p[0].king);sfx(win?'win':'loss','fx',.35);render();
  setTimeout(()=>{if(G!==match)return;if(!saved){const m=$('#modal');m.classList.add('on');m.innerHTML='<h2>Falha ao salvar o resultado</h2><p>O encontro anterior permanece salvo.</p><button onclick="toMenu()">Menu</button>';return;}closeChoice();G=null;RUN=null;draw();},850);
@@ -700,6 +733,7 @@ const oldAbandon=abandonRun;
 abandonRun=function(){if(!RUN?.adventure)return oldAbandon();if(G?.over)return;if(confirm('Pausar aventura? A batalha será reiniciada ao retornar, com o mesmo inimigo e deck.'))menu();};
 function click(e){
  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,id=b.dataset.id;
+ if(a==='opening')return openingAction(id);
  if(a==='road')return travelAction(id);
  if(a==='journal'&&state?.book)return journal(state);
  if(['arc','store','pay','shop','offer','purchase','remedy','useRemedy','challenge','commit','review','finishOld'].includes(a))return encounter(a,id);
