@@ -183,11 +183,6 @@ function makeState(d,seed){
  for(const [id,n] of Object.entries(d.cards))if(!isBasicEnergy(id))s.inventory[id]=Math.min(4,n);
  return s;
 }
-function chooseOrigin(id){
- if(state?.phase!=='origin'||!Object.hasOwn(ORIGINS,id))return;
- const s=clone(state),o=ORIGINS[id];s.origin=id;s.flags['origin_'+id]=true;s.world=newWorld(s);s.gold=3;beginBook(s);s.phase='prologue';s.history.push({position:0,event:'origin',choice:o.title,result:s.world.campaign.truth});if(persist(s))draw();
-}
-function enterWorld(){if(state?.phase==='prologue')beginTrail(clone(state));}
 function reward(s,id){
  if(!CARDS[id]||CARDS[id].type==='king'||isBasicEnergy(id))return '';
  if(owned(s,id)>=4){
@@ -255,7 +250,7 @@ function next(){if(state?.phase!=='result')return;const s=clone(state);s.phase='
 function menu(){draft=null;toMenu();menuPage('modes');}
 
 let reading=false,utter=null,voiceEpoch=0;
-try{reading=localStorage.getItem('arcane_voice')==='on'}catch{}
+try{reading=localStorage.getItem('arcane_voice')!=='off';window.speechSynthesis?.getVoices()}catch{}
 function silence(){
  voiceEpoch++;root.querySelectorAll('.speaking').forEach(el=>el.classList.remove('speaking'));
  if(utter){window.speechSynthesis?.cancel();utter=null}
@@ -270,7 +265,7 @@ function narrate(){
  if(!reading||document.hidden||!root.classList.contains('on'))return;
  const engine=window.speechSynthesis;
  function failed(){
-  reading=false;voiceLabel();
+  silence();reading=false;voiceLabel();
   root.querySelector('.voiceNote').textContent='Não foi possível ouvir a Mestre. Verifique se há uma voz em português no aparelho.';
  }
  if(!engine||!window.SpeechSynthesisUtterance)return failed();
@@ -287,21 +282,30 @@ function narrate(){
  }
  function profile(el){
   const br=engine.getVoices().filter(v=>/^pt[-_]BR/i.test(v.lang));
-  const voices=br.length?br:engine.getVoices().filter(v=>/^pt/i.test(v.lang));
+  const quality=v=>/natural|neural|premium|enhanced|aprimorada/i.test(v.name)?2:/google|online/i.test(v.name)?1:0;
+  const voices=(br.length?br:engine.getVoices().filter(v=>/^pt/i.test(v.lang))).sort((a,b)=>quality(b)-quality(a));
   const women=voices.filter(v=>/maria|francisca|thalita|luciana|fernanda|camila|vit[oó]ria|let[ií]cia|joana|helena|raquel|isabela|female|feminina|ant[oô]nia|yara|brenda|beatriz|ana\b/i.test(v.name));
   const men=voices.filter(v=>/daniel|antonio|antônio|felipe|ricardo|fabio|fábio|carlos|duarte|joaquim|tiago|bento|masculin|\bmale\b/i.test(v.name));
   const feminine=women[0]||voices.find(v=>!men.includes(v))||voices[0];
   const male=el.dataset.gender==='m',actor=el.dataset.person;
   const voice=!actor?feminine:male?men[0]||voices.find(v=>v!==feminine&&!women.includes(v))||feminine:women[1]||feminine;
   const tone=actor?[...actor].reduce((sum,c)=>sum+c.charCodeAt(0),0)%5:0;
-  return {voice,pitch:!actor?(women.length?1:1.13):male?.80+tone*.035:1.06+tone*.04,rate:actor?.91+tone*.025:.96};
+  return {voice,pitch:!actor?(women.length?.84:.91):male?.80+tone*.035:1.06+tone*.04,rate:actor?.91+tone*.025:.88};
  }
  function speak(){
   if(epoch!==voiceEpoch||!reading)return;
   root.querySelector('.speaking')?.classList.remove('speaking');if(!lines.length){utter=null;return}
   const {el,phrase,intro}=lines.shift();el.classList.add('speaking');const u=utter=new SpeechSynthesisUtterance(phrase);
   const {voice,pitch,rate}=profile(intro?{dataset:{}}:el);u.lang=voice?.lang||'pt-BR';if(voice)u.voice=voice;u.pitch=pitch;u.rate=rate;u.onend=speak;
-  u.onerror=()=>{if(epoch===voiceEpoch)failed()};
+  u.onerror=()=>{
+   if(epoch!==voiceEpoch)return;
+   if(!voice||voice.localService)return failed();
+   const local=engine.getVoices().find(v=>v.localService&&/^pt/i.test(v.lang));
+   if(!local)return failed();
+   const retry=utter=new SpeechSynthesisUtterance(phrase);
+   Object.assign(retry,{voice:local,lang:local.lang,pitch,rate,onend:speak,onerror:()=>{if(epoch===voiceEpoch)failed()}});
+   try{engine.speak(retry)}catch{failed()}
+  };
   try{engine.speak(u)}catch{failed()}
  }
  speak();
@@ -318,18 +322,7 @@ function startScreen(){
  state=load();draft=null;
  if(state){syncRoyalRewards(state);return draw();}
  const decks=deckList('rogue').filter(d=>D.col[d.king]&&deckErrors({deck:d.cards,inventory:Object.fromEntries(Object.entries(D.col).map(([id,n])=>[id,Math.min(4,n)]))}).length===0);
- set(header(false)+'<main class="ad-page"><div class="ad-intro"><div class="ad-kicker">Prólogo · Passo 1 de 3</div><h2>O caminho das cartas</h2><p>Escolha seu Rei e deck inicial, antes de decidir por que sua jornada começa. O que conquistar ou gastar ficará apenas nesta aventura.</p><p class="ad-muted">A morte encerra a jornada. Seu Rei não poderá ser substituído.</p>'+(storageError?'<p class="ad-error">'+esc(storageError)+'</p>':'')+'</div><div class="ad-decks">'+decks.map(d=>'<div class="ad-deck">'+cardHTML(CARDS[d.king])+'<h3>'+esc(d.name)+'</h3><p>'+dsize(d.cards)+' cartas</p><button data-a="start" data-id="'+esc(d.id)+'" '+(storageError?'disabled':'')+'>Escolher deck</button></div>').join('')+'</div>'+(!decks.length?'<p>Monte um deck de Aventura válido (40 a 60 cartas) em Meus decks antes de iniciar.</p>':'')+'</main>');
-}
-const originCovers={"revenge":15,"knowledge":10,"adventure":17,"refuge":22};
-function originCover(id){
- return '<div class="artw" style="background-image:url(./story/'+originCovers[id]+'.jpg)"></div>';
-}
-function originView(){
- set(header(false)+'<main class="ad-page"><div class="ad-intro"><div class="ad-kicker">Prólogo · Passo 2 de 3</div><h2>O que o trouxe até aqui?</h2><p>O mundo é vasto e perigoso. Cada viajante carrega uma razão para deixar o passado para trás. Qual é a sua?</p></div><div class="ad-origins">'+Object.entries(ORIGINS).map(([id,o])=>'<button class="ad-origin" data-a="origin" data-id="'+id+'"><div class="ad-origin-art">'+originCover(id)+'</div><div class="ad-origin-copy"><span class="ad-origin-icon">'+o.icon+'</span><h3>'+esc(o.title)+'</h3><p>'+esc(o.description)+'</p></div></button>').join('')+'</div><div class="ad-prologue-actions">'+actionButton('backDeck','‹ Escolher outro deck')+'</div></main>');
-}
-function prologueView(){
- const o=ORIGINS[state.origin];
- set(header(false)+'<main class="ad-page"><div class="ad-kicker">Prólogo · Passo 3 de 3</div><div class="ad-story ad-prologue"><div class="ad-art">'+originCover(state.origin)+'</div><div class="ad-story-body"><div class="ad-kicker">Mestre da Mesa · '+esc(o.title)+'</div><h2>'+esc(o.chapter)+'</h2><p data-narrate>'+esc(state.world?state.world.campaign.truth+' Você reúne coragem e decide deixar sua antiga vida para trás. Ainda não sabe para onde ir ou em quem confiar.':o.prologue)+'</p><p data-narrate class="ad-lead">'+esc(state.world?'Ponha seu deck sobre a mesa. Cada carta que levar pode mudar o caminho.':o.lead)+'</p><div class="ad-choices">'+actionButton('enterWorld','Iniciar jornada')+'</div></div></div></main>');
+ set(header(false)+'<main class="ad-page"><div class="ad-intro"><div class="ad-kicker">Nova jornada</div><h2>O caminho das cartas</h2><p>Escolha seu Rei e seu deck. A Mestre vai mostrar os primeiros caminhos. O que conquistar ou gastar ficará apenas nesta aventura.</p><p class="ad-muted">A morte encerra a jornada. Seu Rei não poderá ser substituído.</p>'+(storageError?'<p class="ad-error">'+esc(storageError)+'</p>':'')+'</div><div class="ad-decks">'+decks.map(d=>'<div class="ad-deck">'+cardHTML(CARDS[d.king])+'<h3>'+esc(d.name)+'</h3><p>'+dsize(d.cards)+' cartas</p><button data-a="start" data-id="'+esc(d.id)+'" '+(storageError?'disabled':'')+'>Escolher deck</button></div>').join('')+'</div>'+(!decks.length?'<p>Monte um deck de Aventura válido (40 a 60 cartas) em Meus decks antes de iniciar.</p>':'')+'</main>');
 }
 function point(i){return [60+i*105,[195,120,215,145,220,110][i%6]];}
 const icons={start:'♜',event:'✦',battle:'⚔',boss:'☠',camp:'🔥',merchant:'◈',chest:'▣'};
@@ -856,7 +849,7 @@ function report(){
  const s=state,r=s.report||{title:'Fim da aventura',text:'A jornada terminou.',notes:[]},end=['won','lost'].includes(s.phase);
  set(header(false)+'<main class="ad-page"><div class="ad-report"><div class="ad-kicker">'+(r.road?r.time:s.phase==='won'?'Aventura concluída':s.phase==='lost'?'Derrota definitiva':'Consequências')+'</div><h2>'+esc(r.title)+'</h2><p'+(r.narrative?' data-narrate':'')+'>'+esc(r.text)+'</p>'+(r.voice?roadVoice(r.voice):'')+r.notes.map(n=>'<p>'+esc(n)+'</p>').join('')+(r.gift||r.royalGift?'<div class="offerGrid">'+(r.gift?visual(r.gift,'Recebida'):'')+(r.royalGift?visual(r.royalGift,'Rei desbloqueado'):'')+'</div>':'')+(end?'<p>O progresso e as recompensas desta aventura permanecem separados da coleção principal.</p>'+actionButton('restart','Nova aventura')+actionButton('menu','Menu'):actionButton('inventory','Editar deck')+actionButton('next',r.road?'Seguir viagem':'Continuar história'))+'</div></main>');
 }
-function draw(){draft=null;if(!state)return startScreen();if(state.trail)return trailDraw(state);if(state.phase==='origin')return originView();if(state.phase==='prologue')return prologueView();if(state.phase==='map')return state.world?linear(state):map();if(state.phase==='event'&&state.book){const copy=clone(state);copy.phase='map';if(persist(copy))draw();return}if(state.phase==='event')return eventView();if(state.phase==='battle')return battleView();return report();}
+function draw(){draft=null;if(!state)return startScreen();if(state.trail)return trailDraw(state);if(['origin','prologue'].includes(state.phase)){const s=clone(state);if(s.phase==='origin')s.gold=3;return beginTrail(s)}if(state.phase==='map')return state.world?linear(state):map();if(state.phase==='event'&&state.book){const copy=clone(state);copy.phase='map';if(persist(copy))draw();return}if(state.phase==='event')return eventView();if(state.phase==='battle')return battleView();return report();}
 function inventory(){
  if(!state||storyEdit)return;
  const ids=['fq','ft','fr','fpack','fsort'],filters=ids.map(id=>$('#'+id).value),only=$('#onlyAvailable').checked;
@@ -921,7 +914,8 @@ function extendTrail(s){
  while(t.rows.length<3){
   const n=t.depth+t.rows.length+1;
   let kinds;
-  if(n===t.bossAt){kinds=['boss'];t.bossAt=n+5+dice(s,4)}
+  if(n===t.bossAt){kinds=['boss'];t.bossAt=n+5+dice(s,4);t.ambushAt=n+2+dice(s,2)}
+  else if(n===t.ambushAt||(t.ambushAt==null&&n<t.bossAt-1)){t.ambushAt=n;kinds=['fight']}
   else if(n===1)kinds=shuffle(s,['bag','grave','fight']);
   else {
    const pool=['fight','camp','altar','bag','shop'];
@@ -933,7 +927,7 @@ function extendTrail(s){
  }
 }
 function beginTrail(s){
- s.trail={depth:0,bossAt:5+dice(s,4),bosses:0,rows:[],log:[],event:null};
+ s.trail={depth:0,bossAt:5+dice(s,4),ambushAt:2+dice(s,2),bosses:0,rows:[],log:[],event:null};
  s.phase='map';s.report=null;extendTrail(s);worldCommit(s);
 }
 function trailPool(s,rank,except){
@@ -1110,7 +1104,7 @@ function trailFrame(s,line,html,speech=''){
 }
 function trailLog(s){
  const t=s.trail;
- trailFrame(s,'O grimório se abre nas últimas lembranças da viagem.', '<section class="vLog">'+trailBtn('close','Voltar à jornada')+'<h2>'+esc(ORIGINS[s.origin]?.title||'Jornada')+'</h2><p>'+esc(s.world?.campaign?.truth||'')+'</p><p>Chefes vencidos · '+t.bosses+'</p>'+t.log.slice().reverse().map(x=>'<p><b>'+x.n+' · '+trailTypes[x.k]+'</b> '+esc(x.person||'')+'<br>'+esc(x.line)+'</p>').join('')+(s.phase==='map'?actionButton('abandonAdventure','Recomeçar história'):'')+'</section>');
+ trailFrame(s,'O grimório se abre nas últimas lembranças da viagem.', '<section class="vLog">'+trailBtn('close','Voltar à jornada')+'<h2>'+esc(ORIGINS[s.origin]?.title||'Jornada')+'</h2><p>'+esc(s.world?.campaign?.truth||'Proteja seu Rei e derrote os chefes que guardam a estrada.')+'</p><p>Chefes vencidos · '+t.bosses+'</p>'+t.log.slice().reverse().map(x=>'<p><b>'+x.n+' · '+trailTypes[x.k]+'</b> '+esc(x.person||'')+'<br>'+esc(x.line)+'</p>').join('')+(s.phase==='map'?actionButton('abandonAdventure','Recomeçar história'):'')+'</section>');
 }
 const marks={
  bag:'M8 10V7Q8 2 12 2Q16 2 16 7V10M5 9Q12 6 19 9L21 21H3ZM7 14H17M12 14V17',
@@ -1134,8 +1128,12 @@ function trailMap(s){
   if(x<30||x>330||!rows.some((_,j)=>cols(j).some(cx=>Math.abs(x-cx)<48&&Math.abs(y-242+j*96)<48))&&Math.abs(x-180)>66)trees+='<use href="#fir" x="'+x+'" y="'+y+'"/>';
  }
  const past=t.log.slice().reverse().map(x=>'<li><svg viewBox="0 0 24 24"><path d="'+marks[x.k]+'"/></svg>'+x.n+' · '+trailTypes[x.k]+'</li>').join('');
- const line=t.depth===0?'Dois olhos se abrem no escuro. “Eu sou a Mestre. Escolha uma das marcas iluminadas. A estrada acima delas ainda está por vir.”':rows[0].kinds[0]==='boss'?'Todas as trilhas levam à mesma coroa. Prepare seu deck antes de avançar.':pick({rng:s.seed+t.depth*91773},['A névoa recua. Qual marca você vai seguir?','Você abre o mapa. A trilha de volta se apagou.','A brasa da lanterna ilumina seu próximo passo.']);
- trailFrame(s,line,'<section class="vMap" aria-label="Mapa da jornada"><svg viewBox="0 0 360 370" aria-hidden="true"><defs><g id="fir"><path d="M0 0L-6 12H-3L-9 20H-1V24H1V20H9L3 12H6Z"/></g></defs><g opacity=".48">'+trees+'</g><g stroke="#502710" fill="none" stroke-width="2.4" stroke-dasharray="5 5">'+paths+'</g><circle cx="180" cy="338" r="8"/><text x="180" y="360" text-anchor="middle" font-size="12">Você</text></svg>'+nodes+'</section><small>Escolha a próxima casa · As demais mostram o caminho adiante</small>'+(past?'<ol class="vPast" aria-label="Caminho percorrido">'+past+'</ol>':''));
+ const pathsNow=rows[0].kinds,forced=pathsNow.length===1&&['fight','boss'].includes(pathsNow[0]);
+ const signs={bag:'dois viajantes acenam',grave:'uma mão se agita na terra',fight:'um inimigo espreita',shop:'uma mercadora abre a banca',altar:'o altar exige uma carta',camp:'há gente junto ao fogo'};
+ const where=pathsNow.length===3?['À esquerda','No centro','À direita']:pathsNow.length===2?['À esquerda','À direita']:['À frente'];
+ const line=forced?(pathsNow[0]==='boss'?'O senhor desta estrada bloqueia a passagem. Prepare seu deck. Você terá de derrotá-lo.':'Você ouve passos atrás de si. A saída está cercada. Prepare seu deck. Só a vitória abre caminho.'):
+   (t.depth===0?'Proteja seu Rei. ':'')+pathsNow.map((k,j)=>where[j]+', '+signs[k]+'.').join(' ')+(pathsNow.length>1?' Por onde vai?':'');
+ trailFrame(s,line,'<section class="vMap" aria-label="Mapa da jornada"><svg viewBox="0 0 360 370" aria-hidden="true"><defs><g id="fir"><path d="M0 0L-6 12H-3L-9 20H-1V24H1V20H9L3 12H6Z"/></g></defs><g opacity=".48">'+trees+'</g><g stroke="#502710" fill="none" stroke-width="2.4" stroke-dasharray="5 5">'+paths+'</g><circle cx="180" cy="338" r="8"/><text x="180" y="360" text-anchor="middle" font-size="12">Você</text></svg>'+nodes+'</section><small>'+(forced?'Combate obrigatório · Prepare seu deck':pathsNow.length===1?'Siga pela casa iluminada':'Escolha uma das casas iluminadas')+'</small>'+(past?'<ol class="vPast" aria-label="Caminho percorrido">'+past+'</ol>':''));
 }
 function trailCards(ids,selected){
  return '<div class="vCards">'+ids.map(id=>'<div class="'+(id===selected?'vSelected':'')+'">'+visual(id)+trailBtn('select',id===selected?'Selecionada':'Selecionar',id)+'</div>').join('')+'</div>';
@@ -1173,11 +1171,8 @@ function click(e){
  if(a==='road')return travelAction(id);
  if(a==='journal'&&state?.book)return journal(state);
  if(['arc','store','pay','shop','offer','purchase','remedy','useRemedy','challenge','commit','review','finishOld'].includes(a))return encounter(a,id);
- if(a==='voice'){root.querySelector('.voiceNote').textContent='';reading=!reading;try{localStorage.setItem('arcane_voice',reading?'on':'off')}catch{}voiceLabel();narrate();return}if(a==='menu')return menu();if(a==='start'){const d=deckList('rogue').find(x=>x.id===id);if(!d||state||storageError)return;const seed=(globalThis.crypto?.getRandomValues(new Uint32Array(1))[0]??Date.now())>>>0;const s=makeState(d,seed);if(!deckErrors(s).length&&persist(s))draw();return;}
- if(a==='origin')return chooseOrigin(id);
+ if(a==='voice'){root.querySelector('.voiceNote').textContent='';reading=!reading;try{localStorage.setItem('arcane_voice',reading?'on':'off')}catch{}voiceLabel();narrate();return}if(a==='menu')return menu();if(a==='start'){const d=deckList('rogue').find(x=>x.id===id);if(!d||state||storageError)return;const seed=(globalThis.crypto?.getRandomValues(new Uint32Array(1))[0]??Date.now())>>>0;const s=makeState(d,seed);if(!deckErrors(s).length){s.gold=3;return beginTrail(s)}return;}
  if(a==='worldBack')return draw();
- if(a==='enterWorld')return enterWorld();
- if(a==='backDeck'){if(state?.phase!=='origin')return;try{localStorage.removeItem(OLD);localStorage.removeItem(KEY);state=null;startScreen();}catch(e){toast('Não foi possível voltar.');}return;}
  if(a==='restart'||a==='abandonAdventure'){if(a==='restart'?!['won','lost'].includes(state?.phase):state?.phase!=='map')return;if(!confirm(a==='restart'?'Começar outra aventura? O registro atual será substituído.':'Abandonar a aventura atual? Você perderá somente o progresso e os recursos deste modo.'))return;try{localStorage.removeItem(OLD);localStorage.removeItem(KEY);state=null;startScreen();}catch(e){toast('Não foi possível remover o save.');}return;}
  if(a==='advance')return advance(+id);if(a==='choice')return finishChoice(+id);if(a==='special')return specialAction(id);if(a==='buy')return specialAction('buy',id);if(a==='next')return next();if(a==='battle')return launch();if(a==='counterTrap')return launch(id);if(a==='inventory')return inventory();if(a==='inspect')return inspectCard(id);
 }

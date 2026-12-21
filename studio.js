@@ -73,8 +73,10 @@ window.Studio=(()=>{
   loss:[110,460,15,14,12,7,5,3,0,null],pack:[130.81,225,0,7,12,16,19,23,26,31]
  };
  function scene(){
+  if($('#adventure.on'))return 'vigil';
   if(!$('#game.on'))return 'menu';
   if(performance.now()<until)return special;
+  if(G&&!G.over&&RUN?.adventure)return G.boss?'vigilBoss':'vigilFight';
   if($('#game.on')&&G)return G.over?'':G.profile?.role==='Master'?'master':G.boss?'boss':G.aiRank>=4?'elite':'battle';
   return 'menu';
  }
@@ -83,6 +85,11 @@ window.Studio=(()=>{
   const key=scene(),now=performance.now();
   if(previous!==key){previous=key;step=0;next=0}
   if(!key||now<next)return;
+  if(key.startsWith('vigil')){
+   const level=key==='vigilBoss'?2:key==='vigilFight'?1:0,ms=[450,350,300][level];
+   ARCANE_AUDIO.vigil(step++,ms/1000,level,!!$('#adventure .speaking'));
+   next=now+ms;return;
+  }
   const [root,ms,...melody]=score[key],bass=[0,-5,-2,-7][Math.floor(step/8)%4];
   const pitch=melody[step%8];
   ARCANE_AUDIO.beat(root,pitch===null?null:pitch+12+bass,step%4===0?bass:null,ms/1000);

@@ -1786,7 +1786,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 3.0.0 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 3.0.1 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -2377,7 +2377,26 @@ const ARCANE_AUDIO=(()=>{
   d.querySelector('[data-audio-close]').addEventListener('click',()=>d.close());
   syncUI();
  }
- return {play,unlock,init,recipes,beat(root,note,bass,duration){
+ function vigil(step,d,level,speaking){
+   if(!ctx||!prefs.music||prefs.muted||ctx.state!=='running'||document.hidden)return;
+   const t=ctx.currentTime+.02,a=prefs.music*(speaking?.055:.14);
+   const root=[73.42,73.42,69.3,77.78][Math.floor(step/8)%4];
+   if(step%4===0){
+     tone(master,t,root,root,d*6,a,'triangle');
+     tone(master,t,root*1.503,root*1.488,d*5,a*.62);
+     tone(master,t,117,46,.26,a*1.4);
+     tone(master,t+.17,92,45,.2,a*.82);
+   }
+   const note=[12,null,19,13,null,12,null,7,12,null,15,null,13,7,null,null][step%16];
+   if(note!==null){
+     const f=root*2**(note/12);
+     tone(master,t,f,f*.992,d*2.6,a*.56,'triangle');
+     tone(master,t+.045,f*2,f*2.01,d*3,a*.19);
+   }
+   if(level&&step%2)noise(master,t,850,140,.18,a*.34*level);
+   if(level===2)tone(master,t,root,root*.97,d*.94,a*.8,'triangle');
+ }
+ return {play,unlock,init,recipes,vigil,beat(root,note,bass,duration){
    if(!ctx||!prefs.music||prefs.muted||ctx.state!=='running'||document.hidden)return;
    const t=ctx.currentTime+.02,amp=prefs.music*.12,f=n=>root*2**(n/12);
    if(bass!==null)for(const n of [bass,bass+7])tone(master,t,f(n),f(n),duration*5,amp,'sine');
@@ -2743,7 +2762,7 @@ function enemyProfile(l,boss,run=RUN){if(run?.endless===true)return enemyById(ru
 function enemyDeck(l,boss,run=RUN){return Object.entries(enemyProfile(l,boss,run).cards).flatMap(([id,n])=>Array(n).fill(id));}
 const enemyStars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 function enemyHP(p,kingMax){return p.hp??kingMax*(p.role==='Master'?3:2);}
-const NORMAL_SUMMON_LIMIT=2;
+const NORMAL_SUMMON_LIMIT=1;
 const canNormalSummon=p=>(p.normalSummons||0)<NORMAL_SUMMON_LIMIT;
 function mkP(name, hp, deck, max, king = 'k1') {
   const p = {
@@ -2947,13 +2966,18 @@ function strikeLanes(source,m){
 async function closeBattleTurn(i){
   const match=G,p=G.p[i],queue=crs(p).map(s=>get(p,s));
   const live=()=>G===match&&!match.over&&match.cur===i;
+  if(match.resolving||!live())return;
   busy=true;UI={sel:null,mv:null};G.resolving=true;render();
   try{
     for(const a of queue){
       if(!live())return;
       for(let pass=0;pass<2;pass++){
         const source=laneOf(p,a),mi=readyMove(i,a);
-        if(!source||mi<0)break;
+        if(!source)break;
+        if(mi<0){
+          if(!pass&&!a.att)log(a.c.name+' não atacou. '+(frozen(a)?'Está sob Gelo.':'Sem Energia para um golpe.'));
+          break;
+        }
         let fired=false;
         for(const lane of strikeLanes(source,a.c.moves[mi])){
           if(!live()||get(p,source)!==a||frozen(a))break;
@@ -3298,7 +3322,7 @@ function play(i, k, s, pick) {
     if(c.reactionOnly)return no('Esta criatura só pode ser convocada por sua habilidade de reação.');
     if (c.kind === 'ritual') return no('Boitatá só pode ser convocado com Chamado da Selva.');
     const special=!canNormalSummon(p);
-    if(special&&!portalAllowed(p,c))return no('Limite de convocações normais atingido.');
+    if(special&&!portalAllowed(p,c))return no('Você já convocou ou evoluiu neste turno. Só um efeito pode trazer outra criatura.');
     if (!s) return no('Escolha um espaço.');
     const o = get(p, s);
     if(c.prev?(!o||o.c.id!==c.prev):!!raw(p,s))return no('Espaço inválido para esta convocação.');
@@ -3846,7 +3870,7 @@ function render() {
   const v = validSlots(),
     me = G.p[0];
   $('#board').innerHTML =
-    `<div id="ehand">${'<div class="card back"></div>'.repeat(Math.min(G.p[1].hand.length, 9))}</div><div id="table">${side(1, v)}${slotHTML(0, 'sc', 'Cenário', v)}${side(0, v)}<button class="pass" ${G.cur || G.over || G.resolving ? 'disabled' : ''} onclick="endTurn()">Passar Turno</button></div><div id="hand">${me.hand.map((id, i) => `<div data-h="${i}" draggable="true" ${me.support?.index===i?'hidden style="display:none"':''}>${cardHTML(CARDS[id]).replace('class="card', 'class="card' + (UI.sel && UI.sel.t == 'h' && UI.sel.i == i ? ' sel' : ''))}</div>`).join('')}</div>`;
+    `<div id="ehand">${'<div class="card back"></div>'.repeat(Math.min(G.p[1].hand.length, 9))}</div><div id="table">${side(1, v)}${slotHTML(0, 'sc', 'Cenário', v)}${side(0, v)}<button class="pass" ${G.cur || G.over || G.resolving ? 'disabled' : ''} onclick="endTurn()">${G.resolving?'Atacando…':'Passar turno'}</button></div><div id="hand">${me.hand.map((id, i) => `<div data-h="${i}" draggable="true" ${me.support?.index===i?'hidden style="display:none"':''}>${cardHTML(CARDS[id]).replace('class="card', 'class="card' + (UI.sel && UI.sel.t == 'h' && UI.sel.i == i ? ' sel' : ''))}</div>`).join('')}</div>`;
   $('#status').innerHTML =
     `${encLabel()} · Rodada ${roundNo()}<br> ${G.over ? 'fim' : G.cur == 0 ? 'seu turno' : 'turno inimigo…'}<br>Energia: ${me.attached}/${me.maxAtt} · Magia: ${(me.castCount||0)+'/'+(me.grimoire?2:1)}<br>Convocações: ${me.normalSummons||0}/${NORMAL_SUMMON_LIMIT}<br>${kingSkillName(me.king)} · ${['vig_20','elf_king','vig_19'].includes(me.king)?'passiva':me.alfa?'usado':'livre'}${me.king==='vig_0'?' · Convocação Lunar: '+(me.lunarSummon?'usada':'livre'):''}${G.scen && G.scen.camp && G.scen.o == 0 ? ` · Campos: ${me.sc ? 'usado' : 'livre'}` : ''}<br>Mão inimiga: ${G.p[1].hand.length}`;
   refreshHandHighlights();
@@ -4117,7 +4141,7 @@ function pop() {
     const caipora = me.king === 'caipora';
     h =
       infoHTML(CARDS[me.king], { hp: me.hp, max: me.max }) +
-      (me.king==='vig_19'?'<div class="hint">Correntes Livres · criaturas Mares têm recuo zero.</div>':me.king==='elf_king'?'<div class="hint">Marcha dos Elfos · os Elfos atacam na fase de combate.</div>':me.king==='vig_20'?'<div class="hint">Jardim das Rosas · habilidade passiva ativa.</div>':me.king==='vig_0'?`<button data-king-exp="search" ${me.alfa?'disabled':''}>★ Vigília Lunar${me.alfa?' · Usada':''}</button><button data-king-exp="summon" ${me.lunarSummon?'disabled':''}>★ Convocação Lunar${me.lunarSummon?' · Usada':''}</button>`:me.alfa
+      (me.king==='vig_19'?'<div class="hint">Correntes Livres · criaturas Mares têm recuo zero.</div>':me.king==='elf_king'?'<div class="hint">Marcha dos Elfos · os Elfos atacam ao passar o turno.</div>':me.king==='vig_20'?'<div class="hint">Jardim das Rosas · habilidade passiva ativa.</div>':me.king==='vig_0'?`<button data-king-exp="search" ${me.alfa?'disabled':''}>★ Vigília Lunar${me.alfa?' · Usada':''}</button><button data-king-exp="summon" ${me.lunarSummon?'disabled':''}>★ Convocação Lunar${me.lunarSummon?' · Usada':''}</button>`:me.alfa
         ? '<div class="hint">Habilidade do Rei já usada.</div>'
         : caipora
           ? `<button data-guardian ${me.deck.some(forestBasic) ? '' : 'disabled'}>Guardiã da Floresta · ${me.deck.some(forestBasic) ? 'Buscar Básica' : 'Sem alvos'}</button>`
@@ -5117,18 +5141,18 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 3.0.0</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 3.0.1</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
  <h3>2. Turno e rodada</h3>
- <p>Uma rodada é composta por um turno de cada jogador. No início do seu turno, compre 1 carta. Você pode realizar até 2 convocações normais, anexar 1 Energia da mão e usar 1 Magia por turno, salvo efeitos que concedam ações adicionais. Habilidades e Itens seguem suas próprias condições. A fase de ataques acontece ao passar, inclusive no primeiro turno.</p>
+ <p>Uma rodada é composta por um turno de cada jogador. No início do seu turno, compre 1 carta. Você pode realizar 1 convocação normal, anexar 1 Energia da mão e usar 1 Magia por turno, salvo efeitos que concedam ações adicionais. Habilidades e Itens seguem suas próprias condições. Ao passar o turno, todas as suas criaturas aptas atacam automaticamente antes de o adversário jogar, inclusive no primeiro turno.</p>
  <h3>3. Convocações</h3>
- <p><b>Convocação normal (máximo 2 por turno):</b> convoque uma criatura Básica da sua mão em um espaço livre da sua fileira. Cada criatura convocada dessa forma consome uma das duas convocações.</p>
- <p><b>Evolução:</b> coloque a criatura de Evolução da mão sobre a criatura indicada na carta, na mesma coluna. Cada Evolução consome uma convocação normal. Energias e Ferramentas permanecem anexadas; o dano recebido é preservado, respeitando o mínimo de 1 HP. Uma criatura pode evoluir novamente no mesmo turno se cumprir os requisitos e ainda houver uma convocação normal disponível.</p>
+ <p><b>Convocação normal (máximo 1 por turno):</b> convoque uma criatura Básica da sua mão em um espaço livre da sua fileira. Se fizer isso, só poderá convocar outra criatura neste turno por efeito.</p>
+ <p><b>Evolução:</b> coloque a criatura de Evolução da mão sobre a criatura indicada na carta, na mesma coluna. Cada Evolução consome uma convocação normal. Energias e Ferramentas permanecem anexadas; o dano recebido é preservado, respeitando o mínimo de 1 HP. Uma Evolução por efeito segue as condições da carta.</p>
  <p><b>Convocação por Ritual:</b> use a Magia de Ritual correspondente e cumpra seus requisitos. Não consome uma convocação normal, mas a Magia utiliza o limite de Magias do turno.</p>
- <p><b>Convocação especial:</b> realizada por um efeito de carta ou habilidade que convoca uma criatura, como Ressurgimento Lunar, Uivo do Alfa e Herança Dracônica. É uma convocação extra e não consome o limite de 2 convocações normais. Respeite as condições do efeito e os espaços livres.</p>
- <p><b>Exemplo:</b> convoque uma criatura Básica e evolua outra: você utilizou 2/2 convocações normais. Ainda pode realizar uma convocação especial ou por Ritual, caso cumpra os requisitos.</p>
+ <p><b>Convocação especial:</b> realizada por um efeito de carta ou habilidade que convoca uma criatura, como Ressurgimento Lunar, Uivo do Alfa e Herança Dracônica. É uma convocação extra e não consome a convocação normal do turno. Respeite as condições do efeito e os espaços livres.</p>
+ <p><b>Exemplo:</b> escolha entre convocar uma Básica ou evoluir uma criatura em campo. Qualquer uma dessas ações usa sua única convocação normal. Ainda pode realizar uma convocação especial ou por Ritual, caso cumpra os requisitos.</p>
  <h3>4. Energias, ataques e movimento</h3>
  <p>As Energias anexadas permanecem após o ataque. Energia Incolor pode substituir outros elementos, exceto em ataques que exigem Energias específicas. Energia da Floresta é a Energia verde. A Rajada Prismática exige Chamas, Arcana, Mares, Terra e Ar; Fúria da Floresta exige Energias da Floresta.</p>
  <p>Ao passar o turno, suas criaturas atacam da esquerda para a direita. Cada uma usa o golpe disponível de maior dano, salvo se você marcar outro na carta. Sem energia suficiente ou sob Gelo, ela não ataca. A criatura da frente bloqueia o Rei. Sem oponente na coluna, o Defensor mais próximo se desloca para interceptar, mesmo várias vezes. Voar evita essa interceptação. Se ninguém bloquear, o golpe atinge o Rei. Golpes com alcance próprio seguem o texto da carta.</p>
