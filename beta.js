@@ -379,7 +379,7 @@ document.addEventListener('click',e=>{
     document.documentElement.requestFullscreen().catch(()=>{});
 },true);
 document.addEventListener('fullscreenchange',()=>{
-  if(document.fullscreenElement)screen.orientation?.lock?.('landscape').catch(()=>{});
+  if(document.fullscreenElement)screen.orientation?.unlock?.();
 });
 const check=$('#checkVersion'),notice=$('#versionInfo');
 if('serviceWorker' in navigator&&location.protocol!=='file:'){

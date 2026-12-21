@@ -2644,7 +2644,7 @@ const chip = (e) => ['floresta','tripla','dif'].includes(e)?`<span class="chip n
 function show(id) {
   window.Stage?.reset();
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id == id));
-  if(id==='menu') startMenuSlideshow(); else stopMenuSlideshow();
+  window.storyOrientation?.();if(id!=='adventure')window.ArcaneAdventure?.silence?.();if(id==='menu') startMenuSlideshow(); else stopMenuSlideshow();
 }
 function menuPage(id){
   for(const panel of document.querySelectorAll('#menu .menuPanel')){
@@ -4246,7 +4246,7 @@ function menuKing() {
   $('#setStatus').textContent =
     dsize(D.deck.cards) < 40
       ? 'Monte um deck de 40 a 60 cartas para começar.'
-      : 'Explore o mundo e encontre cartas no Modo Aventura.';
+      : 'Escolha seu destino no Modo História.';
 }
 function showCol(f) {
   if (!f) {
@@ -6178,7 +6178,7 @@ if (window !== top && location.search==='?referee') {
   };
   document.documentElement.classList.toggle('mobileDevice', enabled);
   function orientation() {
-    const block = enabled && portrait.matches;
+    const block = enabled && portrait.matches && !document.querySelector('#menu.on,#adventure.on');
     if (block === paused) return;
     paused = block;
     if (block) {
@@ -6191,7 +6191,7 @@ if (window !== top && location.search==='?referee') {
     }
   }
   notice.addEventListener('cancel', e => e.preventDefault());
-  portrait.addEventListener('change', orientation);
+  window.storyOrientation=orientation;portrait.addEventListener('change', orientation);
   window.addEventListener('resize', orientation);
   orientation();
 

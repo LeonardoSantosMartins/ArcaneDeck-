@@ -129,3 +129,44 @@
 #adventure .ad-page details{margin:12px auto;color:#f1ce92;background:#081c20;padding:14px;border:1px solid #97704460;border-radius:9px}
 #adventure .ad-page summary{cursor:pointer;font-weight:bold}
 #adventure .ad-page details button{margin:6px 4px;padding:10px}
+#adventure.screen .ad-head{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:nowrap;padding:calc(7px + env(safe-area-inset-top)) 12px 7px;position:sticky;top:0;z-index:8}
+#adventure.screen .ad-head button{padding:8px 10px;min-height:42px;font-size:14px;white-space:nowrap}
+#adventure .ad-head button[aria-pressed=true]{background:#ffe2a0;color:#14292b}
+#adventure .voiceNote:not(:empty){background:#452415;padding:10px}
+#adventure .ad-report button{display:block;width:100%;margin:10px 0;min-height:46px}
+#adventure .ad-report button[data-a=inventory],#adventure .ad-card button[data-a=plus]{background:#edce92;color:#152324}
+#adventure .ad-card button{min-height:44px;min-width:44px}
+#adventure .ad-card button:disabled{opacity:.45}
+#adventure .ad-toolbar{background:#092223;padding:12px;z-index:4}
+#adventure .ad-toolbar button{min-height:44px}
+@media (orientation:portrait){
+#menu.on{overflow:auto!important}
+#menu.on .menuPanel:not([hidden]){max-height:95dvh!important;overflow:auto}
+#adventure.screen.on{display:block!important;overflow-y:auto!important;overscroll-behavior:contain;touch-action:pan-y;padding:0 0 calc(24px + env(safe-area-inset-bottom))}
+#adventure.screen.on .chronicle{display:block;height:auto;min-height:0}
+#adventure.screen.on .chronicle aside{height:clamp(145px,27dvh,320px);min-height:0;justify-content:flex-end;padding:18px 20px;background:linear-gradient(transparent 30%,#081819 100%),var(--scene) center 38%/cover}
+#adventure.screen.on .chronicle aside h2{font-size:25px;line-height:1.05;margin:4px 0}
+#adventure.screen.on .chronicle article{display:block;overflow:visible;padding:12px 20px 25px}
+#adventure.screen.on .chronicle h1{font-size:clamp(24px,7vw,34px);margin:6px 0 14px}
+#adventure.screen.on .chronicle p,#adventure.screen.on .ad-page p{font:18px/1.45 Georgia,serif;color:#fff6e0;margin:10px 0}
+#adventure.screen.on .chronicle blockquote{margin:12px 0;font-size:16px}
+#adventure.screen.on .chronicle footer{padding:0;border:0;justify-content:flex-end;margin:6px 0}
+#adventure.screen.on .chronicle footer button{font-size:13px;padding:6px 12px}
+#adventure.screen.on .decisions{display:grid;gap:9px;margin-top:14px}
+#adventure.screen.on .decisions button,#adventure.screen .ad-choices button{width:100%;min-height:49px;font:600 16px/1.3 'Segoe UI',sans-serif;text-align:left;padding:13px 15px;white-space:normal}
+#adventure.screen .ad-page{width:100%;padding:14px;overflow:visible;height:auto}
+#adventure.screen :is(.ad-story,.ad-origins,.ad-decks){display:grid;grid-template-columns:100%;gap:12px}
+#adventure.screen .ad-origin{width:100%;min-height:140px}
+#adventure.screen .ad-art{min-height:0;height:23vh}
+#adventure.screen .ad-story-body{padding:12px}
+#adventure.screen .ad-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#adventure.screen .ad-card{min-width:0;width:100%;padding:5px}
+#adventure.screen .ad-toolbar{position:sticky;top:calc(57px + env(safe-area-inset-top));display:flex;flex-wrap:wrap;gap:5px}
+#adventure.screen .ad-toolbar h2{font-size:18px;margin:0}
+#adventure.screen .ad-toolbar p.ad-muted{display:none}
+#adventure.screen .ad-card .card{max-width:100%}
+}
+#adventure .speaking{outline:2px solid #ffdc89;outline-offset:3px;border-radius:6px}
+#adventure .ad-origin-art .title,#adventure .ad-origin-art .trait{display:none}
+#adventure .ad-toolbar h2{flex-basis:100%}
+#adventure .ad-toolbar button{flex:1}
