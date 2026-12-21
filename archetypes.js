@@ -240,8 +240,12 @@ function countSpell(p){p.castCount=(p.castCount||0)+1;p.spell=p.castCount>=(p.gr
 // Uma família por conjunto de quatro ilustrações. Efeitos resolvidos também pela IA.
 const storyFamilies=['Vigília Lunar','Batedores do Vento','Jardim Solar','Corte das Marés','Ordem da Pétala','Raízes Veladas'];
 const storyRules=['+2 de dano se houver uma Energia Arcana no seu descarte.','+2 de dano se tiver outro Batedor do Vento em campo.','+2 de dano se tiver outra Planta Viva em campo.','+2 de dano se tiver mais cartas na mão que o rival.','+2 de dano se estiver ferido.','+2 de dano se controlar pelo menos duas Plantas Vivas com Energia anexada.'];
+const lunarSkills=[
+ {mode:'search',n:'Vigília Lunar',d:'Uma vez por rodada, pegue uma criatura do Submundo do deck, adicione à mão e embaralhe.'},
+ {mode:'summon',n:'Convocação Lunar',d:'Uma vez por rodada, descarte uma Energia Arcana da mão e convoque especialmente uma criatura Básica do Submundo da mão.'}
+];
 const storySet=[
-[0,'Bruxa da Lua Rubra','king'],
+[0,'Vespera','king'],
 [1,'Corrida das Fadas','spell'],
 [2,'Druida da Clareira','floresta','Mágica','Cipó',5,1],
 [2,'Solária, Dríade do Sol','floresta','Planta Viva','Raio solar',7,2],
@@ -268,7 +272,7 @@ const storySet=[
 ];
 storySet.forEach(([family,name,el,classes,attack,hp,d],i)=>{
  const id='vig_'+i,opts={family,storyArt:i,expansion:storyFamilies[family],rar:i===7||hp>=7?'ultra raro':d===1?'comum':'raro'};
- if(el==='king')expCard(id,name,'king',i===20?'Jardim das Rosas • Suas criaturas Planta Viva ganham +2 de vida por criatura Planta Viva sua em campo, incluindo elas mesmas.':'Vigília Lunar • Uma vez por rodada, pegue uma criatura do Submundo do deck, adicione à mão e embaralhe. Convocação Lunar • Uma vez por rodada, descarte uma Energia Arcana da mão e convoque especialmente uma criatura Básica do Submundo da mão.',{...opts,rar:'ultra raro',hp:30,kingSkill:i===20?'Jardim das Rosas':'Vigília Lunar'});
+ if(el==='king')expCard(id,name,'king',i===20?'Jardim das Rosas • Suas criaturas Planta Viva ganham +2 de vida por criatura Planta Viva sua em campo, incluindo elas mesmas.':lunarSkills.map(a=>a.n+' • '+a.d).join('\n\n'),{...opts,rar:'ultra raro',hp:30,kingSkill:i===20?'Jardim das Rosas':'Vigília Lunar',...(i===0?{royalSkills:lunarSkills,royalTitle:'Princesa do Submundo'}:{})});
  else if(el==='scenario')expCard(id,name,el,i===8?'Suas criaturas Planta Viva causam +1 de dano.':i===22?'Uma vez por turno, descarte uma Energia da Floresta da mão e cure 5 HP de uma criatura sua.':'Suas criaturas de '+opts.expansion+' causam +1 de dano.',opts);
  else if(el==='spell')expCard(id,name,el,'Busque uma criatura de '+opts.expansion+' no deck e adicione à mão. Embaralhe.',opts);
  else expCr(id,name,el,hp,hp>=7?2:1,[M(attack,d,d===1?'inc':el+',inc')],{...opts,classifications:classes.split('|'),...(i===7?{ab:{n:'Renascimento das Águas',d:'Quando esta criatura for destruída, convoque especialmente uma criatura Básica do seu deck em um espaço livre do seu campo. Embaralhe o deck.'}}:i===12?{titles:['Defensor'],ab:{act:1,n:'Fluxo das Raízes',d:'Uma vez por rodada, mova uma Energia anexada a uma criatura sua para outra criatura Planta Viva sua. Não conta no limite de anexação.'}}:{ab:{n:opts.expansion,d:storyRules[family]}})});
@@ -281,7 +285,7 @@ function storyPower(i,a,others){
 }
 
 // Decks temáticos: exercitam os Reis e as sinergias da nova expansão.
-ENEMY_PROFILES.push({id:'elite_rosas',enemy:'Bromélia das Rosas',name:'Jardim das Rosas',rank:3,role:'Elite',difficulty:levels[3],hp:30,king:'vig_20',icon:'vig_12',strategy:'Amplia a vida de suas Plantas Vivas e redistribui Energias com a Anciã.',cards:{vig_12:4,vig_3:4,vig_5:4,vig_16:4,vig_21:3,planta_broto:4,vig_8:2,fotossintese:3,adubo:2,e_floresta:18,e_chama:4}},{id:'elite_rubra',enemy:'Bruxa da Lua Rubra',name:'Vigília Lunar',rank:3,role:'Elite',difficulty:levels[3],hp:30,king:'vig_0',icon:'vig_9',strategy:'Busca criaturas do Submundo e as convoca especialmente com Energia Arcana.',cards:{vig_9:4,vig_10:4,vig_15:4,chamado_criatura:4,m3:4,i2:4,e_arcana:28}});
+ENEMY_PROFILES.push({id:'elite_rosas',enemy:'Bromélia das Rosas',name:'Jardim das Rosas',rank:3,role:'Elite',difficulty:levels[3],hp:30,king:'vig_20',icon:'vig_12',strategy:'Amplia a vida de suas Plantas Vivas e redistribui Energias com a Anciã.',cards:{vig_12:4,vig_3:4,vig_5:4,vig_16:4,vig_21:3,planta_broto:4,vig_8:2,fotossintese:3,adubo:2,e_floresta:18,e_chama:4}},{id:'elite_rubra',enemy:'Vespera',name:'Vigília Lunar',rank:3,role:'Elite',difficulty:levels[3],hp:30,king:'vig_0',icon:'vig_9',strategy:'Busca criaturas do Submundo e as convoca especialmente com Energia Arcana.',cards:{vig_9:4,vig_10:4,vig_15:4,chamado_criatura:4,m3:4,i2:4,e_arcana:28}});
 ENEMY_PROFILES.sort((a,b)=>a.rank-b.rank);
 
 const newStoryKings=['vig_0','vig_20','elf_king'];
