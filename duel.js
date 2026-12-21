@@ -23,7 +23,7 @@ function createReferee(players, publish, finishMatch) {
       u.owner ^= 1;
       if(u.summoner!=null) u.summoner ^= 1;
     }));
-    for(const key of ['plantPending','dragonPending','selvaPending','pending'])
+    for(const key of ['plantPending','dragonPending','selvaPending','lilyPending','pending'])
       for(const e of G[key]||[]) e[key==='pending'?'owner':'i'] ^= 1;
   }
   // Represent choices as data. No remote markup, selectors or callbacks.
