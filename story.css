@@ -206,3 +206,9 @@
 #col.storyEditor .colCaption small,#col.storyEditor #dcount small{display:none}
 #adventure.screen .ad-head button{font-size:clamp(11px,3.3vw,14px);padding:7px}
 }
+@media(prefers-reduced-motion:no-preference){
+ #adventure .chronicle.passage aside{animation:roadOpen .65s ease-out both}
+ #adventure .chronicle.passage article{animation:roadText .36s ease-out both}
+ @keyframes roadOpen{from{opacity:.25;filter:brightness(.4)}to{opacity:1;filter:brightness(1)}}
+ @keyframes roadText{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+}
