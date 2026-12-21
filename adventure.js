@@ -98,9 +98,16 @@ function deckErrors(s,cards=s.deck){
  for(const [id,q] of Object.entries(cards))if(!CARDS[id]||CARDS[id].type==='king'||!Number.isInteger(q)||q<1||q>Math.min(60,owned(s,id)))errors.push('Quantidade inválida: '+name(id));
  return errors;
 }
+function syncRoyalRewards(s){
+ const earned=(s.royalRewards||[]).filter(id=>newStoryKings.includes(id)&&!(D.royalEarned||{})[id]);
+ if(!earned.length)return;
+ for(const id of earned)acquire(id);
+ SAVE.store(D);
+}
 function persist(s){
- try{localStorage.setItem(KEY,JSON.stringify(s));state=s;storageError='';return true;}
+ try{localStorage.setItem(KEY,JSON.stringify(s));state=s;storageError='';}
  catch(e){storageError='Não foi possível salvar a aventura. A ação não foi aplicada.';toast(storageError);return false;}
+ syncRoyalRewards(s);return true;
 }
 function load(){
  try{const raw=localStorage.getItem(KEY)||localStorage.getItem(OLD);if(!raw)return null;const s=JSON.parse(raw);
@@ -309,7 +316,7 @@ function set(html){root.innerHTML=html;root.scrollTop=0;show('adventure');voiceL
 
 function startScreen(){
  state=load();draft=null;
- if(state)return draw();
+ if(state){syncRoyalRewards(state);return draw();}
  const decks=deckList('rogue').filter(d=>D.col[d.king]&&deckErrors({deck:d.cards,inventory:Object.fromEntries(Object.entries(D.col).map(([id,n])=>[id,Math.min(4,n)]))}).length===0);
  set(header(false)+'<main class="ad-page"><div class="ad-intro"><div class="ad-kicker">Prólogo · Passo 1 de 3</div><h2>O caminho das cartas</h2><p>Escolha seu Rei e deck inicial, antes de decidir por que sua jornada começa. O que conquistar ou gastar ficará apenas nesta aventura.</p><p class="ad-muted">A morte encerra a jornada. Seu Rei não poderá ser substituído.</p>'+(storageError?'<p class="ad-error">'+esc(storageError)+'</p>':'')+'</div><div class="ad-decks">'+decks.map(d=>'<div class="ad-deck">'+cardHTML(CARDS[d.king])+'<h3>'+esc(d.name)+'</h3><p>'+dsize(d.cards)+' cartas</p><button data-a="start" data-id="'+esc(d.id)+'" '+(storageError?'disabled':'')+'>Escolher deck</button></div>').join('')+'</div>'+(!decks.length?'<p>Monte um deck de Aventura válido (40 a 60 cartas) em Meus decks antes de iniciar.</p>':'')+'</main>');
 }
@@ -627,8 +634,11 @@ function settle(s,n,k){
  (b.changes??={})[n]=effect.summary;
  if(!effect.full)reward(s,effect.id);
  b.done.push(n);b.active=null;b.step=0;
- worldReport(s,'Escolha confirmada',c.result,[effect.summary]);
- s.report.narrative=true;s.report.gift=effect.full?null:effect.id;
+ const royal=({4:'vig_20',5:'elf_king',11:'vig_0'})[n];
+ let royalNote='';
+ if(royal&&!(D.royalEarned||{})[royal]&&!(s.royalRewards||[]).includes(royal)){(s.royalRewards??=[]).push(royal);royalNote='Carta de Rei conquistada · '+name(royal)+' · disponível na coleção para próximas jornadas.';}
+ worldReport(s,'Escolha confirmada',c.result,[effect.summary,...(royalNote?[royalNote]:[])]);
+ s.report.narrative=true;s.report.gift=effect.full?null:effect.id;if(royalNote)s.report.royalGift=royal;
  if(n===14&&s.world.campaign.status!=='complete'){s.world.campaign.status='complete';s.world.campaign.resolution='epilogue'}
  worldCommit(s);
 }
@@ -692,7 +702,7 @@ function battleView(){
 }
 function report(){
  const s=state,r=s.report||{title:'Fim da aventura',text:'A jornada terminou.',notes:[]},end=['won','lost'].includes(s.phase);
- set(header(false)+'<main class="ad-page"><div class="ad-report"><div class="ad-kicker">'+(r.road?r.time:s.phase==='won'?'Aventura concluída':s.phase==='lost'?'Derrota definitiva':'Consequências')+'</div><h2>'+esc(r.title)+'</h2><p'+(r.narrative?' data-narrate':'')+'>'+esc(r.text)+'</p>'+(r.voice?roadVoice(r.voice):'')+r.notes.map(n=>'<p>'+esc(n)+'</p>').join('')+(r.gift?'<div class="offerGrid">'+visual(r.gift,'Recebida')+'</div>':'')+(end?'<p>O progresso e as recompensas desta aventura permanecem separados da coleção principal.</p>'+actionButton('restart','Nova aventura')+actionButton('menu','Menu'):actionButton('inventory','Editar deck')+actionButton('next',r.road?'Seguir viagem':'Continuar história'))+'</div></main>');
+ set(header(false)+'<main class="ad-page"><div class="ad-report"><div class="ad-kicker">'+(r.road?r.time:s.phase==='won'?'Aventura concluída':s.phase==='lost'?'Derrota definitiva':'Consequências')+'</div><h2>'+esc(r.title)+'</h2><p'+(r.narrative?' data-narrate':'')+'>'+esc(r.text)+'</p>'+(r.voice?roadVoice(r.voice):'')+r.notes.map(n=>'<p>'+esc(n)+'</p>').join('')+(r.gift||r.royalGift?'<div class="offerGrid">'+(r.gift?visual(r.gift,'Recebida'):'')+(r.royalGift?visual(r.royalGift,'Rei desbloqueado'):'')+'</div>':'')+(end?'<p>O progresso e as recompensas desta aventura permanecem separados da coleção principal.</p>'+actionButton('restart','Nova aventura')+actionButton('menu','Menu'):actionButton('inventory','Editar deck')+actionButton('next',r.road?'Seguir viagem':'Continuar história'))+'</div></main>');
 }
 function draw(){draft=null;if(!state)return startScreen();if(state.phase==='origin')return originView();if(state.phase==='prologue')return prologueView();if(state.phase==='map')return state.world?linear(state):map();if(state.phase==='event'&&state.book){const copy=clone(state);copy.phase='map';if(persist(copy))draw();return}if(state.phase==='event')return eventView();if(state.phase==='battle')return battleView();return report();}
 function inventory(){
