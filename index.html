@@ -1364,6 +1364,7 @@ button.mark:hover {
 .tier.t2 {
   color: #ffd178;
 }
+.tier.tSuper{color:#d4a1ff}
 .catalogList {
   max-height: 55vh;
   overflow: auto;
@@ -1835,6 +1836,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
           <option value="">Raridade</option>
           <option value="comum">Comum</option>
           <option value="raro">Raro</option>
+          <option value="super raro">Super Raro</option>
           <option value="ultra raro">Ultra Raro</option>
         </select>
         <div class="cardOrderControls">
@@ -1879,7 +1881,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
     </dialog>
     <script>
 // Independentes do elemento e dos títulos. Aceita definições ou instâncias em campo.
-const CLASSES = ['Fera', 'Mágica', 'Guerreiro', 'Dragão','Serpente','Planta Viva','Pessoa Animal','Submundo'];
+const CLASSES = ['Fera', 'Mágica', 'Guerreiro', 'Dragão','Serpente','Planta Viva','Pessoa Animal','Submundo','Elfo'];
 const FORMA = { basic: 'Básica', evolution: 'Evolução', ritual: 'Ritual' };
 const TITULOS = {
   Defensor: 'Protege o Rei contra ataques diretos enquanto estiver no Ativo ou no Banco.',
@@ -2235,7 +2237,7 @@ function expCard(id,name,type,d,opts={}){EXP_IDS.add(id);SELVA_IDS.add(id);O(id,
 function expCr(id,name,el,hp,ret,moves,opts){EXP_IDS.add(id);SELVA_IDS.add(id);cr(id,name,el,hp,ret,moves,opts);}
 const isBasicEnergy=x=>{const c=typeof x==='string'?CARDS[x]:x;return c?.type==='energy'&&!c.special;};
 CARDS.e_floresta.d='Energia Básica da Floresta. Anexe a uma criatura.';
-CARDS.e_tripla={id:'e_tripla',name:'Energia Incolor Tripla',type:'energy',e:'tripla',special:true,rar:'comum',d:'Energia especial. Vale por até 3 energias Incolor, inclusive no recuo. Não substitui energias de cor específica.'};
+CARDS.e_tripla={id:'e_tripla',name:'Energia Incolor Tripla',type:'energy',e:'tripla',special:true,rar:'super raro',d:'Energia especial. Vale por até 3 energias Incolor, inclusive no recuo. Não substitui energias de cor específica.'};
 EXP_IDS.add('e_tripla');
 expCard('troca_estrategica','Troca Estratégica','item','Troque sua criatura Ativa por uma criatura do Banco sem pagar recuo.');
 expCard('troca_suprimentos','Troca de Suprimentos','item','Descarte 3 outras cartas da mão. Busque 1 Criatura, 1 Item e 1 Energia Básica no deck; adicione à mão e embaralhe.');
@@ -2402,7 +2404,7 @@ const SAVE = {
   k: 'arcane_deck_save_v4',
   blocked: false,
   def() {
-    const col={k1:1,vig_0:1,vig_20:1,...Object.fromEntries(Object.entries(starter).filter(([id])=>!isBasicEnergy(id)))};
+    const col={k1:1,...Object.fromEntries(Object.entries(starter).filter(([id])=>!isBasicEnergy(id)))};
     return {version:4,col,kingPacks:{},royalUnlocks:true,wins:0,runs:0,best:0,gold:0,
       rogueDecks:[freshDeck('Matilha da Lua Cheia','k1',{...starter})]};
   },
@@ -2437,7 +2439,12 @@ const SAVE = {
     }
     // Former creatures are now kings. Keep old decks playable without resetting saves.
     const migrateRoyalCards=cards=>{if(!cards||typeof cards!=='object'||Array.isArray(cards))return cards;const next={...cards};for(const [id,energy] of [['vig_0','e_arcana'],['vig_20','e_floresta']])if(Number.isSafeInteger(next[id])&&next[id]>0){next[energy]=(next[energy]||0)+next[id];delete next[id];}return next;};
-    for(const id of ['vig_0','vig_20'])data.col[id]=1;
+    // Earlier builds granted these kings automatically. Only recorded earned rewards unlock them.
+    data.royalEarned={...(data.royalEarned||{})};
+    for(const id of newStoryKings){if(data.royalEarned[id]===true)data.col[id]=1;else delete data.col[id];}
+    const keepRoyal=d=>d&&newStoryKings.includes(d.king)&&!data.col[d.king]?{...d,king:'k1',icon:d.icon===d.king?'k1':d.icon}:d;
+    if(data.deck)data.deck=keepRoyal(data.deck);
+    for(const key of ['rogueDecks','trainingDecks'])if(Array.isArray(data[key]))data[key]=data[key].map(keepRoyal);
     for(const key of ['deck','run'])if(data[key])data[key]={...data[key],[key==='run'?'deck':'cards']:migrateRoyalCards(data[key][key==='run'?'deck':'cards'])};
     for(const key of ['rogueDecks','trainingDecks'])if(Array.isArray(data[key]))data[key]=data[key].map(d=>d?{...d,cards:migrateRoyalCards(d.cards)}:d);
     validate(data.col, true);
@@ -2793,7 +2800,7 @@ function startTurn(i) {
   p.normalSummons = 0;
   p.maxAtt = 1;
   p.spell = false;p.grimoire=false;p.castCount=0;
-  p.alfa = p.sc = p.lunarSummon = false;
+  p.alfa = p.sc = p.lunarSummon = p.elfAttackChain = false;
   crs(p).forEach((s) => {
     const c = get(p, s);
     c.attacks = 0;
@@ -2901,50 +2908,51 @@ function targets(i, a = G.p[i].act) {
   if (hasTitle(a, 'Voar') || !slots.some((s) => hasTitle(get(p, s), 'Defensor'))) list.push('k');
   return list;
 }
-function doAttack(i, tg, mi, use) {
+function doAttack(i, tg, mi, use, source='a') {
   const p = G.p[i],
     d = G.p[1 - i],
-    a = p.act,
+    a = get(p,source),
     m = a && a.c.moves[mi];
   if (G.over || G.cur != i) return no('Não é seu turno.');
-  if (!a) return no('Sem criatura no Ativo.');
+  if (!elfAttackSlot(p,source)) return no('Só o Ativo ou um Elfo habilitado pode atacar.');
   if (G.tn <= 1) return no('Não é possível atacar no primeiro turno.');
   if (frozen(a)) return no('Criatura congelada: não pode atacar.');
   if (!mayAttack(a)) return no('Essa criatura já atacou neste turno.');
   if (!m) return no('Escolha um golpe.');
   if (!canPay(a, m.cost)) return no('Energias insuficientes para esse golpe.');
-  if (!targets(i).includes(tg))
+  if (!targets(i,a).includes(tg))
     return no(tg == 'k' ? 'Um Defensor protege o Rei. Só Voar ignora essa proteção.' : 'Alvo inválido.');
   const ts=SIDE.find(x=>{const t=CARDS[d.bench[+x[1]]?.trap];return t&&(t.id!=='formacao'||hasClass(get(d,tg),'Fera'))&&(t.anyTrap||crs(d).filter(s=>hasClass(get(d,s),'Fera')).length>=3);}),rdy=!!ts;
   if (rdy && use === undefined && (window.referee || 1 - i == 0)) return { ok: false, trap: d.bench[+ts[1]].trap };
   a.att=true;
+  if(p.king==='elf_king'&&hasClass(a,'Elfo'))p.elfAttackChain=true;
   // A armadilha resolve antes de qualquer animação, som de ataque ou dano do golpe.
   let stopped=false,shield=0;
   if(rdy&&use!==false){
     const t=CARDS[d.bench[+ts[1]].trap];d.disc.push(t.id);d.bench[+ts[1]]=null;
     log(`🪤 ${t.name} ativada!`);ANIMQ.push({t:'trigger',pi:1-i,s:ts,id:t.id});sfx('trap');
     if(t.id==='formacao')shield=Math.min(4,liveUnits(d).filter(x=>hasClass(x,'Fera')).length-1);
-    if(t.dmg)dmg(i,'a',t.dmg,1-i);
+    if(t.dmg)dmg(i,source,t.dmg,1-i);
     if(t.cancelAttack)stopped=true;
-    if(t.condition&&p.act===a)applyCondition(a,t.condition);
+    if(t.condition&&get(p,source)===a)applyCondition(a,t.condition);
   }
-  if(stopped||p.act!==a||G.over||frozen(a)){log('Ataque interrompido pela armadilha.');return ok;}
+  if(stopped||get(p,source)!==a||G.over||frozen(a)){log('Ataque interrompido pela armadilha.');return ok;}
   a.attacks++;selvaAttack(i);
   log(`⚔ ${a.c.name} usa ${m.n}!`);
-  ANIMQ.push({t:'atk',pi:i,tg,id:a.c.id,move:m.n,target:tg==='k'?CARDS[d.king].name:get(d,tg)?.c?.name});
+  ANIMQ.push({t:'atk',pi:i,s:source,tg,id:a.c.id,move:m.n,target:tg==='k'?CARDS[d.king].name:get(d,tg)?.c?.name});
   sfx(a.c.el||'inc');
   const n=Math.max(0,power(i,a,m)-shield),victim=get(d,tg),drain=a.tool==='vampiricas'&&victim?.poison&&damagePreview(d,victim,n).amount>0;
   if(isB(a.c.id)&&crs(p).some(s=>get(p,s)!==a&&get(p,s).c.id==='c6'&&!frozen(get(p,s)))&&crs(p).some(s=>isB(get(p,s).c.id)&&get(p,s).c.name!==a.c.name))sfx('skillPack','fx',.07);
   a.hit=true;
   dmg(1-i,tg,n);
-  if(drain&&p.act===a)healSelva(i,'a',2);
+  if(drain&&get(p,source)===a)healSelva(i,source,2);
   if(m.condition&&tg!=='k'&&!G.over)applyCondition(get(d,tg),m.condition);
   return ok;
 }
 // Recuar permite trocar com uma criatura do Banco, mas nunca com uma armadilha.
 function moveCheck(p, from, to) {
 
-  if (G.followUp || !fieldSlots.includes(from) || !fieldSlots.includes(to) || from === to)
+  if (G.followUp || p.elfAttackChain || !fieldSlots.includes(from) || !fieldSlots.includes(to) || from === to)
     return no('Movimento indisponível.');
   const c = get(p, from);
   if (!c) return no('Nada para mover.');
@@ -3169,7 +3177,7 @@ function play(i, k, s, pick) {
     id = p.hand[k],
     c = CARDS[id];
   if (G.over || G.cur != i) return no('Não é seu turno.');
-  if (!c || c.type==='king'|| !Number.isInteger(k) || G.followUp) return no('Jogada indisponível.');
+  if (!c || c.type==='king'|| !Number.isInteger(k) || G.followUp || p.elfAttackChain) return no('Jogada indisponível.');
   let r, tsl;
   if (s !== undefined && !['a', ...SIDE].includes(s)) s = undefined;
   if(c.type==='scenario'&&liveUnits(G.p[1-i]).some(u=>u.c.id==='raiz_prisao'&&!frozen(u)))return no('Raiz Aprisionadora impede jogar Locais.');
@@ -3273,6 +3281,7 @@ function resolveAbility(i, s, pick) {
   const p = G.p[i],
     c = get(p, s);
   if (G.over || G.cur != i) return no('Não é seu turno.');
+  if(p.elfAttackChain)return no('Conclua a Marcha dos Elfos ou encerre o turno.');
   if (!c || !c.c.ab || !c.c.ab.act) return no('Sem habilidade ativa.');
   if(frozen(c))return no('Criatura congelada: habilidades bloqueadas.');
   if(activePowers.includes(c.c.id))return channel(i,s,pick);
@@ -3508,11 +3517,19 @@ async function runAI() {
     for(const id of EXP_IDS)if(!['creature','energy'].includes(CARDS[id].type)&&expAI(id)?.ok)await step();
     if(desert(1).ok)await step();
     if(healRiacho(1).ok)await step();
+    if(botanicalRefuge(1).ok)await step();
     aiCampos(me);
     await summon();
     await attach();
     if (!me.act && aiSwitch()) await step();
-    for (let pass = 0; pass < 2 && me.act && !G.over && G.tn > 1; pass++) {
+    if(me.king==='elf_king'&&elfAttackRemaining(1)){
+      for(let j=0;j<6&&!G.over;j++){
+        const plans=crs(me).filter(s=>hasClass(get(me,s),'Elfo')).map(s=>({s,plan:aiAttack(get(me,s))})).filter(x=>x.plan).sort((a,b)=>b.plan.score-a.plan.score);if(!plans.length)break;
+        const {s,plan}=plans[0];let r=doAttack(1,plan.tg,plan.mi,undefined,s);
+        if(r.trap){const use=await askTrap(CARDS[r.trap],get(me,s));if(G!==match)return;await wait(0);r=doAttack(1,plan.tg,plan.mi,use,s);}
+        if(!r.ok)break;await step();
+      }
+    }else for (let pass = 0; pass < 2 && me.act && !G.over && G.tn > 1; pass++) {
       const a = me.act;
       if (pass === 1) {
         if (
@@ -3593,7 +3610,7 @@ const energyFiles = {
 const newArtIds=new Set(['dragao_brasa','dragao_prisma','dragao_renascido','dragao_bebe','dragao_ventos','dragao_guardiao','raiz_prisao','aureon','sylvara',...PLANT_CHAIN.map(x=>x.id)]);
 function newArt(c){if(c.storyArt!=null)return './story/'+c.storyArt+'.jpg';if(EXP_IDS.has(c.id)&&!newArtIds.has(c.id))return `./ilustracoes/${c.id}.webp`;return './'+encodeURIComponent(({aureon:'Aureon, Rei dos Dragões',sylvara:'Sylvara, Rainha da Floresta'})[c.id]||c.name)+'.png';}
 function artHTML(c) {
-  if(newArtIds.has(c.id)||EXP_IDS.has(c.id))return `<div class="artw" style="background-image:url('${newArt(c)}')">${c.titles?.length?`<span class="titleBadge">${c.titles.join(' · ')}</span>`:''}</div>`;
+  if(newArtIds.has(c.id)||EXP_IDS.has(c.id))return `<div class="artw" style="background-image:${c.customArt?`url('${c.customArt}'),`:''}url('${newArt(c)}')">${c.titles?.length?`<span class="titleBadge">${c.titles.join(' · ')}</span>`:''}</div>`;
   if(SELVA_IDS.has(c.id)){const src=c.id==='totem'?'./Toten.png':globalThis.ENCANTOS_ARTES?.[c.id];const badge=c.titles?.length?`<span class="titleBadge">${c.titles.join(' · ')}</span>`:'';return `<div class="artw" style="background-image:${src?`url('${src}')`:'radial-gradient(ellipse,#335b53,#101c27)'}">${badge}</div>`;}
   const path = artFiles[c.id]
     ? 'referencias/Trocar Imagens das cartas/' + artFiles[c.id] + '.png'
@@ -3670,8 +3687,8 @@ function validSlots() {
   } else if (s.t == 'c') {
     const cr = get(me, s.s);
     if (cr) {
-      if (s.s == 'a' && UI.mv != null && G.tn > 1 && mayAttack(cr) && canPay(cr, cr.c.moves[UI.mv].cost))
-        targets(0).forEach((x) => (o[x + 1] = 'tgt'));
+      if (elfAttackSlot(me,s.s) && UI.mv != null && G.tn > 1 && mayAttack(cr) && cr.c.moves[UI.mv] && canPay(cr, cr.c.moves[UI.mv].cost))
+        targets(0,cr).forEach((x) => (o[x + 1] = 'tgt'));
       ['a', ...SIDE].forEach((x) => {
         if (moveCheck(me, s.s, x).ok) o[x + 0] = 'ok';
       });
@@ -3757,7 +3774,7 @@ function render() {
   $('#board').innerHTML =
     `<div id="ehand">${'<div class="card back"></div>'.repeat(Math.min(G.p[1].hand.length, 9))}</div><div id="table">${side(1, v)}${slotHTML(0, 'sc', 'Cenário', v)}${side(0, v)}<button class="pass" ${G.cur || G.over ? 'disabled' : ''} onclick="endTurn()">Passar Turno</button></div><div id="hand">${me.hand.map((id, i) => `<div data-h="${i}" draggable="true" ${me.support?.index===i?'hidden style="display:none"':''}>${cardHTML(CARDS[id]).replace('class="card', 'class="card' + (UI.sel && UI.sel.t == 'h' && UI.sel.i == i ? ' sel' : ''))}</div>`).join('')}</div>`;
   $('#status').innerHTML =
-    `${encLabel()} · Rodada ${roundNo()}<br> ${G.over ? 'fim' : G.cur == 0 ? 'seu turno' : 'turno inimigo…'}<br>Energia: ${me.attached}/${me.maxAtt} · Magia: ${(me.castCount||0)+'/'+(me.grimoire?2:1)}<br>Convocações: ${me.normalSummons||0}/${NORMAL_SUMMON_LIMIT}<br>${kingSkillName(me.king)} · ${me.king==='vig_20'?'passiva':me.alfa?'usado':'livre'}${me.king==='vig_0'?' · Convocação Lunar: '+(me.lunarSummon?'usada':'livre'):''}${G.scen && G.scen.camp && G.scen.o == 0 ? ` · Campos: ${me.sc ? 'usado' : 'livre'}` : ''}<br>Mão inimiga: ${G.p[1].hand.length}`;
+    `${encLabel()} · Rodada ${roundNo()}<br> ${G.over ? 'fim' : G.cur == 0 ? 'seu turno' : 'turno inimigo…'}<br>Energia: ${me.attached}/${me.maxAtt} · Magia: ${(me.castCount||0)+'/'+(me.grimoire?2:1)}<br>Convocações: ${me.normalSummons||0}/${NORMAL_SUMMON_LIMIT}<br>${kingSkillName(me.king)} · ${['vig_20','elf_king'].includes(me.king)?'passiva':me.alfa?'usado':'livre'}${me.king==='vig_0'?' · Convocação Lunar: '+(me.lunarSummon?'usada':'livre'):''}${G.scen && G.scen.camp && G.scen.o == 0 ? ` · Campos: ${me.sc ? 'usado' : 'livre'}` : ''}<br>Mão inimiga: ${G.p[1].hand.length}`;
   refreshHandHighlights();
   pop();
   FXQ.splice(0).forEach((f) => {
@@ -3835,6 +3852,7 @@ document.addEventListener('click', (e) => {
   if (q('[data-guardian]')) return go((pk) => guardian(0, pk));
   if(q('[data-desert]'))return res(desert(0));
   if(q('[data-riacho]'))return go(pk=>healRiacho(0,pk));
+  if(q('[data-refuge]'))return go(pk=>botanicalRefuge(0,pk));
   if(q('[data-stage-move]')) { UI.mv=null; UI.moving=true; render(); return toast('Escolha um espaço destacado para movimentar.'); }
   if (mvb) {
     UI.mv = +mvb.dataset.mv;
@@ -3881,7 +3899,7 @@ document.addEventListener('click', (e) => {
     s = sl.dataset.s;
   UI.alfa = UI.sc = 0; refreshHandHighlights();
   if (s == 'sc') {
-    if (G.scen && ((G.scen.camp && G.scen.o == 0)||['grande_riacho','deserto'].includes(G.scen.id))) {
+    if (G.scen && ((G.scen.camp && G.scen.o == 0)||['grande_riacho','deserto','vig_22'].includes(G.scen.id))) {
       UI.sel = { t: 'sc' };
       UI.mv = null;
       render();
@@ -3898,12 +3916,12 @@ document.addEventListener('click', (e) => {
     if (pi != 0) return toast('Escolha um espaço do seu lado.');
     return playFromHand(sel.i,s);
   }
-  if ((raw(G.p[pi],s)?.trap || pi === 1) && !(sel?.t === 'c' && sel.s === 'a' && UI.mv != null && pi === 1)) {
+  if ((raw(G.p[pi],s)?.trap || pi === 1) && !(sel?.t === 'c' && elfAttackSlot(me,sel.s) && UI.mv != null && pi === 1)) {
     UI.sel = null; UI.mv = null; return render();
   }
   if (sel && sel.t == 'c') {
     if (pi == 1) {
-      if (sel.s != 'a') return toast('Só a criatura no Ativo ataca.');
+      if (!elfAttackSlot(me,sel.s)) return toast('Só o Ativo ou um Elfo habilitado pode atacar.');
       if (UI.mv == null) return toast('Escolha um golpe no pop-in da carta.');
       return humanAttack(s);
     }
@@ -4013,6 +4031,7 @@ function pop() {
           : isSupportCard(c)?'<div class="hint">Coloque esta carta em um espaço livre do Banco para ativar o efeito.</div>':'<div class="hint">Clique num espaço destacado (ou arraste).</div>');
   } else if (s.t == 'sc') {
     el = document.querySelector('[data-s="sc"]');
+    if(G.scen?.id==='vig_22'){place(infoHTML(CARDS.vig_22)+`<button data-refuge ${G.scen.o!==0||me.refugeTurn===G.tn||me.elfAttackChain?'disabled':''}>Refúgio Botânico · Curar 5 HP</button>`,el,true);return;}
     if(G.scen?.id==='deserto'){place(infoHTML(CARDS.deserto)+'<button data-desert>Recuperar Energia Arcana</button>',el,true);return;}
     if(G.scen?.id==='grande_riacho'){h=infoHTML(CARDS.grande_riacho)+`<button data-riacho ${me.riachoRound===roundNo()?'disabled':''}>Grande Riacho · Curar 1 HP</button>`;place(h,el,true);return;}
     if (!G.scen || !G.scen.camp || G.scen.o != 0) {
@@ -4030,7 +4049,7 @@ function pop() {
     const caipora = me.king === 'caipora';
     h =
       infoHTML(CARDS[me.king], { hp: me.hp, max: me.max }) +
-      (me.king==='vig_20'?'<div class="hint">Jardim das Rosas · habilidade passiva ativa.</div>':me.king==='vig_0'?`<button data-king-exp="search" ${me.alfa?'disabled':''}>★ Vigília Lunar${me.alfa?' · Usada':''}</button><button data-king-exp="summon" ${me.lunarSummon?'disabled':''}>★ Convocação Lunar${me.lunarSummon?' · Usada':''}</button>`:me.alfa
+      (me.king==='elf_king'?'<div class="hint">Marcha dos Elfos · cada Elfo pode atacar do Ativo ou Banco.</div>':me.king==='vig_20'?'<div class="hint">Jardim das Rosas · habilidade passiva ativa.</div>':me.king==='vig_0'?`<button data-king-exp="search" ${me.alfa?'disabled':''}>★ Vigília Lunar${me.alfa?' · Usada':''}</button><button data-king-exp="summon" ${me.lunarSummon?'disabled':''}>★ Convocação Lunar${me.lunarSummon?' · Usada':''}</button>`:me.alfa
         ? '<div class="hint">Habilidade do Rei já usada.</div>'
         : caipora
           ? `<button data-guardian ${me.deck.some(forestBasic) ? '' : 'disabled'}>Guardiã da Floresta · ${me.deck.some(forestBasic) ? 'Buscar Básica' : 'Sem alvos'}</button>`
@@ -4044,7 +4063,7 @@ function pop() {
     }
     el = document.querySelector(`[data-p="0"][data-s="${s.s}"]`);
     h = infoHTML(c.c, c, 0);
-    if (s.s == 'a')
+    if (elfAttackSlot(me,s.s))
       c.c.moves.forEach((m, i) => {
         const o = G.tn > 1 && canPay(c, m.cost) && mayAttack(c);
         h += `<button data-mv="${i}" ${o ? '' : 'disabled'} style="${UI.mv == i ? 'outline:2px solid gold;' : ''}${o ? '' : 'opacity:.5'}">⚔ ${m.n} — ${power(0, c, m)} ${m.cost.map(chip).join('')}</button>`;
@@ -4106,7 +4125,7 @@ document.addEventListener('drop', (e) => {
 // ---------- coleção
 const TORD = ['king', 'creature', 'spell', 'item', 'tool', 'scenario', 'trap', 'energy'],
   dsize = (c) => Object.values(c).reduce((a, b) => a + b, 0);
-const owned = (id) => storyEdit ? (isBasicEnergy(id)?Infinity:storyEdit.inventory[id]||0) :
+const owned = (id) => newStoryKings.includes(id)&&!storyEdit?Number(!!D.col[id]):storyEdit ? (isBasicEnergy(id)?Infinity:storyEdit.inventory[id]||0) :
   (!EDR && EDM==='training') || isBasicEnergy(id)
     ? Infinity
     : CARDS[id].type == 'king'
@@ -4974,15 +4993,15 @@ function askExtra(a) {
 }
 async function humanAttack(slot) {
   const match = G,
-    me = G.p[0],
-    a = me.act;
-  let r = doAttack(0, slot, UI.mv);
+    me = G.p[0],source=G.followUp?'a':UI.sel?.s||'a',mi=UI.mv,
+    a = get(me,source);
+  let r = doAttack(0, slot, mi,undefined,source);
   if (window.referee && r.trap) {
     busy = true;
     const use = await referee.choice(1,()=>askTrap(CARDS[r.trap],a));
     if (G !== match || G.over) return;
     busy = false;
-    r = doAttack(0,slot,UI.mv,use);
+    r = doAttack(0,slot,mi,use,source);
   }
   if (!r.ok) {
     toast(r.msg);
@@ -5009,6 +5028,7 @@ async function humanAttack(slot) {
     }
   }
   busy = false;
+  if(me.elfAttackChain&&elfAttackRemaining(0)){UI.sel=null;UI.mv=null;render();toast('Marcha dos Elfos • escolha outro Elfo ou encerre o turno.');return;}
   startTurn(1);
 }
 
@@ -5466,7 +5486,7 @@ const PACKS = {
  wild:{name:'Pacote dos Guardiões Selvagens',stars:3,guarantee:30,price:80,tiers:[['javali','m2','s2','vitoria_regia','boto_cardume','isca_pesca'],['boto','cuca','rasga','chamas_selva','redemoinho','peixes'],['boitata','chamado','m3','curupira','saci','grande_riacho','iara']]},
  flora:{name:'Pacote do Bosque Primordial',stars:2,guarantee:25,price:65,tiers:[['troca_suprimentos','evolucao_guiada','chamado_criatura','bosque_energizado','raiz_prisao','colheita_selva','oferta_floral','planta_broto','planta_muda'],['grimorio_vivo','renascer_flora','planta_arvore','planta_ancia'],['seiva_ritual','planta_colosso']]},
  serpentes:{name:'Pacote das Presas Venenosas',stars:4,guarantee:40,price:110,tiers:[['troca_estrategica','antidoto','serpente_venenosa','farejar_ferramentas'],['presa_toxica','serpente_alquimista','armadilha_gelida','vento_gelido'],['transfusao_toxica']]},
- dragoes:{name:'Pacote da Ascensão Dracônica',stars:5,guarantee:50,price:140,tiers:[['e_tripla','reserva_energetica','novo_horizonte','dragao_bebe'],['dragao_brasa','dragao_ventos','dragao_guardiao'],['dragao_prisma','dragao_renascido']]}
+ dragoes:{name:'Pacote da Ascensão Dracônica',stars:5,guarantee:50,price:140,tiers:[['reserva_energetica','novo_horizonte','dragao_bebe'],['dragao_brasa','dragao_ventos','dragao_guardiao'],['dragao_prisma','dragao_renascido','e_tripla']]}
 };
 </script><script src="./archetypes.js"></script><script>
 // Textos oficiais das cartas. Apenas apresentação: nenhum efeito ou atributo de combate é alterado.
@@ -5567,7 +5587,7 @@ const PACKS = {
 })();
 
 for (const pack of Object.values(PACKS)) {
-  pack.tiers.forEach((group, n) => group.forEach((id) => (CARDS[id].rar = TIERS[n].toLowerCase())));
+  pack.tiers.forEach((group, n) => group.forEach((id) => (CARDS[id].rar = id==='e_tripla'?'super raro':TIERS[n].toLowerCase())));
 }
 function rollPack(key, random = Math.random) {
   return Array.from({ length: 3 }, () => {
@@ -5583,6 +5603,7 @@ function pendingCount(run, id) {
 }
 // Um lançamento por cópia. O saldo de cada destino acompanha a carta inclusive no mesmo pacote.
 function acquire(id, run = null) {
+  if(!run&&newStoryKings.includes(id))(D.royalEarned??={})[id]=true;
   const converted = (D.col[id] || 0) + pendingCount(run, id) >= copyLimit(id);
   const item = { id, converted };
   if (converted) (run || D).gold += exchange(id);
@@ -5598,6 +5619,7 @@ function coin(value) {
   return `<span class="coin"><img src="${arcaneAsset('assets/referencias/Icones/Moeda.png')}" alt="Ouro">${value}</span>`;
 }
 function rarityTag(id) {
+  if(CARDS[id]?.rar==='super raro')return '<span class="tier tSuper">Super Raro</span>';
   const i = TIERS.findIndex((r) => r.toLowerCase() === CARDS[id].rar);
   return i < 0 ? '' : `<span class="tier t${i}">${TIERS[i]}</span>`;
 }
@@ -5860,7 +5882,7 @@ function divineIntro(){
 }
 
 // ---------- controle da run
-function freeBattle(){if(!$('#menu').classList.contains('on'))return;const d=activeDeck('training');if(!validDeck(d.cards,true))return toast('Deck ativo do Modo Livre inválido. Edite em Meus decks: 40 a 60 cartas.');const k=CARDS[d.king];RUN={free:true,king:k.id,kingHp:k.hp,kingMax:k.hp,deck:{...d.cards},lvl:0};battle();}
+function freeBattle(){if(!$('#menu').classList.contains('on'))return;const d=activeDeck('training');if(newStoryKings.includes(d.king)&&!D.col[d.king])return toast('Desbloqueie este Rei durante a história.');if(!validDeck(d.cards,true))return toast('Deck ativo do Modo Livre inválido. Edite em Meus decks: 40 a 60 cartas.');const k=CARDS[d.king];RUN={free:true,king:k.id,kingHp:k.hp,kingMax:k.hp,deck:{...d.cards},lvl:0};battle();}
 function startRun(){if(!$('#menu').classList.contains('on'))return;const d=activeDeck('rogue');D.deck=d;if(!D.col[d.king])return toast('Desbloqueie este Rei no pacote correspondente.');if(!validDeck(d.cards))return toast('Deck ativo Rogue inválido. Confira o deck em Meus decks.');
   if(D.run)return resumeRun();
   const k = CARDS[D.deck.king].hp;
