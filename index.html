@@ -4315,18 +4315,18 @@ function edRender() {
     n = dsize(d.cards);
   $('#clearDeck').disabled = !n; $('#deckIcon').hidden=EDR;
   $('#collectionTitle').innerHTML =
-    `${storyEdit?'Cartas da jornada':EDR ? 'Inventário da Run' : EDM==='training'?'Todas as cartas · Expandido':'Coleção de Aventura'} <small>${!EDR&&EDM==='training'?'Cópias ilimitadas · sem recompensas':'Disponíveis / total · Clique para adicionar ou inspecionar'}</small>`;
+    `${storyEdit?'Cartas da jornada':EDR ? 'Inventário da Run' : EDM==='training'?'Todas as cartas · Expandido':'Coleção de Aventura'} <small>${!EDR&&EDM==='training'?'Cópias ilimitadas · sem recompensas':'Disponíveis / total · Esquerdo: adicionar/remover · Direito: inspecionar'}</small>`;
   $('#dcount').innerHTML =
     `${storyEdit?'Deck da história':EDR ? 'Deck da Run' : escDeck(d.name)}: <b style="color:${n < 40 || n > 60 ? '#f66' : '#7f7'}">${n}</b>/60 <small>(mín. 40)</small>`;
   $('#kslot').innerHTML =
-    `<div class="ci" data-ed="king" data-id="${d.king}">${cardHTML(CARDS[d.king])}</div><div><b>Carta de Rei</b><br><small>Fica fora do deck.<br>${storyEdit?'Fixo durante a jornada.':EDR ? 'Fixo durante esta Run.' : 'Clique num Rei da coleção para trocar.'}</small></div>`;
+    `<div class="ci" data-ed="king" data-id="${d.king}" title="Botão direito: inspecionar o Rei">${cardHTML(CARDS[d.king])}</div><div><b>Carta de Rei</b><br><small>Fica fora do deck.<br>${storyEdit?'Fixo durante a jornada.':EDR ? 'Fixo durante esta Run.' : 'Clique num Rei da coleção para trocar.'}</small></div>`;
   const srt=(a,b)=>cardOrder(a,b,sortMode,cardSortReverse);
   $('#dgrid').innerHTML =
     Object.keys(d.cards)
       .sort(srt)
       .map(
         (id) =>
-          `<div class="ci" draggable="true" data-ed="deck" data-id="${id}">${cardHTML(CARDS[id])}<span class="bdg">×${d.cards[id]}</span></div>`,
+          `<div class="ci" draggable="true" data-ed="deck" data-id="${id}" title="Botão esquerdo: remover · Botão direito: inspecionar">${cardHTML(CARDS[id])}<span class="bdg">×${d.cards[id]}</span></div>`,
       )
       .join('') || '<p>Deck vazio. Clique ou arraste cartas da coleção.</p>';
   const onlyAvailable = $('#onlyAvailable').checked;
@@ -4353,7 +4353,7 @@ function edRender() {
       const c = CARDS[id],
         o = owned(id),
         av = available(id, d);
-      return `<div class="ci ${av <= 0 ? 'lock' : ''}" draggable="${av > 0}" data-ed="col" data-id="${id}" title="${av ? 'Adicionar' : 'Inspecionar'} · ${c.name}${o > 4 && Number.isFinite(o) ? ' · Máximo de 4 no deck' : ''}">${cardHTML(c)}<span class="bdg">${isBasicEnergy(c) ? '∞' : c.type == 'king' ? (d.king == id ? 'equipado' : o?'Rei':'Bloqueado') : !o ? 'Bloqueada' : o===Infinity?'∞':av + '/' + o}</span></div>`;
+      return `<div class="ci ${av <= 0 ? 'lock' : ''}" draggable="${av > 0}" data-ed="col" data-id="${id}" title="${c.name} · Botão esquerdo: ${av ? 'adicionar' : 'inspecionar'} · Botão direito: inspecionar${o > 4 && Number.isFinite(o) ? ' · Máximo de 4 no deck' : ''}">${cardHTML(c)}<span class="bdg">${isBasicEnergy(c) ? '∞' : c.type == 'king' ? (d.king == id ? 'equipado' : o?'Rei':'Bloqueado') : !o ? 'Bloqueada' : o===Infinity?'∞':av + '/' + o}</span></div>`;
     })
     .join('') || (onlyAvailable && n >= 60
       ? '<p class="emptyCards">Deck cheio. Retire uma carta para adicionar outra.</p>'
@@ -4384,10 +4384,17 @@ function edRem(id) {
 }
 document.addEventListener('click', (e) => {
   const c = e.target.closest('[data-ed]');
-  if (!c || !$('#col').classList.contains('on')) return;
+  if (e.button !== 0 || !c || !$('#col').classList.contains('on')) return;
   if (c.dataset.ed === 'col' && !available(c.dataset.id)) inspectCard(c.dataset.id);
   else if (c.dataset.ed == 'col') edAdd(c.dataset.id);
   else if (c.dataset.ed == 'deck') edRem(c.dataset.id);
+});
+document.addEventListener('contextmenu', e => {
+  const card=e.target.closest?.('[data-ed]');
+  if(!card||!$('#col').classList.contains('on')||!CARDS[card.dataset.id])return;
+  e.preventDefault();
+  if(e.pointerType==='touch'||$('#inspect').open)return;
+  inspectCard(card.dataset.id);
 });
 document.addEventListener('dragstart', (e) => {
   const c = e.target.closest && e.target.closest('[data-ed]');
@@ -5172,13 +5179,20 @@ function displayInspection(html) {
 }
 function inspectCard(id, back) {
   const c = CARDS[id];
+  if(!c)return;
   displayInspection(`<section class="folio"><div class="printView">${cardHTML(c)}</div>
- <div class="readPanel"><header><div class="origin">${cardPackName(id)} · ${rarityTag(id)}</div>
+ <div class="readPanel"><div class="inspectArtwork" aria-hidden="true"></div><header><div class="origin">${cardPackName(id)} · ${rarityTag(id)}</div>
  <h2 id="inspectTitle">${escDeck(c.name)}</h2></header>
  <div class="readBody" tabindex="0"><div class="facts">${[TIPO[c.type],FORMA[c.kind],ENN[c.el||c.e],c.hp&&c.hp+' HP',c.type==='creature'&&classNames(c),c.type==='creature'&&'Recuo '+c.ret].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')}</div>
  ${c.type === 'creature' ? `<div class="cardFullRules">${c.kind==='ritual'?`<p><b>Convocação por Ritual</b> · Só pode ser convocada pela Magia de Ritual ${escDeck(Object.values(CARDS).find(m=>m.ritualTarget===c.id)?.name||'correspondente')}.</p>`:c.prev?`<p><b>Evolução</b> · Evolui de ${escDeck(CARDS[c.prev].name)}.</p>`:''}${c.moves.map(m=>`<p><b>${escDeck(m.n)} · ${dmgTxt(c,null,null,m)}</b><span class="costLine">${m.cost.map(e=>chip(e)).join('')} ${m.cost.map(e=>ENN[e]).join(' + ')}</span>${m.description||''}</p>`).join('')}${c.ab?`<p><b>${escDeck(c.ab.n)}</b> · ${escDeck(c.ab.d)}</p>`:''}${c.titles.map(t=>`<p><b>${escDeck(t)}</b> · ${escDeck(TITULOS[t])}</p>`).join('')}</div>` : `<p class="cardFullRules">${escDeck(c.d||'')}${c.type==='scenario'?' Ao jogar este Local, envie o Local anterior ao descarte.':c.type==='trap'?' Coloque esta Armadilha virada para baixo em um espaço livre do Banco.':''}</p>`}
- </div><footer>${back ? '<button data-pile-back>Voltar à pilha</button>' : ''}<button data-close>Fechar</button></footer></div></section>`);
+ </div><footer>${back ? '<button data-pile-back>Voltar à pilha</button>' : ''}<button data-art-toggle aria-pressed="false" hidden>Ver arte completa</button><button data-close>Fechar</button></footer></div></section>`);
   inspector.scrollTop=0;
+  const folio=inspector.querySelector('.folio'),art=folio.querySelector('.printView .artw'),canvas=folio.querySelector('.inspectArtwork'),toggle=folio.querySelector('[data-art-toggle]');
+  const background=art?.style.backgroundImage||'';
+  if(background.startsWith('url(')){
+    canvas.style.backgroundImage=background;folio.classList.add('hasArtwork');toggle.hidden=false;
+    toggle.onclick=()=>{const expanded=folio.classList.toggle('fullArtwork');toggle.setAttribute('aria-pressed',String(expanded));toggle.textContent=expanded?'Voltar aos detalhes':'Ver arte completa';};
+  }
   if (back) inspector.querySelector('[data-pile-back]').onclick = back;
 }
 function viewPile(pi) {
