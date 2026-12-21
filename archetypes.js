@@ -198,7 +198,7 @@ function lunarKing(i,pick,mode='search'){
  const picks=pick??expAuto(groups);if(!expChoicesValid(groups,picks))return no('Escolha inválida.');const [[e],[k],[s]]=picks,id=p.hand[k],cost=p.hand[e];for(const n of [e,k].sort((a,b)=>b-a))p.hand.splice(n,1);p.disc.push(cost);const u=mkCr(CARDS[id],i);put(p,s,u);NEW.add(u.uid);selvaEntry(i,u);p.lunarSummon=true;ANIMQ.push({t:'play',pi:i,s,id,type:'creature'});sfx('summon');log('Convocação Lunar • '+p.name+' convoca '+u.c.name+'.');return ok;
 }
 const copyLimit=id=>CARDS[id].type==='king'?1:4;
-const exchange=id=>copyLimit(id)===1?50:5;
+const exchange=id=>({'comum':1,'raro':3,'super raro':7,'ultra raro':15})[CARDS[id]?.rar]||1;
 function packDraw(key,run=null){
  const ids=rollPack(key),king=crowns[key];
  if(!run&&!D.col[king]){
@@ -223,7 +223,7 @@ async function inheritEnergy(match,i,u){
  }
 }
 
-function enemyMatches(p,key){return key==='Todos'||(key==='Boss'?p.role==='Boss':p.difficulty===key)}
+function enemyMatches(p,key){return key==='Todos'||p.faction===key||(key==='Boss'?p.role==='Boss':p.difficulty===key)}
 function tuneOpponents(){
  const builds={
   flora:['sylvara','planta_colosso','Evolui o Broto, protege o Bosque e energiza o Colosso.',{
