@@ -220,3 +220,38 @@ body #game.on ~ #pop.pin.fieldInspect.handInspect{
 body #game.on ~ #pop.handInspect.pin.fieldInspect{
  --pw:min(18vw,32dvh,238px);left:max(1.5vw,env(safe-area-inset-left,0px))!important
 }
+
+
+/* Card folio: use the original illustration, never a screenshot of the thumbnail. */
+#inspect[open]:has(.folio){width:min(96vw,1160px);height:min(94dvh,720px)}
+#inspect .folio{grid-template-columns:39% 61%;min-height:0}
+#inspect .printView{min-width:0;--cw:min(34vw,58dvh,358px);padding:8px;box-sizing:border-box}
+#inspect .readPanel{position:relative;isolation:isolate;min-width:0;overflow:hidden}
+#inspect .inspectArtwork{position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center;background-repeat:no-repeat;pointer-events:none}
+#inspect .hasArtwork .readPanel{background:#161223}
+#inspect .hasArtwork .readPanel::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(12,10,24,.96) 0%,rgba(12,10,24,.88) 22%,rgba(12,10,24,.57) 53%,rgba(12,10,24,.08) 79%,rgba(12,10,24,.82) 100%)}
+#inspect .hasArtwork .readPanel header,#inspect .hasArtwork .readBody{text-shadow:0 2px 4px #08050f,0 0 10px #08050f}
+#inspect .hasArtwork .readBody p{color:#fff4e5;background:rgba(12,10,24,.38);border-radius:4px;padding:9px 10px}
+#inspect .readPanel footer{display:flex;justify-content:flex-end;align-items:center;gap:6px;flex-wrap:wrap}
+#inspect .readPanel footer button{margin:0}
+#inspect .readPanel button[hidden]{display:none}
+#inspect[open]:has(.fullArtwork){width:min(96vw,1440px);height:94dvh}
+#inspect .folio.fullArtwork{grid-template-columns:minmax(0,1fr)}
+#inspect .fullArtwork .printView{display:none}
+#inspect .fullArtwork .readPanel{grid-template-rows:minmax(0,1fr) auto;padding:0;border:0;background:#0a0812}
+#inspect .fullArtwork .readPanel header,#inspect .fullArtwork .readBody{display:none}
+#inspect .fullArtwork .readPanel::before{display:none}
+#inspect .fullArtwork .inspectArtwork{inset:0 0 54px;background-size:contain;background-position:center;z-index:-1}
+#inspect .fullArtwork .readPanel footer{grid-row:2;min-height:44px;padding:6px 12px;background:#181221}
+@media(max-width:600px) and (orientation:portrait){
+ #inspect .folio:not(.fullArtwork){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,40%) minmax(0,60%)}
+ #inspect .printView{--cw:min(48vw,24dvh,220px)}
+ #inspect .readPanel{padding:8px 4%;border-left:0;border-top:1px solid #ebc77d38}
+ #inspect .readPanel footer button{padding:6px 10px;font-size:12px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #inspect .printView{--cw:min(31vw,57dvh,300px)}
+ #inspect .readPanel{padding:7px 4%}
+ #inspect .readPanel footer button{padding:5px 10px;font-size:12px}
+ #inspect .fullArtwork .inspectArtwork{bottom:46px}
+}
