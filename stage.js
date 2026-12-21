@@ -96,7 +96,7 @@ window.Stage=(()=>{
    const to=c.type==='energy'?target(owner,s):null;
    note(action+' · '+c.name+(to?' → '+to:''));
   }else if(t==='atk'){
-   shine(slot(pi,'a'));
+   shine(slot(pi,a.s||'a'));
    note((c?.name||owner.name)+' · '+(a.move||'Ataque')+' → '+(a.target||target(G.p[1-pi],a.tg)||'Criatura'));
   }else if(t==='move'&&pi===1)note('Reposicionou · '+(target(owner,s)||'Criatura'));
  }
@@ -113,7 +113,7 @@ window.Stage=(()=>{
   if(id!=='hidden-trap'&&!CARDS[id])return;
   if(pi===1&&UI.sel?.t==='c'&&UI.mv!=null)return;
   const playable=pi===0&&G.cur===0&&!busy&&(
-   s==='k'||!!get(G.p[0],s)||(s==='sc'&&G.scen&&((G.scen.camp&&G.scen.o===0)||['grande_riacho','deserto'].includes(id)))
+   s==='k'||!!get(G.p[0],s)||(s==='sc'&&G.scen&&((G.scen.camp&&G.scen.o===0)||['grande_riacho','deserto','vig_22'].includes(id)))
   );
   if(playable)return;
   const board=G;
