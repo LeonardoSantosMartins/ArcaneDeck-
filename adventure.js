@@ -311,12 +311,16 @@ function startScreen(){
  const decks=deckList('rogue').filter(d=>D.col[d.king]&&deckErrors({deck:d.cards,inventory:Object.fromEntries(Object.entries(D.col).map(([id,n])=>[id,Math.min(4,n)]))}).length===0);
  set(header(false)+'<main class="ad-page"><div class="ad-intro"><div class="ad-kicker">Prólogo · Passo 1 de 3</div><h2>O caminho das cartas</h2><p>Escolha seu Rei e deck inicial, antes de decidir por que sua jornada começa. O que conquistar ou gastar ficará apenas nesta aventura.</p><p class="ad-muted">A morte encerra a jornada. Seu Rei não poderá ser substituído.</p>'+(storageError?'<p class="ad-error">'+esc(storageError)+'</p>':'')+'</div><div class="ad-decks">'+decks.map(d=>'<div class="ad-deck">'+cardHTML(CARDS[d.king])+'<h3>'+esc(d.name)+'</h3><p>'+dsize(d.cards)+' cartas</p><button data-a="start" data-id="'+esc(d.id)+'" '+(storageError?'disabled':'')+'>Escolher deck</button></div>').join('')+'</div>'+(!decks.length?'<p>Monte um deck de Aventura válido (40 a 60 cartas) em Meus decks antes de iniciar.</p>':'')+'</main>');
 }
+const originCovers={"revenge":15,"knowledge":10,"adventure":17,"refuge":22};
+function originCover(id){
+ return '<div class="artw" style="background-image:url(./story/'+originCovers[id]+'.jpg)"></div>';
+}
 function originView(){
- set(header(false)+'<main class="ad-page"><div class="ad-intro"><div class="ad-kicker">Prólogo · Passo 2 de 3</div><h2>O que o trouxe até aqui?</h2><p>O mundo é vasto e perigoso. Cada viajante carrega uma razão para deixar o passado para trás. Qual é a sua?</p></div><div class="ad-origins">'+Object.entries(ORIGINS).map(([id,o])=>'<button class="ad-origin" data-a="origin" data-id="'+id+'"><div class="ad-origin-art">'+artHTML(CARDS[o.art])+'</div><div class="ad-origin-copy"><span class="ad-origin-icon">'+o.icon+'</span><h3>'+esc(o.title)+'</h3><p>'+esc(o.description)+'</p></div></button>').join('')+'</div><div class="ad-prologue-actions">'+actionButton('backDeck','‹ Escolher outro deck')+'</div></main>');
+ set(header(false)+'<main class="ad-page"><div class="ad-intro"><div class="ad-kicker">Prólogo · Passo 2 de 3</div><h2>O que o trouxe até aqui?</h2><p>O mundo é vasto e perigoso. Cada viajante carrega uma razão para deixar o passado para trás. Qual é a sua?</p></div><div class="ad-origins">'+Object.entries(ORIGINS).map(([id,o])=>'<button class="ad-origin" data-a="origin" data-id="'+id+'"><div class="ad-origin-art">'+originCover(id)+'</div><div class="ad-origin-copy"><span class="ad-origin-icon">'+o.icon+'</span><h3>'+esc(o.title)+'</h3><p>'+esc(o.description)+'</p></div></button>').join('')+'</div><div class="ad-prologue-actions">'+actionButton('backDeck','‹ Escolher outro deck')+'</div></main>');
 }
 function prologueView(){
  const o=ORIGINS[state.origin];
- set(header(false)+'<main class="ad-page"><div class="ad-kicker">Prólogo · Passo 3 de 3</div><div class="ad-story ad-prologue"><div class="ad-art">'+artHTML(CARDS[o.art])+'</div><div class="ad-story-body"><div class="ad-kicker">Mestre da Mesa · '+esc(o.title)+'</div><h2>'+esc(o.chapter)+'</h2><p data-narrate>'+esc(state.world?state.world.campaign.truth+' Você reúne coragem e decide deixar sua antiga vida para trás. Ainda não sabe para onde ir ou em quem confiar.':o.prologue)+'</p><p data-narrate class="ad-lead">'+esc(state.world?'Ponha seu deck sobre a mesa. Cada carta que levar pode mudar o caminho.':o.lead)+'</p><div class="ad-choices">'+actionButton('enterWorld','Iniciar jornada')+'</div></div></div></main>');
+ set(header(false)+'<main class="ad-page"><div class="ad-kicker">Prólogo · Passo 3 de 3</div><div class="ad-story ad-prologue"><div class="ad-art">'+originCover(state.origin)+'</div><div class="ad-story-body"><div class="ad-kicker">Mestre da Mesa · '+esc(o.title)+'</div><h2>'+esc(o.chapter)+'</h2><p data-narrate>'+esc(state.world?state.world.campaign.truth+' Você reúne coragem e decide deixar sua antiga vida para trás. Ainda não sabe para onde ir ou em quem confiar.':o.prologue)+'</p><p data-narrate class="ad-lead">'+esc(state.world?'Ponha seu deck sobre a mesa. Cada carta que levar pode mudar o caminho.':o.lead)+'</p><div class="ad-choices">'+actionButton('enterWorld','Iniciar jornada')+'</div></div></div></main>');
 }
 function point(i){return [60+i*105,[195,120,215,145,220,110][i%6]];}
 const icons={start:'♜',event:'✦',battle:'⚔',boss:'☠',camp:'🔥',merchant:'◈',chest:'▣'};
@@ -341,9 +345,10 @@ const openings=[
  {title:'Água por baixo da porta',body:'Você acorda com água fria nos pés. O córrego subiu durante a madrugada. Do outro lado da cerca, alguém chama por ajuda. Um embrulho preso ao portão traz o selo do Rei.',choices:['Ajudar quem está do outro lado','Recolher o embrulho e buscar terreno alto'],results:['Você puxa a mensageira para cima do muro. Ela salvou uma pedra encontrada junto à carroça real e pede que você a leve à oficina com seu grimório.','Você abre o embrulho no alto da encosta. Dentro há uma pedra e uma ordem do Rei. Ele pede que você descubra, com o ferreiro André, por que a carroça não chegou.']},
  {title:'Fumaça na estrada',body:'Ao abrir a janela, você avista fumaça perto da estrada. Um cavalo sem cavaleiro para junto à cerca. Na sela há uma bolsa fechada com o selo do Rei.',choices:['Seguir a fumaça','Examinar a bolsa'],results:['Você encontra o mensageiro perto de uma carroça tombada. Ele entrega uma pedra marcada e pede que você leve a pista e seu grimório ao ferreiro André, a mando do Rei.','Na bolsa há uma pedra e um pedido do Rei. Leve o fragmento à oficina de André. A marca na pedra é igual à da capa do seu grimório.']}
 ];
+const openingMotivation={"revenge":"Você quer descobrir quem atacou sua comunidade. A oficina é o primeiro lugar onde pode investigar se o ocorrido tem ligação com a névoa.","knowledge":"Você quer entender as anotações do seu mestre. Na oficina, poderá comparar os símbolos da pedra com os do grimório.","adventure":"Você prometeu completar o mapa recebido do viajante. A estrada até a oficina é a primeira rota que pode marcar nele.","refuge":"Você procura um lugar onde possa viver em segurança. Em Brumavale, poderá perguntar ao ferreiro quais estradas ainda levam a um abrigo."};
 function openingScene(s){
  const o=openings[s.book.opening];
- page(s,22,'Casa · Vale da Bruma',o.title,o.body,o.choices.map((label,i)=>actionButton('opening',label,String(i))).join(''),stats(s)+actionButton('journal','Diário'));
+ page(s,22,'Casa · Vale da Bruma',o.title,s.world.campaign.truth+' '+o.body,o.choices.map((label,i)=>actionButton('opening',label,String(i))).join(''),stats(s)+actionButton('journal','Diário'));
 }
 function finishOpening(s,i){
  const b=s.book,o=openings[b.opening];
@@ -351,7 +356,7 @@ function finishOpening(s,i){
  b.done.push(0);
  b.answers[0]=ARCOS[0].choices[0].flag; // Completion marker for saves using the original chapter IDs.
  b.active=null;b.step=0;
- worldReport(s,o.title,o.results[i]);
+ worldReport(s,o.title,o.results[i]+' '+openingMotivation[s.origin]);
  s.report.narrative=true;
 }
 function openingAction(id){
@@ -553,7 +558,7 @@ const prizes=[[5,22],[8,14],[13,15],[7,6],[3,21],[4,23],[1,13],[11,6],[19,7],[10
 const effects=[
  [[0,0,1],[0,3,0]],[[2,-1,1],[-1,3,0]], [[-2,0,1],[0,4,-1]], [[-2,2,0],[1,-1,1]], [[2,-2,1],[-1,3,-1]], [[-2,2,1],[1,-1,0]], [[-1,1,1],[2,0,0]], [[0,3,1],[1,2,-1]], [[1,-2,1],[-1,3,0]], [[-2,0,1],[0,3,0],[2,-1,-1]], [[-2,2,1],[2,-1,0]], [[-2,2,1],[1,1,-1]], [[-1,-2,1],[-2,3,0]], [[-2,0,1],[0,2,-1],[1,-1,0]], [[1,0,1],[0,2,0]]
 ];
-const goalText={revenge:'Encontrar a prova do ataque à sua casa',knowledge:'Descobrir a origem do grimório',adventure:'Desenhar o mapa das passagens perdidas',refuge:'Encontrar um lar protegido da névoa'};
+const goalText={revenge:'Descobrir quem foi responsável pelo ataque',knowledge:'Descobrir a origem do grimório',adventure:'Desenhar o mapa das passagens perdidas',refuge:'Encontrar um lar protegido da névoa'};
 function goal(s){if(openings[s.book.opening]&&!s.book.done.includes(0))return 'Descobrir o que aconteceu perto de casa';if(s.book.done.length===15)return 'Jornada concluída';return goalText[s.origin]+' · '+(s.book.done.length<3?'Siga a marca da pedra':s.book.done.length<9?'Reúna as provas das três regiões':s.book.done.length<13?'Descubra quem falsificou os votos':'Decida o futuro das passagens')}
 function allies(s){return s.book.allies||[]}
 function stats(s){return '<div class="routeStats">♥ '+s.kingHp+'/'+s.kingMax+'　 ◈ '+s.gold+' moedas　 ✦ '+allies(s).length+' aliados</div>'}
