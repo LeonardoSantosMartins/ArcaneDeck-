@@ -27,7 +27,7 @@ const PLACE_EVENTS={home:[],village:['village','poison'],road:['bridge','fox'],w
 const NPC_NAMES=['Mira','Elias','Nara','Tomas','Iria','Breno','Selene','Oren'];
 const NPCS={village:'morador da vila',road:'viajante',woods:'rastreador',river:'pescador',camp:'mercador ambulante',ruins:'arqueóloga',shrine:'guardião do altar'};
 function newWorld(s){
- const origin=s.origin, names=shuffle(s,NPC_NAMES),profiles=['fenrir','curupira','cacador','elite_serpentes','elite_flora','elite_dragoes'].map(enemyById).filter(Boolean),p=pick(s,profiles);
+ const origin=s.origin, names=shuffle(s,NPC_NAMES),profiles=['fenrir','curupira','cacador','elite_serpentes','elite_flora','elite_dragoes','boss_cacadores','boss_submundo','boss_elfos','boss_rosas','boss_mares'].map(enemyById).filter(Boolean),p=pick(s,profiles);
  const npc=Object.fromEntries(Object.keys(NPCS).map((k,i)=>[k,names[i]])),relative=pick(s,['seu irmão','sua irmã','seu antigo mestre','sua melhor amiga']),incident=pick(s,['theft','death','missing']),object=pick(s,['um grimório herdado','uma carta ancestral','um amuleto de família']),relic=pick(s,['grimorio_vivo','raiz_prisao','totem'].filter(id=>CARDS[id])),haven=pick(s,['a Aldeia das Raízes','o Refúgio do Rio Velado','o Bosque dos Peregrinos']);
  const truth=origin==='revenge'?(incident==='theft'?'Durante a noite, alguém invadiu sua casa e roubou '+object+'.':incident==='death'?'Você perdeu '+relative+' durante um ataque à sua vila.':'Após um ataque, '+relative+' desapareceu sem deixar notícias.'):origin==='knowledge'?'Seu mestre deixou anotações sobre '+name(relic)+', uma carta cuja origem permanece um mistério.':origin==='refuge'?'A região onde você vivia tornou-se insegura. Rumores falam de '+haven+', mas ninguém sabe ao certo se ainda existe.':'Você recebeu um mapa incompleto de um viajante. Ele menciona ruínas, criaturas raras e uma passagem que ninguém conseguiu explorar por inteiro.';
  const suspect=p?.enemy||'Guardião da floresta';
@@ -45,7 +45,7 @@ function worldTravel(id){
  if(state?.phase!=='map'||!state.world||!worldKnown(state.world).includes(id))return;
  const s=clone(state),w=s.world,from=w.location;if(!w.supplied)return toast('Pegue seus recursos em casa antes de partir.');
  const edge=[from,id].sort().join(':');w.location=id;w.day++;if(!w.visited.includes(id))w.visited.push(id);worldReveal(w);worldNote(s,'Você chegou a '+PLACES[id].name+'.','viagem');s.report=null;
- if(!w.edges[edge]&&['road','woods','ruins'].includes(id)){w.edges[edge]=true;if(rng(s)<.35){worldBattle(s,id==='ruins'?'presas':'patrulha',false,true);s.report={title:'Emboscada',text:'Uma criatura ou patrulha o surpreende na trilha. O adversário pode começar com uma armadilha preparada.',notes:[]};}}
+ if(!w.edges[edge]&&['road','woods','ruins'].includes(id)){w.edges[edge]=true;if(rng(s)<.35){worldBattle(s,pick(s,id==='ruins'?['submundo_capanga','submundo_acolito']:id==='woods'?['raposa','elfos_batedor']:['patrulha','bandido_batedor']),false,true);s.report={title:'Emboscada',text:'Uma criatura ou patrulha o surpreende na trilha. O adversário pode começar com uma armadilha preparada.',notes:[]};}}
  worldCommit(s);
 }
 function worldAction(action,id){
@@ -63,7 +63,7 @@ function worldAction(action,id){
  else if(action==='sell'&&['village','camp'].includes(loc)&&CARDS[id]&&CARDS[id].type!=='king'&&!isBasicEnergy(id)&&owned(s,id)>(s.deck[id]||0)){s.inventory[id]--;const n=value(id);s.gold+=n;worldReport(s,'Comércio','O comerciante aceita sua carta.',['−1 '+name(id),'+'+n+' moedas']);}
  else if(action==='job'&&loc==='village'&&!w.side.delivery){w.side.delivery='active';worldReport(s,'Pedido da curandeira','A curandeira pede um Antídoto para tratar um morador. Você pode trazer a carta quando quiser.');}
  else if(action==='deliver'&&loc==='village'&&w.side.delivery==='active'&&owned(s,'antidoto')>0){const r=apply(s,outcome('',spend('antidoto'),money(4),flag('villageAlly')));w.side.delivery='done';worldReport(s,'Pedido concluído','O morador se recupera e a vila agradece.',r.notes);}
- else if(action==='hunt'&&['woods','ruins'].includes(loc)&&!w.side['hunt_'+loc]){w.side['hunt_'+loc]='active';worldBattle(s,loc==='woods'?'raposa':'cacador');s.pending.job='hunt_'+loc;}
+ else if(action==='hunt'&&['woods','ruins'].includes(loc)&&!w.side['hunt_'+loc]){w.side['hunt_'+loc]='active';worldBattle(s,pick(s,loc==='woods'?['raposa','bandido_batedor']:['cacador','submundo_acolito']));s.pending.job='hunt_'+loc;}
  else if(action==='goal'&&loc==='hideout'&&c.status==='active'&&c.found.length>=3){worldBattle(s,c.target,true);s.pending.goal=true;}
  else if(action==='peace'&&loc==='hideout'&&c.status==='active'&&c.found.length>=3&&canPeace(s)){const notes=[];if(c.origin==='knowledge'&&CARDS[c.relic])notes.push(reward(s,c.relic));c.status='complete';c.resolution='peace';worldReport(s,'Um novo capítulo',goalEnding(c,false),notes);}
  else return;
@@ -191,7 +191,7 @@ function enterWorld(){if(state?.phase!=='prologue')return;const s=clone(state);s
 function reward(s,id){
  if(!CARDS[id]||CARDS[id].type==='king'||isBasicEnergy(id))return '';
  if(owned(s,id)>=4){
- s.gold+=2;return 'Limite de cópias · +2 moedas';
+ const amount=value(id);s.gold+=amount;return 'Limite de cópias · +'+amount+' moedas';
  }
  s.inventory[id]=(s.inventory[id]||0)+1;s.rewards.push({id,converted:false});s.lastGift=id;return 'Carta recebida · '+name(id);
 }
@@ -378,7 +378,7 @@ function openingAction(id){
  }else finishOpening(s,+id);
  worldCommit(s);
 }
-const merchants={1:'Tenho um Local da feira para negociar. Aceito um Item ou três moedas.',7:'Tenho uma carta da guarda costeira. Aceito um Item ou três moedas.',8:'Posso oferecer uma carta da corte em troca de uma Criatura ou três moedas.'};
+const merchants={1:'Tenho um Local da feira para negociar. Aceito um Item de valor equivalente ou moedas.',7:'Tenho uma carta da guarda costeira. Aceito um Item de valor equivalente ou moedas.',8:'Posso oferecer uma carta da corte em troca de uma Criatura de valor equivalente ou moedas.'};
 function beginBook(s){
  const order=shuffle(s,[3,5,7]);
  s.book={opening:Math.floor(rng(s)*openings.length),order,culprit:Math.floor(rng(s)*3),variants:ARCOS.map(()=>rng(s)<.5),done:[],active:null,step:0,answers:{},wins:{},barter:{}};
@@ -578,7 +578,7 @@ function journal(s){
  set(header()+'<main class="ad-page"><div class="ad-report memories">'+actionButton('worldBack','Voltar')+stats(s)+'<h2>Meu diário</h2><h3>Objetivo</h3><p>'+esc(goal(s))+'</p><p data-narrate>'+esc(s.world.campaign.truth)+'</p><h3>Aliados</h3><p>Ter pelo menos um aliado reduz em 1 a perda de vida nas decisões.</p><p>'+esc(allies(s).join(' · ')||'Ainda sem aliados')+'</p>'+(b.travel?.length?'<h3>Memórias da estrada</h3>'+[...b.travel].reverse().map(x=>'<p><b>'+esc(x.title+' · '+x.time)+'</b><br>'+esc(x.label)+'<br>'+esc(x.notes.join(' · '))+'</p>').join(''):'')+seen.reverse().map(n=>{
  if(n===0&&openings[b.opening]){const o=openings[b.opening];return '<h3>'+esc(o.title)+'</h3><p data-narrate>'+esc(b.openingChoice!=null?o.results[b.openingChoice]:o.body)+'</p>';}
  const row=stops[n],c=ARCOS[n].choices.find(x=>x.flag===b.answers[n]);
- return '<h3>'+esc(row[0]+' · '+row[1])+'</h3><p data-narrate>'+esc(row[5])+'</p>'+(c?'<p>'+esc(c.label)+' · '+esc(b.changes?.[n]||'Decisão registrada')+'</p>':'')+(b.wins[n]?'<p>Duelo vencido</p>':'')+(b.barter[n]==='buy'?'<p>Compra · −3 moedas</p>':b.barter[n]?'<p>Troca realizada</p>':'');
+ return '<h3>'+esc(row[0]+' · '+row[1])+'</h3><p data-narrate>'+esc(row[5])+'</p>'+(c?'<p>'+esc(c.label)+' · '+esc(b.changes?.[n]||'Decisão registrada')+'</p>':'')+(b.wins[n]?'<p>Duelo vencido</p>':'')+(b.barter[n]==='buy'?'<p>Compra · −'+(b.barterCost?.[n]??3)+' moedas</p>':b.barter[n]?'<p>Troca realizada</p>':'');
  }).join('')+actionButton('abandonAdventure','Recomeçar história')+'</div></main>');
 }
 function qualifies(card,req){
@@ -589,7 +589,7 @@ function qualifies(card,req){
 }
 function swap(s,id,item){
  const n=s.book.active;
- if(!s.deck[id]||!qualifies(CARDS[id],stops[n][6])||id===item||owned(s,item)>=4)return;
+ if(!s.deck[id]||!qualifies(CARDS[id],stops[n][6])||id===item||owned(s,item)>=4||value(id)<value(item))return;
  const next=clone(s);
  for(const pile of [next.deck,next.inventory])if(!--pile[id])delete pile[id];
  reward(next,item);next.deck[item]=(next.deck[item]||0)+1;
@@ -599,8 +599,12 @@ function validOffers(s){const row=stops[s.book.active];return row[6]?Object.keys
 function deal(s,n,k){
  const [hp,coins,bond]=effects[n][k],friend=stops[n][0],crew=allies(s),exit=bond<0?crew.at(-1):null;
  const life=Math.max(1-s.kingHp,Math.min(s.kingMax-s.kingHp,hp+(hp<0&&crew.length?1:0)));
- const id='vig_'+prizes[n][k],full=owned(s,id)>=4,delta=coins+(full?2:0);
- const messages=[life?'♥ '+(life>0?'+':'')+life:'',delta?'◈ '+(delta>0?'+':'')+delta:'',bond>0?'Aliado · '+friend:exit?'Perde aliado · '+exit:'',full?'4 cópias · bônus de 2 moedas incluído':'Ganha '+name(id)];
+ const original='vig_'+prizes[n][k],key=CARDS[original].expansionKey;
+ // Optional rewards vary by rarity, without altering the narrative choices or explicit named gifts.
+ const pool=[original,...Object.keys(CARDS).filter(id=>CARDS[id].expansionKey===key&&CARDS[id].type!=='king'&&CARDS[id].rar==='comum')];
+ const rollState={rng:(s.rng^Math.imul(n+1,2654435761)^Math.imul(k+1,1597334677))>>>0};
+ const id=selectRarityReward(pool,()=>rng(rollState))||original,full=owned(s,id)>=4,delta=coins+(full?value(id):0);
+ const messages=[life?'♥ '+(life>0?'+':'')+life:'',delta?'◈ '+(delta>0?'+':'')+delta:'',bond>0?'Aliado · '+friend:exit?'Perde aliado · '+exit:'',full?'4 cópias · bônus de '+value(id)+' moedas incluído':'Ganha '+name(id)];
  return {id,life,delta,bond,exit,friend,full,ok:s.gold+delta>=0&&s.kingHp+life>0,summary:messages.filter(Boolean).join('  ·  ')};
 }
 
@@ -620,7 +624,7 @@ function scene(s){
  if(merchants[n]&&r[6]&&!b.barter[n]){
   r[4]+=' '+merchants[n];
   if(validOffers(s).length)options+=actionButton('shop','Trocar '+r[6]+' por '+name('vig_'+r[7]),String(n));
-  if(owned(s,'vig_'+r[7])<4&&s.gold>=3)options+=actionButton('store','Comprar '+name('vig_'+r[7])+' · 3 moedas',String(n));
+  if(owned(s,'vig_'+r[7])<4&&s.gold>=price('vig_'+r[7]))options+=actionButton('store','Comprar '+name('vig_'+r[7])+' · '+price('vig_'+r[7])+' moedas',String(n));
  }
  if(n===4&&s.deck.antidoto&&!b.treated)options+=actionButton('remedy','Oferecer Antídoto',String(n));
  const extra='<div class="speaker"><strong>'+esc(r[0]+' · '+r[1])+'</strong><p data-narrate data-gender="'+r[2]+'" data-person="'+esc(r[0])+'" data-role="'+esc(r[1])+'">'+esc(r[4])+'</p></div>'+(mark?'<blockquote data-narrate>'+esc(mark)+'</blockquote>':'')+stats(s)+'<div class="aim">'+esc(goal(s))+'</div>'+actionButton('journal','Diário');
@@ -666,9 +670,9 @@ function encounter(cmd,token){
  }
  if(!merchants[n]||!r[6]||b.barter[n])return;
  if(cmd==='store'||cmd==='pay'){
-  if(s.gold<3||owned(s,item)>=4)return;
-  if(cmd==='store')return showOffer(s,'Comprar carta','Você gasta 3 moedas e encerra o comércio deste encontro.',visual(item,'3 moedas'),actionButton('pay','Confirmar compra',key)+back);
-  s.gold-=3;b.barter[n]='buy';const note=reward(s,item);worldReport(s,'Compra concluída','A carta está disponível para equipar.',[note,'−3 moedas']);s.report.gift=item;return worldCommit(s);
+  const cost=price(item);if(s.gold<cost||owned(s,item)>=4)return;
+  if(cmd==='store')return showOffer(s,'Comprar carta','Você gasta '+cost+' moedas e encerra o comércio deste encontro.',visual(item,cost+' moedas'),actionButton('pay','Confirmar compra',key)+back);
+  s.gold-=cost;b.barter[n]='buy';(b.barterCost??={})[n]=cost;const note=reward(s,item);worldReport(s,'Compra concluída','A carta está disponível para equipar.',[note,'−'+cost+' moedas']);s.report.gift=item;return worldCommit(s);
  }
  const options=validOffers(s);
  if(cmd==='shop')return showOffer(s,'Ofereça uma carta · '+r[6],'Escolha uma cópia equipada para entregar.',visual(item,'Você recebe'),'<div class="offerGrid">'+options.map(id=>'<button data-a="offer" data-id="'+esc(n+':'+id)+'">'+visual(id,'Oferecer 1 de '+s.deck[id])+'</button>').join('')+'</div>'+back);
@@ -738,7 +742,7 @@ endGame=function(w,why){
  const s=clone(state),openingChoice=s.pending.openingChoice,match=G,win=w===0,p=enemyById(s.pending.id),boss=s.pending.boss;
  G.over=true;busy=false;UI={};G.pending.length=0;G.p.forEach(x=>crs(x).forEach(k=>stopBreath(get(x,k))));
  s.kingHp=Math.max(0,G.p[0].hp);const notes=[];
- if(win){if(s.pending.chapter!=null){s.book.wins[s.pending.chapter]=true;s.gold+=2;notes.push('+2 moedas');}const pool=Object.keys(p.cards).filter(id=>CARDS[id]&&CARDS[id].type!=='king'&&!isBasicEnergy(id));if(pool.length)notes.push(reward(s,pick(s,pool)));s.phase=boss&&!s.world?'won':'result';if(s.world&&s.pending.job)s.world.side[s.pending.job]='done';if(s.world&&s.pending.goal){s.world.campaign.status='complete';s.world.campaign.resolution='battle';if(s.world.campaign.origin==='knowledge')notes.push(reward(s,s.world.campaign.relic));notes.push(goalEnding(s.world.campaign,true));}}
+ if(win){if(s.pending.chapter!=null){s.book.wins[s.pending.chapter]=true;s.gold+=2;notes.push('+2 moedas');}const pool=Object.keys(p.cards).filter(id=>CARDS[id]&&CARDS[id].type!=='king'&&!isBasicEnergy(id));if(pool.length){const gift=selectRarityReward(pool,()=>rng(s));if(gift)notes.push(reward(s,gift));}s.phase=boss&&!s.world?'won':'result';if(s.world&&s.pending.job)s.world.side[s.pending.job]='done';if(s.world&&s.pending.goal){s.world.campaign.status='complete';s.world.campaign.resolution='battle';if(s.world.campaign.origin==='knowledge')notes.push(reward(s,s.world.campaign.relic));notes.push(goalEnding(s.world.campaign,true));}}
  else s.phase='lost';
  s.history.push({position:s.position,event:p.id,choice:'batalha',result:win?'Derrotou '+p.enemy:'Derrotado por '+p.enemy});s.pending=null;s.report={title:win?(boss?'Guardião derrotado!':'Vitória!'):'O Rei caiu',text:String(why).replace(/<[^>]*>/g,''),notes};
  if(win&&s.lastGift&&notes.includes('Carta recebida · '+name(s.lastGift)))s.report.gift=s.lastGift;
