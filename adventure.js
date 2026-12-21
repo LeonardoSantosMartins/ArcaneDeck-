@@ -378,7 +378,7 @@ function openingAction(id){
  }else finishOpening(s,+id);
  worldCommit(s);
 }
-const merchants={1:'Tenho um Local da feira para negociar. Aceito um Item de valor equivalente ou moedas.',7:'Tenho uma carta da guarda costeira. Aceito um Item de valor equivalente ou moedas.',8:'Posso oferecer uma carta da corte em troca de uma Criatura de valor equivalente ou moedas.'};
+const merchants={1:'Posso negociar a carta {carta}. Aceito um Item de valor equivalente ou moedas.',7:'Trouxe a carta {carta}. Aceito um Item de valor equivalente ou moedas.',8:'Posso oferecer a carta {carta} em troca de uma Criatura de valor equivalente ou moedas.'};
 function beginBook(s){
  const order=shuffle(s,[3,5,7]);
  s.book={opening:Math.floor(rng(s)*openings.length),order,culprit:Math.floor(rng(s)*3),variants:ARCOS.map(()=>rng(s)<.5),done:[],active:null,step:0,answers:{},wins:{},barter:{}};
@@ -401,70 +401,69 @@ function available(b){
  return paths.length?paths:d.length<15?[d.length]:[];
 }
 
-const goods=['i1','antidoto','chamado_matilha','isca_pesca','planta_broto','vento_gelido','formacao','peixes','redemoinho','dragao_bebe','chamas_selva','cinzas','ovos','e_tripla','novo_horizonte'];
 
 // One scene on the way to each destination. The opening road has two linked encounters.
 const roads={
- bones:['Estrada de Brumavale',9,'Uma mão na terra','Você toma a estrada para a oficina. Já é noite quando você ouve um raspar de unhas na terra. Uma mão de esqueleto acena entre as raízes. O resto do corpo parece soterrado. Quando você se abaixa, a mão aponta para uma pá enferrujada.',[
- ['Pegar a pá e ajudar','Você cava a noite inteira. Quando o sol nasce, o último osso se solta. A caveira corre para a sombra do seu grimório e bate duas vezes na capa. Você abre o livro. Ela se transforma numa carta.',{time:'Amanhecer',ally:'Ossírio',gift:'vig_9',voice:['Ossírio','guardião das lembranças','m','Eu sou Ossírio. Leve-me com você. Não posso andar sob a luz do dia. Sei ouvir os mortos e aposto que ainda vou ser útil.']}],
+ bones:['Estrada de Brumavale','caveirinho','Uma mão na terra','Você toma a estrada para a oficina. Já é noite quando você ouve um raspar de unhas na terra. Uma mão de esqueleto acena entre as raízes. O resto do corpo parece soterrado. Quando você se abaixa, a mão aponta para uma pá enferrujada.',[
+ ['Pegar a pá e ajudar','Você cava a noite inteira. Ao amanhecer, um esqueleto miúdo sai do buraco e protege os olhos com a mão. Ele dá duas batidas na pá, aponta para a sombra do seu grimório e pula para dentro de uma página em branco.',{time:'Amanhecer',ally:'Caveirinho',gift:'caveirinho',voice:['Caveirinho','viajante do Submundo','m','Pode me chamar de Caveirinho! O sol me faz mal. Posso viajar no seu livro? Sei dar uma Pancada de Osso que até acorda os mortos.']}],
  ['Deixar a mão e seguir pela trilha','Você contorna a cova. Durante uma hora ainda ouve os dedos batendo na pá. Mais adiante encontra uma fogueira abandonada e descansa ao calor das brasas.',{time:'Madrugada',hp:2}],
  ['Atacar a mão','Você ergue a pá e golpeia a mão. Os dedos se desfazem, mas uma farpa de osso corta seu braço. No fundo da cova restam três moedas e uma marca queimada na terra.',{time:'Noite',hp:-2,gold:3}]
  ]],
- cart:['Curva dos pinheiros',8,'Rodas na estrada','Uma carroça surge entre os pinheiros. A condutora avista você na curva e puxa as rédeas de uma vez. A roda dianteira afunda na lama. Debaixo da lona, alguma coisa bate três vezes.',[
+ cart:['Curva dos pinheiros',13,'Rodas na estrada','Uma carroça surge entre os pinheiros. A condutora avista você na curva e puxa as rédeas de uma vez. A roda dianteira afunda na lama. Debaixo da lona, alguma coisa bate três vezes.',[
  ['Ajudar a soltar a roda','Você usa um galho como alavanca sob a roda enquanto a condutora puxa os cavalos. A carroça sai da lama e ela oferece uma carona até a oficina de André.',{ally:'Rosa',hp:2,arrival:'Rosa deixa você à porta da oficina. A carroça quebrada da guarda está lá dentro.'}],
  ['Perguntar o que há sob a lona','Rosa levanta a lona. Um coelho de armadura está preso entre dois caixotes. Livre, ele salta para o seu grimório. Rosa indica o atalho para Brumavale.',{gift:'vig_13',arrival:'Você chega pelo atalho de Rosa. O ferreiro espera ao lado da carroça da guarda.'}],
  ['Recusar a carona e seguir a pé','Você indica um trecho firme da estrada e segue a pé. Perto do portão da vila, encontra duas moedas perdidas no barro.',{gold:2,arrival:'Você reconhece a oficina pelo som do martelo.'}]
  ],['Rosa','condutora de carroças','f','Meu nome é Rosa. Levo encomendas para Brumavale. Se me ajudar com a roda, ainda chegamos à vila antes de a oficina fechar.']],
- 2:['Trilha das Presas',13,'Um laço no caminho','Ao deixar a vila, você encontra um laço de ferro atravessando a trilha. Um filhote tenta alcançar a mãe do outro lado. Uma placa promete recompensa a quem devolver a armadilha.',[
- ['Romper o laço','O filhote atravessa. Antes de sumir entre as árvores, a mãe deixa uma pegada luminosa sobre uma carta em branco.',{gift:'c3',arrival:'O filhote corre até a ponte e chama a matilha.'}],
+ 2:['Trilha das Presas',15,'Um laço no caminho','Ao deixar a vila, você encontra um laço de ferro atravessando a trilha. Um filhote tenta alcançar a mãe do outro lado. Uma placa promete recompensa a quem devolver a armadilha.',[
+ ['Romper o laço','O lobo jovem se solta e encosta a pata no seu livro. A marca do filhote brilha na página.',{gift:'c3',arrival:'O filhote corre até a ponte e chama a matilha.'}],
  ['Levar o ferro ao posto de caça','O guarda paga pelo ferro. No verso da placa você vê o desenho de uma pata com pregos.',{gold:3,arrival:'O desenho da placa se repete na lama da ponte.'}]
  ]],
  3:['Barranco do rio',7,'A balsa sem barqueiro','Ao entrar na mata, você encontra uma balsa presa por uma corrente. Um cesto de peixes se debate no convés. O rio começou a correr para trás.',[
  ['Devolver os peixes ao rio','Os peixes nadam contra a corrente e guiam você até a nascente.',{gift:'peixes',arrival:'Na curva indicada pelo cardume, Iara espera por você.'}],
  ['Pagar a travessia','A moeda cai na caixa e a corrente se abre. A bordo você descansa enquanto observa a água recuar.',{gold:-1,hp:3,arrival:'A balsa encalha junto ao pedágio.'}]
  ]],
- 4:['Raízes da nascente',2,'A última muda','Seguindo o leito do riacho, você encontra uma muda crescendo dentro de um elmo. A água escura já toca as folhas mais baixas.',[
- ['Salvar a muda','Com o elmo nas mãos, você atravessa os espinhos. A pequena planta cria raízes numa página do livro.',{hp:-1,gift:'planta_broto',arrival:'A muda se inclina na direção de uma árvore ferida.'}],
+ 4:['Raízes da nascente',5,'A última muda','Seguindo o leito do riacho, você encontra uma muda crescendo dentro de um elmo. A água escura já toca as folhas mais baixas.',[
+ ['Salvar a muda','Com o elmo nas mãos, você atravessa os espinhos. O Broto Guardião finca as raízes numa página do livro.',{hp:-1,gift:'planta_broto',arrival:'A muda se inclina na direção de uma árvore ferida.'}],
  ['Desviar a água com pedras','A água muda de curso. Debaixo da última pedra, você acha a bolsa de um antigo jardineiro.',{gold:2,arrival:'O novo curso da água revela a raiz contaminada.'}]
  ]],
- 5:['Subida de Silvavento',4,'Um pedido no vento','A trilha sobe acima das nuvens. Um assobio curto vem da encosta. Uma vigia está presa pelo tornozelo entre duas rochas.',[
+ 5:['Subida de Silvavento',23,'Um pedido no vento','A trilha sobe acima das nuvens. Um assobio curto vem da encosta. Uma vigia está presa pelo tornozelo entre duas rochas.',[
  ['Descer com a corda','Você força a perna contra a pedra para abrir espaço. A vigia se solta e promete mostrar o caminho dos guias.',{ally:'Nym',hp:-2,arrival:'Nym conduz você até o acampamento dos elfos.'}],
- ['Sinalizar para a patrulha','Você ergue um espelho. A patrulha responde, resgata a vigia e deixa um mapa de correntes de ar.',{gift:'vig_4',arrival:'O mapa aponta para um marco invertido.'}]
+ ['Sinalizar para a patrulha','Você ergue um espelho. Os Patrulheiros Élficos resgatam a vigia. Antes de partir, desenham um mapa das correntes de ar no seu livro.',{gift:'vig_23',arrival:'O mapa aponta para um marco invertido.'}]
  ],['Nym','vigia da serra','f','Sou Nym. Minha patrulha está no alto da serra. Se não conseguir descer, use o espelho para chamar ajuda!']],
- 6:['Passarela de cordas',23,'O sino rachado','Ao descer da serra, você vê uma ponte oscilando. O sino que avisa quando a passagem está livre caiu entre as tábuas. Duas caravanas avançam em sentidos opostos.',[
+ 6:['Passarela de cordas','formacao','O sino rachado','Ao descer da serra, você vê uma ponte oscilando. O sino que avisa quando a passagem está livre caiu entre as tábuas. Duas caravanas avançam em sentidos opostos.',[
  ['Subir para tocar o sino','O badalo machuca sua mão, mas as caravanas param a tempo. Os viajantes lhe entregam o pagamento do pedágio.',{hp:-1,gold:4,arrival:'Com a ponte vazia, a mediadora se aproxima.'}],
- ['Guiar os animais pela margem','Você encontra um vau e conduz os animais até a outra margem. Um mensageiro deixa uma carta de agradecimento.',{gift:'formacao',arrival:'As caravanas estão a salvo, mas os condutores ainda discutem.'}]
+ ['Guiar os animais pela margem','Você encontra um vau e conduz os animais até a outra margem. Os condutores mostram como cercar os filhotes numa formação defensiva. Você desenha a manobra no grimório.',{gift:'formacao',arrival:'As caravanas estão a salvo, mas os condutores ainda discutem.'}]
  ]],
- 7:['Praia dos destroços',6,'Caixas na arrebentação','Perto do porto, a maré devolve dois caixotes. Um traz o símbolo da enfermaria. O outro tem o selo do tesouro. Você só alcança um antes da próxima onda.',[
+ 7:['Praia dos destroços',11,'Caixas na arrebentação','Perto do porto, a maré devolve dois caixotes. Um traz o símbolo da enfermaria. O outro tem o selo do tesouro. Você só alcança um antes da próxima onda.',[
  ['Resgatar a caixa de remédios','Há um frasco intacto sob as ataduras. A lista de entregas traz o nome do navio de Baltro.',{gift:'antidoto',arrival:'Você segue a lista de entregas até o cais.'}],
  ['Puxar a caixa do tesouro','Você tira quatro moedas do fundo falso e encontra uma ordem de inspeção do porto.',{gold:4,arrival:'A ordem aponta para o navio atracado no último píer.'}]
  ]],
- 8:['Escadaria das marés',19,'A escada inundada','O caminho até o palácio desaparece sob a água. Um pequeno barco aguarda junto ao degrau mais alto. Uma corda esticada também permite atravessar a nado.',[
+ 8:['Escadaria das marés',6,'A escada inundada','O caminho até o palácio desaparece sob a água. Um pequeno barco aguarda junto ao degrau mais alto. Uma corda esticada também permite atravessar a nado.',[
  ['Pagar pelo barco','Você atravessa em segurança e recebe uma tigela de caldo quente durante o trajeto.',{gold:-2,hp:4,arrival:'O barco entra pela janela do salão real.'}],
- ['Seguir pela corda','A corrente arrasta sua bolsa, mas você a recupera junto à grade da eclusa. Uma carta está presa ali.',{hp:-1,gift:'redemoinho',arrival:'Você sobe pela grade e entra no salão encharcado.'}]
+ ['Seguir pela corda','A corrente arrasta sua bolsa, mas você a recupera junto à grade da eclusa. Um redemoinho fica preso na folha molhada do grimório.',{hp:-1,gift:'redemoinho',arrival:'Você sobe pela grade e entra no salão encharcado.'}]
  ]],
- 9:['Encosta do ninho',10,'Um ovo fora do ninho','As três rotas se unem no alto da montanha. As provas no grimório começam a brilhar. Um ovo de dragão rola em direção à borda do penhasco.',[
+ 9:['Encosta do ninho','ninho','Um ovo fora do ninho','As três rotas se unem no alto da montanha. As provas no grimório começam a brilhar. Um ovo de dragão rola em direção à borda do penhasco.',[
  ['Segurar o ovo','Você cai de joelhos e segura a casca. Uma pequena garra rompe o ovo e se agarra à sua manga.',{hp:-2,gift:'dragao_bebe',arrival:'O filhote chama o guardião do ninho.'}],
  ['Estender o manto como rede','O manto amortece a queda. Ao recolher o tecido, você encontra uma escama de prata que vale três moedas.',{gold:3,arrival:'O brilho da escama atrai o guardião.'}]
  ]],
  10:['Escada das fornalhas',0,'Fumaça sob a porta','Você deixa o ninho por uma escada de pedra. Sob a última porta, a fumaça apaga a luz da sua lanterna. Há uma válvula de cobre na parede.',[
- ['Girar a válvula quente','O vapor queima seus dedos, mas a fumaça se dissipa. Você recupera um feitiço escrito na porta.',{hp:-1,gift:'chamas_selva',arrival:'Pela abertura você vê a rua em chamas.'}],
+ ['Girar a válvula quente','O vapor queima seus dedos, mas a fumaça se dissipa. Você copia as runas da porta. Elas guardam as chamas de uma antiga queimada na selva.',{hp:-1,gift:'chamas_selva',arrival:'Pela abertura você vê a rua em chamas.'}],
  ['Entrar pela galeria de ventilação','O ar é frio. Você recupera o fôlego e sai do outro lado da porta.',{hp:2,arrival:'A galeria termina no bairro dos escribas.'}]
  ]],
- 11:['Portão da necrópole',9,'O preço da passagem','Ao deixar as fornalhas, você chega a um portão sem fechadura. Uma caveira de bronze abre a boca. Na pedra, uma inscrição pede uma moeda ou uma lembrança.',[
- ['Depositar uma moeda','O portão se abre e devolve uma carta coberta de cinzas.',{gold:-1,gift:'cinzas'}],
+ 11:['Portão da necrópole','caveira_guerreira','O preço da passagem','Ao deixar as fornalhas, você chega a um portão sem fechadura. Uma guerreira de ossos guarda a entrada. No escudo dela, uma caveira de bronze abre a boca. Na pedra, uma inscrição pede uma moeda ou uma lembrança.',[
+ ['Depositar uma moeda','O portão se abre e devolve um saquinho de cinzas. Uma serpente de fogo brilha por um instante entre os grãos.',{gold:-1,gift:'cinzas'}],
  ['Entregar uma lembrança de dor','Você recorda uma velha ferida. A lembrança se apaga e o peso nos ombros diminui.',{hp:2}]
  ]],
- 12:['Galeria dos casulos',21,'O chão respira','Sob o cemitério, o túnel se estreita. Casulos cobrem a passagem. Entre eles, um pedaço de metal vibra sempre que você aproxima a Máscara.',[
- ['Contornar o ninho','Você passa sem romper um único fio. Um casulo vazio se abre e revela uma carta.',{gift:'ovos',arrival:'O Rei ancestral percebe que você poupou o ninho.'}],
+ 12:['Galeria dos casulos','ovos','O chão respira','Sob o cemitério, o túnel se estreita. Casulos cobrem a passagem. Entre eles, um pedaço de metal vibra sempre que você aproxima a Máscara.',[
+ ['Contornar o ninho','Você passa sem romper um único fio. Atrás de um casulo vazio, você encontra ovos cobertos de escamas. Uma pequena serpente espreita por uma rachadura.',{gift:'ovos',arrival:'O Rei ancestral percebe que você poupou o ninho.'}],
  ['Retirar o metal','O metal corta sua palma. É uma peça de prata da antiga fechadura.',{hp:-1,gold:3,arrival:'O som da peça atrai a guarda dos Terríveis.'}]
  ]],
- 13:['Antessala da Vigília',15,'O último lampião','A passagem desemboca numa sala com sete cadeiras. Um lampião ainda queima. Sob a chama há uma cópia dos votos, escrita com tinta que reage ao calor.',[
- ['Aquecer a folha','As letras reaparecem. Você guarda uma cópia da assinatura antes que o papel se desfaça.',{gift:'grimorio_vivo',arrival:'Com a cópia em mãos, você abre as portas do conselho.'}],
+ 13:['Antessala da Vigília','grimorio_vivo','O último lampião','A passagem desemboca numa sala com sete cadeiras. Um lampião ainda queima. Sob a chama há uma cópia dos votos, escrita com tinta que reage ao calor.',[
+ ['Aquecer a folha','As letras reaparecem. Seu grimório cria raízes sobre o papel e absorve a assinatura antes que a folha se desfaça.',{gift:'grimorio_vivo',arrival:'Com a cópia em mãos, você abre as portas do conselho.'}],
  ['Apagar a chama e descansar','Você protege o original da chama e repousa antes da última audiência.',{hp:3,arrival:'Ao despertar, você leva o documento à mesa do conselho.'}]
  ]],
- 14:['Estrada de volta',17,'Uma luz na janela','Depois do conselho, o caminho de Brumavale volta a aparecer. Uma luz pisca na janela de uma casa à beira da estrada. Há um saco de cartas para entregar à vila.',[
- ['Levar as cartas','Você amarra o saco à mochila. O último envelope é para você.',{gift:'novo_horizonte',arrival:'Você deixa a correspondência na taverna e segue o som do sino.'}],
+ 14:['Estrada de volta',22,'Uma luz na janela','Depois do conselho, o caminho de Brumavale volta a aparecer. Uma luz pisca na janela de uma casa à beira da estrada. Há um saco de cartas para entregar à vila.',[
+ ['Levar as cartas','Você amarra o saco à mochila. O último envelope é para você. Dentro dele há um desenho das trilhas que seguem além do horizonte.',{gift:'novo_horizonte',arrival:'Você deixa a correspondência na taverna e segue o som do sino.'}],
  ['Dormir na varanda','Você se deita sob as estrelas. De manhã, a névoa já não cobre o vale.',{hp:3,arrival:'Você avista o telhado de casa pela primeira vez desde a partida.'}]
  ]]
 };
@@ -475,21 +474,43 @@ function routeTo(s,n){
  b.road=n===1?'bones':String(n);
  b.travel??=[];
 }
+// Keep the companion actually rescued in pre-Caveirinho saves.
+function rescued(s){
+ const x=s.book.travel?.find(t=>t.id==='bones');
+ if(x?.choice!==0)return null;
+ const id=x.gift||'vig_9',who=id==='vig_9'?'Ossírio':name(id);
+ return {id,who,ready:allies(s).includes(who)&&s.deck[id]>0};
+}
 function roadData(s){
  const b=s.book,id=b.road,[place,art,title,scene,choices,speaker]=roads[id];
  let body=scene,options=choices.slice(),time=b.travel.at(-1)?.time||'Noite';
+ const companion=rescued(s);
  if(id==='cart'){
   const k=b.travel.at(-1).choice;
-  body=[ 'Já é dia. Você segue pela floresta com o grimório fechado para proteger Ossírio do sol. ', 'Ainda está escuro. Você se orienta pelo som dos cavalos. ', 'É noite. Você improvisa uma faixa para o braço e segue pela mata. '][k]+body+[' Rosa reconhece o selo de Ossírio na capa do livro.',' Rosa ergue a lanterna para enxergar seu rosto.',' Rosa vê o sangue na sua manga e se afasta um passo.'][k];
-  if(allies(s).includes('Ossírio')&&s.deck.vig_9)options.push(['Pedir a Ossírio que examine a carga','Da sombra do livro, Ossírio reconhece o som de uma tranca funerária. A seu pedido, Rosa abre o fundo falso. Lá dentro há um recibo da oficina e uma bolsa de moedas.',{gold:4,ally:'Rosa',arrival:'O recibo encontrado por Ossírio leva vocês direto à oficina de André.'}]);
+  body=[ 'Já é dia. Você segue pela floresta com o grimório fechado para proteger '+companion?.who+' do sol. ', 'Ainda está escuro. Você se orienta pelo som dos cavalos. ', 'É noite. Você improvisa uma faixa para o braço e segue pela mata. '][k]+body+[' Duas batidas vêm de dentro do livro. Rosa olha para a capa.',' Rosa ergue a lanterna para enxergar seu rosto.',' Rosa vê o sangue na sua manga e se afasta um passo.'][k];
+  if(companion?.ready)options.push(['Pedir a '+companion.who+' que examine a carroça',companion.who+' bate no assoalho da carroça. Uma tábua soa oca. Rosa a levanta e encontra o recibo da oficina e uma bolsa de moedas.',{gold:4,ally:'Rosa',arrival:'O recibo leva vocês direto à oficina de André.'}]);
  }
- if(id==='11'&&allies(s).includes('Ossírio')&&s.deck.vig_9)options.push(['Chamar Ossírio pelo grimório','A mão que você desenterrou atravessa a página e toca o portão. O bronze se curva. Ossírio devolve a você uma pequena parte da vida que recebeu naquela manhã.',{hp:4,gift:'vig_15',arrival:'Ossírio assume sua forma de guardião e abre o caminho até as velas.'}]);
+ if(id==='11'&&companion?.ready)options.push(['Chamar '+companion.who+' pelo grimório',companion.who+' bate duas vezes no escudo. A sentinela responde no mesmo ritmo. É a senha dos viajantes do Submundo. Ela abre o portão e promete defender seu grupo.',{hp:4,gift:'caveira_guerreira',arrival:'A Caveira Guerreira conduz você até as velas do ritual.'}]);
+ // These choices ask for help from a card the player has equipped.
+ const aids={
+  2:['c3','Deixar o lobo farejar a armadilha','O lobo encontra a trava sob as folhas. Você solta o filhote e recolhe o ferro para a guarda.',{gold:2,arrival:'A matilha acompanha vocês até a ponte.'}],
+  3:['peixes','Pedir ao cardume que encontre a passagem','Os peixes contornam as pedras. Você segue o rastro de bolhas até um vau seguro.',{hp:1,arrival:'Na outra margem, Iara observa o cardume.'}],
+  4:['planta_broto','Firmar o barranco com raízes','O broto segura a terra enquanto você tira a muda da água. Ela floresce no alto da margem.',{gift:'flor_renascer',arrival:'As flores apontam para a árvore ferida.'}],
+  6:['formacao','Organizar as caravanas em formação defensiva','Você põe os animais maiores nas laterais. Os filhotes atravessam em segurança e os condutores pagam pela escolta.',{gold:2}],
+  8:['vig_11','Pedir ao guarda que lance o arpão','Nadir prende a corda no corrimão com o arpão. Você atravessa por cima da correnteza.',{hp:1,arrival:'Nadir abre as portas do palácio.'}],
+  9:['dragao_ventos','Amortecer a queda com uma rajada','O vento levanta o ovo e o devolve ao ninho. A casca se abre sobre a palha.',{gift:'dragao_bebe'}],
+  10:['vento_gelido','Esfriar a válvula com uma rajada gelada','O cobre esfria. Você fecha a válvula e guia os moradores para fora da fumaça.',{hp:1}],
+  12:['caveira_guerreira','Passar sob a proteção do escudo','A Caveira Guerreira protege os casulos com o escudo enquanto você recolhe a peça de prata.',{gold:2,arrival:'O Rei viu como vocês protegeram as crias.'}]
+ };
+ const aid=aids[id];
+ if(aid&&s.deck[aid[0]]>0)options.push([aid[1]+' · '+name(aid[0]),aid[2],aid[3]]);
  return {id,place,art,title,body,options,speaker,time};
 }
 function travelScene(s){
  const r=roadData(s);
  const btn=r.options.map(([label,,fx],i)=>actionButton('road',label,r.id+':'+i,(fx.gold||0)+s.gold<0,fx.gold<0?'Custa '+(-fx.gold)+' moeda(s)':'')).join('');
- const help=r.id==='cart'&&allies(s).includes('Ossírio')&&!s.deck.vig_9?'<p>Equipe Ossírio no deck para pedir a ajuda dele.</p>':'';
+ const companion=rescued(s);
+ const help=['cart','11'].includes(r.id)&&companion&&allies(s).includes(companion.who)&&!companion.ready?'<p>Equipe '+esc(companion.who)+' no deck para pedir ajuda.</p>':'';
  const tip=r.speaker?roadVoice(r.speaker):'';
  page(s,r.art,'Dia '+s.world.day+' · '+r.time+' · '+r.place,r.title,r.body,btn,tip+help+stats(s)+actionButton('journal','Diário'),'Na estrada');
 }
@@ -510,7 +531,7 @@ function travelAction(token){
  if(fx.gift)notes.push(reward(s,fx.gift));
  const time=fx.time||(r.id==='cart'?'Dia':r.id==='14'?'Manhã':r.time==='Dia'?'Entardecer':r.time==='Entardecer'?'Noite':'Dia');
  if(time==='Amanhecer'||time==='Manhã'||time==='Dia'&&['Noite','Madrugada'].includes(r.time))s.world.day++;
- b.travel.push({id:r.id,choice:k,title:r.title,label,result,time,notes,arrival:fx.arrival||''});
+ b.travel.push({id:r.id,gift:fx.gift,person:(fx.voice||r.speaker)?.slice(0,2),choice:k,title:r.title,label,result,time,notes,arrival:fx.arrival||''});
  b.road=r.id==='bones'?'cart':null;
  worldReport(s,r.title,result,notes);
  Object.assign(s.report,{narrative:true,gift:gained?fx.gift:null,voice:fx.voice,time,road:true});
@@ -530,7 +551,7 @@ function linear(s){
  const copy=clone(s);routeTo(copy,paths[0]);if(persist(copy))return linear(copy);
 }
 function page(s,art,place,title,body,buttons,extra='',section=''){
- set(header()+'<main class="chronicle'+(section?' passage':'')+'" style="--scene:url(story/'+art+'.jpg)"><aside><small>'+(section||'Capítulo '+Math.min(15,s.book.done.length+1)+' de 15')+'</small><h2>'+esc(place)+'</h2></aside><article><small>A Mestre da Mesa</small><h1>'+esc(title)+'</h1><p data-narrate>'+esc(body)+'</p>'+extra+'<div class="decisions">'+buttons+'</div></article></main>');
+ set(header()+'<main class="chronicle'+(section?' passage':'')+'" style="--scene:url('+(typeof art==='number'?'story/'+art+'.jpg':'ilustracoes/'+art+'.webp')+')"><aside><small>'+(section||'Capítulo '+Math.min(15,s.book.done.length+1)+' de 15')+'</small><h2>'+esc(place)+'</h2></aside><article><small>A Mestre da Mesa</small><h1>'+esc(title)+'</h1><p data-narrate>'+esc(body)+'</p>'+extra+'<div class="decisions">'+buttons+'</div></article></main>');
 }
 
 function personal(s){
@@ -563,7 +584,41 @@ const stops=[
 ['Dara','capitã da guarda','f','Na mesa do conselho, você alinha os documentos e retira a cera das assinaturas. Sob as rasuras aparece o nome de quem falsificou os votos.','Sou Dara, a capitã que enviou o bilhete. Nossa prova impediu uma nova abertura. Agora precisamos decidir quem pode usar as chaves.','Identifiquei a pessoa responsável pela fraude.','criatura',12,'deus_uivar'],
 ['Lia','moradora de Brumavale','f','O sino de Brumavale finalmente soa onde deveria. No balcão da taverna, uma carta de cada região espera por você.','Sou Lia. Toco o sino para guiar os viajantes. Você vai ficar para nos ensinar a ler os mapas ou vai sair em busca de novas estradas?','Voltei a Brumavale e recebi notícias dos aliados.',null,null]
 ];
-const prizes=[[5,22],[8,14],[13,15],[7,6],[3,21],[4,23],[1,13],[11,6],[11,7],[10,12,15],[15,17],[9,10],[12,14],[18,16,21],[16,22]];
+// Each choice draws only from cards represented by its outcome.
+const prizes=[
+ [['vig_22'],['novo_horizonte']],
+ [['vig_8','troca_suprimentos'],['farejar_ferramentas','troca_suprimentos']],
+ [['c3','chamado_matilha'],['formacao','vig_14']],
+ [['peixes','grande_riacho'],['vig_6','redemoinho']],
+ [['flor_renascer','vig_21'],['raiz_prisao','antidoto']],
+ [['vig_4','vig_23'],['vig_10','vig_23']],
+ [['formacao','vig_18'],['vig_13','troca_estrategica']],
+ [['antidoto','troca_suprimentos'],['vig_11','vig_6']],
+ [['vig_6','peixes'],['vig_7','grande_riacho']],
+ [['dragao_ventos'],['ninho','dragao_bebe'],['dragao_montanha','dragao_arcano']],
+ [['caveira_guerreira','caveirinho'],['caveirinho','reserva_energetica']],
+ [['vig_9','caveirinho'],['cinzas','caveira_guerreira']],
+ [['ovos','coral'],['escamas','deserto']],
+ [['formacao','vig_18'],['raiz_prisao','vig_22'],['vig_23','vig_14']],
+ [['conhecimento_selva','grimorio_vivo'],['novo_horizonte','vig_10']]
+];
+const memories=[
+ ['A casa acolhe os vizinhos.','A primeira trilha fica marcada.'],
+ ['O pão volta à mesa da vila.','A carroça volta a abastecer a praça.'],
+ ['A matilha volta a correr livre.','Os guardas aprendem a proteger a ponte.'],
+ ['A água volta a correr pelo antigo leito.','A nascente fica livre da cobrança.'],
+ ['A primeira flor se abre sobre o enxerto.','As raízes contêm o veneno.'],
+ ['Os vigias voltam a ler os sinais do vento.','Os últimos viajantes chegam ao posto.'],
+ ['Os guardas ensaiam a nova escolta.','As caravanas se revezam na passagem.'],
+ ['Os remédios chegam ao cais.','A guarda confere os carregamentos.'],
+ ['Os pilotos aprendem o ritmo das marés.','A água volta a cobrir o recife.'],
+ ['As asas dos mensageiros escurecem o vale.','O ninho protege o segredo.','Um dragão vigia a pedra selada.'],
+ ['Uma escolta de ossos protege os escribas.','Os últimos fugitivos recuperam o fôlego.'],
+ ['Cada voz volta a ter um dono.','A guarda dos mortos recolhe as cinzas.'],
+ ['O mensageiro deixa uma escama junto ao ninho.','O chão seco está coberto de escamas.'],
+ ['A primeira ronda reúne todos os povos.','As raízes cobrem a última passagem.','As patrulhas dividem a vigília.'],
+ ['Lia anota a primeira lição.','Você desenha a próxima trilha.']
+];
 
 const effects=[
  [[0,0,1],[0,3,0]],[[2,-1,1],[-1,3,0]], [[-2,0,1],[0,4,-1]], [[-2,2,0],[1,-1,1]], [[2,-2,1],[-1,3,-1]], [[-2,2,1],[1,-1,0]], [[-1,1,1],[2,0,0]], [[0,3,1],[1,2,-1]], [[1,-2,1],[-1,3,0]], [[-2,0,1],[0,3,0],[2,-1,-1]], [[-2,2,1],[2,-1,0]], [[-2,2,1],[1,1,-1]], [[-1,-2,1],[-2,3,0]], [[-2,0,1],[0,2,-1],[1,-1,0]], [[1,0,1],[0,2,0]]
@@ -575,7 +630,7 @@ function stats(s){return '<div class="routeStats">♥ '+s.kingHp+'/'+s.kingMax+'
 function visual(id,caption=''){return '<div class="storyTile">'+cardHTML(CARDS[id])+'<strong>'+esc(name(id))+'</strong><small>'+esc(caption)+'</small></div>'}
 function journal(s){
  const b=s.book,seen=[...b.done,...(b.active===null||b.road?[]:[b.active])];
- set(header()+'<main class="ad-page"><div class="ad-report memories">'+actionButton('worldBack','Voltar')+stats(s)+'<h2>Meu diário</h2><h3>Objetivo</h3><p>'+esc(goal(s))+'</p><p data-narrate>'+esc(s.world.campaign.truth)+'</p><h3>Aliados</h3><p>Ter pelo menos um aliado reduz em 1 a perda de vida nas decisões.</p><p>'+esc(allies(s).join(' · ')||'Ainda sem aliados')+'</p>'+(b.travel?.length?'<h3>Memórias da estrada</h3>'+[...b.travel].reverse().map(x=>'<p><b>'+esc(x.title+' · '+x.time)+'</b><br>'+esc(x.label)+'<br>'+esc(x.notes.join(' · '))+'</p>').join(''):'')+seen.reverse().map(n=>{
+ set(header()+'<main class="ad-page"><div class="ad-report memories">'+actionButton('worldBack','Voltar')+stats(s)+'<h2>Meu diário</h2><h3>Objetivo</h3><p>'+esc(goal(s))+'</p><p data-narrate>'+esc(s.world.campaign.truth)+'</p><h3>Aliados</h3><p>Ter pelo menos um aliado reduz em 1 a perda de vida nas decisões.</p><p>'+esc(allies(s).join(' · ')||'Ainda sem aliados')+'</p>'+(b.travel?.length?'<h3>Memórias da estrada</h3>'+[...b.travel].reverse().map(x=>'<p><b>'+esc(x.title+' · '+x.time)+'</b><br>'+esc(x.label)+'<br>'+esc(x.result||'')+'<br>'+(x.person?esc(x.person.join(' · '))+'<br>':'')+esc(x.notes.join(' · '))+'</p>').join(''):'')+seen.reverse().map(n=>{
  if(n===0&&openings[b.opening]){const o=openings[b.opening];return '<h3>'+esc(o.title)+'</h3><p data-narrate>'+esc(b.openingChoice!=null?o.results[b.openingChoice]:o.body)+'</p>';}
  const row=stops[n],c=ARCOS[n].choices.find(x=>x.flag===b.answers[n]);
  return '<h3>'+esc(row[0]+' · '+row[1])+'</h3><p data-narrate>'+esc(row[5])+'</p>'+(c?'<p>'+esc(c.label)+' · '+esc(b.changes?.[n]||'Decisão registrada')+'</p>':'')+(b.wins[n]?'<p>Duelo vencido</p>':'')+(b.barter[n]==='buy'?'<p>Compra · −'+(b.barterCost?.[n]??3)+' moedas</p>':b.barter[n]?'<p>Troca realizada</p>':'');
@@ -599,14 +654,9 @@ function validOffers(s){const row=stops[s.book.active];return row[6]?Object.keys
 function deal(s,n,k){
  const [hp,coins,bond]=effects[n][k],friend=stops[n][0],crew=allies(s),exit=bond<0?crew.at(-1):null;
  const life=Math.max(1-s.kingHp,Math.min(s.kingMax-s.kingHp,hp+(hp<0&&crew.length?1:0)));
- const original='vig_'+prizes[n][k],key=CARDS[original].expansionKey;
- // Optional rewards vary by rarity, without altering the narrative choices or explicit named gifts.
- const maxRarity=rarityLevels.indexOf(CARDS[original].rar);
- const contextual=Object.keys(CARDS).filter(id=>CARDS[id].expansionKey===key&&CARDS[id].type!=='king'&&rarityLevels.indexOf(CARDS[id].rar)<=maxRarity);
- const common=contextual.some(id=>CARDS[id].rar==='comum')?[]:ENEMY_PROFILES.filter(p=>p.king===royalExpansions[key]?.king).flatMap(p=>Object.keys(p.cards)).filter(id=>CARDS[id].rar==='comum'&&!isBasicEnergy(id));
- const pool=[original,...contextual,...common];
+ const pool=prizes[n][k];
  const rollState={rng:(s.rng^Math.imul(n+1,2654435761)^Math.imul(k+1,1597334677))>>>0};
- const id=selectRarityReward(pool,()=>rng(rollState))||original,full=owned(s,id)>=4,delta=coins+(full?value(id):0);
+ const id=selectRarityReward(pool,()=>rng(rollState))||pool[0],full=owned(s,id)>=4,delta=coins+(full?value(id):0);
  const messages=[life?'♥ '+(life>0?'+':'')+life:'',delta?'◈ '+(delta>0?'+':'')+delta:'',bond>0?'Aliado · '+friend:exit?'Perde aliado · '+exit:'',full?'4 cópias · bônus de '+value(id)+' moedas incluído':'Ganha '+name(id)];
  return {id,life,delta,bond,exit,friend,full,ok:s.gold+delta>=0&&s.kingHp+life>0,summary:messages.filter(Boolean).join('  ·  ')};
 }
@@ -616,20 +666,24 @@ function scene(s){
  const last=b.travel?.at(-1);
  if(last?.id===(n===1?'cart':String(n)))r[3]=(last.arrival?last.arrival+' ':'')+r[3];
  
- if(n===11&&b.travel?.some(x=>x.id==='bones')){
+ if(n===11&&rescued(s)?.id==='vig_9'){
  const choice=b.travel.find(x=>x.id==='bones').choice;
  r[4]=(choice===0?'':'Sou Ossírio, o esqueleto da estrada. ')+['Você cavou a noite inteira para me libertar. Agora é minha vez de ajudar. ','Você passou pela minha mão na estrada. Levei três noites para sair dali sozinho. ','Reconheço essa pá. Demorei a juntar os dedos que você quebrou. '][choice]+r[4].replace('Sou Ossírio. ','');
  }
  if(b.step>=4)return page(s,a.art,a.place,a.title,a.choices.find(x=>x.flag===b.answers[n]).result,actionButton('finishOld','Continuar',String(n)));
+ if(n===11&&rescued(s)?.id==='caveirinho'&&allies(s).includes('Caveirinho'))r[3]='Caveirinho assobia de dentro do livro. O guardião das velas se vira ao ouvir o sinal. '+r[3];
  const mark=[1,6,11].includes(n)?v.trace:n===13?v.name+' — '+v.motive:n===14?personal(s):'';
  let options=a.choices.map((c,k)=>actionButton('commit',c.label,n+':'+k,!deal(s,n,k).ok)).join('');
  if(r[8]&&!b.wins[n])options+=actionButton('challenge','Duelo · '+enemyById(r[8]).enemy,String(n),false,'Derrota encerra a jornada.');
- if(merchants[n]&&r[6]&&!b.barter[n]){
-  r[4]+=' '+merchants[n];
+ if(merchants[n]&&r[6]&&!b.barter[n]&&owned(s,'vig_'+r[7])<4){
+  r[4]+=' '+merchants[n].replace('{carta}',name('vig_'+r[7]));
   if(validOffers(s).length)options+=actionButton('shop','Trocar '+r[6]+' por '+name('vig_'+r[7]),String(n));
   if(owned(s,'vig_'+r[7])<4&&s.gold>=price('vig_'+r[7]))options+=actionButton('store','Comprar '+name('vig_'+r[7])+' · '+price('vig_'+r[7])+' moedas',String(n));
  }
- if(n===4&&s.deck.antidoto&&!b.treated)options+=actionButton('remedy','Oferecer Antídoto',String(n));
+ if(n===4&&s.deck.antidoto&&!b.treated){
+  r[4]+=' Tem um Antídoto? Se você me der o frasco, posso tratar as raízes.';
+  options+=actionButton('remedy','Oferecer Antídoto',String(n));
+ }
  const extra='<div class="speaker"><strong>'+esc(r[0]+' · '+r[1])+'</strong><p data-narrate data-gender="'+r[2]+'" data-person="'+esc(r[0])+'" data-role="'+esc(r[1])+'">'+esc(r[4])+'</p></div>'+(mark?'<blockquote data-narrate>'+esc(mark)+'</blockquote>':'')+stats(s)+'<div class="aim">'+esc(goal(s))+'</div>'+actionButton('journal','Diário');
  page(s,a.art,a.place,a.title,r[3],options,extra);
 }
@@ -637,14 +691,15 @@ function settle(s,n,k){
  const b=s.book,c=ARCOS[n].choices[k],effect=deal(s,n,k);
  if(!effect.ok||b.answers[n])return;
  b.answers[n]=c.flag;s.flags[c.flag]=true;s.kingHp+=effect.life;s.gold+=effect.delta;
- b.allies=allies(s).slice();if(effect.bond>0)b.allies.push(effect.friend);else if(effect.exit)b.allies.pop();
+ b.allies=allies(s).slice();if(effect.bond>0&&!b.allies.includes(effect.friend))b.allies.push(effect.friend);else if(effect.exit)b.allies.pop();
  (b.changes??={})[n]=effect.summary;
  if(!effect.full)reward(s,effect.id);
  b.done.push(n);b.active=null;b.step=0;
  const royal=({4:'vig_20',5:'elf_king',8:'vig_19',11:'vig_0'})[n];
  let royalNote='';
  if(royal&&!(D.royalEarned||{})[royal]&&!(s.royalRewards||[]).includes(royal)){(s.royalRewards??=[]).push(royal);royalNote='Carta de Rei conquistada · '+name(royal)+' · disponível na coleção para próximas jornadas.';}
- worldReport(s,'Escolha confirmada',c.result,[effect.summary,...(royalNote?[royalNote]:[])]);
+ const memory=memories[n][k]+' Seu grimório guarda essa lembrança na carta '+name(effect.id)+'.';
+ worldReport(s,'Escolha confirmada',c.result+' '+memory,[effect.summary,...(royalNote?[royalNote]:[])]);
  s.report.narrative=true;s.report.gift=effect.full?null:effect.id;if(royalNote)s.report.royalGift=royal;
  if(n===14&&s.world.campaign.status!=='complete'){s.world.campaign.status='complete';s.world.campaign.resolution='epilogue'}
  worldCommit(s);
