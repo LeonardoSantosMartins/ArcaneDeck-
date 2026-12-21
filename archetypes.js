@@ -348,6 +348,9 @@ ENEMY_PROFILES.sort((a,b)=>a.rank-b.rank);
 ENEMY_PROFILES.push({id:'elite_maressa',enemy:'Maressa',name:'Correntes Livres',rank:3,role:'Elite',difficulty:levels[3],hp:30,king:'vig_19',icon:'vig_11',strategy:'Usa criaturas dos Mares com recuo gratuito.',cards:{vig_7:4,vig_11:4,peixes:4,boto_cardume:4,iara:2,boto:2,grande_riacho:2,i2:4,m3:3,e_mares:20,e_inc:5}});
 ENEMY_PROFILES.sort((a,b)=>a.rank-b.rank);
 
+// New Underworld creatures. Their artwork is stored locally with the other card illustrations.
+expCr('caveirinho','Caveirinho','arcana',4,1,[M('Pancada de Osso',1,'arcana')],{classifications:['Submundo'],rar:'comum',expansionKey:'rubra'});
+expCr('caveira_guerreira','Caveira Guerreira','arcana',8,2,[M('Corte Sepulcral',4,'arcana,arcana')],{classifications:['Submundo','Guerreiro'],rar:'raro',expansionKey:'rubra',titles:['Defensor']});
 const royalExpansions={
  howl:{king:'k1',name:'Rei Lobisomem — Alcateia da Lua'},
  wild:{king:'caipora',name:'Caipora — Guardiões Selvagens'},
@@ -403,10 +406,10 @@ function rebuildEnemyFactions(){
  add('cacador','Caçador das Sombras','Caçada da Meia-Noite','Caçadores e Bandidos',3,'k1','rasga','Combina rastreadores, Defensor, armadilhas e Rasga Mortal.',{javali:4,rasga:3,c4:4,c8:3,c9:2,c2:3,f1:2,a1:3,i2:2,m2:2,e_arcana:12,e_terra:7,e_ar:5,e_inc:4});
  add('bandido_batedor','Batedor dos Salteadores','Trilha dos Salteadores','Caçadores e Bandidos',1,'k1','c1','Usa animais rápidos para cercar viajantes.',{c1:4,c2:4,c3:4,c4:3,c5:3,m2:3,i1:3,a1:2,e_ar:8,e_terra:8,e_arcana:6,e_inc:4});
  add('boss_cacadores','Mestre dos Caçadores','Cerco das Feras','Caçadores e Bandidos',4,'k1','rasga','Rastreia a presa, acelera energia e ignora Defensores com Rasga Mortal.',{javali:4,rasga:4,c4:4,c8:4,c9:3,c2:3,f1:3,a1:3,i2:3,m2:2,e_arcana:12,e_terra:7,e_ar:5,e_inc:3});
- add('submundo_capanga','Servo das Catacumbas','Ossos e Cinzas','Submundo',0,'k1','vig_9','Ossírio e feras arcanas com poucos suportes.',{vig_9:2,c4:4,javali:4,c2:4,c3:4,m2:2,i1:3,e_arcana:15,e_inc:8,e_terra:2});
- add('submundo_acolito','Acólito da Lua Rubra','Ritos da Necrópole','Submundo',2,'vig_0','vig_9','Busca Ossírio, descarta Energia Arcana e usa criaturas de apoio.',{vig_9:4,c4:4,javali:4,c8:3,rasga:2,frasco:2,chamado_criatura:3,i2:2,e_arcana:20,e_ar:5,e_inc:3});
- add('elite_rubra','Vespera','Vigília Lunar','Submundo',3,'vig_0','vig_9','Convocação Lunar, descarte Arcana e suporte de feras sombrias.',{vig_9:4,c4:4,javali:4,rasga:3,serpente_venenosa:2,serpente_alquimista:2,frasco:2,chamado_criatura:3,i2:3,e_arcana:22,e_inc:5});
- add('boss_submundo','Arquimago das Catacumbas','Eclipse da Necrópole','Submundo',4,'vig_0','vig_9','Ossírio apoiado por criaturas arcanas, Veneno e convocações extras.',{vig_9:4,c4:4,javali:4,rasga:3,serpente_venenosa:4,serpente_alquimista:3,frasco:3,transfusao_toxica:2,i2:3,e_arcana:26});
+ add('submundo_capanga','Servo das Catacumbas','Ossos e Cinzas','Submundo',0,'k1','caveirinho','Esqueletos simples e feras arcanas.',{caveirinho:4,caveira_guerreira:2,vig_9:1,c4:4,c2:3,c3:3,m2:2,i1:3,e_arcana:18,e_inc:6,e_terra:2});
+ add('submundo_acolito','Acólito da Lua Rubra','Ritos da Necrópole','Submundo',2,'vig_0','vig_9','Busca Ossírio, descarta Energia Arcana e usa criaturas de apoio.',{caveirinho:4,caveira_guerreira:3,vig_9:4,c4:4,javali:3,rasga:2,frasco:2,chamado_criatura:3,i2:2,e_arcana:23,e_inc:3});
+ add('elite_rubra','Vespera','Vigília Lunar','Submundo',3,'vig_0','vig_9','Convocação Lunar, descarte Arcana e suporte de feras sombrias.',{caveirinho:4,caveira_guerreira:4,vig_9:4,c4:3,javali:3,rasga:2,serpente_venenosa:2,frasco:2,chamado_criatura:3,i2:3,e_arcana:24,e_inc:4});
+ add('boss_submundo','Arquimago das Catacumbas','Eclipse da Necrópole','Submundo',4,'vig_0','vig_9','Ossírio apoiado por criaturas arcanas, Veneno e convocações extras.',{caveirinho:4,caveira_guerreira:4,vig_9:4,c4:3,javali:3,rasga:3,serpente_venenosa:3,serpente_alquimista:2,frasco:2,transfusao_toxica:2,i2:3,e_arcana:27});
  add('elfos_batedor','Batedor de Silvavento','Primeira Patrulha','Elfos de Silvavento',1,'elf_king','vig_23','Elfos básicos com energias suficientes para ataques individuais.',{vig_23:4,vig_10:4,vig_4:3,vig_14:3,vig_15:3,c1:3,m2:2,e_ar:12,e_arcana:8,e_floresta:6,e_inc:2});
  add('elite_elfos','Aelthar','Marcha de Silvavento','Elfos de Silvavento',3,'elf_king','vig_23','Ataca em sequência com Elfos do Ativo e Banco.',{vig_4:4,vig_14:4,vig_23:4,vig_10:4,vig_15:4,i2:4,chamado_criatura:3,e_ar:12,e_floresta:7,e_arcana:8,e_inc:2});
  add('boss_elfos','General de Silvavento','Tempestade de Flechas','Elfos de Silvavento',4,'elf_king','vig_15','Mantém vários Elfos energizados e ataca em sequência.',{vig_4:4,vig_14:4,vig_23:4,vig_10:4,vig_15:4,i2:4,m3:2,chamado_criatura:2,vento_gelido:2,e_ar:12,e_floresta:7,e_arcana:9});
