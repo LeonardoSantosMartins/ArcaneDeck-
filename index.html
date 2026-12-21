@@ -127,6 +127,10 @@ aside{order:-1;width:230px;padding:8px;display:flex;flex-direction:column;gap:6p
   font-size: 4.05cqw;
   line-height: 1.25;
 }
+.card .royalSkill{font-size:3.2cqw;line-height:1.15;margin:0;padding:.65cqw 0}
+.card .royalSkill b,.card .royalSkill span{display:block}
+.card .royalSkill b{font-size:3.6cqw;margin-bottom:.35cqw}
+.card .royalSkill+.royalSkill{border-top:1px solid #745f4566;margin-top:.7cqw;padding-top:.85cqw}
 .card .b1 {
   height: 19.5%;
   padding: 1.2cqw 2.2cqw;
@@ -3670,7 +3674,7 @@ function cardHTML(c, cr, pi) {
         .join('') +
       (c.ab ? `<div class="abr"><b>${c.ab.n}</b> · ${c.ab.d}</div>` : '') +
       ""
-    : `<div class="abr big">${c.d || ''}</div>`;
+    : c.royalSkills?.length ? c.royalSkills.map(a=>`<div class="abr royalSkill"><b>${escDeck(a.n)}</b><span>${escDeck(a.d)}</span></div>`).join('') : `<div class="abr big">${c.d || ''}</div>`;
   const type = cre ? classNames(c) : c.id==='grande_riacho'?'Local · Mares':c.ritualTarget ? 'Magia de Ritual' : TIPO[c.type];
   const requirement = c.prev
     ? 'Evolui de ' + CARDS[c.prev].name
@@ -4715,7 +4719,7 @@ const usedRetreat = (unit) => unit.c.id === 'boto' && unit.retreated === roundNo
 function newKingAbility(i,pick,mode='search'){
   const source='k',id=G.p[i].king;
   const outcome=G.p[i].king==='vig_0'?lunarKing(i,pick,mode):resolveNewKingAbility(i,pick);
-  if(outcome?.ok&&id)ANIMQ.push({t:'skill',pi:i,s:source,id});
+  if(outcome?.ok&&id)ANIMQ.push({t:'skill',pi:i,s:source,id,...(id==='vig_0'?{skill:CARDS[id].royalSkills.find(a=>a.mode===mode)?.n}:{})});
   return outcome;
 }
 function resolveNewKingAbility(i,pick){
@@ -5223,8 +5227,8 @@ function inspectCard(id, back) {
   displayInspection(`<section class="folio"><div class="printView">${cardHTML(c)}</div>
  <div class="readPanel"><div class="inspectArtwork" aria-hidden="true"></div><header><div class="origin">${cardPackName(id)} · ${rarityTag(id)}</div>
  <h2 id="inspectTitle">${escDeck(c.name)}</h2></header>
- <div class="readBody" tabindex="0"><div class="facts">${[TIPO[c.type],FORMA[c.kind],ENN[c.el||c.e],c.hp&&c.hp+' HP',c.type==='creature'&&classNames(c),c.type==='creature'&&'Recuo '+c.ret].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')}</div>
- ${c.type === 'creature' ? `<div class="cardFullRules">${c.kind==='ritual'?`<p><b>Convocação por Ritual</b> · Só pode ser convocada pela Magia de Ritual ${escDeck(Object.values(CARDS).find(m=>m.ritualTarget===c.id)?.name||'correspondente')}.</p>`:c.prev?`<p><b>Evolução</b> · Evolui de ${escDeck(CARDS[c.prev].name)}.</p>`:''}${c.moves.map(m=>`<p><b>${escDeck(m.n)} · ${dmgTxt(c,null,null,m)}</b><span class="costLine">${m.cost.map(e=>chip(e)).join('')} ${m.cost.map(e=>ENN[e]).join(' + ')}</span>${m.description||''}</p>`).join('')}${c.ab?`<p><b>${escDeck(c.ab.n)}</b> · ${escDeck(c.ab.d)}</p>`:''}${c.titles.map(t=>`<p><b>${escDeck(t)}</b> · ${escDeck(TITULOS[t])}</p>`).join('')}</div>` : `<p class="cardFullRules">${escDeck(c.d||'')}${c.type==='scenario'?' Ao jogar este Local, envie o Local anterior ao descarte.':c.type==='trap'?' Coloque esta Armadilha virada para baixo em um espaço livre do Banco.':''}</p>`}
+ <div class="readBody" tabindex="0"><div class="facts">${[TIPO[c.type],FORMA[c.kind],ENN[c.el||c.e],c.hp&&c.hp+' HP',c.royalTitle,c.type==='creature'&&classNames(c),c.type==='creature'&&'Recuo '+c.ret].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')}</div>
+ ${c.type === 'creature' ? `<div class="cardFullRules">${c.kind==='ritual'?`<p><b>Convocação por Ritual</b> · Só pode ser convocada pela Magia de Ritual ${escDeck(Object.values(CARDS).find(m=>m.ritualTarget===c.id)?.name||'correspondente')}.</p>`:c.prev?`<p><b>Evolução</b> · Evolui de ${escDeck(CARDS[c.prev].name)}.</p>`:''}${c.moves.map(m=>`<p><b>${escDeck(m.n)} · ${dmgTxt(c,null,null,m)}</b><span class="costLine">${m.cost.map(e=>chip(e)).join('')} ${m.cost.map(e=>ENN[e]).join(' + ')}</span>${m.description||''}</p>`).join('')}${c.ab?`<p><b>${escDeck(c.ab.n)}</b> · ${escDeck(c.ab.d)}</p>`:''}${c.titles.map(t=>`<p><b>${escDeck(t)}</b> · ${escDeck(TITULOS[t])}</p>`).join('')}</div>` : c.royalSkills?.length ? `<div class="cardFullRules">${c.royalSkills.map(a=>`<p><b>${escDeck(a.n)}</b><br>${escDeck(a.d)}</p>`).join('')}</div>` : `<p class="cardFullRules">${escDeck(c.d||'')}${c.type==='scenario'?' Ao jogar este Local, envie o Local anterior ao descarte.':c.type==='trap'?' Coloque esta Armadilha virada para baixo em um espaço livre do Banco.':''}</p>`}
  </div><footer>${back ? '<button data-pile-back>Voltar à pilha</button>' : ''}<button data-art-toggle aria-pressed="false" hidden>Ver arte completa</button><button data-close>Fechar</button></footer></div></section>`);
   inspector.scrollTop=0;
   const folio=inspector.querySelector('.folio'),art=folio.querySelector('.printView .artw'),canvas=folio.querySelector('.inspectArtwork'),toggle=folio.querySelector('[data-art-toggle]');
