@@ -224,3 +224,50 @@
 #adventure .trailMap button:last-child{text-align:center;color:#ffdc99}
 #adventure .trailMap button:focus-visible{outline:3px solid #ffdc99}
 #adventure.screen.on .chronicle p.trailRisk{color:#ffbd99}
+
+#adventure.screen.expedition{background:#080706;color:#f1ddaf;overflow:auto;display:none}
+#adventure.screen.on.expedition{display:flex;align-items:stretch;background:radial-gradient(ellipse 62% 50% at 50% 75%,#923e1640,transparent),linear-gradient(#060505 0 14%,#130908 41%,#251008)}
+#adventure.expedition .ad-head{background:#0a0808;border-color:#6c462a;position:sticky;top:0;z-index:15}
+#adventure.expedition button[data-a]{background:linear-gradient(#392419,#221511);border:1px solid #ae7a43;color:#ffe5ad;min-height:42px;padding:9px 13px;letter-spacing:.01em;font:600 14px/1.25 system-ui;border-radius:6px}
+#adventure.expedition button[data-a]:focus-visible{outline:3px solid #ffe1a6}
+#adventure.expedition button[data-a]:enabled:hover{filter:brightness(1.28)}
+#adventure .vigil{flex:1 0 auto;width:100%;text-align:center;padding:clamp(10px,2dvh,24px) 10px 30px;position:relative;isolation:isolate;overflow:visible}
+#adventure .vigil:before{content:"";position:absolute;inset:20% 0 0;z-index:-1;background:linear-gradient(#090606,transparent 25%),radial-gradient(ellipse at 50% 42%,#9a491d70,transparent 70%),repeating-linear-gradient(179deg,#331407 0px,#2e1208 2px,#210c06 4px,#36160b 6px,#2e0d07 9px);box-shadow:inset 0 0 12vw 3vw #060404}
+.vEyes{display:flex;gap:32px;justify-content:center;align-items:center;height:34px}
+.vEyes i{display:block;width:27px;height:14px;background:radial-gradient(ellipse 15% 115% at center,#210e09 58%,transparent 66%),radial-gradient(circle,#fff3a9,#ffab39 50%,#923712);border-radius:80% 10% 80% 10%;transform:rotate(21deg);box-shadow:0 0 16px #ff9e3466,0 0 40px #ff711644}
+.vEyes i+i{transform:scaleX(-1) rotate(21deg)}
+@media(prefers-reduced-motion:no-preference){.vEyes{animation:emberBlink 6s infinite}@keyframes emberBlink{0%,87%,92%,100%{transform:scaleY(1)}90%{transform:scaleY(.06)}}.vSelected,.vBack+.storyTile{animation:revealCard .3s ease-out}@keyframes revealCard{from{transform:perspective(600px) rotateY(70deg)}}}
+#adventure .vSpeech{max-width:720px;margin:6px auto 10px;font:clamp(17px,2.4vw,23px)/1.35 Georgia,serif;color:#ffcc86;text-shadow:0 0 20px #f96b1938}
+#adventure .vSpeech p,#adventure .vSpeech blockquote{margin:6px auto}
+#adventure .vSpeech blockquote{font-style:italic;color:#ffe6b9}
+#adventure .vBar{display:flex;justify-content:center;align-items:center;gap:clamp(9px,3vw,24px);font-size:clamp(12px,3vw,15px);margin:0 auto 13px}
+#adventure .vBar b:first-child{color:#ffb19a}
+#adventure .vBar b+b{color:#ffcf72}
+#adventure .vMap{width:min(100%,max(320px,60dvh),560px);aspect-ratio:360/370;position:relative;margin:0 auto 8px;box-shadow:inset 0 0 32px #6d3016a8,0 14px 38px #000b;outline:1px solid #633215;outline-offset:-7px;border:3px double #683f1e;border-radius:5px;background:repeating-linear-gradient(90deg,#a25a2411 0 1px,transparent 1px 32px),repeating-linear-gradient(#a25a2411 0 1px,transparent 1px 32px),radial-gradient(ellipse,#ffe5a8,#d69c5c 80%,#a66534);color:#492107}
+#adventure .vMap>svg{display:block;width:100%;height:100%;position:absolute;inset:0;fill:currentColor}
+#adventure.expedition .vMap button[data-a]{display:grid;justify-items:center;gap:1px;position:absolute;transform:translate(-50%,-50%);border-radius:14px;width:28%;max-width:104px;padding:5px 1px;font:700 clamp(11px,3.1vw,15px)/1.1 Georgia,serif;border:2px solid #ffe491;box-shadow:0 0 0 2px #713a13,0 6px 10px #38160080;background:#412214;color:#fff1bd}
+#adventure.expedition .vMap button:disabled{background:#e8b975;color:#4d250c;border:1px solid #965f31;opacity:1;box-shadow:none;filter:none}
+.vMap button svg{width:clamp(22px,4dvh,35px);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#adventure .vTable,#adventure .vLog{max-width:920px;margin:auto;display:flex;flex-direction:column;gap:12px;align-items:center;--cw:clamp(125px,37vw,178px);--ch:calc(var(--cw)*1.4)}
+#adventure .vLog{max-width:580px;font:17px/1.5 Georgia,serif}
+#adventure .vLog p{margin:0;width:100%;padding:10px;text-align:left;border-bottom:1px solid #c3905570}
+#adventure .vTable>.storyTile,#adventure .vSlot{--cw:clamp(116px,30vw,150px);--ch:calc(var(--cw)*1.4)}
+#adventure .vCards{display:flex;align-items:flex-start;flex-wrap:wrap;gap:12px;justify-content:center;max-width:100%}
+#adventure .vCards>div{display:grid;justify-items:center;gap:6px}
+#adventure.expedition .vCards button{width:var(--cw);margin:0;padding:7px 2px}
+#adventure.expedition .vTable>button{width:min(350px,95%)}
+#adventure.expedition .vCards .vBack{height:var(--ch);background:repeating-conic-gradient(from 45deg,#432620 0 25%,#361d18 0 50%) 0/18px 18px;border:6px double #e9af59;box-shadow:0 8px 16px #0009,inset 0 0 30px #120805}
+.vBack span{display:block;font:68px Georgia;color:#f7ca78}
+#adventure .vCards.vShop{--cw:min(29vw,172px);--ch:calc(var(--cw)*1.4);gap:6px}
+#adventure .vSlot,#adventure .vSelected{outline:2px solid #65dfff;box-shadow:0 0 18px #10bfff7a;background:#0b2e42c9;border-radius:9px}
+#adventure .vSlot{padding:12px;color:#bef5ff}
+#adventure .vFire{font:60px/1 Georgia;color:#ffb854;text-shadow:0 0 15px #fe610d,0 0 32px red}
+#adventure.expedition button:is([data-a=t-take],[data-a=t-give],[data-a=t-continue],[data-a=battle]){background:#f1c37a;color:#35200f}
+#adventure.expedition .vTable .storyTile strong{font:600 13px/1.15 system-ui;color:#ffdead}
+
+#adventure .vPast{list-style:none;margin:12px auto;padding:10px 0;width:min(94%,460px);background:linear-gradient(90deg,#995f38,#d5a267 12%,#e7c28a 50%,#d5a267 88%,#995f38);color:#401c0c;border-radius:4px}
+.vPast li{display:flex;gap:8px;justify-content:center;align-items:center;position:relative;height:60px;font:bold 16px Georgia}
+.vPast li:before{content:"";position:absolute;bottom:calc(100% - 10px);height:20px;border-left:2px dashed}
+.vPast svg{width:21px;stroke:currentColor;fill:none;stroke-width:2}
+#adventure .vFire{width:min(94%,360px);filter:drop-shadow(0 2px 12px #f85a0d90)}
+@media(prefers-reduced-motion:no-preference){.vReveal .storyTile{animation:revealCard .32s ease-out}}

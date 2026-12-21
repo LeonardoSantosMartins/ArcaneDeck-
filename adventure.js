@@ -187,7 +187,7 @@ function chooseOrigin(id){
  if(state?.phase!=='origin'||!Object.hasOwn(ORIGINS,id))return;
  const s=clone(state),o=ORIGINS[id];s.origin=id;s.flags['origin_'+id]=true;s.world=newWorld(s);s.gold=3;beginBook(s);s.phase='prologue';s.history.push({position:0,event:'origin',choice:o.title,result:s.world.campaign.truth});if(persist(s))draw();
 }
-function enterWorld(){if(state?.phase!=='prologue')return;const s=clone(state);s.phase='map';if(persist(s))draw();}
+function enterWorld(){if(state?.phase==='prologue')beginTrail(clone(state));}
 function reward(s,id){
  if(!CARDS[id]||CARDS[id].type==='king'||isBasicEnergy(id))return '';
  if(owned(s,id)>=4){
@@ -312,7 +312,7 @@ function header(actions=true){
  return '<header class="ad-head"><button data-a="menu">‹ Menu</button><button data-a="voice" aria-label="Leitura em voz alta da Mestre">🔈 Ouvir</button>'+
  (s&&actions?'<button data-a="inventory">Editar deck · '+dsize(s.deck)+'</button>':'<strong>História</strong>')+'</header><div class="voiceNote" role="status"></div>';
 }
-function set(html){root.innerHTML=html;root.scrollTop=0;show('adventure');voiceLabel();narrate()}
+function set(html){root.classList.toggle('expedition',!!state?.trail);root.innerHTML=state?.phase==='map'&&!state.trail?html.replace('<main',actionButton('migrate','Entrar na jornada infinita · 2.0.0')+'<main'):html;root.scrollTop=0;show('adventure');voiceLabel();narrate()}
 
 function startScreen(){
  state=load();draft=null;
@@ -856,7 +856,7 @@ function report(){
  const s=state,r=s.report||{title:'Fim da aventura',text:'A jornada terminou.',notes:[]},end=['won','lost'].includes(s.phase);
  set(header(false)+'<main class="ad-page"><div class="ad-report"><div class="ad-kicker">'+(r.road?r.time:s.phase==='won'?'Aventura concluída':s.phase==='lost'?'Derrota definitiva':'Consequências')+'</div><h2>'+esc(r.title)+'</h2><p'+(r.narrative?' data-narrate':'')+'>'+esc(r.text)+'</p>'+(r.voice?roadVoice(r.voice):'')+r.notes.map(n=>'<p>'+esc(n)+'</p>').join('')+(r.gift||r.royalGift?'<div class="offerGrid">'+(r.gift?visual(r.gift,'Recebida'):'')+(r.royalGift?visual(r.royalGift,'Rei desbloqueado'):'')+'</div>':'')+(end?'<p>O progresso e as recompensas desta aventura permanecem separados da coleção principal.</p>'+actionButton('restart','Nova aventura')+actionButton('menu','Menu'):actionButton('inventory','Editar deck')+actionButton('next',r.road?'Seguir viagem':'Continuar história'))+'</div></main>');
 }
-function draw(){draft=null;if(!state)return startScreen();if(state.phase==='origin')return originView();if(state.phase==='prologue')return prologueView();if(state.phase==='map')return state.world?linear(state):map();if(state.phase==='event'&&state.book){const copy=clone(state);copy.phase='map';if(persist(copy))draw();return}if(state.phase==='event')return eventView();if(state.phase==='battle')return battleView();return report();}
+function draw(){draft=null;if(!state)return startScreen();if(state.trail)return trailDraw(state);if(state.phase==='origin')return originView();if(state.phase==='prologue')return prologueView();if(state.phase==='map')return state.world?linear(state):map();if(state.phase==='event'&&state.book){const copy=clone(state);copy.phase='map';if(persist(copy))draw();return}if(state.phase==='event')return eventView();if(state.phase==='battle')return battleView();return report();}
 function inventory(){
  if(!state||storyEdit)return;
  const ids=['fq','ft','fr','fpack','fsort'],filters=ids.map(id=>$('#'+id).value),only=$('#onlyAvailable').checked;
@@ -872,14 +872,14 @@ function inventory(){
 
 function launch(counterTrap){
  if(state?.phase!=='battle'||deckErrors(state).length||window.referee)return;
- const s=state,p=adventureOpponent(s),hp=enemyHP(p,s.kingMax),boss=s.pending.boss;if(!s.pending.ambush||CARDS[counterTrap]?.type!=='trap'||!s.deck[counterTrap])counterTrap=null;
+ const s=state,p=adventureOpponent(s),hp=s.pending.hp??enemyHP(p,s.kingMax),boss=s.pending.boss;if(!s.pending.ambush||CARDS[counterTrap]?.type!=='trap'||!s.deck[counterTrap])counterTrap=null;
  // Adventure is not D.run. All the actual combat rules and AI are shared.
  RUN={adventure:true,endless:true,king:s.king,kingHp:s.kingHp,kingMax:s.kingMax,deck:clone(s.deck),lvl:s.position-1,enemyRoute:[],loot:[],gold:0,phase:'battle'};
  UI={};busy=false;FXQ.length=ANIMQ.length=0;NEW.clear();
  closeChoice();$('#pop').style.display='none';$('#abandon').textContent='Pausar aventura';
  const enemy=Object.entries(s.pending.cards).flatMap(([id,n])=>Array(n).fill(id));const trap=s.pending.ambushTrap;if(trap&&enemy.includes(trap))enemy.splice(enemy.indexOf(trap),1);
  const ownDeck=playerDeck();if(counterTrap)ownDeck.splice(ownDeck.indexOf(counterTrap),1);
- G={level:RUN.lvl,aiRank:p.rank,profile:p,p:[mkP('Você',s.kingHp,ownDeck,s.kingMax,s.king),mkP(p.enemy,hp,enemy,hp,p.king)],pending:[],cur:0,over:false,scen:null,tn:0,boss};
+ G={level:RUN.lvl,bossAura:s.pending.aura,aiRank:s.pending.rank??p.rank,profile:p,p:[mkP('Você',s.kingHp,ownDeck,s.kingMax,s.king),mkP(p.enemy,hp,enemy,hp,p.king)],pending:[],cur:0,over:false,scen:null,tn:0,boss};
  if(trap)G.p[1].bench[0]={trap};if(counterTrap)G.p[0].bench[0]={trap:counterTrap};
  $('#log').innerHTML='';show('game');log('⚔ Aventura: '+esc(p.enemy));if(trap)log('O inimigo preparou uma armadilha no Banco.');if(boss)sfx('boss');Stage.versus(G.p);startTurn(Math.random()<.5?0:1);
 }
@@ -890,6 +890,8 @@ endGame=function(w,why){
  const s=clone(state),openingChoice=s.pending.openingChoice,match=G,win=w===0,p=adventureOpponent(s),boss=s.pending.boss;
  G.over=true;busy=false;UI={};G.pending.length=0;G.p.forEach(x=>crs(x).forEach(k=>stopBreath(get(x,k))));
  s.kingHp=Math.max(0,G.p[0].hp);const notes=[];
+ if(s.trail)finishTrailBattle(s,win,p,notes);
+ else{
  if(win){if(s.pending.chapter!=null){s.book.wins[s.pending.chapter]=true;s.gold+=2;notes.push('+2 moedas');}const pool=Object.keys(p.cards).filter(id=>CARDS[id]&&CARDS[id].type!=='king'&&!isBasicEnergy(id));if(pool.length&&!s.pending.roadFight){const gift=selectRarityReward(pool,()=>rng(s));if(gift)notes.push(reward(s,gift));}s.phase=boss&&!s.world?'won':'result';if(s.world&&s.pending.job)s.world.side[s.pending.job]='done';if(s.world&&s.pending.goal){s.world.campaign.status='complete';s.world.campaign.resolution='battle';if(s.world.campaign.origin==='knowledge')notes.push(reward(s,s.world.campaign.relic));notes.push(goalEnding(s.world.campaign,true));}}
  else s.phase='lost';
  const clash=s.pending.roadFight;
@@ -901,14 +903,271 @@ endGame=function(w,why){
  }
  if(win&&s.lastGift&&notes.includes('Carta recebida · '+name(s.lastGift)))s.report.gift=s.lastGift;
  if(win&&openingChoice!=null){finishOpening(s,openingChoice);s.report.notes=notes;}
+ }
  const saved=persist(s);
  Stage.reset();window.Studio?.finale(win,G.p[0].king);sfx(win?'win':'loss','fx',.35);render();
  setTimeout(()=>{if(G!==match)return;if(!saved){const m=$('#modal');m.classList.add('on');m.innerHTML='<h2>Falha ao salvar o resultado</h2><p>O encontro anterior permanece salvo.</p><button onclick="toMenu()">Menu</button>';return;}closeChoice();G=null;RUN=null;draw();},850);
 };
 const oldAbandon=abandonRun;
 abandonRun=function(){if(!RUN?.adventure)return oldAbandon();if(G?.over)return;if(confirm('Pausar aventura? A batalha será reiniciada ao retornar, com o mesmo inimigo e deck.'))menu();};
+
+// Vigília • endless expedition. Persist the visible frontier and the open event together.
+const trailTypes={bag:'Mochila',altar:'Sacrifício',camp:'Fogueira',shop:'Comércio',fight:'Batalha',boss:'Chefe',grave:'A cova'};
+const ranks=['comum','raro','super raro','ultra raro'];
+const elements={ar:'Ar',chama:'Chamas',terra:'Terra',arcana:'Arcana',mares:'Mares',floresta:'Floresta',inc:'Incolor'};
+function dice(s,n){return Math.floor(rng(s)*n)}
+function extendTrail(s){
+ const t=s.trail;
+ while(t.rows.length<3){
+  const n=t.depth+t.rows.length+1;
+  let kinds;
+  if(n===t.bossAt){kinds=['boss'];t.bossAt=n+5+dice(s,4)}
+  else if(n===1)kinds=shuffle(s,['bag','grave','fight']);
+  else {
+   const pool=['fight','camp','altar','bag','shop'];
+   if(n%5===3)pool.push('grave');
+   const first=pick(s,['fight','fight','camp','bag','altar','shop']);
+   kinds=[first,...shuffle(s,pool.filter(x=>x!==first)).slice(0,dice(s,3))];
+  }
+  t.rows.push({n,kinds});
+ }
+}
+function beginTrail(s){
+ s.trail={depth:0,bossAt:5+dice(s,4),bosses:0,rows:[],log:[],event:null};
+ s.phase='map';s.report=null;extendTrail(s);worldCommit(s);
+}
+function trailPool(s,rank,except){
+ return Object.keys(CARDS).filter(id=>{const c=CARDS[id];return id!==except&&c.type!=='king'&&!isBasicEnergy(id)&&owned(s,id)<4&&(rank==null||c.rar===ranks[rank])});
+}
+function trailStock(s,i,old){
+ const ids=trailPool(s,i,old);
+ return ids.length?{id:pick(s,ids),cost:[2,6,13][i]+dice(s,[3,5,7][i])}:null;
+}
+function trailPower(c){
+ const moves=(c.moves||[]).map(m=>Math.max(0,Number(m.d)||0,m.perForest||m.perHand?4:0)*2-(m.cost?.length||0)*.65+(m.description?1:0));
+ return (c.hp||0)+Math.max(0,...moves)+Math.max(0,moves.length-1)+(c.ab?2:0)+(c.titles?.length||0)*1.5;
+}
+function peers(a,b){
+ const x=CARDS[a],y=CARDS[b];
+ return a!==b&&x.type==='creature'&&y.type==='creature'&&x.kind===y.kind&&!!x.reactionOnly===!!y.reactionOnly&&Math.abs(trailPower(x)-trailPower(y))<=Math.max(1,Math.min(trailPower(x),trailPower(y))*.2);
+}
+function trailAltar(s,e){
+ const deck=Object.keys(s.deck).filter(id=>s.deck[id]>0&&CARDS[id].type==='creature');
+ const pairs=trailPool(s).map(id=>({id,options:deck.filter(a=>peers(a,id))})).filter(p=>p.options.length);
+ if(!pairs.length)return;
+ const pair=pick(s,pairs);e.gift=pair.id;e.options=shuffle(s,pair.options).slice(0,5);
+}
+function trailOfferable(s){
+ return Object.keys(s.deck).filter(id=>{
+  if(!s.deck[id]||isBasicEnergy(id)||CARDS[id].type==='king')return false;
+  if(!basicCreature(CARDS[id])||CARDS[id].reactionOnly)return true;
+  return Object.keys(s.deck).some(k=>s.deck[k]>(k===id?1:0)&&basicCreature(CARDS[k])&&!CARDS[k].reactionOnly);
+ });
+}
+function removeTrailCard(s,id,replace){
+ for(const p of [s.deck,s.inventory])if(!--p[id])delete p[id];
+ if(replace)s.deck[replace]=(s.deck[replace]||0)+1;
+ else if(dsize(s.deck)<40){
+  const energy=Object.keys(s.deck).filter(k=>isBasicEnergy(k)).sort((a,b)=>s.deck[b]-s.deck[a])[0]||'e_inc';
+  s.deck[energy]=(s.deck[energy]||0)+1;
+  return ' Para manter 40 cartas, seu deck recebeu '+name(energy)+'.';
+ }
+ return '';
+}
+function trailDuel(s,e,boss=false,grave=false){
+ const t=s.trail;
+ const rank=Math.min(3,Math.floor(t.depth/5));
+ const pool=ENEMY_PROFILES.filter(p=>p.cards&&CARDS[p.king]&&(boss?p.role==='Boss'||(t.bosses>=2&&p.role==='Master'):p.rank===rank&&!['Boss','Master'].includes(p.role)));
+ const p=grave?enemyById('submundo_capanga'):pick(s,pool.length?pool:ENEMY_PROFILES.filter(x=>x.role===(boss?'Boss':'Buxinha')));
+ prepareBattle(s,p.id,boss);
+ const pending=s.pending;
+ pending.hp=boss?Math.max(s.kingMax*2,60)+t.bosses*8:Math.max(p.hp||16,16+Math.floor(t.depth*.9));
+ pending.rank=boss?Math.min(5,4+t.bosses):Math.max(rank,p.rank||0);
+ if(grave)pending.storyEnemy='Caveirinho';
+ const creatures=Object.entries(pending.cards).filter(([id])=>CARDS[id]?.type==='creature');
+ const counts={};for(const [id,n] of creatures){const el=CARDS[id].el;counts[el]=(counts[el]||0)+n}
+ const el=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];
+ if(boss&&el)pending.aura={element:el,attack:1+Math.min(3,Math.floor(t.bosses/2))};
+ const theme=(p.faction||'')+' '+p.name+' '+p.enemy;
+ e.line=grave?'A pá quebra um selo. “Sou o Caveirinho! Eu vigiava esta passagem. Agora você vai ter de me enfrentar!”':
+ boss?'Os caminhos se fecham. '+p.enemy+' finca o estandarte na estrada. Para continuar, você precisa derrubar esse Rei.':
+ /lobo|matilha|alcateia/i.test(theme)?'A lua desaparece. Um uivo responde ao outro e a alcateia cerca seu Rei. '+p.enemy+' dá o sinal de ataque.':
+ /mares|marés|cost|pescador/i.test(theme)?'Uma rede se fecha sobre a trilha costeira. '+p.enemy+' salta do cais e desafia seu Rei.':
+ /submundo|catacumba|rubra/i.test(theme)?'O chão cede. Das catacumbas surge '+p.enemy+', com um exército de ossos.':
+ /elfo|flor|floresta|raiz/i.test(theme)?'As folhas param de se mover. '+p.enemy+' emerge das árvores e fecha a trilha.':
+ 'Uma sombra atravessa a ponte. É '+p.enemy+'. Antes que você possa recuar, o desafio já foi lançado.';
+}
+function openTrailNode(s,k){
+ const t=s.trail,e=t.event={k,open:[],bought:[],line:''};
+ if(k==='bag'){
+  const ids=trailPool(s).filter(id=>basicCreature(CARDS[id])&&!CARDS[id].reactionOnly);
+  e.options=[];while(ids.length&&e.options.length<2){const id=selectRarityReward(ids,()=>rng(s));e.options.push(id);ids.splice(ids.indexOf(id),1)}
+  e.line=e.options.length===2?'Dois viajantes pedem abrigo no seu grimório. Só há lugar para um. Vire as cartas e escute o que cada um sabe fazer.':e.options.length?'Um viajante espera por você. Vire a carta para conhecê-lo.':'A trilha está vazia. Seu grimório já guarda todos esses viajantes.';
+ }else if(k==='altar'){
+  trailAltar(s,e);
+  e.line=e.gift?'Uma carta paira sobre o altar. A luz azul pede uma criatura do mesmo estágio e de força semelhante. Quem sair do seu deck não voltará.':'As pedras ficam escuras. Nenhuma criatura do seu deck tem uma troca equivalente aqui.';
+ }else if(k==='camp'){
+  e.options=trailOfferable(s);
+  const group=pick(s,[
+   ['Lina','curandeira','Uma curandeira enfaixa os feridos à luz das brasas.','Sou Lina. Deixe uma carta para proteger a enfermaria. Talvez eu consiga algo em troca.'],
+   ['Bento','barqueiro','Três famílias secam a roupa ao redor da fogueira.','Sou Bento. Preciso de uma carta para a travessia. A corrente pode levar tudo.'],
+   ['Nara','batedora','Um grupo vigia a mata. Há sulcos de garras nos troncos.','Sou Nara. Uma carta pode nos ajudar a passar a noite. Não posso prometer o que vai sobrar.']
+  ]);
+  e.line=group[2];e.person=group[0]+' · '+group[1];e.speech=group[3];
+ }else if(k==='shop'){
+  e.stock=[0,1,2].map(i=>trailStock(s,i));
+  e.line='Uma mercadora abre a mala. “Sou Íris. Cada vez que levar uma carta, vou colocar outra no lugar.”';
+ }else if(k==='grave')e.line='Uma mão de esqueleto acena entre as raízes. O corpo está soterrado. Há uma pá e um selo do Submundo junto à cova.';
+ else trailDuel(s,e,k==='boss');
+}
+function trailFinish(s,line,gift){
+ const t=s.trail,e=t.event,row=t.rows.shift();
+ t.depth++;if(e.k==='boss')t.bosses++;
+ t.log.push({n:row.n,k:e.k,line,person:e.person});t.log=t.log.slice(-80);
+ t.event=null;s.pending=null;s.phase='result';s.report={title:trailTypes[e.k],text:line,gift,notes:[]};
+ s.rewards=s.rewards.slice(-120);extendTrail(s);
+}
+function campRoll(s){
+ if(rng(s)<.5)return -1;
+ const v=dice(s,60);return v<30?0:v<50?1:v<57?2:3;
+}
+function trailCamp(s,e,id){
+ const note=removeTrailCard(s,id),tier=campRoll(s);
+ const gift=tier<0?null:pick(s,trailPool(s,tier,id));
+ let line='Você deixa '+name(id)+' com o grupo. ';
+ if(gift){reward(s,gift);line+='Ao amanhecer, entregam a você a carta '+name(gift)+'.'}
+ else line+='Ao amanhecer, só restam cinzas. Sua carta se foi.';
+ if(rng(s)<.32){const n=1+dice(s,4);s.gold+=n;line+=' Você encontra '+n+' em ouro.'}
+ if(rng(s)<.4&&s.kingHp<s.kingMax){const n=Math.min(s.kingMax-s.kingHp,2+dice(s,5));s.kingHp+=n;line+=' Seu Rei recupera '+n+' de vida.'}
+ trailFinish(s,line+note,gift);
+}
+function trailDescribe(id){
+ const c=CARDS[id],m=c.moves?.[0];
+ if(id==='c8')return 'A Raposa do Mato fareja o topo do deck. Entre as três primeiras cartas, ela pode encontrar uma Fera Básica para você.';
+ return name(id)+'. '+(c.ab?.d?c.ab.n+'. '+c.ab.d+' ':'')+(m?(m.description||m.n+' causa '+m.d+' de dano.'):(c.d||''))+' '+(c.titles||[]).join(', ');
+}
+
+function trailAction(a,token){
+ if(!state?.trail)return;
+ const s=clone(state),t=s.trail,e=t.event;
+ if(a==='log')return trailLog(s);
+ if(a==='close')return draw();
+ if(a==='continue'&&s.phase==='result'){s.phase='map';s.report=null;return worldCommit(s)}
+ if(s.phase!=='map')return;
+ if(!e){
+  if(a!=='node')return;
+  const row=t.rows[0],k=row.kinds.find(x=>token===row.n+'-'+x);
+  if(!k)return;
+  openTrailNode(s,k);return worldCommit(s);
+ }
+ if(a==='leave'&&['shop','altar','camp','grave','bag'].includes(e.k)){
+  if(e.k==='bag'&&e.options.length)return;
+  trailFinish(s,e.k==='shop'&&e.bought.length?'Íris fecha a mala. Você guarda '+e.bought.map(name).join(', ')+'.':e.k==='grave'?'Você deixa a pá no chão. As batidas se perdem na distância.':'Você segue adiante sem entregar carta alguma.');
+ }else if(a==='flip'&&e.k==='bag'&&e.options.includes(token)){
+  if(!e.open.includes(token))e.open.push(token);
+  e.line=trailDescribe(token);
+ }else if(a==='take'&&e.k==='bag'&&e.open.includes(token)){
+  reward(s,token);trailFinish(s,name(token)+' entra no grimório. Você fecha a mochila e retoma a trilha.',token);
+ }else if(a==='select'&&['camp','altar'].includes(e.k)&&(e.k==='camp'?trailOfferable(s):e.options)?.includes(token)&&s.deck[token]){
+  e.selected=token;
+ }else if(a==='give'&&token===e.selected&&s.deck[token]){
+  if(e.k==='camp'&&trailOfferable(s).includes(token))trailCamp(s,e,token);
+  else if(e.k==='altar'&&peers(token,e.gift)&&owned(s,e.gift)<4){
+   removeTrailCard(s,token,e.gift);reward(s,e.gift);
+   if(deckErrors(s).length)return toast('Esta troca deixaria seu deck inválido.');
+   trailFinish(s,'A luz azul consome '+name(token)+'. No lugar, '+name(e.gift)+' entra no seu deck.',e.gift);
+  }else return;
+ }else if(a==='buy'&&e.k==='shop'){
+  const i=e.stock.findIndex(x=>x&&x.id===token);if(i<0)return;
+  const x=e.stock[i];if(s.gold<x.cost||owned(s,token)>=4)return;
+  s.gold-=x.cost;reward(s,token);e.bought.push(token);e.stock[i]=trailStock(s,i,token);
+  e.line='Íris entrega '+name(token)+' a você. '+(e.stock[i]?'Ela vira outra carta sobre a mesa.':'Aquela pilha acabou.');
+ }else if(a==='dig'&&e.k==='grave'){
+  if(rng(s)<.4)trailDuel(s,e,false,true);
+  else{
+   const full=owned(s,'caveirinho')>=4;const note=reward(s,'caveirinho');
+   trailFinish(s,'Você cava até o amanhecer. “Sou o Caveirinho. Posso me esconder do sol no seu grimório?” '+(full?note:'Ele salta para uma página em branco.'),full?null:'caveirinho');
+  }
+ }else return;
+ worldCommit(s);
+}
+function finishTrailBattle(s,win,p,notes){
+ const t=s.trail,e=t.event;
+ if(!win){
+  s.phase='lost';s.report={title:'Fim da jornada',text:'Seu Rei caiu diante de '+p.enemy+'. A estrada desaparece na névoa.',notes:[]};return;
+ }
+ const boss=e.k==='boss',gold=boss?8+dice(s,6)+t.bosses:1+dice(s,3);
+ s.gold+=gold;
+ const royal=boss&&newStoryKings.includes(p.king)&&!D.royalEarned?.[p.king]&&!s.royalRewards?.includes(p.king)?p.king:null;
+ if(royal)(s.royalRewards??=[]).push(royal);
+ const line=e.k==='grave'?'Caveirinho recua e volta a guardar a passagem. Você parte sem ele.':'Você derrota '+p.enemy+'. A estrada se abre novamente.';
+ trailFinish(s,line+' Você recolhe '+gold+' em ouro.'+(royal?' O Rei '+name(royal)+' agora está na coleção.':''),royal);
+ s.report.notes=notes;
+}
+const trailBtn=(a,label,id='',disabled=false)=>actionButton('t-'+a,label,id,disabled);
+function trailFrame(s,line,html,speech=''){
+ set(header()+'<main class="vigil"><div class="vEyes" aria-hidden="true"><i></i><i></i></div><div class="vSpeech" aria-live="polite"><p data-narrate>'+esc(line)+'</p>'+speech+'</div><div class="vBar"><b>♥ '+s.kingHp+'/'+s.kingMax+'</b><b>◈ '+s.gold+' ouro</b><span>Casa '+s.trail.depth+'</span>'+trailBtn('log','Diário')+'</div>'+html+'</main>');
+}
+function trailLog(s){
+ const t=s.trail;
+ trailFrame(s,'O grimório se abre nas últimas lembranças da viagem.', '<section class="vLog">'+trailBtn('close','Voltar à jornada')+'<h2>'+esc(ORIGINS[s.origin]?.title||'Jornada')+'</h2><p>'+esc(s.world?.campaign?.truth||'')+'</p><p>Chefes vencidos · '+t.bosses+'</p>'+t.log.slice().reverse().map(x=>'<p><b>'+x.n+' · '+trailTypes[x.k]+'</b> '+esc(x.person||'')+'<br>'+esc(x.line)+'</p>').join('')+(s.phase==='map'?actionButton('abandonAdventure','Recomeçar história'):'')+'</section>');
+}
+const marks={
+ bag:'M8 10V7Q8 2 12 2Q16 2 16 7V10M5 9Q12 6 19 9L21 21H3ZM7 14H17M12 14V17',
+ altar:'M3 17L12 3L21 17ZM12 10V22M6 21H18',
+ camp:'M11 2C12 9 5 9 6 15C6 20 11 20 12 17C17 21 23 13 15 8L14 11ZM3 19L21 23M21 19L3 23',
+ shop:'M3 10L6 3H18L21 10ZM5 11V21H19V11M9 21V15H15V21M10 3L9 10M14 3L15 10',
+ fight:'M3 3L8 4L20 20M21 3L16 4L4 20M2 15L9 22M22 15L15 22M3 3L4 8L12 16M21 3L20 8L14 14',
+ boss:'M2 5L7 11L12 3L17 11L22 5L19 18H5ZM6 22H18',
+ grave:'M4 11Q4 2 12 2Q20 2 20 11L17 15V21H7V15ZM8 10H10M14 10H16M12 17V21'
+};
+function trailMap(s){
+ const t=s.trail,rows=t.rows,cols=i=>rows[i].kinds.map((_,j)=>180+(j-(rows[i].kinds.length-1)/2)*108);
+ let paths='',nodes='',trees='';
+ for(let i=0;i<3;i++)cols(i).forEach((x,j)=>{
+  const y=242-i*96,k=rows[i].kinds[j];
+  for(const prev of i?cols(i-1):[180])paths+='<path d="M'+prev+' '+(y+96)+' C'+prev+' '+(y+50)+' '+x+' '+(y+54)+' '+x+' '+y+'"/>';
+  nodes+='<button style="left:'+x/3.6+'%;top:'+y/3.7+'%" data-a="t-node" data-id="'+rows[i].n+'-'+k+'" '+(i?'disabled':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+marks[k]+'"/></svg>'+trailTypes[k]+'</button>';
+ });
+ for(let i=0;i<88;i++){
+  const x=(i*73+t.depth*19)%360,y=(i*47+13)%365;
+  if(x<30||x>330||!rows.some((_,j)=>cols(j).some(cx=>Math.abs(x-cx)<48&&Math.abs(y-242+j*96)<48))&&Math.abs(x-180)>66)trees+='<use href="#fir" x="'+x+'" y="'+y+'"/>';
+ }
+ const past=t.log.slice().reverse().map(x=>'<li><svg viewBox="0 0 24 24"><path d="'+marks[x.k]+'"/></svg>'+x.n+' · '+trailTypes[x.k]+'</li>').join('');
+ const line=t.depth===0?'Dois olhos se abrem no escuro. “Eu sou a Mestre. Escolha uma das marcas iluminadas. A estrada acima delas ainda está por vir.”':rows[0].kinds[0]==='boss'?'Todas as trilhas levam à mesma coroa. Prepare seu deck antes de avançar.':pick({rng:s.seed+t.depth*91773},['A névoa recua. Qual marca você vai seguir?','Você abre o mapa. A trilha de volta se apagou.','A brasa da lanterna ilumina seu próximo passo.']);
+ trailFrame(s,line,'<section class="vMap" aria-label="Mapa da jornada"><svg viewBox="0 0 360 370" aria-hidden="true"><defs><g id="fir"><path d="M0 0L-6 12H-3L-9 20H-1V24H1V20H9L3 12H6Z"/></g></defs><g opacity=".48">'+trees+'</g><g stroke="#502710" fill="none" stroke-width="2.4" stroke-dasharray="5 5">'+paths+'</g><circle cx="180" cy="338" r="8"/><text x="180" y="360" text-anchor="middle" font-size="12">Você</text></svg>'+nodes+'</section><small>Escolha a próxima casa · As demais mostram o caminho adiante</small>'+(past?'<ol class="vPast" aria-label="Caminho percorrido">'+past+'</ol>':''));
+}
+function trailCards(ids,selected){
+ return '<div class="vCards">'+ids.map(id=>'<div class="'+(id===selected?'vSelected':'')+'">'+visual(id)+trailBtn('select',id===selected?'Selecionada':'Selecionar',id)+'</div>').join('')+'</div>';
+}
+function trailDraw(s){
+ const t=s.trail,e=t.event,r=s.report,leave=trailBtn('leave','Seguir viagem');
+ if(s.phase==='result'||s.phase==='lost')return trailFrame(s,r.text,'<section class="vTable">'+(r.gift?visual(r.gift,'Recebida'):'')+(s.phase==='lost'?actionButton('restart','Nova jornada'):actionButton('inventory','Editar deck')+trailBtn('continue','Voltar ao mapa'))+'</section>');
+ if(!e)return trailMap(s);
+ let html='',speech='';
+ if(s.phase==='battle'){
+  const p=adventureOpponent(s),a=s.pending.aura,err=deckErrors(s);
+  html=visual(CARDS[p.icon]?p.icon:p.king,'')+'<strong>'+esc(p.enemy)+' · ♥ '+s.pending.hp+'</strong>'+(a?'<p>Criaturas inimigas de '+elements[a.element]+' recebem +'+a.attack+' de ataque.</p>':'')+esc(err[0]||'')+actionButton('battle','Enfrentar', '',!!err.length)+actionButton('inventory','Editar deck');
+ }else if(e.k==='bag'){
+  html='<div class="vCards vReveal">'+e.options.map((id,i)=>e.open.includes(id)?'<div>'+visual(id)+trailBtn('flip','Ouvir descrição',id)+trailBtn('take','Levar comigo',id)+'</div>':'<button class="vBack" data-a="t-flip" data-id="'+id+'"><span>✧</span>Virar carta '+(i+1)+'</button>').join('')+'</div>'+(!e.options.length?leave:'');
+ }else if(e.k==='shop'){
+  html='<div class="vCards vShop">'+e.stock.map((x,i)=>x?'<div>'+visual(x.id,['Comum','Rara','Super rara'][i])+trailBtn('buy','◈ '+x.cost,x.id,s.gold<x.cost)+'</div>':'<small>Esgotado</small>').join('')+'</div>'+leave+(e.bought.length?'<h3>Suas compras</h3><div class="vCards">'+e.bought.map(id=>visual(id)).join('')+'</div>':'');
+ }else if(e.k==='grave')html=trailBtn('dig','Pegar a pá e ajudar')+leave;
+ else{
+  if(e.k==='camp'){
+   speech='<blockquote data-narrate data-person="'+esc(e.person.split(' · ')[0])+'" data-role="'+esc(e.person.split(' · ')[1])+'" data-gender="'+(e.person.startsWith('Bento')?'m':'f')+'">'+esc(e.speech)+'</blockquote>';
+   html='<svg class="vFire" viewBox="0 0 320 84" aria-hidden="true"><defs><g id="traveller" fill="#1c1010" stroke="#ad6434" stroke-width="1.6"><path d="M0 66L4 31Q14 18 24 31L32 66Z"/><path d="M2 24Q6 -2 18 2L28 23Q15 34 2 24Z"/><path d="M8 20L16 10L22 22Z" fill="#090707"/><path d="M28 60L33 12"/></g></defs><use href="#traveller" x="30" y="9"/><use href="#traveller" x="85" y="3"/><use href="#traveller" x="205" y="5"/><use href="#traveller" x="254" y="11"/><path d="M136 76L184 66M136 66L184 76" stroke="#be693e" stroke-width="6"/><path d="M160 8Q166 32 173 30Q195 60 160 66Q130 61 146 30Q148 37 154 36Z" fill="#ff711c"/><path d="M160 35Q180 55 160 65Q143 58 160 35" fill="#ffde74"/></svg><small>'+esc(e.person)+'</small>';
+  }else if(e.gift)html=visual(e.gift,'Você recebe')+'<div class="vSlot">'+(e.selected?visual(e.selected,'Você perde'):'Escolha uma carta para sacrificar')+'</div>';
+  const ids=e.k==='camp'?trailOfferable(s):e.options?.filter(id=>s.deck[id])||[];
+  html+=(ids.includes(e.selected)?trailBtn('give',(e.k==='camp'?'Entregar ':'Sacrificar ')+name(e.selected),e.selected):'')+leave+trailCards(ids,e.selected);
+ }
+ trailFrame(s,e.line,'<section class="vTable">'+html+'</section>',speech);
+}
+
 function click(e){
  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,id=b.dataset.id;
+ if(a.startsWith('t-'))return trailAction(a.slice(2),id);
+ if(a==='migrate'&&state&&!state.trail&&state.phase==='map'&&confirm('Entrar na jornada infinita? Você mantém Rei, vida, ouro e cartas. O caminho antigo será encerrado.'))return beginTrail(clone(state));
  if(a==='opening')return openingAction(id);
  if(a==='path')return pickPath(id);
  if(a==='road')return travelAction(id);
