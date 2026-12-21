@@ -268,24 +268,17 @@ function narrate(){
  const epoch=voiceEpoch;
  const main=root.querySelector('main');
 
- if(!main)return;
+ if(!main||!main.querySelector('[data-narrate]'))return;
  const lines=[];
- const choices=main.querySelectorAll('.decisions button,.ad-origin');
- const blocks=main.querySelectorAll('.ad-kicker,h1,h2,h3,p,blockquote,aside small,article>small,button:not(:disabled)');
- for(const el of blocks){
-  if(el.closest('.ad-card,.card')||el.parentElement.closest('button'))continue;
-  let text=el.innerText.trim().replace(/\s+/g,' ');
-  if(el.matches('.ad-origin'))text=el.querySelector('h3').innerText+'. '+el.querySelector('p').innerText;
-  if(el.matches('[data-a=journal]'))continue;
-  if(el.matches('[data-a=abandonAdventure]'))continue;
-  if(choices.length>1&&Array.from(choices).includes(el))text='Opção '+(Array.from(choices).indexOf(el)+1)+'. '+text;
+ for(const el of main.querySelectorAll('[data-narrate]')){
+  const text=el.innerText.trim().replace(/\s+/g,' ');
   for(const phrase of text.match(/.{1,165}(?:\s|$)/gu)||[])lines.push({el,phrase});
  }
  const voice=engine.getVoices().find(v=>/^pt[-_]BR/i.test(v.lang))||engine.getVoices().find(v=>/^pt/i.test(v.lang));
  function speak(){
   if(epoch!==voiceEpoch||!reading)return;
   root.querySelector('.speaking')?.classList.remove('speaking');if(!lines.length){utter=null;return}
-  const {el,phrase}=lines.shift();el.classList.add('speaking');if(el.matches('button')&&el.getBoundingClientRect().bottom>innerHeight)el.scrollIntoView({block:'center'});const u=utter=new SpeechSynthesisUtterance(phrase);
+  const {el,phrase}=lines.shift();el.classList.add('speaking');const u=utter=new SpeechSynthesisUtterance(phrase);
   u.lang='pt-BR';if(voice)u.voice=voice;u.rate=.96;u.onend=speak;
   u.onerror=()=>{if(epoch===voiceEpoch)failed()};
   try{engine.speak(u)}catch{failed()}
@@ -311,7 +304,7 @@ function originView(){
 }
 function prologueView(){
  const o=ORIGINS[state.origin];
- set(header(false)+'<main class="ad-page"><div class="ad-kicker">Prólogo · Passo 3 de 3</div><div class="ad-story ad-prologue"><div class="ad-art">'+artHTML(CARDS[o.art])+'</div><div class="ad-story-body"><div class="ad-kicker">Mestre da Mesa · '+esc(o.title)+'</div><h2>'+esc(o.chapter)+'</h2><p>'+esc(state.world?state.world.campaign.truth+' Você reúne coragem e decide deixar sua antiga vida para trás. Ainda não sabe para onde ir ou em quem confiar.':o.prologue)+'</p><p class="ad-lead">'+esc(state.world?'Ponha seu deck sobre a mesa. Cada carta que levar pode mudar o caminho.':o.lead)+'</p><div class="ad-choices">'+actionButton('enterWorld','Iniciar jornada')+'</div></div></div></main>');
+ set(header(false)+'<main class="ad-page"><div class="ad-kicker">Prólogo · Passo 3 de 3</div><div class="ad-story ad-prologue"><div class="ad-art">'+artHTML(CARDS[o.art])+'</div><div class="ad-story-body"><div class="ad-kicker">Mestre da Mesa · '+esc(o.title)+'</div><h2>'+esc(o.chapter)+'</h2><p data-narrate>'+esc(state.world?state.world.campaign.truth+' Você reúne coragem e decide deixar sua antiga vida para trás. Ainda não sabe para onde ir ou em quem confiar.':o.prologue)+'</p><p data-narrate class="ad-lead">'+esc(state.world?'Ponha seu deck sobre a mesa. Cada carta que levar pode mudar o caminho.':o.lead)+'</p><div class="ad-choices">'+actionButton('enterWorld','Iniciar jornada')+'</div></div></div></main>');
 }
 function point(i){return [60+i*105,[195,120,215,145,220,110][i%6]];}
 const icons={start:'♜',event:'✦',battle:'⚔',boss:'☠',camp:'🔥',merchant:'◈',chest:'▣'};
@@ -363,7 +356,7 @@ function linear(s){
  const copy=clone(s);copy.book.active=paths[0];copy.book.step=0;if(persist(copy))scene(copy);
 }
 function page(s,art,place,title,body,buttons,extra=''){
- set(header()+'<main class="chronicle" style="--scene:url(story/'+art+'.jpg)"><aside><small>Capítulo '+Math.min(15,s.book.done.length+1)+' de 15</small><h2>'+esc(place)+'</h2></aside><article><small>Mestre da Mesa</small><h1>'+esc(title)+'</h1><p>'+esc(body)+'</p>'+extra+'<div class="decisions">'+buttons+'</div></article></main>');
+ set(header()+'<main class="chronicle" style="--scene:url(story/'+art+'.jpg)"><aside><small>Capítulo '+Math.min(15,s.book.done.length+1)+' de 15</small><h2>'+esc(place)+'</h2></aside><article><small>Mestre da Mesa</small><h1>'+esc(title)+'</h1><p data-narrate>'+esc(body)+'</p>'+extra+'<div class="decisions">'+buttons+'</div></article></main>');
 }
 
 function personal(s){
@@ -374,7 +367,7 @@ function personal(s){
 }
 function legacy(s){
  const b=s.book;
- return '<p>'+esc(personal(s))+'</p>'+b.done.map(i=>'<p><b>'+esc(ARCOS[i].place)+'</b> · '+esc(DESFECHOS[b.answers[i]]||ARCOS[i].closing)+'</p>').join('')+'<h3>Cartas obtidas</h3><p>'+esc(s.rewards.filter(r=>!r.converted).map(r=>name(r.id)).join(' · ')||'Nenhuma')+'</p>';
+ return '<p data-narrate>'+esc(personal(s))+'</p>'+b.done.map(i=>'<p><b>'+esc(ARCOS[i].place)+'</b> · <span data-narrate>'+esc(DESFECHOS[b.answers[i]]||ARCOS[i].closing)+'</span></p>').join('')+'<h3>Cartas obtidas</h3><p>'+esc(s.rewards.filter(r=>!r.converted).map(r=>name(r.id)).join(' · ')||'Nenhuma')+'</p>';
 }
 
 function master(s,n){
@@ -405,9 +398,9 @@ function scene(s){
  const clue=[1,6,11].includes(n)?v.trace:n===13?v.name+' — '+v.motive:'';
  const sceneArt=[22,5,15,16,2,14,13,6,19,10,0,9,21,12,1][n];
  let body=master(s,n)+' '+a.intro,buttons=act('Investigar','go'),extra='';
- if(t===0&&n===0&&echo)extra='<blockquote>'+esc(echo)+'</blockquote>';
+ if(t===0&&n===0&&echo)extra='<blockquote data-narrate>'+esc(echo)+'</blockquote>';
  if(t===1){body=problems[n];buttons=act('Examinar a pista','go')}
- if(t===2){body=a.clue;buttons=act('Ver minhas escolhas','go');if(clue)extra='<blockquote>'+esc(clue)+'</blockquote>'}
+ if(t===2){body=a.clue;buttons=act('Ver minhas escolhas','go');if(clue)extra='<blockquote data-narrate>'+esc(clue)+'</blockquote>'}
  if(t===3){
  body=b.wins[n]?'O guardião fecha o grimório. Agora todos esperam sua resposta.':problems[n];
  buttons=a.choices.map((c,i)=>act(c.label,i)).join('');
@@ -474,7 +467,7 @@ if(cmd==='arc'){
    if(n===14){const c=s.world.campaign;ending+=' '+personal(s);if(c.status!=='complete'){c.resolution='epilogue';c.status='complete'}}
    else if([0,1,2,4,6,8,9,12,13].includes(n)){
  const item=n===2&&s.flags.prova?'totem':n===8&&s.flags.comporta?'peixes':n===4&&s.flags.quarentena?'raiz_prisao':goods[n];
- s.phase='result';s.report={title:'Uma carta para sua jornada',text:'Coloco uma carta sobre a mesa. Você pode ajustar seu deck antes de partirmos.',notes:[reward(s,item)]};
+ s.phase='result';s.report={title:'Uma carta para sua jornada',narrative:true,text:'Coloco uma carta sobre a mesa. Você pode ajustar seu deck antes de partirmos.',notes:[reward(s,item)]};
  }
 worldNote(s,ending,a.title);return worldCommit(s);
   }
@@ -529,7 +522,7 @@ function battleView(){
 }
 function report(){
  const s=state,r=s.report||{title:'Fim da aventura',text:'A jornada terminou.',notes:[]},end=['won','lost'].includes(s.phase);
- set(header(false)+'<main class="ad-page"><div class="ad-report"><div class="ad-kicker">'+(s.phase==='won'?'Aventura concluída':s.phase==='lost'?'Derrota definitiva':'Consequências')+'</div><h2>'+esc(r.title)+'</h2><p>'+esc(r.text)+'</p>'+r.notes.filter(n=>!String(n).includes('moedas')).map(n=>'<p>'+esc(n)+'</p>').join('')+(end?'<p>O progresso e as recompensas desta aventura permanecem separados da coleção principal.</p>'+actionButton('restart','Nova aventura')+actionButton('menu','Menu'):actionButton('inventory','Editar deck')+actionButton('next','Continuar história'))+'</div></main>');
+ set(header(false)+'<main class="ad-page"><div class="ad-report"><div class="ad-kicker">'+(s.phase==='won'?'Aventura concluída':s.phase==='lost'?'Derrota definitiva':'Consequências')+'</div><h2>'+esc(r.title)+'</h2><p'+(r.narrative?' data-narrate':'')+'>'+esc(r.text)+'</p>'+r.notes.filter(n=>!String(n).includes('moedas')).map(n=>'<p>'+esc(n)+'</p>').join('')+(end?'<p>O progresso e as recompensas desta aventura permanecem separados da coleção principal.</p>'+actionButton('restart','Nova aventura')+actionButton('menu','Menu'):actionButton('inventory','Editar deck')+actionButton('next','Continuar história'))+'</div></main>');
 }
 function draw(){draft=null;if(!state)return startScreen();if(state.phase==='origin')return originView();if(state.phase==='prologue')return prologueView();if(state.phase==='map')return state.world?linear(state):map();if(state.phase==='event'&&state.book){const copy=clone(state);copy.phase='map';if(persist(copy))draw();return}if(state.phase==='event')return eventView();if(state.phase==='battle')return battleView();return report();}
 function inventory(){
@@ -570,7 +563,7 @@ const oldAbandon=abandonRun;
 abandonRun=function(){if(!RUN?.adventure)return oldAbandon();if(G?.over)return;if(confirm('Pausar aventura? A batalha será reiniciada ao retornar, com o mesmo inimigo e deck.'))menu();};
 function click(e){
  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,id=b.dataset.id;
- if(a==='journal'&&state?.book)return set(header()+'<main class="ad-page"><div class="ad-report">'+actionButton('worldBack','Voltar à história')+'<h2>Diário</h2><p>'+esc(state.world.campaign.truth)+'</p>'+state.book.done.map(i=>'<h3>'+esc(ARCOS[i].title)+'</h3><p>'+esc(DESFECHOS[state.book.answers[i]])+'</p>').join('')+actionButton('abandonAdventure','Recomeçar história')+'</div></main>');
+ if(a==='journal'&&state?.book)return set(header()+'<main class="ad-page"><div class="ad-report">'+actionButton('worldBack','Voltar à história')+'<h2>Diário</h2><p data-narrate>'+esc(state.world.campaign.truth)+'</p>'+state.book.done.map(i=>'<h3>'+esc(ARCOS[i].title)+'</h3><p data-narrate>'+esc(DESFECHOS[state.book.answers[i]])+'</p>').join('')+actionButton('abandonAdventure','Recomeçar história')+'</div></main>');
  if(a==='purchase'){const [n,k]=id.split(':');if(String(state?.book?.active)===n)return shop(a,k);return}
  if(a==='shop'||a==='offer')return shop(a,id);
  if(a==='arc'||a==='step')return arcAction(a,id);
