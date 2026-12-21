@@ -347,3 +347,88 @@ ENEMY_PROFILES.sort((a,b)=>a.rank-b.rank);
 
 ENEMY_PROFILES.push({id:'elite_maressa',enemy:'Maressa',name:'Correntes Livres',rank:3,role:'Elite',difficulty:levels[3],hp:30,king:'vig_19',icon:'vig_11',strategy:'Usa criaturas dos Mares com recuo gratuito.',cards:{vig_7:4,vig_11:4,peixes:4,boto_cardume:4,iara:2,boto:2,grande_riacho:2,i2:4,m3:3,e_mares:20,e_inc:5}});
 ENEMY_PROFILES.sort((a,b)=>a.rank-b.rank);
+
+const royalExpansions={
+ howl:{king:'k1',name:'Rei Lobisomem — Alcateia da Lua'},
+ wild:{king:'caipora',name:'Caipora — Guardiões Selvagens'},
+ flora:{king:'sylvara',name:'Sylvara — Bosque Primordial'},
+ serpentes:{king:'nagara',name:'Nagara — Presas Venenosas'},
+ dragoes:{king:'aureon',name:'Aureon — Ascensão Dracônica'},
+ rubra:{king:'vig_0',name:'Vespera — Vigília Lunar'},
+ elfos:{king:'elf_king',name:'Aelthar — Silvavento'},
+ mares:{king:'vig_19',name:'Maressa — Corte das Marés'},
+ rosas:{king:'vig_20',name:'Rosélia — Reino das Flores'}
+};
+const rarityLevels=['comum','raro','super raro','ultra raro'];
+function rebalanceCollection(){
+ for(const [key,p] of Object.entries(PACKS))for(const [n,ids] of p.tiers.entries())for(const id of ids){if(CARDS[id]){CARDS[id].expansionKey=key;CARDS[id].rar=rarityLevels[n===2?3:n];}}
+ const storyKeys=['rubra','rosas','rosas','rosas','elfos','rosas','mares','mares','rosas','rubra','elfos','mares','rosas','rosas','elfos','elfos','rosas','rosas','rosas','mares','rosas','rosas','rosas','elfos'];
+ storyKeys.forEach((key,n)=>CARDS['vig_'+n].expansionKey=key);
+ for(const [key,e] of Object.entries(royalExpansions)){CARDS[e.king].expansionKey=key;CARDS[e.king].rar='ultra raro';}
+ const common=['c1','c2','c3','c4','c5','javali','boto_cardume','peixes','planta_broto','ovos','dragao_bebe','vig_5','vig_10','vig_11','vig_13','vig_23','i1','antidoto','manada','isca_pesca'];
+ const rare=['c8','c9','f1','s1','s2','m2','adubo','planta_muda','planta_arvore','dragao_brasa','dragao_ventos','dragao_guardiao','dragao_montanha','dragao_arcano','coral','frasco','escamas','vig_2','vig_3','vig_14','vig_16','vig_18','vig_21','vig_22','vig_6','vig_15','chamado_criatura','evolucao_guiada','colheita_selva','farejar_ferramentas','troca_estrategica'];
+ const superRare=['c6','c7','m1','i2','a1','m3','formacao','chamado_matilha','conhecimento_selva','boto','cuca','rasga','saci','chamas_selva','redemoinho','grande_riacho','raiz_prisao','bosque_energizado','planta_ancia','fotossintese','flor_renascer','grimorio_vivo','renascer_flora','serpente_venenosa','serpente_alquimista','mamba','presa_toxica','vampiricas','transfusao_toxica','deserto','armadilha_gelida','vento_gelido','ninho','chamado_dragoes','e_tripla','vig_1','vig_4','vig_9','vig_12'];
+ const ultra=['boitata','curupira','chamado','iara','planta_colosso','dragao_prisma','dragao_renascido','vig_7','vig_8','vig_17'];
+ for(const [n,ids] of [common,rare,superRare,ultra].entries())for(const id of ids)if(CARDS[id]&&CARDS[id].type!=='king')CARDS[id].rar=rarityLevels[n];
+ for(const c of Object.values(CARDS)){
+   if(isBasicEnergy(c)){c.rar='comum';continue;}
+   c.expansionKey??=c.pack&&royalExpansions[c.pack]?c.pack:'howl';
+   c.expansion=royalExpansions[c.expansionKey].name;
+   if(c.type==='king')c.rar='ultra raro';
+   else if(!rarityLevels.includes(c.rar))c.rar=c.rar==='incomum'?'raro':'comum';
+ }
+ // Keep legacy pack compatibility, but use the same rarity definitions as the collection.
+ for(const [key,p] of Object.entries(PACKS)){const ids=[...new Set(p.tiers.flat())];p.tiers=rarityLevels.map(r=>ids.filter(id=>CARDS[id]?.rar===r));}
+}
+rebalanceCollection();
+function rarityRewardWeight(id){return ({'comum':70,'raro':23,'super raro':6,'ultra raro':1})[CARDS[id]?.rar]||0;}
+// Roll rarity first, then choose uniformly within that rarity. No artificial guaranteed rare if a pool contains none.
+function selectRarityReward(ids,random=Math.random){
+ const unique=[...new Set(ids)].filter(id=>CARDS[id]&&CARDS[id].type!=='king'&&!isBasicEnergy(id));
+ if(!unique.length)return null;
+ const groups=rarityLevels.map(r=>unique.filter(id=>CARDS[id].rar===r)),weights=[70,23,6,1];
+ const total=weights.reduce((n,w,i)=>n+(groups[i].length?w:0),0);
+ let roll=random()*total;
+ for(let i=0;i<groups.length;i++)if(groups[i].length){roll-=weights[i];if(roll<0)return groups[i][Math.min(groups[i].length-1,Math.floor(random()*groups[i].length))];}
+ return unique[0];
+}
+function rebuildEnemyFactions(){
+ const add=(id,enemy,name,faction,rank,king,icon,strategy,cards,role=rank<2?'Buxinha':rank===4?'Boss':rank===5?'Master':'Elite')=>{
+   const p={id,enemy,name,faction,rank,king,icon,strategy,cards:{...cards},role,difficulty:levels[rank],hp:role==='Boss'||role==='Master'?null:[16,20,26,32,38,45][rank]};
+   const old=enemyById(id);if(old)Object.assign(old,p);else ENEMY_PROFILES.push(p);
+ };
+ add('patrulha','Capanga da Estrada','Emboscada Improvisada','Caçadores e Bandidos',0,'k1','c2','Feras de caça, ataques baratos e armadilhas simples.',{c2:4,c3:4,c4:4,c5:3,c1:3,i1:3,m2:2,a1:1,e_terra:9,e_arcana:5,e_ar:4,e_inc:6});
+ add('cacador','Caçador das Sombras','Caçada da Meia-Noite','Caçadores e Bandidos',3,'k1','rasga','Combina rastreadores, Defensor, armadilhas e Rasga Mortal.',{javali:4,rasga:3,c4:4,c8:3,c9:2,c2:3,f1:2,a1:3,i2:2,m2:2,e_arcana:12,e_terra:7,e_ar:5,e_inc:4});
+ add('bandido_batedor','Batedor dos Salteadores','Trilha dos Salteadores','Caçadores e Bandidos',1,'k1','c1','Usa animais rápidos para cercar viajantes.',{c1:4,c2:4,c3:4,c4:3,c5:3,m2:3,i1:3,a1:2,e_ar:8,e_terra:8,e_arcana:6,e_inc:4});
+ add('boss_cacadores','Mestre dos Caçadores','Cerco das Feras','Caçadores e Bandidos',4,'k1','rasga','Rastreia a presa, acelera energia e ignora Defensores com Rasga Mortal.',{javali:4,rasga:4,c4:4,c8:4,c9:3,c2:3,f1:3,a1:3,i2:3,m2:2,e_arcana:12,e_terra:7,e_ar:5,e_inc:3});
+ add('submundo_capanga','Servo das Catacumbas','Ossos e Cinzas','Submundo',0,'k1','vig_9','Ossírio e feras arcanas com poucos suportes.',{vig_9:2,c4:4,javali:4,c2:4,c3:4,m2:2,i1:3,e_arcana:15,e_inc:8,e_terra:2});
+ add('submundo_acolito','Acólito da Lua Rubra','Ritos da Necrópole','Submundo',2,'vig_0','vig_9','Busca Ossírio, descarta Energia Arcana e usa criaturas de apoio.',{vig_9:4,c4:4,javali:4,c8:3,rasga:2,frasco:2,chamado_criatura:3,i2:2,e_arcana:20,e_ar:5,e_inc:3});
+ add('elite_rubra','Vespera','Vigília Lunar','Submundo',3,'vig_0','vig_9','Convocação Lunar, descarte Arcana e suporte de feras sombrias.',{vig_9:4,c4:4,javali:4,rasga:3,serpente_venenosa:2,serpente_alquimista:2,frasco:2,chamado_criatura:3,i2:3,e_arcana:22,e_inc:5});
+ add('boss_submundo','Arquimago das Catacumbas','Eclipse da Necrópole','Submundo',4,'vig_0','vig_9','Ossírio apoiado por criaturas arcanas, Veneno e convocações extras.',{vig_9:4,c4:4,javali:4,rasga:3,serpente_venenosa:4,serpente_alquimista:3,frasco:3,transfusao_toxica:2,i2:3,e_arcana:26});
+ add('elfos_batedor','Batedor de Silvavento','Primeira Patrulha','Elfos de Silvavento',1,'elf_king','vig_23','Elfos básicos com energias suficientes para ataques individuais.',{vig_23:4,vig_10:4,vig_4:3,vig_14:3,vig_15:3,c1:3,m2:2,e_ar:12,e_arcana:8,e_floresta:6,e_inc:2});
+ add('elite_elfos','Aelthar','Marcha de Silvavento','Elfos de Silvavento',3,'elf_king','vig_23','Ataca em sequência com Elfos do Ativo e Banco.',{vig_4:4,vig_14:4,vig_23:4,vig_10:4,vig_15:4,i2:4,chamado_criatura:3,e_ar:12,e_floresta:7,e_arcana:8,e_inc:2});
+ add('boss_elfos','General de Silvavento','Tempestade de Flechas','Elfos de Silvavento',4,'elf_king','vig_15','Mantém vários Elfos energizados e ataca em sequência.',{vig_4:4,vig_14:4,vig_23:4,vig_10:4,vig_15:4,i2:4,m3:2,chamado_criatura:2,vento_gelido:2,e_ar:12,e_floresta:7,e_arcana:9});
+ add('flores_morador','Guarda do Bairro das Flores','Jardim Popular','Reino das Flores',0,'vig_20','vig_5','Plantas simples e proteção de campo.',{vig_5:4,vig_13:4,planta_broto:4,vig_16:3,vig_18:2,i1:3,adubo:2,e_floresta:20,e_terra:4,e_inc:2});
+ add('flores_guarda','Guarda da Corte Floral','Muralha de Pétalas','Reino das Flores',2,'vig_20','vig_18','Busca guerreiros e protege o Rei com Plantas Vivas.',{vig_5:4,vig_18:4,vig_12:2,vig_13:3,vig_2:3,planta_broto:3,vig_1:2,adubo:2,e_floresta:22,e_terra:5});
+ add('elite_rosas','Rosélia','Jardim das Rosas','Reino das Flores',3,'vig_20','vig_12','Vida extra, cura e redistribuição de Energia.',{vig_12:3,vig_3:3,vig_5:4,vig_16:4,vig_21:3,vig_2:3,vig_8:2,vig_22:2,vig_1:2,fotossintese:2,e_floresta:22,e_chama:6});
+ add('boss_rosas','Guardião da Primavera','Festival das Raízes','Reino das Flores',4,'vig_20','vig_12','Combina descarte de Energia, vida extra e convocações especiais.',{vig_12:4,vig_2:4,vig_3:3,vig_5:4,vig_18:3,vig_8:3,vig_17:3,vig_1:2,fotossintese:2,e_floresta:24,e_chama:6});
+ add('pescador','Pescador da Costa','Rede de Pesca','Reino dos Mares',1,'vig_19','peixes','Peixes e criaturas aquáticas com recuo gratuito.',{peixes:4,boto_cardume:4,vig_11:4,vig_7:1,iara:1,isca_pesca:3,vig_6:2,e_mares:24,e_inc:3});
+ add('mares_guarda','Guarda das Marés','Patrulha Costeira','Reino dos Mares',2,'vig_19','vig_11','Troca criaturas livremente e acelera Energia Mares.',{vig_11:4,peixes:4,boto_cardume:4,iara:2,boto:2,vig_7:2,vig_6:3,i2:2,e_mares:24,e_inc:3});
+ add('elite_maressa','Maressa','Correntes Livres','Reino dos Mares',3,'vig_19','vig_11','Recuo gratuito, Mergulhar e aceleração de Energia.',{vig_7:3,vig_11:4,peixes:4,boto_cardume:4,iara:3,boto:3,vig_6:3,grande_riacho:2,i2:2,e_mares:26,e_inc:4});
+ add('boss_mares','Almirante das Marés','Cerco dos Recifes','Reino dos Mares',4,'vig_19','vig_7','Rotaciona atacantes e usa Vitória-Régia para manter o campo.',{vig_7:4,vig_11:4,peixes:4,boto_cardume:4,iara:4,boto:3,vig_6:4,grande_riacho:2,i2:3,e_mares:24,e_inc:4});
+ const factionByKing={k1:'Alcateia da Lua',caipora:'Guardiões Selvagens',sylvara:'Bosque Primordial',nagara:'Serpentes',aureon:'Dragões',vig_0:'Submundo',vig_20:'Reino das Flores',elf_king:'Elfos de Silvavento',vig_19:'Reino dos Mares'};
+ for(const p of ENEMY_PROFILES){
+   p.faction??=factionByKing[p.king]||'Viajantes';
+   // Validate and normalize the older lists as well. Preserve their tactical core and cap non-basic copies.
+   for(const [id,n] of Object.entries(p.cards)){if(!CARDS[id]||CARDS[id].type==='king'||!Number.isInteger(n)||n<=0)delete p.cards[id];else if(!isBasicEnergy(id))p.cards[id]=Math.min(n,4);}
+   const size=()=>Object.values(p.cards).reduce((a,b)=>a+b,0);
+   const basics=Object.keys(p.cards).filter(id=>basicCreature(id)&&!CARDS[id].reactionOnly);
+   if(!basics.length)throw Error('Deck inimigo sem criatura básica: '+p.id);
+   const energies=Object.keys(p.cards).filter(isBasicEnergy).sort((a,b)=>p.cards[b]-p.cards[a]);
+   const energy=energies[0]||'e_inc';
+   while(size()<40)p.cards[energy]=(p.cards[energy]||0)+1;
+   while(size()>60){const id=Object.keys(p.cards).filter(isBasicEnergy).sort((a,b)=>p.cards[b]-p.cards[a])[0];if(!id||p.cards[id]<=1)break;p.cards[id]--;}
+ }
+ ENEMY_PROFILES.sort((a,b)=>a.rank-b.rank||a.faction.localeCompare(b.faction,'pt-BR')||a.enemy.localeCompare(b.enemy,'pt-BR'));
+}
+rebuildEnemyFactions();
