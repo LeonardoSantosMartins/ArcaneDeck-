@@ -170,3 +170,15 @@
 #adventure .ad-origin-art .title,#adventure .ad-origin-art .trait{display:none}
 #adventure .ad-toolbar h2{flex-basis:100%}
 #adventure .ad-toolbar button{flex:1}
+
+#adventure .speaker{padding:14px 16px;border-left:3px solid #d3ad68;background:#162f30;border-radius:0 12px 12px 0;margin:8px 0}
+#adventure .speaker strong{color:#ffdb92;font:600 15px/1.4 'Segoe UI',sans-serif}
+#adventure .chronicle .speaker p{margin:8px 0 0}
+#adventure .aim{font-size:15px;line-height:1.45;color:#cae6de;margin-top:10px}
+#adventure .aim b{color:#efcb88;margin-right:6px}
+#adventure .memories h3{margin:20px 0 6px;color:#edcb8f}
+#adventure .memories p{padding-left:12px;border-left:2px solid #608b80}
+
+#adventure .memories dl{display:grid;grid-template-columns:minmax(80px,1fr) 2fr;gap:8px 12px;text-align:left;font-size:16px}
+#adventure .memories dt{font-weight:bold;color:#ffe0a7}
+#adventure .memories dd{margin:0;color:#e3efea}
