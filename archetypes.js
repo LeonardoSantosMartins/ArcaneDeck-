@@ -368,6 +368,8 @@ function rebalanceCollection(){
  const common=['c1','c2','c3','c4','c5','javali','boto_cardume','peixes','planta_broto','ovos','dragao_bebe','vig_5','vig_10','vig_11','vig_13','vig_23','i1','antidoto','manada','isca_pesca'];
  const rare=['c8','c9','f1','s1','s2','m2','adubo','planta_muda','planta_arvore','dragao_brasa','dragao_ventos','dragao_guardiao','dragao_montanha','dragao_arcano','coral','frasco','escamas','vig_2','vig_3','vig_14','vig_16','vig_18','vig_21','vig_22','vig_6','vig_15','chamado_criatura','evolucao_guiada','colheita_selva','farejar_ferramentas','troca_estrategica'];
  const superRare=['c6','c7','m1','i2','a1','m3','formacao','chamado_matilha','conhecimento_selva','boto','cuca','rasga','saci','chamas_selva','redemoinho','grande_riacho','raiz_prisao','bosque_energizado','planta_ancia','fotossintese','flor_renascer','grimorio_vivo','renascer_flora','serpente_venenosa','serpente_alquimista','mamba','presa_toxica','vampiricas','transfusao_toxica','deserto','armadilha_gelida','vento_gelido','ninho','chamado_dragoes','e_tripla','vig_1','vig_4','vig_9','vig_12'];
+ // Overrides for powerful reusable searches, acceleration, and hand reset.
+ superRare.push('vig_6','vig_18','novo_horizonte','totem');rare.push('c1','reserva_energetica');
  const ultra=['boitata','curupira','chamado','iara','planta_colosso','dragao_prisma','dragao_renascido','vig_7','vig_8','vig_17'];
  for(const [n,ids] of [common,rare,superRare,ultra].entries())for(const id of ids)if(CARDS[id]&&CARDS[id].type!=='king')CARDS[id].rar=rarityLevels[n];
  for(const c of Object.values(CARDS)){
