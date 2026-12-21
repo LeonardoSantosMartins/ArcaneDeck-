@@ -2,11 +2,12 @@
 const starter={c3:4,c5:4,c6:2,c8:2,c9:2,c2:2,c7:2,m1:2,i1:2,i2:2,a1:2,f1:2,e_inc:8,e_terra:4};
 const crowns={howl:'k1',wild:'caipora',flora:'sylvara',serpentes:'nagara',dragoes:'aureon'};
 const channels={dragao_brasa:'chama',dragao_ventos:'ar',dragao_guardiao:'mares',dragao_montanha:'terra',dragao_arcano:'arcana'};
-const activePowers=[...Object.keys(channels),'serpente_venenosa','serpente_alquimista'];
+const activePowers=[...Object.keys(channels),'serpente_venenosa','serpente_alquimista','vig_12'];
 const crystalCost=['chama','arcana','mares','terra','ar'];
 const isLive=c=>hasClass(c,'Planta Viva');
 const isSnake=c=>hasClass(c,'Serpente');
 const isDragon=c=>hasClass(c,'Dragão');
+const isUnderworld=c=>hasClass(c,'Submundo');
 function addCards(){
  const c=CARDS;
  c.k1.name='Rei Lobisomem';
@@ -74,7 +75,7 @@ function syncLife(){
  for(const p of G.p){
    const units=liveUnits(p);
    for(const u of units){
-     const extra=units.filter(x=>x!==u&&!frozen(x)&&((x.c.id==='c7'&&hasClass(u,'Fera'))||(x.c.id==='dragao_bebe'&&u.c.id==='dragao_renascido'))).length;
+     const extra=units.filter(x=>x!==u&&!frozen(x)&&((x.c.id==='c7'&&hasClass(u,'Fera'))||(x.c.id==='dragao_bebe'&&u.c.id==='dragao_renascido'))).length+(p.king==='vig_20'&&isLive(u)?2*units.filter(isLive).length:0);
      const old=u.lifeAura||0;
      u.lifeAura=extra;
      u.hp=Math.min(u.c.hp+extra,u.hp+Math.max(0,extra-old));
@@ -119,6 +120,7 @@ function royalChoice(i,pick){
 function channel(i,s,pick){
  const p=G.p[i],u=get(p,s),id=u.c.id,el=channels[id],swap=id==='serpente_venenosa';
  if(u.expRound===roundNo()||G.followUp)return no('Habilidade indisponível.');
+ if(id==='vig_12')return groveTransfer(i,s,pick);
  const targets=expUnits(p,x=>swap?x!==p.act:el?x!==p.act&&isDragon(x):isSnake(x));
  const groups=[expGroup(swap?'Promover e envenenar':'Receber energia',targets)];
  if(!swap)groups[0].fieldEnergy=true;
@@ -134,6 +136,26 @@ function channel(i,s,pick){
  if(swap){put(p,to,p.act);put(p,'a',v);applyCondition(v,'poison');sfx('move')}
  else{v.en.push(CARDS[p.deck.splice(picks[1][0],1)[0]].e);shuf(p.deck);sfx('energy')}
  return ok;
+}
+function groveTransfer(i,s,pick){
+ const p=G.p[i],u=get(p,s),targets=expUnits(p,isLive);
+ const sources=crs(p).flatMap(from=>targets.some(t=>t.ref!==from)?get(p,from).en.map((e,n)=>({id:'e_'+e,ref:from+'_'+n,tag:get(p,from).c.name+' · Energia '+ENN[e]+' #'+(n+1)})):[]);
+ const groups=[expGroup('Escolha a Energia a mover',sources),expGroup('Escolha outra Planta Viva aliada',targets.filter(t=>sources.some(x=>x.ref.split('_')[0]!==t.ref)))];
+ if(groups.some(g=>!g.list.length))return no('Sem Energia ou Planta Viva de destino.');
+ if(i===0&&pick===undefined)return {multi:{title:u.c.ab.n,groups}};
+ if(i===1&&pick===undefined){let best=null;for(const x of sources){const [from,n]=x.ref.split('_'),a=get(p,from),e=a.en[+n];for(const t of targets){if(t.ref===from)continue;const b=get(p,t.ref),gain=Math.max(0,...b.c.moves.map(m=>energyMissing(b.en,m.cost,i)-energyMissing([...b.en,e],m.cost,i))),loss=Math.max(0,...a.c.moves.map(m=>energyMissing(a.en.filter((_,j)=>j!==+n),m.cost,i)-energyMissing(a.en,m.cost,i)));const score=gain*(t.ref==='a'?4:2)-loss*(from==='a'?5:2);if(score>0&&(!best||score>best.score))best={score,picks:[[x.ref],[t.ref]]};}}if(!best)return no('Nenhuma transferência útil.');pick=best.picks;}
+ if(!expChoicesValid(groups,pick))return no('Seleção inválida.');const [[ref],[to]]=pick,[from,n]=ref.split('_');if(from===to)return no('Escolha outra criatura.');
+ const a=get(p,from),b=get(p,to),e=a.en.splice(+n,1)[0];b.en.push(e);u.expRound=roundNo();sfx('energy');log('Fluxo das Raízes • '+a.c.name+' transferiu Energia para '+b.c.name+'.');return ok;
+}
+function lunarKing(i,pick,mode='search'){
+ const p=G.p[i];if(G.over||G.cur!==i||G.followUp||p.king!=='vig_0')return no('Habilidade do Rei indisponível.');
+ if(mode==='search'){
+  if(p.alfa)return no('Vigília Lunar já usada.');const groups=[expGroup('Escolha uma criatura do Submundo',expZone(p,'deck',isUnderworld))];if(!groups[0].list.length)return no('Sem criaturas do Submundo no deck.');if(i===0&&pick===undefined)return {multi:{title:'Vigília Lunar',groups}};const picks=pick??expAuto(groups);if(!expChoicesValid(groups,picks))return no('Escolha inválida.');expTake(p,'deck',picks[0],'hand',true);p.alfa=true;ANIMQ.push({t:'draw',pi:i});sfx('skillForest');log('Vigília Lunar • '+p.name+' buscou uma criatura do Submundo.');return ok;
+ }
+ if(mode!=='summon'||p.lunarSummon)return no('Convocação Lunar indisponível.');
+ const slots=fieldSlots.filter(s=>!raw(p,s)),creatures=expZone(p,'hand',c=>isUnderworld(c)&&basicCreature(c)&&!c.reactionOnly),energy=expZone(p,'hand',c=>c.id==='e_arcana');
+ const groups=[expGroup('Descarte uma Energia Arcana',energy),expGroup('Escolha uma criatura Básica do Submundo',creatures),expGroup('Escolha um espaço livre',slots.map(s=>({id:creatures[0]?.id||'vig_9',ref:s,tag:s==='a'?'Ativo':'Banco '+(+s[1]+1)})))];if(groups.some(g=>!g.list.length))return no('Requer Energia Arcana, criatura Básica do Submundo e espaço livre.');if(i===0&&pick===undefined)return {multi:{title:'Convocação Lunar',groups}};
+ const picks=pick??expAuto(groups);if(!expChoicesValid(groups,picks))return no('Escolha inválida.');const [[e],[k],[s]]=picks,id=p.hand[k],cost=p.hand[e];for(const n of [e,k].sort((a,b)=>b-a))p.hand.splice(n,1);p.disc.push(cost);const u=mkCr(CARDS[id],i);put(p,s,u);NEW.add(u.uid);selvaEntry(i,u);p.lunarSummon=true;ANIMQ.push({t:'play',pi:i,s,id,type:'creature'});sfx('summon');log('Convocação Lunar • '+p.name+' convoca '+u.c.name+'.');return ok;
 }
 const copyLimit=id=>CARDS[id].type==='king'?1:4;
 const exchange=id=>copyLimit(id)===1?50:5;
@@ -217,9 +239,9 @@ function countSpell(p){p.castCount=(p.castCount||0)+1;p.spell=p.castCount>=(p.gr
 
 // Uma família por conjunto de quatro ilustrações. Efeitos resolvidos também pela IA.
 const storyFamilies=['Vigília Lunar','Batedores do Vento','Jardim Solar','Corte das Marés','Ordem da Pétala','Raízes Veladas'];
-const storyRules=['+2 de dano se houver 3 ou mais cartas no seu descarte.','+2 de dano se tiver outro Batedor do Vento em campo.','+2 de dano se tiver outra Planta Viva em campo.','+2 de dano se tiver mais cartas na mão que o rival.','+2 de dano se estiver ferido.','+2 de dano se tiver um Local em campo.'];
+const storyRules=['+2 de dano se houver uma Energia Arcana no seu descarte.','+2 de dano se tiver outro Batedor do Vento em campo.','+2 de dano se tiver outra Planta Viva em campo.','+2 de dano se tiver mais cartas na mão que o rival.','+2 de dano se estiver ferido.','+2 de dano se controlar pelo menos duas Plantas Vivas com Energia anexada.'];
 const storySet=[
-[0,'Bruxa da Lua Rubra','chama','Mágica','Labareda',6,2],
+[0,'Bruxa da Lua Rubra','king'],
 [1,'Corrida das Fadas','spell'],
 [2,'Druida da Clareira','floresta','Mágica','Cipó',5,1],
 [2,'Solária, Dríade do Sol','floresta','Planta Viva','Raio solar',7,2],
@@ -228,31 +250,36 @@ const storySet=[
 [3,'Audiência no Mercado','spell'],
 [3,'Espírito da Vitória-Régia','mares','Planta Viva|Mágica','Luar',6,2],
 [5,'Feira das Árvores','scenario'],
-[0,'Ossírio, Voz dos Mortos','arcana','Mágica','Eco fúnebre',7,2],
-[0,'Portadora do Cristal','arcana','Dragão|Pessoa Animal','Refração',5,1],
+[0,'Ossírio, Voz dos Mortos','arcana','Mágica|Submundo','Eco fúnebre',7,2],
+[0,'Portadora do Cristal','arcana','Dragão|Pessoa Animal|Submundo','Refração',5,1],
 [3,'Nadir, Guarda do Porto','mares','Guerreiro','Arpão',6,2],
-[5,'Anciã do Bosque','floresta','Mágica','Raízes',6,2],
+[5,'Anciã do Bosque','floresta','Planta Viva|Mágica','Raízes',12,2],
 [4,'Sentinela Lebre','terra','Fera|Pessoa Animal|Guerreiro','Investida',6,1],
 [4,'Espinho, Guarda Élfico','floresta','Guerreiro','Lança verde',7,2],
-[0,'Vigia da Ruína Lunar','arcana','Guerreiro','Corte lunar',6,2],
+[0,'Vigia da Ruína Lunar','arcana','Guerreiro|Submundo','Corte lunar',6,2],
 [2,'Tulipa, Ninfa do Vale','floresta','Planta Viva','Pólen',6,2],
 [4,'Portão das Flores','scenario'],
 [4,'Íris e sua Guarda','floresta','Guerreiro|Mágica','Escolta',8,2],
 [3,'Maressa das Marés','mares','Mágica','Ressaca',7,2],
-[5,'Bromélia das Rosas','floresta','Planta Viva','Espinhos',7,2],
+[5,'Bromélia das Rosas','king'],
 [5,'Morghélia dos Esporos','chama','Planta Viva|Mágica','Esporos',6,2],
 [1,'Refúgio Botânico','scenario'],
 [1,'Patrulha de Silvavento','ar','Guerreiro','Rajada',6,2]
 ];
 storySet.forEach(([family,name,el,classes,attack,hp,d],i)=>{
  const id='vig_'+i,opts={family,storyArt:i,expansion:storyFamilies[family],rar:hp>=7?'ultra raro':d===1?'comum':'raro'};
- if(el==='scenario')expCard(id,name,el,'Suas criaturas de '+opts.expansion+' causam +1 de dano.',opts);
+ if(el==='king')expCard(id,name,'king',i===20?'Jardim das Rosas • Suas criaturas Planta Viva ganham +2 de vida por criatura Planta Viva sua em campo, incluindo elas mesmas.':'Vigília Lunar • Uma vez por rodada, pegue uma criatura do Submundo do deck, adicione à mão e embaralhe. Convocação Lunar • Uma vez por rodada, descarte uma Energia Arcana da mão e convoque especialmente uma criatura Básica do Submundo da mão.',{...opts,rar:'ultra raro',hp:30,kingSkill:i===20?'Jardim das Rosas':'Vigília Lunar'});
+ else if(el==='scenario')expCard(id,name,el,i===8?'Suas criaturas Planta Viva causam +1 de dano.':'Suas criaturas de '+opts.expansion+' causam +1 de dano.',opts);
  else if(el==='spell')expCard(id,name,el,'Busque uma criatura de '+opts.expansion+' no deck e adicione à mão. Embaralhe.',opts);
- else expCr(id,name,el,hp,hp>=7?2:1,[M(attack,d,d===1?'inc':el+',inc')],{...opts,classifications:classes.split('|'),ab:{n:opts.expansion,d:storyRules[family]}});
+ else expCr(id,name,el,hp,hp>=7?2:1,[M(attack,d,d===1?'inc':el+',inc')],{...opts,classifications:classes.split('|'),...(i===12?{titles:['Defensor'],ab:{act:1,n:'Fluxo das Raízes',d:'Uma vez por rodada, mova uma Energia anexada a uma criatura sua para outra criatura Planta Viva sua. Não conta no limite de anexação.'}}:{ab:{n:opts.expansion,d:storyRules[family]}})});
 });
 function storyPower(i,a,others){
  const f=a.c.family;if(f==null)return 0;
  const p=G.p[i],local=G.scen?.o===i;
- const active=[p.disc.length>=3,others.some(x=>x.c.family===1),others.some(x=>hasClass(x,'Planta Viva')),p.hand.length>G.p[1-i].hand.length,a.hp<a.c.hp+(a.lifeAura||0),local][f];
- return (active?2:0)+(local&&CARDS[G.scen.id]?.family===f?1:0);
+ const active=[p.disc.includes('e_arcana'),others.some(x=>x.c.family===1),others.some(isLive),p.hand.length>G.p[1-i].hand.length,a.hp<a.c.hp+(a.lifeAura||0),[a,...others].filter(x=>isLive(x)&&x.en.length).length>=2][f];
+ return (a.c.id!=='vig_12'&&active?2:0)+(local&&G.scen.id!=='vig_8'&&CARDS[G.scen.id]?.family===f?1:0);
 }
+
+// Decks temáticos: exercitam os Reis e as sinergias da nova expansão.
+ENEMY_PROFILES.push({id:'elite_rosas',enemy:'Bromélia das Rosas',name:'Jardim das Rosas',rank:3,role:'Elite',difficulty:levels[3],hp:30,king:'vig_20',icon:'vig_12',strategy:'Amplia a vida de suas Plantas Vivas e redistribui Energias com a Anciã.',cards:{vig_12:4,vig_3:4,vig_5:4,vig_16:4,vig_21:3,planta_broto:4,vig_8:2,fotossintese:3,adubo:2,e_floresta:18,e_chama:4}},{id:'elite_rubra',enemy:'Bruxa da Lua Rubra',name:'Vigília Lunar',rank:3,role:'Elite',difficulty:levels[3],hp:30,king:'vig_0',icon:'vig_9',strategy:'Busca criaturas do Submundo e as convoca especialmente com Energia Arcana.',cards:{vig_9:4,vig_10:4,vig_15:4,chamado_criatura:4,m3:4,i2:4,e_arcana:28}});
+ENEMY_PROFILES.sort((a,b)=>a.rank-b.rank);
