@@ -1849,7 +1849,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
           <select id="fpack" aria-label="Filtrar por expansão" onchange="showCol(1)"><option value="">Todas as expansões</option></select>
         </div>
         <span id="dcount"></span><button id="deckIcon" onclick="chooseDeckIcon()">Ícone do deck</button><button id="clearDeck" onclick="clearDeck()">Esvaziar deck</button>
-        <button id="back" onclick="edBack()">Voltar</button>
+        <button id="cancelStoryDeck" hidden onclick="storyEdit?.finish(false)">Cancelar</button><button id="back" onclick="edBack()">Voltar</button>
       </div>
       <div id="ed">
         <div id="dpane">
@@ -1879,7 +1879,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
     </dialog>
     <script>
 // Independentes do elemento e dos títulos. Aceita definições ou instâncias em campo.
-const CLASSES = ['Fera', 'Mágica', 'Guerreiro', 'Dragão','Serpente','Planta Viva'];
+const CLASSES = ['Fera', 'Mágica', 'Guerreiro', 'Dragão','Serpente','Planta Viva','Pessoa Animal'];
 const FORMA = { basic: 'Básica', evolution: 'Evolução', ritual: 'Ritual' };
 const TITULOS = {
   Defensor: 'Protege o Rei contra ataques diretos enquanto estiver no Ativo ou no Banco.',
@@ -2582,7 +2582,8 @@ let G = null,
 const FXQ = [],
   NEW = new Set(),
   ANIMQ = [];
-const deckObj = () => EDR ? {king:RUN.king,cards:RUN.deck} : (deckList(EDM).find(d=>d.id===EDID)||activeDeck(EDM));
+let storyEdit=null;
+const deckObj = () => storyEdit || (EDR ? {king:RUN.king,cards:RUN.deck} : (deckList(EDM).find(d=>d.id===EDID)||activeDeck(EDM)));
 const $ = (s) => document.querySelector(s),
   sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let uid = 1;
@@ -2848,6 +2849,7 @@ function power(i, a, m) {
   if(a.c.id==='mamba'&&a.poison)d+=6;
   if(G.scen?.id==='s1'&&G.scen.o===i&&a.c.el==='inc'&&hasClass(a,'Fera'))d++;
   const others=liveUnits(p).filter(u=>u!==a);
+  if(a.c.family!=null)d+=storyPower(i,a,others);
   if(isB(a)&&others.some(u=>['c6','c7'].includes(u.c.id)&&!frozen(u)))d+=2*others.filter(isB).length;
   return d;
 }
@@ -2983,7 +2985,8 @@ function expPlan(i,k,s){
  case 'reserva_energetica':return plan([expGroup('Devolva 5 energias ao deck',C(c=>c.type==='energy'),5,5)],([a])=>expTake(p,'disc',a,'deck',true));
  case 'evolucao_guiada':return search(c=>c.kind==='evolution','Escolha uma evolução');
  case 'chamado_criatura':return search(c=>c.kind==='basic','Escolha uma criatura Básica');
- case 'bosque_energizado':return plan([],()=>{if(G.scen)G.p[G.scen.o].disc.push(G.scen.id);G.scen={id,o:i};});
+ case 'vig_1':case 'vig_6':return search(c=>c.type==='creature'&&c.family===CARDS[id].family,'Escolha uma criatura de '+CARDS[id].expansion);
+ case 'vig_8':case 'vig_17':case 'vig_22':case 'bosque_energizado':return plan([],()=>{if(G.scen)G.p[G.scen.o].disc.push(G.scen.id);G.scen={id,o:i};});
  case 'colheita_selva':return plan([expGroup('Escolha até 2 cartas de Energia da Floresta ou Planta Viva',expPeek(p,5,c=>c.e==='floresta'||isLive(c)),0,2)],([a])=>expTake(p,'deck',a,'hand',true));
  case 'grimorio_vivo':return p.grimoire?null:plan([],()=>{p.grimoire=true;p.spell=false});
  case 'oferta_floral':return plan([expGroup('Descarte 2 cartas',H(),2,2),expGroup('Escolha uma criatura',D(creature))],([a,b])=>{expDiscard(p,a,k);expTake(p,'deck',b,'hand',true);});
@@ -3581,7 +3584,7 @@ const energyFiles = {
   arcana: '6 Arcana',
 };
 const newArtIds=new Set(['dragao_brasa','dragao_prisma','dragao_renascido','dragao_bebe','dragao_ventos','dragao_guardiao','raiz_prisao','aureon','sylvara',...PLANT_CHAIN.map(x=>x.id)]);
-function newArt(c){if(EXP_IDS.has(c.id)&&!newArtIds.has(c.id))return `./ilustracoes/${c.id}.webp`;return './'+encodeURIComponent(({aureon:'Aureon, Rei dos Dragões',sylvara:'Sylvara, Rainha da Floresta'})[c.id]||c.name)+'.png';}
+function newArt(c){if(c.storyArt!=null)return './story/'+c.storyArt+'.jpg';if(EXP_IDS.has(c.id)&&!newArtIds.has(c.id))return `./ilustracoes/${c.id}.webp`;return './'+encodeURIComponent(({aureon:'Aureon, Rei dos Dragões',sylvara:'Sylvara, Rainha da Floresta'})[c.id]||c.name)+'.png';}
 function artHTML(c) {
   if(newArtIds.has(c.id)||EXP_IDS.has(c.id))return `<div class="artw" style="background-image:url('${newArt(c)}')">${c.titles?.length?`<span class="titleBadge">${c.titles.join(' · ')}</span>`:''}</div>`;
   if(SELVA_IDS.has(c.id)){const src=c.id==='totem'?'./Toten.png':globalThis.ENCANTOS_ARTES?.[c.id];const badge=c.titles?.length?`<span class="titleBadge">${c.titles.join(' · ')}</span>`:'';return `<div class="artw" style="background-image:${src?`url('${src}')`:'radial-gradient(ellipse,#335b53,#101c27)'}">${badge}</div>`;}
@@ -4096,7 +4099,7 @@ document.addEventListener('drop', (e) => {
 // ---------- coleção
 const TORD = ['king', 'creature', 'spell', 'item', 'tool', 'scenario', 'trap', 'energy'],
   dsize = (c) => Object.values(c).reduce((a, b) => a + b, 0);
-const owned = (id) =>
+const owned = (id) => storyEdit ? (isBasicEnergy(id)?Infinity:storyEdit.inventory[id]||0) :
   (!EDR && EDM==='training') || isBasicEnergy(id)
     ? Infinity
     : CARDS[id].type == 'king'
@@ -4258,12 +4261,13 @@ function showCol(f) {
 // A origem vem dos próprios pacotes, sem listas duplicadas de cartas.
 let cardSortReverse=false,lastCardSort='type';
 function cardPackKey(id){
+ if(CARDS[id]?.family!=null)return 'vig_'+CARDS[id].family;
  const c=CARDS[id];if(!c)return '';
  if(isBasicEnergy(c))return 'basic_energy';
  if(c.type==='king')return c.pack||KING_EXPANSIONS[id]||'other';
  return Object.keys(PACKS).find(key=>PACKS[key].tiers.some(t=>t.includes(id)))||'other';
 }
-function cardPackName(id){const key=cardPackKey(id);return PACKS[key]?.name||(key==='basic_energy'?'Energias básicas':'Sem expansão');}
+function cardPackName(id){if(CARDS[id]?.family!=null)return CARDS[id].expansion;const key=cardPackKey(id);return PACKS[key]?.name||(key==='basic_energy'?'Energias básicas':'Sem expansão');}
 function cardAttackValue(c){
  const attacks=(c.moves||[]).filter(m=>!m.perHand&&!m.perForest&&Number.isFinite(m.d));
  return attacks.length?Math.max(...attacks.map(m=>m.d)):null;
@@ -4286,7 +4290,7 @@ function updateCardOrderControls(){
  const sort=$('#fsort'),filter=$('#fpack'),button=$('#fsortDir');
  if(!sort||!filter||!button)return;
  if(lastCardSort!==sort.value){lastCardSort=sort.value;cardSortReverse=false;}
- const old=filter.value,options=[['','Todas as expansões'],...Object.entries(PACKS).map(([id,p])=>[id,p.name]),['basic_energy','Energias básicas'],['other','Sem expansão']];
+ const old=filter.value,options=[['','Todas as expansões'],...Object.entries(PACKS).map(([id,p])=>[id,p.name]),...storyFamilies.map((label,n)=>['vig_'+n,label]),['basic_energy','Energias básicas'],['other','Sem expansão']];
  if(filter.options.length!==options.length){filter.replaceChildren(...options.map(([value,label])=>new Option(label,value)));filter.value=old;}
  const numeric=['hp','attack'].includes(sort.value);
  button.textContent=numeric?(cardSortReverse?'Menor ↑':'Maior ↓'):(cardSortReverse?'Z–A ↑':'A–Z ↓');
@@ -4304,11 +4308,11 @@ function edRender() {
     n = dsize(d.cards);
   $('#clearDeck').disabled = !n; $('#deckIcon').hidden=EDR;
   $('#collectionTitle').innerHTML =
-    `${EDR ? 'Inventário da Run' : EDM==='training'?'Todas as cartas · Expandido':'Coleção de Aventura'} <small>${!EDR&&EDM==='training'?'Cópias ilimitadas · sem recompensas':'Disponíveis / total · Clique para adicionar ou inspecionar'}</small>`;
+    `${storyEdit?'Cartas da jornada':EDR ? 'Inventário da Run' : EDM==='training'?'Todas as cartas · Expandido':'Coleção de Aventura'} <small>${!EDR&&EDM==='training'?'Cópias ilimitadas · sem recompensas':'Disponíveis / total · Clique para adicionar ou inspecionar'}</small>`;
   $('#dcount').innerHTML =
-    `${EDR ? 'Deck da Run' : escDeck(d.name)}: <b style="color:${n < 40 || n > 60 ? '#f66' : '#7f7'}">${n}</b>/60 <small>(mín. 40)</small>`;
+    `${storyEdit?'Deck da história':EDR ? 'Deck da Run' : escDeck(d.name)}: <b style="color:${n < 40 || n > 60 ? '#f66' : '#7f7'}">${n}</b>/60 <small>(mín. 40)</small>`;
   $('#kslot').innerHTML =
-    `<div class="ci" data-ed="king" data-id="${d.king}">${cardHTML(CARDS[d.king])}</div><div><b>Carta de Rei</b><br><small>Fica fora do deck.<br>${EDR ? 'Fixo durante esta Run.' : 'Clique num Rei da coleção para trocar.'}</small></div>`;
+    `<div class="ci" data-ed="king" data-id="${d.king}">${cardHTML(CARDS[d.king])}</div><div><b>Carta de Rei</b><br><small>Fica fora do deck.<br>${storyEdit?'Fixo durante a jornada.':EDR ? 'Fixo durante esta Run.' : 'Clique num Rei da coleção para trocar.'}</small></div>`;
   const srt=(a,b)=>cardOrder(a,b,sortMode,cardSortReverse);
   $('#dgrid').innerHTML =
     Object.keys(d.cards)
@@ -4322,6 +4326,7 @@ function edRender() {
   $('#grid').innerHTML = Object.keys(CARDS)
     .filter((id) => {
       const c = CARDS[id];
+      if(storyEdit&&(!owned(id)||c.type==='king'))return false;
       if (onlyAvailable && (!available(id, d) || (c.type === 'king' ? EDR : n >= 60))) return false;
       const terms = [
         c.name,
@@ -4360,14 +4365,14 @@ function edAdd(id) {
     if (!available(id, d)) return toast('Você não tem mais cópias desta carta.');
     d.cards[id] = (d.cards[id] || 0) + 1;
   }
-  SAVE.store(D);
+  if(!storyEdit)SAVE.store(D);
   edRender();
 }
 function edRem(id) {
   const d = deckObj();
   if (!d.cards[id]) return;
   if (--d.cards[id] <= 0) delete d.cards[id];
-  SAVE.store(D);
+  if(!storyEdit)SAVE.store(D);
   edRender();
 }
 document.addEventListener('click', (e) => {
@@ -4541,10 +4546,11 @@ document.addEventListener('keydown', (e) => {
 
 function edBack() {
   $('#pop').style.display = 'none';
+  if(storyEdit)return storyEdit.finish(true);
   if (EDR) {
     if (!validDeck(RUN.deck,false,RUN)) return;
     EDR = false;
-    SAVE.store(D);
+    if(!storyEdit)SAVE.store(D);
     if (RUN.receipt) showReceipt();
     else if (RUN.phase === 'battle') battle();
     else showMap();
@@ -6178,7 +6184,7 @@ if (window !== top && location.search==='?referee') {
   };
   document.documentElement.classList.toggle('mobileDevice', enabled);
   function orientation() {
-    const block = enabled && portrait.matches && !document.querySelector('#menu.on,#adventure.on');
+    const block = enabled && portrait.matches && !document.querySelector('#menu.on,#adventure.on,#col.storyEditor.on');
     if (block === paused) return;
     paused = block;
     if (block) {

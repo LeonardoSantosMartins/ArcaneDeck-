@@ -182,3 +182,27 @@
 #adventure .memories dl{display:grid;grid-template-columns:minmax(80px,1fr) 2fr;gap:8px 12px;text-align:left;font-size:16px}
 #adventure .memories dt{font-weight:bold;color:#ffe0a7}
 #adventure .memories dd{margin:0;color:#e3efea}
+
+#adventure .routeStats{font:600 14px/1.5 system-ui;color:#ffda93;padding:10px 0}
+#adventure .offerGrid{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:12px auto;--cw:clamp(112px,30vw,162px);--ch:calc(var(--cw)*1.4)}
+#adventure.screen .offerGrid button[data-a=offer]{width:auto;margin:0;padding:8px;background:#102c30;display:block}
+#adventure .storyTile{width:var(--cw);display:grid;gap:5px;text-align:center;justify-items:center;font:14px/1.2 system-ui;color:#f9dbab}
+#adventure .storyTile .card{width:var(--cw);height:var(--ch);position:relative;pointer-events:none}
+#adventure .storyTile small{font-size:13px;color:#a9e2ce}
+#adventure .decisions button small{display:block;line-height:1.45;font-size:13px;margin-top:4px;color:inherit}
+#col.storyEditor #cancelStoryDeck{display:inline-block}
+#col.storyEditor #back{background:#edce92;color:#132927}
+@media(orientation:portrait){
+#col.storyEditor.on{height:100dvh;overflow:hidden}
+#col.storyEditor .bar{display:flex;gap:4px;flex-wrap:wrap;padding:5px;max-height:30dvh;overflow:auto}
+#col.storyEditor .bar :is(input,select,button){max-width:42vw;font:13px system-ui;min-height:34px;padding:4px}
+#col.storyEditor .cardOrderControls{display:contents}
+#col.storyEditor #ed{flex-direction:column}
+#col.storyEditor #dpane,#col.storyEditor #cpane{width:100%;min-height:0;flex:1;overflow:hidden;display:flex;flex-direction:column}
+#col.storyEditor #dpane{flex:.82;border-bottom:2px solid #ca9}
+#col.storyEditor #kslot{display:none}
+#col.storyEditor :is(#dgrid,#grid){display:flex;overflow:auto;flex:1;touch-action:pan-y;--cw:clamp(71px,23vw,115px);--ch:calc(var(--cw)*1.4);gap:12px 7px;padding:9px}
+#col.storyEditor .colCaption{font-size:13px;flex-wrap:wrap}
+#col.storyEditor .colCaption small,#col.storyEditor #dcount small{display:none}
+#adventure.screen .ad-head button{font-size:clamp(11px,3.3vw,14px);padding:7px}
+}

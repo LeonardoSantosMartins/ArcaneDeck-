@@ -176,13 +176,13 @@ function makeState(d,seed){
 }
 function chooseOrigin(id){
  if(state?.phase!=='origin'||!Object.hasOwn(ORIGINS,id))return;
- const s=clone(state),o=ORIGINS[id];s.origin=id;s.flags['origin_'+id]=true;s.world=newWorld(s);beginBook(s);s.phase='prologue';s.history.push({position:0,event:'origin',choice:o.title,result:s.world.campaign.truth});if(persist(s))draw();
+ const s=clone(state),o=ORIGINS[id];s.origin=id;s.flags['origin_'+id]=true;s.world=newWorld(s);s.gold=3;beginBook(s);s.phase='prologue';s.history.push({position:0,event:'origin',choice:o.title,result:s.world.campaign.truth});if(persist(s))draw();
 }
 function enterWorld(){if(state?.phase!=='prologue')return;const s=clone(state);s.phase='map';if(persist(s))draw();}
 function reward(s,id){
  if(!CARDS[id]||CARDS[id].type==='king'||isBasicEnergy(id))return '';
  if(owned(s,id)>=4){
- const alt=goods.find(k=>owned(s,k)<4);if(alt)return reward(s,alt);return 'Limite de cópias atingido.';
+ s.gold+=2;return 'Limite de cópias · +2 moedas';
  }
  s.inventory[id]=(s.inventory[id]||0)+1;s.rewards.push({id,converted:false});s.lastGift=id;return 'Carta recebida · '+name(id);
 }
@@ -301,7 +301,7 @@ document.addEventListener('visibilitychange',()=>document.hidden?silence():narra
 function header(actions=true){
  const s=state;
  return '<header class="ad-head"><button data-a="menu">‹ Menu</button><button data-a="voice" aria-label="Leitura em voz alta da Mestre">🔈 Ouvir</button>'+
- (s&&actions?'<button data-a="inventory">Deck · '+dsize(s.deck)+'</button>':'<strong>História</strong>')+'</header><div class="voiceNote" role="status"></div>';
+ (s&&actions?'<button data-a="inventory">Editar deck · '+dsize(s.deck)+'</button>':'<strong>História</strong>')+'</header><div class="voiceNote" role="status"></div>';
 }
 function set(html){root.innerHTML=html;root.scrollTop=0;show('adventure');voiceLabel();narrate()}
 
@@ -365,7 +365,7 @@ function linear(s){
  const paths=available(b);
  if(!paths.length)return set(header()+'<main class="ad-page"><div class="ad-report"><h2>O fim da jornada</h2>'+actionButton('journal','Diário')+legacy(s)+actionButton('abandonAdventure','Iniciar nova história')+'</div></main>');
  if(paths.length>1)return page(s,15,'Encruzilhada','Três caminhos, um juramento','Abro seu mapa sobre a mesa. A tinta só desenha estradas que você ainda não percorreu. Qual delas devo seguir com o dedo?',paths.map(i=>actionButton('arc',ARCOS[i].place,String(i))).join('')+actionButton('journal','Diário'));
- const copy=clone(s);copy.book.active=paths[0];copy.book.step=0;if(persist(copy))scene(copy);
+ const copy=clone(s);copy.book.active=paths[0];copy.book.step=3;if(persist(copy))scene(copy);
 }
 function page(s,art,place,title,body,buttons,extra=''){
  set(header()+'<main class="chronicle" style="--scene:url(story/'+art+'.jpg)"><aside><small>Capítulo '+Math.min(15,s.book.done.length+1)+' de 15</small><h2>'+esc(place)+'</h2></aside><article><small>A Mestre da Mesa</small><h1>'+esc(title)+'</h1><p data-narrate>'+esc(body)+'</p>'+extra+'<div class="decisions">'+buttons+'</div></article></main>');
@@ -382,242 +382,133 @@ function legacy(s){
  return '<p data-narrate>'+esc(personal(s))+'</p>'+b.done.map(i=>'<p><b>'+esc(ARCOS[i].place)+'</b> · <span data-narrate>'+esc(DESFECHOS[b.answers[i]]||ARCOS[i].closing)+'</span></p>').join('')+'<h3>Cartas obtidas</h3><p>'+esc(s.rewards.filter(r=>!r.converted).map(r=>name(r.id)).join(' · ')||'Nenhuma')+'</p>';
 }
 
-// Goal, witness, role, voice, testimony, discovery, decision.
-const beats=[
-['Descobrir por que Leônidas veio até sua casa.','Leônidas','morador de Brumavale','m','A carroça da vila quebrou na estrada. Achei esta pedra junto à roda. A capitã Dara mandou este bilhete para você.','A pedra da carroça tem o mesmo símbolo que a capa do meu grimório.','Você já guardou a pedra e o grimório. Antes de sair, Leônidas conta que duas famílias ficaram sem abrigo na névoa. Você pode deixar a chave com ele para acolhê-las ou trancar a casa e marcar a trilha para conseguir voltar. Nos dois casos, vocês seguem para a oficina.'],
-['Descobrir onde foi parar a farinha da vila.','Dara','capitã da guarda','f','Caio viu pegadas de lobo. Isso não explica como sumiram seis sacos de farinha. Ajude André a testar a pedra antes que os guardas saiam para caçar.','André abriu a trava com a pedra. Bento levou farinha para os refugiados. O resto ficou na estrada.','A vila precisa comer hoje. Marta pode assar o pouco que sobrou agora, ou Bento pode consertar a carroça e trazer o restante antes de escurecer. Quem você ajuda primeiro?'],
-['Examinar as pegadas na ponte do bosque.','Rei Lobisomem','guardião da ponte','m','Minha matilha também foi atacada. Olhe as pegadas perto do lobo ferido. Desde quando uma pata deixa marcas de pregos?','Um caçador usou uma pata de ferro para incriminar os lobos. A pedra revelou três caminhos.','O lobo está livre, mas ainda há armadilhas. Você fica para desarmá-las ou leva a prova a Dara para impedir outra caçada?'],
-['Descobrir por que o Grande Riacho corre ao contrário.','Iara','guardiã das águas','f','O rio recua cada vez que o barqueiro cobra a passagem. Venha comigo até a corrente presa no fundo.','Um contrato encantado faz o rio recuar a cada cobrança.','A vila precisa de água. Você pode abrir um canal antigo agora ou pedir a Iara que desfaça o contrato que sustenta o feitiço.'],
-['Identificar o que impede as plantas de crescer.','Lótus','curandeira da floresta','f','Antes de expulsar Morghélia, vamos olhar sob os fungos. Se forem a causa, a madeira estará morta.','O ferro da runa apodreceu a raiz. Morghélia tentava protegê-la.','Morghélia pode tentar salvar a raiz com um enxerto. Isolar o trecho doente protege as outras árvores, mas custa uma parte do bosque.'],
-['Encontrar os viajantes desaparecidos na serra.','Eryndor','guia dos elfos','m','Os animais voltaram sem os viajantes. O vento parou perto do marco de pedra. Procure sinais de vida lá embaixo.','O marco invertido prendeu os viajantes na gruta. Encontrei as Runas dos Elementos.','Virar o marco pode devolver o vento e abrir a saída. Se preferir evitar o risco, conduza as famílias pelo desfiladeiro.'],
-['Comparar as ordens das duas caravanas.','Mirela','mensageira das caravanas','f','Cada grupo recebeu uma ordem para atacar o outro. Antes de erguerem as armas, mostre os dois papéis a Tami.','Tico falsificou as ordens. O Pingente Rúnico estava escondido no sino.','A fraude acabou. Agora as caravanas precisam atravessar a ponte. Elas viajarão juntas ou em horários separados?'],
-['Localizar os remédios que sumiram no porto.','Nadir','oficial da guarda costeira','m','Uma mergulhadora viu o carregamento debaixo do navio de Baltro. Encontre essa testemunha antes que o navio parta.','Baltro desviou remédios para uma aldeia isolada e separou uma caixa para vender.','Baltro oferece devolver a caixa se puder terminar a entrega à aldeia. Você aceita o acordo ou entrega o registro à guarda?'],
-['Entender por que o palácio alaga e os recifes secam.','Maressa','rainha dos Mares','f','A mesma comporta controla a água dos dois lados. Vá com Aster até a eclusa e descubra o que a travou.','Uma página do Diário travou a eclusa. Ela descreve desvios nas seis correntes.','Os barcos precisam do canal e os recifes precisam de água. Você propõe horários alternados ou reserva uma passagem para os recifes?'],
-['Recuperar a página apagada do Diário.','Aureon','guardião do ninho','m','Aproxime o Pingente das Runas, longe dos ovos. A luz do dragão vai revelar a escrita que tentaram apagar.','A névoa surgiu quando abriram as passagens sem todos os guardiões presentes.','A página prova o que aconteceu. Você distribui cópias, confia o original a Aureon ou sela a lembrança para evitar que alguém a altere?'],
-['Encontrar o registro original da votação.','Vespera','princesa do Submundo','f','Estão culpando meu povo pelo incêndio. Os escribas guardam os votos originais. Ajude a tirar os registros das chamas.','Vários povos assinaram a ordem. Alguém apagou os nomes de quem protestou.','O fogo se aproxima. Você escolta os escribas que podem testemunhar ou guia os moradores pelo aqueduto?'],
-['Conferir se os depoimentos dos mortos são verdadeiros.','Ossírio','guardião das lembranças','m','Eles repetem as mesmas palavras. Confira os horários nos dois registros. Quem ainda estava na sala quando a votação terminou?','Os depoimentos foram copiados. A Máscara do Rei autenticava os votos.','Ossírio pode tentar separar as lembranças. Apagar as velas interrompe o ritual agora, mas silencia as testemunhas.'],
-['Abrir a passagem para a câmara da Vigília.','Rei ancestral','soberano dos Terríveis','m','Encaixe a Máscara no autômato. Ele mostrará as duas entradas. Só uma permite que meu povo envie uma testemunha.','Uma galeria aceita a guarda. A outra só permite que eu passe sem testemunhas.','Você pede uma testemunha ao Rei ou atravessa sozinho, sem falar em nome dos Terríveis?'],
-['Identificar quem falsificou as autorizações.','Dara','capitã da guarda','f','Compare as assinaturas com as pistas que guardou. Precisamos de um nome antes de decidir quem ficará com as chaves.','As autorizações têm a mesma marca sob a rasura.','Agora você sabe quem alterou os votos. Todos os povos devem decidir juntos, as passagens devem ser fechadas ou cada comunidade deve cuidar da sua parte?'],
-['Voltar a Brumavale e decidir onde viver.','Lia','moradora de Brumavale','f','Você vai ficar para ensinar a gente a ler os mapas? Ou ainda tem caminho lá fora que ninguém conhece?','Recebi notícias das comunidades que visitei.','Sua missão terminou. Você quer ensinar na vila ou partir para desenhar novos mapas?']
-];
-function objective(s){
- const b=s.book,n=b.active,t=b.step;
- if(s.phase==='battle')return 'Preparar o deck e enfrentar '+enemyById(s.pending.id).enemy+'.';
- if(s.phase==='result')return 'Revisar o deck antes de continuar.';
- if(n===null)return b.done.length===15?'Jornada concluída.':available(b).length>1?'Escolher a próxima região.':beats[available(b)[0]][0];
- if(n===0)return ['Receber Leônidas à porta.','Ler o bilhete da capitã Dara.','Levar a pedra e o grimório à oficina de André.','Decidir o que fazer com a casa antes de partir.','Seguir com Leônidas até Brumavale.','Entregar a pedra a André na oficina.'][t];
- if(t<2)return beats[n][0];
- if(t===2||t===3)return ['','Decidir como abastecer a vila.','Escolher como proteger a matilha.','Devolver água à vila.','Escolher como tratar a raiz.','Resgatar as famílias.','Organizar a travessia.','Decidir o destino da carga.','Dividir a água dos canais.','Proteger a prova.','Escolher quem escoltar.','Decidir se o ritual continua.','Escolher uma galeria.','Decidir o futuro das passagens.','Escolher seu próximo caminho.'][n];
- return t===4?'Descobrir o resultado da sua decisão.':n===14?'Ler as últimas notícias.':'Seguir para a próxima etapa.';
-}
-// Reconstruct introductions from the saved chapter order and actual choices.
-const cast=[
-[0,0,'Leônidas','vizinho e mensageiro','m','Sou Leônidas. Moro na casa do outro lado da ponte. Vim entregar um recado da guarda.'],
-[0,1,'Dara','capitã da guarda de Brumavale','f'],
-[0,2,'André','ferreiro de Brumavale','m'],
-[1,0,'André','ferreiro de Brumavale','m','Sou André. Conserto as carroças da vila. Posso testar essa pedra na trava.'],
-[1,0,'Dara','capitã da guarda de Brumavale','f','Eu sou Dara, a capitã que escreveu o bilhete. Estou investigando o sumiço da farinha.'],
-[1,1,'Caio','testemunha que encontrou as pegadas','m'],
-[1,2,'Ylva','rastreadora da guarda','f','Meu nome é Ylva. Sigo rastros para a guarda. Venha ver aonde a farinha nos levou.'],
-[1,2,'Bento','carroceiro que transporta a farinha','m','Eu sou Bento. A carroça é minha. Não podia deixar aquelas famílias com fome.'],
-[1,3,'Marta','padeira da vila','f'],
-[1,4,'Marta','padeira da vila','f','Sou Marta. Cuido do forno da praça. Com sua ajuda, todos comem hoje.','mediacao'],
-[1,5,'Aldo','historiador da vila','m','Sou Aldo. Estudo os caminhos antigos da vila.'],
-[2,0,'Rei Lobisomem','protetor da matilha e da ponte','m','Sou o Rei Lobisomem. Protejo esta ponte e os lobos que vivem aqui.'],
-[3,0,'Caipora','guardiã das trilhas','f','Sou Caipora. Guio viajantes pela mata. Hoje até eu voltei à mesma curva.'],
-[3,0,'Saci','batedor da mata','m','Me chamam de Saci. Espio as trilhas do alto das árvores.'],
-[3,0,'Curupira','guardião dos rastros da floresta','m'],
-[3,1,'Iara','guardiã das águas','f','Sou Iara. Cuido deste riacho.'],
-[3,2,'Boto','conhecedor dos barqueiros','m','Sou o Boto. Conheço todos os barqueiros daqui.'],
-[3,2,'Cuca','feiticeira que decifra encantamentos','f','Sou Cuca. Posso ler o feitiço preso à corrente.'],
-[3,5,'Boitatá','serpente de fogo que vigia as margens','m'],
-[4,0,'Sylvara','rainha da Floresta','f','Sou Sylvara, rainha desta floresta. Preciso descobrir por que os brotos pararam de crescer.'],
-[4,0,'Espinho','guarda do bosque','m','Sou Espinho. Vigio a entrada do bosque.'],
-[4,0,'Morghélia','especialista em fungos e enxertos','f'],
-[4,1,'Lótus','curandeira da floresta','f','Sou Lótus. Trato das raízes doentes.'],
-[4,2,'Vinhara','jardineira da corte','f','Sou Vinhara. Cuido das plantas da rainha.'],
-[4,4,'Morghélia','especialista em fungos e enxertos','f','Eu sou Morghélia. Uso fungos para proteger as raízes.','cura'],
-[4,4,'Solária','guardiã das flores','f','Sou Solária. Quando adoeço, as flores também perdem a luz.','cura'],
-[4,4,'Basalto','construtor de barreiras de pedra','m','Sou Basalto. Posso conter a doença com uma barreira.','quarentena'],
-[5,0,'Eryndor','guia dos elfos da serra','m','Sou Eryndor. Guio as expedições pela serra.'],
-[5,0,'Kael','vigia da passagem','m','Sou Kael. Vigio a subida da serra.'],
-[5,0,'Nym','rastreadora da expedição','f','Sou Nym. Reconheço nossos animais pelo som dos sinos.'],
-[5,5,'Mirela','mediadora das caravanas','f'],
-[6,0,'Mirela','mediadora das caravanas','f','Sou Mirela. Tento resolver as disputas entre estas caravanas.'],
-[6,0,'Corvax','mensageiro das caravanas','m','Sou Corvax. Entreguei as cartas, mas não fui eu quem as escreveu.'],
-[6,2,'Tami','perita em documentos','f','Sou Tami. Examino documentos para identificar falsificações.'],
-[6,2,'Otar','inspetor do pedágio','m','Sou Otar. Inspeciono esta ponte.'],
-[6,2,'Tico','cobrador do pedágio','m'],
-[6,4,'Rask','chefe da primeira caravana','m','Sou Rask. Conduzo a primeira caravana.','pacto'],
-[6,4,'Jiro','chefe da segunda caravana','m','Sou Jiro. A segunda caravana vem comigo.','pacto'],
-[7,0,'Nadir','oficial da guarda costeira','m','Sou Nadir. Investigo o desaparecimento dos remédios do porto.'],
-[7,0,'Celina','comerciante do cais','f','Sou Celina. Minha banca recebe os remédios da vila.'],
-[7,1,'Baltro','capitão pirata','m'],
-[7,2,'Aster','representante dos Atantas','f','Sou Aster. Represento as famílias dos recifes.'],
-[7,3,'Baltro','capitão pirata','m','Sou Baltro, capitão deste navio. Posso explicar o que fiz com a carga.'],
-[8,0,'Maressa','rainha dos Mares','f','Sou Maressa. Cabe a mim decidir como repartir as águas do reino.'],
-[9,0,'Aureon','guardião do ninho dos dragões','m','Sou Aureon. Guardo os ovos e as memórias dos dragões.'],
-[10,0,'Vespera','princesa do Submundo','f','Sou Vespera, princesa do Submundo. Estou retirando os moradores das ruas em chamas.'],
-[10,5,'Ossírio','guardião das lembranças dos mortos','m'],
-[11,0,'Ossírio','guardião das lembranças dos mortos','m','Sou Ossírio. Preservo a memória de quem já morreu.'],
-[12,0,'Rei ancestral','soberano dos Terríveis','m','Sou o Rei ancestral dos Terríveis. Meu povo protege esta passagem.'],
-[14,0,'Lia','moradora que toca o sino da vila','f','Sou Lia. Toco o sino para guiar quem volta pela névoa.'],
-[14,2,'Ruan','dono da taverna','m','Sou Ruan. Guardo na taverna as cartas que chegam para os viajantes.'],
-[14,4,'Nico','aprendiz de cartógrafo','m','Me chamo Nico. Estou aprendendo a desenhar mapas.','aldeia']
-];
-function people(s){
- const b=s.book,met=new Map(),heard=new Map(),now=[];
- for(const n of b.done.concat(b.active===null?[]:[b.active])){
-  const step=n===b.active?b.step:6;
-  for(const [chapter,t,name,job,gender,line,flag] of cast){
-   if(chapter!==n||t>step||(flag&&b.answers[n]!==flag)||met.has(name))continue;
-   if(!line){heard.set(name,job);continue}
-   met.set(name,job);heard.delete(name);
-   if(step===t)now.push(dialogue(name,job,gender,line));
-  }
-  if(n===13&&step>=2){const [who,job]=CONSPIRADORES[b.culprit].name.split(', ');heard.set(who.replace('A arquivista ',''),job||'arquivista da Vigília')}
- }
- const group=(label,items)=>items.size?'<h3>'+label+'</h3><dl>'+Array.from(items,([name,job])=>'<dt>'+esc(name)+'</dt><dd>'+esc(job)+'</dd>').join('')+'</dl>':'';
- return {intro:now.join(''),list:group('Pessoas que conheci',met)+group('Pessoas de quem ouvi falar',heard)};
-}
-function journal(s){
- const b=s.book,entries=[];
- for(const n of [...b.done,...(b.active===null?[]:[b.active])]){
-  const t=n===b.active?b.step:6,row=beats[n],c=ARCOS[n].choices.find(x=>x.flag===b.answers[n]);
-  const notes=[t>=2?row[5]:t===1?row[1]+' me disse: '+row[4].split('. ')[0]+'.':row[0]];
-  if(n===0&&t===0)notes[0]='Leônidas veio até minha casa com um embrulho.';
-  if(n===0&&t===1)notes[0]='Leônidas trouxe uma pedra da carroça quebrada e um bilhete de Dara.';
-  if(n===0&&t>=2)notes.push(b.done.includes(1)||b.active===1?'Entreguei a pedra a André em Brumavale.':'Preciso levar a pedra e o grimório à oficina de André, em Brumavale.');
-  if(t>=2&&[1,6,11,13].includes(n)){const v=CONSPIRADORES[b.culprit];notes.push(n===13?'Descobri quem alterou os votos. '+v.name+'.':v.trace)}
-  if(b.wins[n])notes.push('Venci o duelo.');
-  if(c){notes.push(b.detour?.[n]|| (n===4&&s.flags.treated?'Usei meu Antídoto nas raízes.':'Minha escolha foi '+c.label.charAt(0).toLowerCase()+c.label.slice(1)+'.'))}
-  if(n===1&&t>=5)notes.push('Aldo indicou outra pedra no Bosque das Presas.');
-  entries.unshift('<h3>'+esc(ARCOS[n].place)+'</h3>'+notes.map(x=>'<p data-narrate>'+esc(x)+'</p>').join(''));
- }
- set(header()+'<main class="ad-page"><div class="ad-report memories">'+actionButton('worldBack','Voltar à história')+'<h2>Meu diário</h2><h3>Objetivo atual</h3><p>'+esc(objective(s))+'</p><h3>Por que parti</h3><p data-narrate>'+esc(s.world.campaign.truth)+'</p>'+people(s).list+'<h2>Minhas lembranças</h2>'+entries.join('')+actionButton('abandonAdventure','Recomeçar história')+'</div></main>');
-}
 
-function dialogue(who,role,gender,line){
- return '<div class="speaker"><strong>'+esc(who)+' · '+esc(role)+'</strong><p data-narrate data-gender="'+gender+'" data-person="'+esc(who)+'" data-role="'+esc(role)+'">'+esc(line)+'</p></div>';
+// Speaker, role, voice, scene, testimony, finding, accepted payment, trade, duel.
+const stops=[
+['Leônidas','seu vizinho','m','Leônidas bate à sua porta com uma pedra marcada e um bilhete da guarda. A marca é a mesma do seu grimório, o livro que guarda suas cartas.','Sou Leônidas, seu vizinho da outra margem. A estrada sumiu na névoa. Leve a pedra e o livro à oficina de Brumavale. Vou com você. Duas famílias precisam de abrigo. Posso dar a elas a chave da sua casa?','A marca da pedra também aparece no meu livro.','item',22],
+['André','ferreiro de Brumavale','m','Na oficina, André encosta a pedra na capa do livro. A trava de uma carroça se abre. Há farinha no eixo partido. A carga alimentaria a vila.','Sou André, o ferreiro. O carroceiro levou parte da farinha para um abrigo. O resto ficou na estrada. Podemos repartir o pão de hoje ou mandar consertar a carroça. As marcas de lobo seguem até o bosque.','A pedra abre as travas da antiga Vigília. Há outra na ponte do bosque.','item',8],
+['Rei Lobisomem','protetor da ponte','m','Um lobo agoniza num laço. Você o solta. Há marcas de prego nas pegadas e uma bota de ferro escondida junto à ponte.','Sou o Rei Lobisomem. Um caçador imitou nossas patas para nos culpar. Ajude a retirar os laços ou leve a prova à guarda. A pedra da ponte vai revelar as três rotas da Vigília.','As pegadas eram falsas. Preciso reunir as provas das três regiões.','Fera',13,'fenrir'],
+['Iara','guardiã das águas','f','A trilha leva de volta ao mesmo riacho. A cada cobrança do barqueiro, a água recua e os poços da aldeia secam.','Sou Iara. Assinei um acordo para proteger o rio, mas o barqueiro o transformou em pedágio. Podemos desfazer o trato ou abrir o antigo canal. A corrente nasce junto à árvore doente.','O pedágio inverteu o curso da água. A nascente leva à raiz doente.','Mágica',7],
+['Morghélia','curandeira dos fungos','f','Na nascente, você remove o musgo. Uma runa de ferro atravessa a raiz. Os fungos formam uma barreira ao redor da ferida.','Sou Morghélia. Meus fungos impedem que a podridão se espalhe. Posso tentar um enxerto ou cercar a área. Guarde a runa de ferro. Ela foi arrancada de uma passagem.','Recuperei a runa de ferro da raiz.','Planta Viva',2,'elite_flora'],
+['Eryndor','guia da serra','m','Um marco invertido prende o vento e mantém os viajantes no fundo de uma gruta. Na entrada há uma túnica com símbolos costurados no forro.','Sou Eryndor. Guio as expedições. Pode virar o marco comigo ou levar as famílias pela trilha longa? As Runas dos Elementos estão nessa túnica. Leve-as até a ponte das caravanas.','Recuperei as Runas dos Elementos.','Guerreiro',23],
+['Mirela','mediadora das caravanas','f','Dois grupos bloqueiam a ponte. As ordens de ataque se encaixam como metades da mesma folha. O responsável cobrou escolta dos dois lados.','Sou Mirela. Evito brigas nesta ponte. Encontrei o Pingente Rúnico dentro do sino. Fique com ele e decida se as caravanas viajam juntas ou em horários diferentes.','O Pingente Rúnico traz a lista dos guardiões da Vigília.','Pessoa Animal',1,'cacador'],
+['Baltro','capitão do navio','m','Você encontra remédios sob o casco de um navio. Uma caixa está marcada para revenda. As demais trazem o endereço de uma aldeia dos recifes.','Sou Baltro, capitão deste barco. A corte proibiu entregas à aldeia. Devolvo a caixa que separei para vender se me deixar levar as outras. Ou entregue meu registro à guarda e me denuncie.','O bloqueio dos canais impediu a chegada dos remédios.','item',11,'cacador'],
+['Maressa','rainha dos Mares','f','O palácio está alagado e os recifes secam. Você encontra uma página do Diário dos Deuses presa na comporta. Ela descreve o desvio de seis correntes.','Sou Maressa. Cabe a mim repartir a água. Podemos alternar os horários ou reservar uma passagem para os recifes. Leve o Diário. Só a luz dos dragões revela a página apagada.','Recuperei o Diário dos Deuses na comporta.','criatura',6],
+['Aureon','guardião do ninho','m','Você reúne o Diário, o Pingente e as Runas sob a luz do ninho. Uma ata apagada reaparece. A névoa nasceu quando abriram as passagens sem todos os guardiões presentes.','Sou Aureon. Guardo as memórias dos dragões. Escolha o destino dessa prova. Depois, desça às fornalhas. Os registros originais estão lá.','A abertura das seis passagens ocorreu sem o consentimento de todos.','Dragão',10,'elite_dragoes'],
+['Vespera','princesa do Submundo','f','Na rua em chamas, você recebe as Escritas do Submundo. Alguém raspou os nomes dos que protestaram contra a abertura das passagens.','Sou Vespera. Preciso retirar todos daqui. Você protege os escribas ou abre o aqueduto para as famílias? A resposta sobre os votos está na necrópole.','Os nomes de quem protestou foram apagados.','Guerreiro',0],
+['Ossírio','guardião das lembranças','m','Sete mortos repetem as mesmas palavras. Os horários provam que três deles nem estavam presentes na votação. Sob a cera você encontra a Máscara do Rei.','Sou Ossírio. Alguém copiou um depoimento para os outros seis. Posso separar as vozes ou encerrar o ritual. A Máscara que autenticava os votos abre a galeria sob o cemitério.','Os votos foram falsificados. Recuperei a Máscara do Rei.','Mágica',9,'elite_serpentes'],
+['Rei ancestral','soberano dos Terríveis','m','A Máscara encaixa na fechadura de pedra. Duas galerias se iluminam. Uma aceita uma delegação. Na outra só cabe uma pessoa.','Sou o Rei dos Terríveis. Guardo a passagem para o conselho. Se pedir uma testemunha, enviarei minha guarda com você. Se for sozinho, não poderá falar em nosso nome.','Cheguei à entrada da câmara da Vigília.','Fera',15],
+['Dara','capitã da guarda','f','Na mesa do conselho, você alinha os documentos e retira a cera das assinaturas. Sob as rasuras aparece o nome de quem falsificou os votos.','Sou Dara, a capitã que enviou o bilhete. Nossa prova impediu uma nova abertura. Agora precisamos decidir quem pode usar as chaves.','Identifiquei a pessoa responsável pela fraude.','criatura',12,'deus_uivar'],
+['Lia','moradora de Brumavale','f','O sino de Brumavale finalmente soa onde deveria. No balcão da taverna, uma carta de cada região espera por você.','Sou Lia. Toco o sino para guiar os viajantes. Você vai ficar para nos ensinar a ler os mapas ou vai sair em busca de novas estradas?','Voltei a Brumavale e recebi notícias dos aliados.',null,null]
+];
+const prizes=[[5,22],[8,14],[13,15],[7,6],[3,21],[4,23],[1,13],[11,6],[19,7],[10,12,15],[0,17],[9,0],[12,14],[18,20,21],[16,22]];
+
+const effects=[
+ [[0,0,1],[0,3,0]],[[2,-1,1],[-1,3,0]], [[-2,0,1],[0,4,-1]], [[-2,2,0],[1,-1,1]], [[2,-2,1],[-1,3,-1]], [[-2,2,1],[1,-1,0]], [[-1,1,1],[2,0,0]], [[0,3,1],[1,2,-1]], [[1,-2,1],[-1,3,0]], [[-2,0,1],[0,3,0],[2,-1,-1]], [[-2,2,1],[2,-1,0]], [[-2,2,1],[1,1,-1]], [[-1,-2,1],[-2,3,0]], [[-2,0,1],[0,2,-1],[1,-1,0]], [[1,0,1],[0,2,0]]
+];
+const goalText={revenge:'Encontrar a prova do ataque à sua casa',knowledge:'Descobrir a origem do grimório',adventure:'Desenhar o mapa das passagens perdidas',refuge:'Encontrar um lar protegido da névoa'};
+function goal(s){if(s.book.done.length===15)return 'Jornada concluída';return goalText[s.origin]+' · '+(s.book.done.length<3?'Siga a marca da pedra':s.book.done.length<9?'Reúna as provas das três regiões':s.book.done.length<13?'Descubra quem falsificou os votos':'Decida o futuro das passagens')}
+function allies(s){return s.book.allies||[]}
+function stats(s){return '<div class="routeStats">♥ '+s.kingHp+'/'+s.kingMax+'　 ◈ '+s.gold+' moedas　 ✦ '+allies(s).length+' aliados</div>'}
+function visual(id,caption=''){return '<div class="storyTile">'+cardHTML(CARDS[id])+'<strong>'+esc(name(id))+'</strong><small>'+esc(caption)+'</small></div>'}
+function journal(s){
+ const b=s.book,seen=[...b.done,...(b.active===null?[]:[b.active])];
+ set(header()+'<main class="ad-page"><div class="ad-report memories">'+actionButton('worldBack','Voltar')+stats(s)+'<h2>Meu diário</h2><h3>Objetivo</h3><p>'+esc(goal(s))+'</p><p data-narrate>'+esc(s.world.campaign.truth)+'</p><h3>Aliados</h3><p>Ter pelo menos um aliado reduz em 1 a perda de vida nas decisões.</p><p>'+esc(allies(s).join(' · ')||'Ainda sem aliados')+'</p>'+seen.reverse().map(n=>{
+ const row=stops[n],c=ARCOS[n].choices.find(x=>x.flag===b.answers[n]);
+ return '<h3>'+esc(row[0]+' · '+row[1])+'</h3><p data-narrate>'+esc(row[5])+'</p>'+(c?'<p>'+esc(c.label)+' · '+esc(b.changes?.[n]||'Decisão registrada')+'</p>':'')+(b.wins[n]?'<p>Duelo vencido</p>':'')+(b.barter[n]==='buy'?'<p>Compra · −3 moedas</p>':b.barter[n]?'<p>Troca realizada</p>':'');
+ }).join('')+actionButton('abandonAdventure','Recomeçar história')+'</div></main>');
 }
-function scene(s){
- const b=s.book,n=b.active,a=ARCOS[n],t=b.step,v=CONSPIRADORES[b.culprit];
- const act=(label,k)=>actionButton('step',label,n+'-'+t+'-'+k);
- const row=beats[n];
- const clue=[1,6,11].includes(n)?v.trace:n===13?v.name+' — '+v.motive:'';
- const sceneArt=[22,5,15,16,2,14,13,6,19,10,0,9,21,12,1][n];
- let body=a.intro,buttons=act(n===0?'Ouvir Leônidas':'Ouvir '+row[1],'go'),extra='';
- if(t===1){
-  body=n===0?'Leônidas abre o embrulho. Há uma pedra com um desenho gravado e um bilhete dobrado.':'Você se aproxima para ouvir o que '+row[1]+' tem a dizer.';
-  extra=dialogue(row[1],row[2],row[3],row[4]);
-  buttons=act(n===0?'Ler o bilhete de Dara':n===1?'Testar a pedra na trava':'Investigar','go');
- }
- if(t===2){
-  body=a.clue;buttons=act(n===0?'Guardar a pedra e o grimório na bolsa':'Decidir o que fazer','go');
-  if(n===0)extra=dialogue('Dara','capitã da guarda, em um bilhete','f','Sou Dara, capitã da guarda de Brumavale. Por favor, leve esta pedra à oficina do ferreiro André, na praça de Brumavale. Leve também seu grimório. André precisa comparar o desenho da pedra com o do livro para abrir a trava da carroça e descobrir o que aconteceu com a farinha.');
-  if(clue)extra='<blockquote data-narrate>'+esc(clue)+'</blockquote>';
- }
- if(t===3){
- body=(b.wins[n]?'O guardião aceita ouvir sua decisão. ':'')+row[6];
- buttons=a.choices.map((c,i)=>act(c.label,i)).join('');
- if(a.boss&&!b.wins[n])buttons+=act('Desafiar '+enemyById(n===2?'fenrir':'deus_uivar').enemy+' em duelo','fight');
- if(n===2&&s.flags.mediacao)buttons+=act('Oferecer o pão da praça e seguir o lobo','bread');
- if(n===8&&s.flags.baltro)buttons+=act('Mostrar o manifesto e exigir passagem','proof');
- if(n===13&&s.flags.terriveis)buttons+=act('Chamar a testemunha das galerias','witness');
- if(n===4&&s.deck.antidoto)buttons+=act('Usar Antídoto do deck para salvar as raízes','heal');
- if([1,5,7,10,12].includes(n)&&!b.barter[n]&&owned(s,goods[n])<4)buttons+=actionButton('shop','Mercador · Trocar por '+name(goods[n]),String(n));
- }
- if(t===4){body=(b.detour?.[n]||'')+(n===4&&s.flags.treated?'O frasco se esvazia. No lugar do Antídoto, uma Energia da Floresta brota no deck. ':'')+a.choices.find(c=>c.flag===b.answers[n]).result;buttons=act('Ouvir o desfecho','go')}
- if(t===5){body=a.closing;buttons=act(n===14?'Ler o epílogo':n===0?'Entrar na oficina':n===1?'Ir ao Bosque das Presas':'Seguir viagem','go');if(n===1)extra=dialogue('Aldo','historiador da vila','m','Essa marca era usada pela Vigília, a antiga guarda das estradas. Há uma pedra igual na ponte do bosque. Compare as duas para descobrir por que a névoa está escondendo os caminhos.');}
- if(n===14&&t===3)extra=legacy(s);
- page(s,t===2?sceneArt:a.art,a.place,a.title,body,buttons,people(s).intro+extra+'<div class="aim"><b>Objetivo</b> '+esc(objective(s))+'</div><footer>'+actionButton('journal','Diário')+'</footer>');
+function qualifies(card,req){
+ if(!card||!req||isBasicEnergy(card.id)||card.type==='king')return false;
+ if(req==='item')return card.type==='item';
+ if(req==='criatura')return card.type==='creature';
+ return card.type==='creature'&&card.classifications.includes(req);
 }
 function swap(s,id,item){
- if(!s.deck[id]||isBasicEnergy(id)||id===item||owned(s,item)>=4)return;
+ const n=s.book.active;
+ if(!s.deck[id]||!qualifies(CARDS[id],stops[n][6])||id===item||owned(s,item)>=4)return;
  const next=clone(s);
  for(const pile of [next.deck,next.inventory])if(!--pile[id])delete pile[id];
  reward(next,item);next.deck[item]=(next.deck[item]||0)+1;
  if(!deckErrors(next).length)return next;
 }
-function shop(cmd,id){
- if(state?.phase!=='map')return;
- const s=state,b=s.book,n=b.active,item=goods[n];
- if(b.step!==3||![1,5,7,10,12].includes(n)||b.barter[n]||owned(s,item)>=4)return;
- const options=Object.keys(s.deck).filter(k=>swap(s,k,item));
- if(cmd==='shop')return page(s,8,'Mercador','Comprar '+name(item),'O mercador estende a mão. Uma carta do seu deck paga a compra. Qual delas você oferece?',options.map(k=>actionButton('offer',name(k),k)).join('')+actionButton('worldBack','Não comprar'));
- if(!options.includes(id))return;
- if(cmd==='offer')return page(s,8,'Mercador','Confirmar troca','Você entrega uma cópia de '+name(id)+' e recebe '+name(item)+' no lugar dela.',actionButton('purchase','Confirmar compra',n+':'+id)+actionButton('worldBack','Cancelar'));
- const next=swap(s,id,item);next.book.barter[n]=true;next.phase='result';next.report={title:'Compra concluída',text:name(item)+' entrou no lugar de '+name(id)+'.',notes:[]};worldCommit(next);
+function validOffers(s){const row=stops[s.book.active];return row[6]?Object.keys(s.deck).filter(k=>swap(s,k,'vig_'+row[7])):[]}
+function deal(s,n,k){
+ const [hp,coins,bond]=effects[n][k],friend=stops[n][0],crew=allies(s),exit=bond<0?crew.at(-1):null;
+ const life=Math.max(1-s.kingHp,Math.min(s.kingMax-s.kingHp,hp+(hp<0&&crew.length?1:0)));
+ const id='vig_'+prizes[n][k],full=owned(s,id)>=4,delta=coins+(full?2:0);
+ const messages=[life?'♥ '+(life>0?'+':'')+life:'',delta?'◈ '+(delta>0?'+':'')+delta:'',bond>0?'Aliado · '+friend:exit?'Perde aliado · '+exit:'',full?'4 cópias · bônus de 2 moedas incluído':'Ganha '+name(id)];
+ return {id,life,delta,bond,exit,friend,full,ok:s.gold+delta>=0&&s.kingHp+life>0,summary:messages.filter(Boolean).join('  ·  ')};
 }
 
-
-
-function arcAction(cmd,id){
- if(state?.phase!=='map'||!state.world||!validBook(state.book))return;
- const s=clone(state),b=s.book,n=b.active,t=b.step;
- 
-if(cmd==='arc'){
-  if(n!==null){if(id===String(n))scene(s);return}
-  if(!available(b).includes(+id))return;
-  b.active=+id;b.step=0;s.world.day++;
- }else{
-  if(n===null||cmd!=='step'||!id.startsWith(n+'-'+t+'-'))return;
-  let k=id.split('-')[2];const a=ARCOS[n];if(t===3&&n===4&&k==='heal'&&s.deck.antidoto){if(!--s.deck.antidoto)delete s.deck.antidoto;if(!--s.inventory.antidoto)delete s.inventory.antidoto;s.deck.e_floresta=(s.deck.e_floresta||0)+1;s.flags.treated=true;k='0'}
-  if(t===3){
-   const forks={bread:[2,'mediacao','0','O lobo aceita o pão e conduz você até as armadilhas. '],proof:[8,'baltro','0','Maressa lê o documento em voz alta. O almirante entrega a chave. '],witness:[13,'terriveis','0','A testemunha reconhece o sinete falso. Ninguém ousa contestar o voto. ']};
-   if(Object.hasOwn(forks,k)){
-    const [where,flag,index,line]=forks[k];if(n!==where||!s.flags[flag])return;
-    (b.detour??={})[n]=line;k=index;
-   }
-   if(k==='fight'&&a.boss&&!b.wins[n]){
-    worldBattle(s,n===2?'fenrir':'deus_uivar',true);s.pending.chapter=n;return worldCommit(s);
-   }
-   if(!/^\d+$/.test(k)||!a.choices[+k])return;
-   const c=a.choices[+k];b.answers[n]=c.flag;s.flags[c.flag]=true;worldNote(s,(b.detour?.[n]||"")+c.result,c.label);
-  }else if(k!=='go')return;
-  if(t===2)worldNote(s,a.clue+([1,6,11].includes(n)?' '+CONSPIRADORES[b.culprit].trace:n===13?' '+CONSPIRADORES[b.culprit].name:''),a.title);
-  if(t===5){
-   if(!b.answers[n]||b.done.includes(n))return;
-   b.done.push(n);b.active=null;b.step=0;
-   let ending=a.closing;
-   if(n===14){const c=s.world.campaign;ending+=' '+personal(s);if(c.status!=='complete'){c.resolution='epilogue';c.status='complete'}}
-   else if([0,1,2,4,6,8,9,12,13].includes(n)){
- const item=n===2&&s.flags.prova?'totem':n===8&&s.flags.comporta?'peixes':n===4&&s.flags.quarentena?'raiz_prisao':goods[n];
- s.phase='result';s.report={title:'Uma carta para sua jornada',narrative:true,text:'Coloco uma carta sobre a mesa. Você pode ajustar seu deck antes de partirmos.',notes:[reward(s,item)]};
+function scene(s){
+ const b=s.book,n=b.active,a=ARCOS[n],r=stops[n],v=CONSPIRADORES[b.culprit];
+ if(b.step>=4)return page(s,a.art,a.place,a.title,a.choices.find(x=>x.flag===b.answers[n]).result,actionButton('finishOld','Continuar',String(n)));
+ const mark=[1,6,11].includes(n)?v.trace:n===13?v.name+' — '+v.motive:n===14?personal(s):'';
+ let options=a.choices.map((c,k)=>{const change=deal(s,n,k);return actionButton('review',c.label,n+':'+k,!change.ok,change.summary+(!change.ok?' · Recursos insuficientes':''))}).join('');
+ if(r[8]&&!b.wins[n])options+=actionButton('challenge','Duelo · '+enemyById(r[8]).enemy,String(n),false,'Vitória rende uma carta e 2 moedas. Derrota encerra a jornada.');
+ if(r[6]&&!b.barter[n]){
+  if(validOffers(s).length)options+=actionButton('shop','Trocar '+r[6]+' por '+name('vig_'+r[7]),String(n));
+  if(owned(s,'vig_'+r[7])<4&&s.gold>=3)options+=actionButton('store','Comprar '+name('vig_'+r[7])+' · 3 moedas',String(n));
  }
-worldNote(s,ending,a.title);return worldCommit(s);
-  }
-  b.step++;
+ if(n===4&&s.deck.antidoto&&!b.treated)options+=actionButton('remedy','Oferecer Antídoto',String(n));
+ const extra='<div class="speaker"><strong>'+esc(r[0]+' · '+r[1])+'</strong><p data-narrate data-gender="'+r[2]+'" data-person="'+esc(r[0])+'" data-role="'+esc(r[1])+'">'+esc(r[4])+'</p></div>'+(mark?'<blockquote data-narrate>'+esc(mark)+'</blockquote>':'')+stats(s)+'<div class="aim">'+esc(goal(s))+'</div>'+actionButton('journal','Diário');
+ page(s,a.art,a.place,a.title,r[3],options,extra);
+}
+function settle(s,n,k){
+ const b=s.book,c=ARCOS[n].choices[k],effect=deal(s,n,k);
+ if(!effect.ok||b.answers[n])return;
+ b.answers[n]=c.flag;s.flags[c.flag]=true;s.kingHp+=effect.life;s.gold+=effect.delta;
+ b.allies=allies(s).slice();if(effect.bond>0)b.allies.push(effect.friend);else if(effect.exit)b.allies.pop();
+ (b.changes??={})[n]=effect.summary;
+ if(!effect.full)reward(s,effect.id);
+ b.done.push(n);b.active=null;b.step=0;
+ worldReport(s,'Escolha confirmada',c.result,[effect.summary]);
+ s.report.narrative=true;s.report.gift=effect.full?null:effect.id;
+ if(n===14&&s.world.campaign.status!=='complete'){s.world.campaign.status='complete';s.world.campaign.resolution='epilogue'}
+ worldCommit(s);
+}
+function encounter(cmd,token){
+ if(state?.phase!=='map'||!state.book||!validBook(state.book))return;
+ const s=clone(state),b=s.book,n=b.active;
+ if(cmd==='arc'&&n===null&&available(b).includes(+token)){b.active=+token;b.step=3;s.world.day++;return worldCommit(s)}
+ if(n===null)return;
+ const [key,k]=token.split(':');if(key!==String(n))return;
+ const r=stops[n],a=ARCOS[n],item='vig_'+r[7],back=actionButton('worldBack','Voltar sem alterar');
+ if(b.step>=4){if(cmd!=='finishOld')return;b.done.push(n);b.active=null;b.step=0;return worldCommit(s)}
+ if(cmd==='review'||cmd==='commit'){
+  if(!/^\d+$/.test(k)||!a.choices[k])return;
+  const d=deal(s,n,+k);if(!d.ok)return;
+  if(cmd==='commit')return settle(s,n,+k);
+  return showOffer(s,a.choices[k].label,d.summary,d.full?'':visual(d.id,'Recompensa'),actionButton('commit','Confirmar decisão definitiva',token)+back);
  }
- if(persist(s))scene(s);
+ if(cmd==='challenge'&&r[8]&&!b.wins[n]){
+  worldBattle(s,r[8],n===13||n===2);s.pending.chapter=n;return worldCommit(s);
+ }
+ if((cmd==='remedy'||cmd==='useRemedy')&&n===4&&s.deck.antidoto&&!b.treated){
+  if(cmd==='remedy')return showOffer(s,'Tratar as raízes','Entregue o Antídoto. Receba uma Energia da Floresta e recupere até 3 de vida.',visual('antidoto','Entregar')+visual('e_floresta','Receber'),actionButton('useRemedy','Confirmar entrega',key)+back);
+  for(const pile of [s.deck,s.inventory])if(!--pile.antidoto)delete pile.antidoto;
+  s.deck.e_floresta=(s.deck.e_floresta||0)+1;s.kingHp=Math.min(s.kingMax,s.kingHp+3);b.treated=true;s.lastGift='e_floresta';
+  worldReport(s,'Raízes tratadas','A floresta devolve uma parte da força do seu Rei.',['Antídoto entregue']);s.report.gift='e_floresta';return worldCommit(s);
+ }
+ if(!r[6]||b.barter[n])return;
+ if(cmd==='store'||cmd==='pay'){
+  if(s.gold<3||owned(s,item)>=4)return;
+  if(cmd==='store')return showOffer(s,'Comprar carta','Você gasta 3 moedas e encerra o comércio deste encontro.',visual(item,'3 moedas'),actionButton('pay','Confirmar compra',key)+back);
+  s.gold-=3;b.barter[n]='buy';const note=reward(s,item);worldReport(s,'Compra concluída','A carta está disponível para equipar.',[note,'−3 moedas']);s.report.gift=item;return worldCommit(s);
+ }
+ const options=validOffers(s);
+ if(cmd==='shop')return showOffer(s,'Ofereça uma carta · '+r[6],'Escolha uma cópia equipada para entregar.',visual(item,'Você recebe'),'<div class="offerGrid">'+options.map(id=>'<button data-a="offer" data-id="'+esc(n+':'+id)+'">'+visual(id,'Oferecer 1 de '+s.deck[id])+'</button>').join('')+'</div>'+back);
+ if(!options.includes(k))return;
+ if(cmd==='offer')return showOffer(s,'Confirmar troca','Esta troca é definitiva.',visual(k,'Você entrega')+visual(item,'Você recebe'),actionButton('purchase','Confirmar troca',token)+back);
+ if(cmd!=='purchase')return;
+ const next=swap(s,k,item);next.book.barter[n]=true;
+ worldReport(next,'Troca concluída',name(item)+' entrou no lugar de '+name(k)+'.',[]);next.report.gift=item;worldCommit(next);
+}
+function showOffer(s,title,msg,tiles,actions){
+ set(header()+'<main class="ad-page"><div class="ad-report offers"><h2>'+esc(title)+'</h2>'+stats(s)+'<p>'+esc(msg)+'</p><div class="offerGrid">'+tiles+'</div>'+actions+'</div></main>');
 }
 
-function worldView(){
- const s=state,w=s.world,c=w.campaign,p=PLACES[w.location],button=(a,label,id='',disabled=false,hint='')=>actionButton(a,label,id,disabled,hint);
- let actions='';
- if(w.location==='home'&&!w.supplied)actions+=button('world:supplies','Preparar recursos da jornada','','', 'Recolher cartas e moedas');
- if(w.supplied){
- if(NPCS[w.location])actions+=button('world:talk','Conversar com '+w.npc[w.location]+' · '+NPCS[w.location],'',false,'Pedir informações e rumores');
- if(['home','village','camp'].includes(w.location))actions+=button('world:rest',w.location==='village'?'Descansar na estalagem · 2 moedas':'Descansar e recuperar HP','',w.lastRest===w.day||s.kingHp===s.kingMax||(w.location==='village'&&s.gold<2));
- if(['village','camp'].includes(w.location))actions+=button('worldShop','Entrar no comércio');
- if(w.location==='village'){if(!w.side.delivery)actions+=button('world:job','Falar com a curandeira · pedido de ajuda');else if(w.side.delivery==='active')actions+=button('world:deliver','Entregar Antídoto à curandeira','',!owned(s,'antidoto'));}
- for(const id of PLACE_EVENTS[w.location]||[])actions+=button('world:event',w.completed[id]?'✓ '+EventDatabase[id].title:'Investigar: '+EventDatabase[id].title,id,!!w.completed[id]);
- if(['woods','ruins'].includes(w.location))actions+=button('world:hunt','Investigar atividade hostil','',!!w.side['hunt_'+w.location]);
- if(w.location==='hideout'&&c.status==='active'){actions+=button('world:goal','Confrontar '+(enemyById(c.target)?.enemy||'o guardião do território'),'',c.found.length<3);if(canPeace(s))actions+=button('world:peace',c.origin==='knowledge'?'Estudar e registrar o segredo':c.origin==='refuge'?'Negociar abrigo com os habitantes':'Registrar a descoberta sem lutar');}
- }
- const coords={home:[12,70],village:[28,57],road:[43,33],woods:[59,22],river:[42,80],camp:[57,55],ruins:[75,43],shrine:[74,79],hideout:[91,25]};
- const edges=Object.entries(PLACES).flatMap(([k,v])=>v.links.filter(j=>k<j&&w.known.includes(k)&&w.known.includes(j)).map(j=>'<line x1="'+coords[k][0]+'" y1="'+coords[k][1]+'" x2="'+coords[j][0]+'" y2="'+coords[j][1]+'" stroke="#a48b55" stroke-width=".7" stroke-dasharray="2 1"/>')).join('');
- const nodes=w.known.map(k=>'<button class="ad-world-node '+(k===w.location?'current':'')+'" style="left:'+coords[k][0]+'%;top:'+coords[k][1]+'%" data-a="travel" data-id="'+k+'" '+(!w.supplied||!worldKnown(w).includes(k)?'disabled':'')+' title="'+esc(PLACES[k].name)+'">'+PLACES[k].icon+'<small>'+esc(PLACES[k].name)+'</small></button>').join('');
- set(header()+'<main class="ad-page">'+quest(s)+'<div class="ad-world-top"><div><div class="ad-kicker">Dia '+w.day+' · '+esc(ORIGINS[s.origin].title)+'</div><h2>'+esc(p.name)+'</h2><p>'+esc(w.notice||p.body)+'</p></div>'+button('worldJournal','Diário / missões')+'</div><div class="ad-world-layout"><div><div class="ad-world-map"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+edges+'</svg>'+nodes+'</div><h3>Viajar</h3><div class="ad-travel">'+worldKnown(w).map(k=>button('travel',(w.visited.includes(k)?'Voltar / ir para ':'Explorar ')+PLACES[k].name,k,!w.supplied)).join('')+'</div></div><div class="ad-world-local"><div class="ad-art">'+artHTML(CARDS[p.art])+'</div><p>'+esc(p.body)+'</p><div class="ad-choices">'+actions+'</div></div></div><div class="ad-log"><h3>Objetivo pessoal</h3><p>'+esc(c.status==='complete'?'Objetivo concluído. Você pode continuar explorando.':c.found.length?'Pistas descobertas: '+c.found.length+' / 3. Investigue os relatos.':'Você ainda não tem pistas. Converse com os habitantes.')+'</p></div><div class="ad-prologue-actions">'+button('abandonAdventure','Abandonar esta aventura')+'</div></main>');
-}
-function worldJournal(){
- const s=state,w=s.world,c=w.campaign;
- set(header(false)+'<main class="ad-page"><div class="ad-report"><div class="ad-kicker">Diário de viagem</div>'+quest(s)+'<p>'+s.book.done.map(i=>esc(ARCOS[i].title)+' · '+esc(ARCOS[i].choices.find(c=>c.flag===s.book.answers[i]).label)).join('<br>')+'</p><h2>'+esc(ORIGINS[s.origin].title)+'</h2><p>'+esc(c.truth)+'</p><h3>Pistas · '+c.found.length+'/3</h3>'+c.found.map(i=>'<p>'+esc(c.clues[i])+'</p>').join('')+(!c.found.length?'<p>Nenhuma pista descoberta.</p>':'')+'<h3>Missões</h3><p>'+esc(w.side.delivery==='done'?'Pedido da curandeira · concluído':w.side.delivery==='active'?'Pedido da curandeira · entregar Antídoto na vila':'Nenhuma missão secundária ativa.')+'</p><p>'+esc(c.status==='complete'?'Objetivo pessoal concluído':'Objetivo pessoal em andamento')+'</p><h3>Últimos acontecimentos</h3>'+s.history.slice(-10).reverse().map(h=>'<p>'+esc(h.result)+'</p>').join('')+actionButton('worldBack','Voltar')+'</div></main>');
-}
-function worldShop(){
- const s=state,w=s.world;if(!['village','camp'].includes(w.location))return;
- set(header(false)+'<main class="ad-page"><h2>Comércio de '+esc(PLACES[w.location].name)+'</h2><p>Seu saldo: '+s.gold+' moedas. Cartas são recursos; você pode vender cópias que não estão equipadas.</p><h3>Comprar</h3><div class="ad-cards">'+worldStock(w).map(id=>'<div class="ad-card">'+cardHTML(CARDS[id])+actionButton('world:buy','Comprar · '+price(id),id,s.gold<price(id))+'</div>').join('')+'</div><h3>Vender</h3><div class="ad-travel">'+Object.keys(s.inventory).filter(id=>CARDS[id]&&owned(s,id)>(s.deck[id]||0)).map(id=>actionButton('world:sell',name(id)+' · +'+value(id)+' moedas',id)).join('')+'</div>'+actionButton('worldBack','Sair do comércio')+'</main>');
-}
 function story(title,art,body,buttons){
  set(header()+'<main class="ad-page"><div class="ad-story"><div class="ad-art">'+(CARDS[art]?artHTML(CARDS[art]):'')+'</div><div class="ad-story-body"><div class="ad-kicker">Mestre da Mesa</div><h2>'+esc(title)+'</h2><p>'+esc(body)+'</p><div class="ad-choices">'+buttons+'</div></div></div></main>');
 }
@@ -638,16 +529,22 @@ function battleView(){
 }
 function report(){
  const s=state,r=s.report||{title:'Fim da aventura',text:'A jornada terminou.',notes:[]},end=['won','lost'].includes(s.phase);
- set(header(false)+'<main class="ad-page"><div class="ad-report"><div class="ad-kicker">'+(s.phase==='won'?'Aventura concluída':s.phase==='lost'?'Derrota definitiva':'Consequências')+'</div><h2>'+esc(r.title)+'</h2><p'+(r.narrative?' data-narrate':'')+'>'+esc(r.text)+'</p>'+r.notes.filter(n=>!String(n).includes('moedas')).map(n=>'<p>'+esc(n)+'</p>').join('')+(end?'<p>O progresso e as recompensas desta aventura permanecem separados da coleção principal.</p>'+actionButton('restart','Nova aventura')+actionButton('menu','Menu'):actionButton('inventory','Editar deck')+actionButton('next','Continuar história'))+'</div></main>');
+ set(header(false)+'<main class="ad-page"><div class="ad-report"><div class="ad-kicker">'+(s.phase==='won'?'Aventura concluída':s.phase==='lost'?'Derrota definitiva':'Consequências')+'</div><h2>'+esc(r.title)+'</h2><p'+(r.narrative?' data-narrate':'')+'>'+esc(r.text)+'</p>'+r.notes.map(n=>'<p>'+esc(n)+'</p>').join('')+(r.gift?'<div class="offerGrid">'+visual(r.gift,'Recebida')+'</div>':'')+(end?'<p>O progresso e as recompensas desta aventura permanecem separados da coleção principal.</p>'+actionButton('restart','Nova aventura')+actionButton('menu','Menu'):actionButton('inventory','Editar deck')+actionButton('next','Continuar história'))+'</div></main>');
 }
 function draw(){draft=null;if(!state)return startScreen();if(state.phase==='origin')return originView();if(state.phase==='prologue')return prologueView();if(state.phase==='map')return state.world?linear(state):map();if(state.phase==='event'&&state.book){const copy=clone(state);copy.phase='map';if(persist(copy))draw();return}if(state.phase==='event')return eventView();if(state.phase==='battle')return battleView();return report();}
 function inventory(){
- if(!state)return;draft??=clone(state.deck);
- const s=state,errors=deckErrors(s,draft),ids=Object.keys(CARDS).filter(id=>CARDS[id].type!=='king'&&(owned(s,id)>0||draft[id]));
- ids.sort((a,b)=>Number(b===s.lastGift)-Number(a===s.lastGift));const scroll=root.querySelector('.ad-toolbar')?root.scrollTop:0;
- set(header(false)+'<main class="ad-page"><div class="ad-toolbar"><h2>Editar deck · '+dsize(draft)+' / 60</h2><p class="ad-muted">Só as cartas equipadas podem ser usadas na história.</p>'+(errors.length?'<p class="ad-error">'+esc(errors[0])+'</p>':'')+actionButton('saveDeck','Salvar deck','',!!errors.length)+actionButton('cancelDeck','Voltar')+'</div><div class="ad-cards">'+ids.map(id=>{const n=draft[id]||0,max=owned(s,id);return '<div class="ad-card"><div data-a="inspect" data-id="'+id+'">'+cardHTML(CARDS[id])+'</div><small>'+(id===s.lastGift?'★ ':'')+esc(name(id))+' · '+n+'/'+(max===Infinity?'∞':max)+'</small>'+actionButton('minus','−',id,!n)+actionButton('plus','+',id,n>=max||dsize(draft)>=60)+'</div>';}).join('')+'</div></main>');
- root.scrollTop=scroll;
+ if(!state||storyEdit)return;
+ const ids=['fq','ft','fr','fpack','fsort'],filters=ids.map(id=>$('#'+id).value),only=$('#onlyAvailable').checked;
+ const old=[EDR,EDM,EDID],back=$('#back'),cancel=$('#cancelStoryDeck'),label=back.textContent;
+ storyEdit={king:state.king,cards:clone(state.deck),inventory:clone(state.inventory),finish(save){
+  if(save){const errors=deckErrors(state,storyEdit.cards);if(errors.length)return toast(errors[0]);const next=clone(state);next.deck=clone(storyEdit.cards);if(!persist(next))return}
+  storyEdit=null;[EDR,EDM,EDID]=old;$('#col').classList.remove('storyEditor');back.textContent=label;cancel.hidden=true;
+  ids.forEach((id,i)=>$('#'+id).value=filters[i]);$('#onlyAvailable').checked=only;draw();
+ }};
+ EDR=true;EDM='rogue';EDID=null;$('#col').classList.add('storyEditor');back.textContent='Salvar e voltar';cancel.hidden=false;
+ ids.slice(0,4).forEach(id=>$('#'+id).value='');$('#onlyAvailable').checked=false;showCol();
 }
+
 function launch(counterTrap){
  if(state?.phase!=='battle'||deckErrors(state).length||window.referee)return;
  const s=state,p=enemyById(s.pending.id),hp=enemyHP(p,s.kingMax),boss=s.pending.boss;if(!s.pending.ambush||CARDS[counterTrap]?.type!=='trap'||!s.deck[counterTrap])counterTrap=null;
@@ -668,9 +565,10 @@ endGame=function(w,why){
  const s=clone(state),match=G,win=w===0,p=enemyById(s.pending.id),boss=s.pending.boss;
  G.over=true;busy=false;UI={};G.pending.length=0;G.p.forEach(x=>crs(x).forEach(k=>stopBreath(get(x,k))));
  s.kingHp=Math.max(0,G.p[0].hp);const notes=[];
- if(win){if(s.pending.chapter!=null)s.book.wins[s.pending.chapter]=true;const pool=Object.keys(p.cards).filter(id=>CARDS[id]&&CARDS[id].type!=='king'&&!isBasicEnergy(id));if(pool.length)notes.push(reward(s,pick(s,pool)));s.phase=boss&&!s.world?'won':'result';if(s.world&&s.pending.job)s.world.side[s.pending.job]='done';if(s.world&&s.pending.goal){s.world.campaign.status='complete';s.world.campaign.resolution='battle';if(s.world.campaign.origin==='knowledge')notes.push(reward(s,s.world.campaign.relic));notes.push(goalEnding(s.world.campaign,true));}}
+ if(win){if(s.pending.chapter!=null){s.book.wins[s.pending.chapter]=true;s.gold+=2;notes.push('+2 moedas');}const pool=Object.keys(p.cards).filter(id=>CARDS[id]&&CARDS[id].type!=='king'&&!isBasicEnergy(id));if(pool.length)notes.push(reward(s,pick(s,pool)));s.phase=boss&&!s.world?'won':'result';if(s.world&&s.pending.job)s.world.side[s.pending.job]='done';if(s.world&&s.pending.goal){s.world.campaign.status='complete';s.world.campaign.resolution='battle';if(s.world.campaign.origin==='knowledge')notes.push(reward(s,s.world.campaign.relic));notes.push(goalEnding(s.world.campaign,true));}}
  else s.phase='lost';
  s.history.push({position:s.position,event:p.id,choice:'batalha',result:win?'Derrotou '+p.enemy:'Derrotado por '+p.enemy});s.pending=null;s.report={title:win?(boss?'Guardião derrotado!':'Vitória!'):'O Rei caiu',text:String(why).replace(/<[^>]*>/g,''),notes};
+ if(win&&s.lastGift&&notes.includes('Carta recebida · '+name(s.lastGift)))s.report.gift=s.lastGift;
  const saved=persist(s);
  Stage.reset();window.Studio?.finale(win,G.p[0].king);sfx(win?'win':'loss','fx',.35);render();
  setTimeout(()=>{if(G!==match)return;if(!saved){const m=$('#modal');m.classList.add('on');m.innerHTML='<h2>Falha ao salvar o resultado</h2><p>O encontro anterior permanece salvo.</p><button onclick="toMenu()">Menu</button>';return;}closeChoice();G=null;RUN=null;draw();},850);
@@ -680,9 +578,7 @@ abandonRun=function(){if(!RUN?.adventure)return oldAbandon();if(G?.over)return;i
 function click(e){
  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,id=b.dataset.id;
  if(a==='journal'&&state?.book)return journal(state);
- if(a==='purchase'){const [n,k]=id.split(':');if(String(state?.book?.active)===n)return shop(a,k);return}
- if(a==='shop'||a==='offer')return shop(a,id);
- if(a==='arc'||a==='step')return arcAction(a,id);
+ if(['arc','store','pay','shop','offer','purchase','remedy','useRemedy','challenge','commit','review','finishOld'].includes(a))return encounter(a,id);
  if(a==='voice'){root.querySelector('.voiceNote').textContent='';reading=!reading;try{localStorage.setItem('arcane_voice',reading?'on':'off')}catch{}voiceLabel();narrate();return}if(a==='menu')return menu();if(a==='start'){const d=deckList('rogue').find(x=>x.id===id);if(!d||state||storageError)return;const seed=(globalThis.crypto?.getRandomValues(new Uint32Array(1))[0]??Date.now())>>>0;const s=makeState(d,seed);if(!deckErrors(s).length&&persist(s))draw();return;}
  if(a==='origin')return chooseOrigin(id);
  if(a==='worldBack')return draw();
@@ -690,9 +586,6 @@ function click(e){
  if(a==='backDeck'){if(state?.phase!=='origin')return;try{localStorage.removeItem(OLD);localStorage.removeItem(KEY);state=null;startScreen();}catch(e){toast('Não foi possível voltar.');}return;}
  if(a==='restart'||a==='abandonAdventure'){if(a==='restart'?!['won','lost'].includes(state?.phase):state?.phase!=='map')return;if(!confirm(a==='restart'?'Começar outra aventura? O registro atual será substituído.':'Abandonar a aventura atual? Você perderá somente o progresso e os recursos deste modo.'))return;try{localStorage.removeItem(OLD);localStorage.removeItem(KEY);state=null;startScreen();}catch(e){toast('Não foi possível remover o save.');}return;}
  if(a==='advance')return advance(+id);if(a==='choice')return finishChoice(+id);if(a==='special')return specialAction(id);if(a==='buy')return specialAction('buy',id);if(a==='next')return next();if(a==='battle')return launch();if(a==='counterTrap')return launch(id);if(a==='inventory')return inventory();if(a==='inspect')return inspectCard(id);
- if(a==='cancelDeck'){draft=null;return draw();}
- if(a==='plus'||a==='minus'){if(!draft||!CARDS[id])return;const n=draft[id]||0;if(a==='plus'&&n<owned(state,id)&&dsize(draft)<60)draft[id]=n+1;if(a==='minus'&&n>0){if(n===1)delete draft[id];else draft[id]=n-1;}return inventory();}
- if(a==='saveDeck'&&draft&&!deckErrors(state,draft).length){const s=clone(state);s.deck=clone(draft);if(persist(s))draw();}
 }
 root.addEventListener('click',click);btn.addEventListener('click',startScreen);
 })();

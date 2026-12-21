@@ -214,3 +214,45 @@ function tuneOpponents(){
 }
 tuneOpponents();
 function countSpell(p){p.castCount=(p.castCount||0)+1;p.spell=p.castCount>=(p.grimoire?2:1)}
+
+// Uma família por conjunto de quatro ilustrações. Efeitos resolvidos também pela IA.
+const storyFamilies=['Vigília Lunar','Batedores do Vento','Jardim Solar','Corte das Marés','Ordem da Pétala','Raízes Veladas'];
+const storyRules=['+2 de dano se houver 3 ou mais cartas no seu descarte.','+2 de dano se tiver outro Batedor do Vento em campo.','+2 de dano se tiver outra Planta Viva em campo.','+2 de dano se tiver mais cartas na mão que o rival.','+2 de dano se estiver ferido.','+2 de dano se tiver um Local em campo.'];
+const storySet=[
+[0,'Bruxa da Lua Rubra','chama','Mágica','Labareda',6,2],
+[1,'Corrida das Fadas','spell'],
+[2,'Druida da Clareira','floresta','Mágica','Cipó',5,1],
+[2,'Solária, Dríade do Sol','floresta','Planta Viva','Raio solar',7,2],
+[1,'Kael do Entardecer','ar','Guerreiro','Flecha',5,1],
+[2,'Vinhara, Jardineira','floresta','Planta Viva','Sementes',5,1],
+[3,'Audiência no Mercado','spell'],
+[3,'Espírito da Vitória-Régia','mares','Planta Viva|Mágica','Luar',6,2],
+[5,'Feira das Árvores','scenario'],
+[0,'Ossírio, Voz dos Mortos','arcana','Mágica','Eco fúnebre',7,2],
+[0,'Portadora do Cristal','arcana','Dragão|Pessoa Animal','Refração',5,1],
+[3,'Nadir, Guarda do Porto','mares','Guerreiro','Arpão',6,2],
+[5,'Anciã do Bosque','floresta','Mágica','Raízes',6,2],
+[4,'Sentinela Lebre','terra','Fera|Pessoa Animal|Guerreiro','Investida',6,1],
+[4,'Espinho, Guarda Élfico','floresta','Guerreiro','Lança verde',7,2],
+[0,'Vigia da Ruína Lunar','arcana','Guerreiro','Corte lunar',6,2],
+[2,'Tulipa, Ninfa do Vale','floresta','Planta Viva','Pólen',6,2],
+[4,'Portão das Flores','scenario'],
+[4,'Íris e sua Guarda','floresta','Guerreiro|Mágica','Escolta',8,2],
+[3,'Maressa das Marés','mares','Mágica','Ressaca',7,2],
+[5,'Bromélia das Rosas','floresta','Planta Viva','Espinhos',7,2],
+[5,'Morghélia dos Esporos','chama','Planta Viva|Mágica','Esporos',6,2],
+[1,'Refúgio Botânico','scenario'],
+[1,'Patrulha de Silvavento','ar','Guerreiro','Rajada',6,2]
+];
+storySet.forEach(([family,name,el,classes,attack,hp,d],i)=>{
+ const id='vig_'+i,opts={family,storyArt:i,expansion:storyFamilies[family],rar:hp>=7?'ultra raro':d===1?'comum':'raro'};
+ if(el==='scenario')expCard(id,name,el,'Suas criaturas de '+opts.expansion+' causam +1 de dano.',opts);
+ else if(el==='spell')expCard(id,name,el,'Busque uma criatura de '+opts.expansion+' no deck e adicione à mão. Embaralhe.',opts);
+ else expCr(id,name,el,hp,hp>=7?2:1,[M(attack,d,d===1?'inc':el+',inc')],{...opts,classifications:classes.split('|'),ab:{n:opts.expansion,d:storyRules[family]}});
+});
+function storyPower(i,a,others){
+ const f=a.c.family;if(f==null)return 0;
+ const p=G.p[i],local=G.scen?.o===i;
+ const active=[p.disc.length>=3,others.some(x=>x.c.family===1),others.some(x=>hasClass(x,'Planta Viva')),p.hand.length>G.p[1-i].hand.length,a.hp<a.c.hp+(a.lifeAura||0),local][f];
+ return (active?2:0)+(local&&CARDS[G.scen.id]?.family===f?1:0);
+}
