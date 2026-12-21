@@ -35,12 +35,12 @@ function addCards(){
  for(const id of ['serpente_venenosa','serpente_alquimista']){
    c[id].el='arcana';c[id].moves[0].cost=['arcana'];
  }
- c.serpente_venenosa.ab={act:1,n:'Presas Tóxicas',d:'Uma vez por rodada, promova uma criatura do seu Banco, trocando com a Ativa. A promovida fica Envenenada.'};
+ c.serpente_venenosa.ab={act:1,n:'Presas Tóxicas',d:'Uma vez por rodada, troque de coluna com outra criatura sua e envenene a criatura escolhida.'};
  c.serpente_alquimista.ab.d='Uma vez por rodada, anexe uma Energia do deck a uma Serpente aliada. Embaralhe.';
  const snake={classifications:['Serpente','Fera']};
  expCr('ovos','Ovos de Serpente','arcana',3,0,[M('Rachadura',1,'arcana')],{classifications:['Serpente']});
  expCr('mamba','Mamba Negra','arcana',12,2,[M('Mordida Letal',5,'arcana,arcana,arcana')],{...snake,prev:'ovos',ab:{n:'Potência Tóxica',d:'Enquanto estiver Envenenada, Mordida Letal causa +6 de dano.'}});
- expCr('coral','Serpente Coral','arcana',7,1,[M('Mordida Dupla',3,'arcana,arcana')],{...snake,ab:{n:'Veneno Compartilhado',d:'Ao ser Envenenada, pode envenenar a Ativa adversária.'}});
+ expCr('coral','Serpente Coral','arcana',7,1,[M('Mordida Dupla',3,'arcana,arcana')],{...snake,ab:{n:'Veneno Compartilhado',d:'Ao ser Envenenada, pode envenenar a criatura à frente.'}});
  c.transfusao_toxica.type='item';c.transfusao_toxica.d='Transfira até 3 de dano de uma aliada Envenenada para uma criatura adversária.';
  expCard('frasco','Frasco de Veneno','item','Envenene uma criatura de qualquer lado.');
  expCard('vampiricas','Presas Vampíricas','tool','Ao causar dano de ataque a uma criatura Envenenada, cure 2 de vida da criatura equipada.',{tgt:1});
@@ -54,7 +54,7 @@ function addCards(){
  expCr('dragao_montanha','Dragão das Montanhas','terra',9,3,[M('Impacto Rochoso',5,'terra,terra,inc')],{classifications:['Dragão'],titles:['Defensor']});
  expCr('dragao_arcano','Dragão Arcano','arcana',5,1,[M('Pulso Arcano',3,'arcana,arcana')],{classifications:['Dragão','Mágica']});
  for(const [j,[id,el]] of Object.entries(channels).entries()){
-   c[id].ab={act:1,n:['Absorção de Chamas','Corrente Ascendente','Maré Celestial','Núcleo Terrestre','Canalização Arcana'][j],d:'Uma vez por rodada, anexe uma Energia '+ENN[el]+' do deck a um Dragão no seu Banco. Embaralhe.'};
+   c[id].ab={act:1,n:['Absorção de Chamas','Corrente Ascendente','Maré Celestial','Núcleo Terrestre','Canalização Arcana'][j],d:'Uma vez por rodada, anexe uma Energia '+ENN[el]+' do deck a um Dragão no seu campo. Embaralhe.'};
  }
  for(const id of ['dragao_bebe',...Object.keys(channels)])delete c[id].dragonBoost;
  expCard('ninho','Ninho Dracônico','scenario','Uma vez por rodada, ao perder um Dragão em combate, recupere uma Energia Básica dele para a mão.');
@@ -122,8 +122,8 @@ function channel(i,s,pick){
  if(u.expRound===roundNo()||G.followUp)return no('Habilidade indisponível.');
  if(id==='vig_12')return groveTransfer(i,s,pick);
  if(['vig_2','vig_4','vig_18','vig_3'].includes(id))return clearingPowers(i,s,pick);
- const targets=expUnits(p,x=>swap?x!==p.act:el?x!==p.act&&isDragon(x):isSnake(x));
- const groups=[expGroup(swap?'Promover e envenenar':'Receber energia',targets)];
+ const targets=expUnits(p,x=>swap?x!==u:el?isDragon(x):isSnake(x));
+ const groups=[expGroup(swap?'Trocar e envenenar':'Receber energia',targets)];
  if(!swap)groups[0].fieldEnergy=true;
  if(!swap)groups.push(expGroup('Escolha uma energia',expZone(p,'deck',c=>c.type==='energy'&&(!el||c.e===el))));
  if(groups.some(g=>!g.list.length))return no('Sem alvos ou energias disponíveis.');
@@ -134,7 +134,7 @@ function channel(i,s,pick){
  if(!expChoicesValid(groups,picks))return no('Escolha inválida.');
  const to=picks[0][0],v=get(p,to);
  u.expRound=roundNo();
- if(swap){put(p,to,p.act);put(p,'a',v);applyCondition(v,'poison');sfx('move')}
+ if(swap){put(p,to,u);put(p,s,v);applyCondition(v,'poison');sfx('move')}
  else{v.en.push(CARDS[p.deck.splice(picks[1][0],1)[0]].e);shuf(p.deck);sfx('energy')}
  return ok;
 }
@@ -143,7 +143,7 @@ function clearingPowers(i,s,pick){
  if(!u||G.over||G.cur!==i||G.followUp||p.elfAttackChain||frozen(u)||u.expRound===roundNo())return no('Habilidade indisponível.');
  let groups;
  if(id==='vig_2'){
-   if(s!=='a')return no('A Druida precisa estar no Ativo.');
+
    if(p.hp>=p.max)return no('Seu Rei já está com vida cheia.');
    groups=[expGroup('Descarte uma Energia anexada à Druida',u.en.map((e,n)=>({id:'e_'+e,ref:n,tag:'Energia '+ENN[e]+' · '+(n+1)})))];
  }else if(id==='vig_3'){
@@ -162,7 +162,7 @@ function clearingPowers(i,s,pick){
    groups[0].list.sort((a,b)=>loss(a)-loss(b));
    if(loss(groups[0].list[0])>energyMissing(u.en,m.cost,i)&&missing<5)return no('Preserve a Energia para atacar.');
  }
- if(i===1&&pick===undefined&&id==='vig_4')groups[0].list.sort((a,b)=>Number(b.ref==='a')-Number(a.ref==='a'));
+
  const picks=pick??expAuto(groups);if(!expChoicesValid(groups,picks))return no('Escolha inválida.');
  const ref=picks[0][0];
  if(id==='vig_2'){
@@ -183,7 +183,7 @@ function groveTransfer(i,s,pick){
  const groups=[expGroup('Escolha a Energia a mover',sources),expGroup('Escolha outra Planta Viva aliada',targets.filter(t=>sources.some(x=>x.ref.split('_')[0]!==t.ref)))];
  if(groups.some(g=>!g.list.length))return no('Sem Energia ou Planta Viva de destino.');
  if(i===0&&pick===undefined)return {multi:{title:u.c.ab.n,groups}};
- if(i===1&&pick===undefined){let best=null;for(const x of sources){const [from,n]=x.ref.split('_'),a=get(p,from),e=a.en[+n];for(const t of targets){if(t.ref===from)continue;const b=get(p,t.ref),gain=Math.max(0,...b.c.moves.map(m=>energyMissing(b.en,m.cost,i)-energyMissing([...b.en,e],m.cost,i))),loss=Math.max(0,...a.c.moves.map(m=>energyMissing(a.en.filter((_,j)=>j!==+n),m.cost,i)-energyMissing(a.en,m.cost,i)));const score=gain*(t.ref==='a'?4:2)-loss*(from==='a'?5:2);if(score>0&&(!best||score>best.score))best={score,picks:[[x.ref],[t.ref]]};}}if(!best)return no('Nenhuma transferência útil.');pick=best.picks;}
+ if(i===1&&pick===undefined){let best=null;for(const x of sources){const [from,n]=x.ref.split('_'),a=get(p,from),e=a.en[+n];for(const t of targets){if(t.ref===from)continue;const b=get(p,t.ref),gain=Math.max(0,...b.c.moves.map(m=>energyMissing(b.en,m.cost,i)-energyMissing([...b.en,e],m.cost,i))),loss=Math.max(0,...a.c.moves.map(m=>energyMissing(a.en.filter((_,j)=>j!==+n),m.cost,i)-energyMissing(a.en,m.cost,i)));const score=gain*2-loss*2;if(score>0&&(!best||score>best.score))best={score,picks:[[x.ref],[t.ref]]};}}if(!best)return no('Nenhuma transferência útil.');pick=best.picks;}
  if(!expChoicesValid(groups,pick))return no('Seleção inválida.');const [[ref],[to]]=pick,[from,n]=ref.split('_');if(from===to)return no('Escolha outra criatura.');
  const a=get(p,from),b=get(p,to),e=a.en.splice(+n,1)[0];b.en.push(e);u.expRound=roundNo();sfx('energy');log('Fluxo das Raízes • '+a.c.name+' transferiu Energia para '+b.c.name+'.');return ok;
 }
@@ -194,7 +194,7 @@ function lunarKing(i,pick,mode='search'){
  }
  if(mode!=='summon'||p.lunarSummon)return no('Convocação Lunar indisponível.');
  const slots=fieldSlots.filter(s=>!raw(p,s)),creatures=expZone(p,'hand',c=>isUnderworld(c)&&basicCreature(c)&&!c.reactionOnly),energy=expZone(p,'hand',c=>c.id==='e_arcana');
- const groups=[expGroup('Descarte uma Energia Arcana',energy),expGroup('Escolha uma criatura Básica do Submundo',creatures),expGroup('Escolha um espaço livre',slots.map(s=>({id:creatures[0]?.id||'vig_9',ref:s,tag:s==='a'?'Ativo':'Banco '+(+s[1]+1)})))];if(groups.some(g=>!g.list.length))return no('Requer Energia Arcana, criatura Básica do Submundo e espaço livre.');if(i===0&&pick===undefined)return {multi:{title:'Convocação Lunar',groups}};
+ const groups=[expGroup('Descarte uma Energia Arcana',energy),expGroup('Escolha uma criatura Básica do Submundo',creatures),expGroup('Escolha um espaço livre',slots.map(s=>({id:creatures[0]?.id||'vig_9',ref:s,tag:'Coluna '+(+s[1]+1)})))];if(groups.some(g=>!g.list.length))return no('Requer Energia Arcana, criatura Básica do Submundo e espaço livre.');if(i===0&&pick===undefined)return {multi:{title:'Convocação Lunar',groups}};
  const picks=pick??expAuto(groups);if(!expChoicesValid(groups,picks))return no('Escolha inválida.');const [[e],[k],[s]]=picks,id=p.hand[k],cost=p.hand[e];for(const n of [e,k].sort((a,b)=>b-a))p.hand.splice(n,1);p.disc.push(cost);const u=mkCr(CARDS[id],i);put(p,s,u);NEW.add(u.uid);selvaEntry(i,u);p.lunarSummon=true;ANIMQ.push({t:'play',pi:i,s,id,type:'creature'});sfx('summon');log('Convocação Lunar • '+p.name+' convoca '+u.c.name+'.');return ok;
 }
 const copyLimit=id=>CARDS[id].type==='king'?1:4;
@@ -316,7 +316,7 @@ storySet.forEach(([family,name,el,classes,attack,hp,d],i)=>{
  else if(el==='king')expCard(id,name,'king',i===20?'Jardim das Rosas • Suas criaturas Planta Viva ganham +2 de vida por criatura Planta Viva sua em campo, incluindo elas mesmas.':lunarSkills.map(a=>a.n+' • '+a.d).join('\n\n'),{...opts,rar:'ultra raro',hp:30,kingSkill:i===20?'Jardim das Rosas':'Vigília Lunar',...(i===0?{royalSkills:lunarSkills,royalTitle:'Princesa do Submundo'}:{})});
  else if(el==='scenario')expCard(id,name,el,i===8?'Todas as criaturas Planta Viva causam +1 de dano para cada carta de Energia enviada ao descarte neste turno.':i===17?'Cada jogador pode convocar especialmente criaturas Planta Viva da mão, descartando uma Energia da Floresta da mão ou do deck por convocação. Evoluções exigem a forma anterior; Rituais seguem suas regras.':i===22?'Uma vez por turno, descarte uma Energia da Floresta da mão e cure 5 HP de uma criatura sua.':'Suas criaturas de '+opts.expansion+' causam +1 de dano.',opts);
  else if(el==='spell')expCard(id,name,el,i===1?'Descarte quantas cartas da mão desejar (pelo menos uma). Pegue do deck a mesma quantidade de criaturas Planta Viva e/ou Energias da Floresta, adicione à mão e embaralhe.':i===6?'Anexe uma Energia Mares do seu deck a uma criatura sua e embaralhe. Não conta no limite de anexação.':'Busque uma criatura de '+opts.expansion+' no deck e adicione à mão. Embaralhe.',opts);
- else expCr(id,name,el,hp,hp>=7?2:1,[M(attack,d,d===1?'inc':el+',inc')],{...opts,classifications:classes.split('|'),...(i===5?{}:i===3?{ab:{act:1,n:'Chama Vital',d:'Uma vez por rodada, descarte uma Energia de Chamas anexada a esta criatura e cure 3 HP de uma criatura sua.'}}:i===2?{ab:{act:1,n:'Seiva Curativa',d:'Uma vez por rodada, enquanto estiver no Ativo, descarte uma Energia anexada a esta criatura e cure 2 HP do seu Rei.'}}:i===4?{ab:{act:1,n:'Batedores do Vento',d:'Uma vez por rodada, envenene uma criatura adversária que não seja Planta Viva.'}}:i===18?{ab:{act:1,n:'Escolta',d:'Uma vez por rodada, pegue uma criatura Guerreiro do seu deck, adicione à mão e embaralhe.'}}:i===7?{ab:{n:'Renascimento das Águas',d:'Quando esta criatura for destruída, convoque especialmente uma criatura Básica do seu deck em um espaço livre do seu campo. Embaralhe o deck.'}}:i===12?{titles:['Defensor'],ab:{act:1,n:'Fluxo das Raízes',d:'Uma vez por rodada, mova uma Energia anexada a uma criatura sua para outra criatura Planta Viva sua. Não conta no limite de anexação.'}}:{ab:{n:opts.expansion,d:storyRules[family]}})});
+ else expCr(id,name,el,hp,hp>=7?2:1,[M(attack,d,d===1?'inc':el+',inc')],{...opts,classifications:classes.split('|'),...(i===5?{}:i===3?{ab:{act:1,n:'Chama Vital',d:'Uma vez por rodada, descarte uma Energia de Chamas anexada a esta criatura e cure 3 HP de uma criatura sua.'}}:i===2?{ab:{act:1,n:'Seiva Curativa',d:'Uma vez por rodada, descarte uma Energia anexada a esta criatura e cure 2 HP do seu Rei.'}}:i===4?{ab:{act:1,n:'Batedores do Vento',d:'Uma vez por rodada, envenene uma criatura adversária que não seja Planta Viva.'}}:i===18?{ab:{act:1,n:'Escolta',d:'Uma vez por rodada, pegue uma criatura Guerreiro do seu deck, adicione à mão e embaralhe.'}}:i===7?{ab:{n:'Renascimento das Águas',d:'Quando esta criatura for destruída, convoque especialmente uma criatura Básica do seu deck em um espaço livre do seu campo. Embaralhe o deck.'}}:i===12?{titles:['Defensor'],ab:{act:1,n:'Fluxo das Raízes',d:'Uma vez por rodada, mova uma Energia anexada a uma criatura sua para outra criatura Planta Viva sua. Não conta no limite de anexação.'}}:{ab:{n:opts.expansion,d:storyRules[family]}})});
 });
 function storyPower(i,a,others){
  const f=a.c.family;if(f==null||a.c.id==='vig_5')return 0;
@@ -330,9 +330,9 @@ ENEMY_PROFILES.push({id:'elite_rosas',enemy:'Rosélia',name:'Jardim das Rosas',r
 ENEMY_PROFILES.sort((a,b)=>a.rank-b.rank);
 
 const newStoryKings=['vig_0','vig_20','elf_king','vig_19'];
-expCard('elf_king','Aelthar','king','Marcha dos Elfos • Cada criatura Elfo sua pode atacar uma vez por turno, inclusive do Banco, uma de cada vez. Os custos de Energia e as regras de alvo continuam valendo.',{hp:30,rar:'ultra raro',kingSkill:'Marcha dos Elfos',family:1,expansion:storyFamilies[1],storyArt:23,customArt:'./story/rei-dos-elfos.webp',customArtReady:true});
-function elfAttackSlot(p,s){const u=get(p,s);return !!u&&(p.king==='elf_king'&&hasClass(u,'Elfo')||s==='a'&&!p.elfAttackChain);}
-function elfAttackRemaining(i){const p=G.p[i];return p.king==='elf_king'&&crs(p).some(s=>{const u=get(p,s);return hasClass(u,'Elfo')&&mayAttack(u)&&u.c.moves.some(m=>canPay(u,m.cost))&&targets(i,u).length;});}
+expCard('elf_king','Aelthar','king','Marcha dos Elfos • Cada criatura Elfo sua pode atacar uma vez por turno, uma de cada vez. Os custos de Energia e as regras de alvo continuam valendo.',{hp:30,rar:'ultra raro',kingSkill:'Marcha dos Elfos',family:1,expansion:storyFamilies[1],storyArt:23,customArt:'./story/rei-dos-elfos.webp',customArtReady:true});
+
+
 function botanicalRefuge(i,pick){
  const p=G.p[i];if(G.over||G.cur!==i||G.followUp||p.elfAttackChain||G.scen?.id!=='vig_22'||G.scen.o!==i||p.refugeTurn===G.tn)return no('Refúgio Botânico indisponível.');
  const groups=[expGroup('Descarte uma Energia da Floresta da mão',expZone(p,'hand',c=>c.id==='e_floresta')),expGroup('Escolha uma criatura sua ferida',expUnits(p,u=>u.hp<u.c.hp+(u.lifeAura||0)))];
@@ -342,7 +342,7 @@ function botanicalRefuge(i,pick){
  const picks=pick??expAuto(groups);if(!expChoicesValid(groups,picks))return no('Seleção inválida.');
  const [[k],[s]]=picks;p.disc.push(p.hand.splice(k,1)[0]);healSelva(i,s,5);p.refugeTurn=G.tn;sfx('heal');log('Refúgio Botânico • '+p.name+' curou uma criatura.');return ok;
 }
-ENEMY_PROFILES.push({id:'elite_elfos',enemy:'Aelthar',name:'Marcha de Silvavento',rank:3,role:'Elite',difficulty:levels[3],hp:30,king:'elf_king',icon:'vig_23',strategy:'Ataca em sequência com seus Elfos, inclusive do Banco.',cards:{vig_4:4,vig_14:4,vig_23:4,vig_1:4,vig_22:2,i2:4,m3:3,chamado_criatura:3,e_ar:16,e_floresta:12}});
+ENEMY_PROFILES.push({id:'elite_elfos',enemy:'Aelthar',name:'Marcha de Silvavento',rank:3,role:'Elite',difficulty:levels[3],hp:30,king:'elf_king',icon:'vig_23',strategy:'Ataca em sequência com seus Elfos.',cards:{vig_4:4,vig_14:4,vig_23:4,vig_1:4,vig_22:2,i2:4,m3:3,chamado_criatura:3,e_ar:16,e_floresta:12}});
 ENEMY_PROFILES.sort((a,b)=>a.rank-b.rank);
 
 ENEMY_PROFILES.push({id:'elite_maressa',enemy:'Maressa',name:'Correntes Livres',rank:3,role:'Elite',difficulty:levels[3],hp:30,king:'vig_19',icon:'vig_11',strategy:'Usa criaturas dos Mares com recuo gratuito.',cards:{vig_7:4,vig_11:4,peixes:4,boto_cardume:4,iara:2,boto:2,grande_riacho:2,i2:4,m3:3,e_mares:20,e_inc:5}});
@@ -411,7 +411,7 @@ function rebuildEnemyFactions(){
  add('elite_rubra','Vespera','Vigília Lunar','Submundo',3,'vig_0','vig_9','Convocação Lunar, descarte Arcana e suporte de feras sombrias.',{caveirinho:4,caveira_guerreira:4,vig_9:4,c4:3,javali:3,rasga:2,serpente_venenosa:2,frasco:2,chamado_criatura:3,i2:3,e_arcana:24,e_inc:4});
  add('boss_submundo','Arquimago das Catacumbas','Eclipse da Necrópole','Submundo',4,'vig_0','vig_9','Ossírio apoiado por criaturas arcanas, Veneno e convocações extras.',{caveirinho:4,caveira_guerreira:4,vig_9:4,c4:3,javali:3,rasga:3,serpente_venenosa:3,serpente_alquimista:2,frasco:2,transfusao_toxica:2,i2:3,e_arcana:27});
  add('elfos_batedor','Batedor de Silvavento','Primeira Patrulha','Elfos de Silvavento',1,'elf_king','vig_23','Elfos básicos com energias suficientes para ataques individuais.',{vig_23:4,vig_10:4,vig_4:3,vig_14:3,vig_15:3,c1:3,m2:2,e_ar:12,e_arcana:8,e_floresta:6,e_inc:2});
- add('elite_elfos','Aelthar','Marcha de Silvavento','Elfos de Silvavento',3,'elf_king','vig_23','Ataca em sequência com Elfos do Ativo e Banco.',{vig_4:4,vig_14:4,vig_23:4,vig_10:4,vig_15:4,i2:4,chamado_criatura:3,e_ar:12,e_floresta:7,e_arcana:8,e_inc:2});
+ add('elite_elfos','Aelthar','Marcha de Silvavento','Elfos de Silvavento',3,'elf_king','vig_23','Ataca em sequência com Elfos em campo.',{vig_4:4,vig_14:4,vig_23:4,vig_10:4,vig_15:4,i2:4,chamado_criatura:3,e_ar:12,e_floresta:7,e_arcana:8,e_inc:2});
  add('boss_elfos','General de Silvavento','Tempestade de Flechas','Elfos de Silvavento',4,'elf_king','vig_15','Mantém vários Elfos energizados e ataca em sequência.',{vig_4:4,vig_14:4,vig_23:4,vig_10:4,vig_15:4,i2:4,m3:2,chamado_criatura:2,vento_gelido:2,e_ar:12,e_floresta:7,e_arcana:9});
  add('flores_morador','Guarda do Bairro das Flores','Jardim Popular','Reino das Flores',0,'vig_20','vig_5','Plantas simples e proteção de campo.',{vig_5:4,vig_13:4,planta_broto:4,vig_16:3,vig_18:2,i1:3,adubo:2,e_floresta:20,e_terra:4,e_inc:2});
  add('flores_guarda','Guarda da Corte Floral','Muralha de Pétalas','Reino das Flores',2,'vig_20','vig_18','Busca guerreiros e protege o Rei com Plantas Vivas.',{vig_5:4,vig_18:4,vig_12:2,vig_13:3,vig_2:3,planta_broto:3,vig_1:2,adubo:2,e_floresta:22,e_terra:5});

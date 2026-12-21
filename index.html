@@ -912,12 +912,12 @@ body:has(#modal.on) #pop.pin {
 .card .artw {
   background-repeat: no-repeat;
 }
-.slot:is([data-s='a'], [data-s^='b'])::before {
+.slot[data-s^='b']::before {
   inset: 0;
   background: var(--arc-img-40) center/contain no-repeat;
   opacity: 0;
 }
-.slot:is([data-s='a'], [data-s^='b']):has(> i)::before {
+.slot[data-s^='b']:has(> i)::before {
   opacity: 0.58;
 }
 .slot > i {
@@ -1786,7 +1786,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 2.0.0 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 3.0.0 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -1890,8 +1890,8 @@ html.mobileDevice #map .routeBar small{font-size:10px}
 const CLASSES = ['Fera', 'Mágica', 'Guerreiro', 'Dragão','Serpente','Planta Viva','Pessoa Animal','Submundo','Elfo'];
 const FORMA = { basic: 'Básica', evolution: 'Evolução', ritual: 'Ritual' };
 const TITULOS = {
-  Defensor: 'Protege o Rei contra ataques diretos enquanto estiver no Ativo ou no Banco.',
-  Voar: 'Pode atacar o Rei mesmo diante de um Defensor. As demais proteções continuam valendo.',
+  Defensor: 'Move-se para interceptar ataques em colunas livres, exceto contra Voar.',
+  Voar: 'Em coluna livre, ignora a interceptação de Defensores. Uma criatura à frente ainda bloqueia o Rei.',
   Mergulhar:
     'Só pode receber ataques de criaturas com Mergulhar. Magias e outras habilidades continuam válidas.',
   Pulo: 'Volta à mão do proprietário no fim da rodada, sem passar pelo descarte.',
@@ -1993,7 +1993,7 @@ cr('c9', 'Cão Guardião', 'terra', 8, 2, [M('Cabeçada', 2, 'terra')], {
     n: 'Proteção do Bando',
     d: '1x por turno, quando outra Fera sua receber dano, reduza esse dano em 1.',
   },
-  d: 'Defensor: enquanto em campo (Ativo ou Banco), o Rei não pode ser atacado.',
+  d: 'Defensor: move-se para proteger uma coluna sem criatura contra ataques terrestres.',
 });
 const O = (id, name, type, art, rar, d, x = {}) => (CARDS[id] = { id, name, type, art, rar, d, ...x });
 O(
@@ -2036,18 +2036,9 @@ O(
   'spell',
   'm2',
   'incomum',
-  'Force a Criatura Ativa adversária a recuar para um espaço vazio do Banco, sem pagar o custo. (1 magia por turno)',
-  {
-    fx: (i) => {
-      const d = G.p[1 - i],
-        s = SIDE.find((x) => !d.bench[+x[1]]);
-      if (!d.act) return 'O adversário não tem criatura no Ativo.';
+  'Desloque uma criatura adversária para uma coluna vazia.',
+  {},
 
-      if (!s) return 'O Banco inimigo está cheio.';
-      put(d, s, d.act);
-      d.act = null;
-    },
-  },
 );
 O('i1', 'Carcaça Fresca', 'item', 'i1', 'comum', 'Cure 2 HP de 1 fera sua.', {
   tgt: 1,
@@ -2245,12 +2236,12 @@ const isBasicEnergy=x=>{const c=typeof x==='string'?CARDS[x]:x;return c?.type===
 CARDS.e_floresta.d='Energia Básica da Floresta. Anexe a uma criatura.';
 CARDS.e_tripla={id:'e_tripla',name:'Energia Incolor Tripla',type:'energy',e:'tripla',special:true,rar:'super raro',d:'Energia especial. Vale por até 3 energias Incolor, inclusive no recuo. Não substitui energias de cor específica.'};
 EXP_IDS.add('e_tripla');
-expCard('troca_estrategica','Troca Estratégica','item','Troque sua criatura Ativa por uma criatura do Banco sem pagar recuo.');
+expCard('troca_estrategica','Troca Estratégica','item','Troque duas criaturas suas de coluna sem pagar recuo.');
 expCard('troca_suprimentos','Troca de Suprimentos','item','Descarte 3 outras cartas da mão. Busque 1 Criatura, 1 Item e 1 Energia Básica no deck; adicione à mão e embaralhe.');
 expCard('reserva_energetica','Reserva Energética','item','Escolha exatamente 5 Energias do descarte, devolva ao deck e embaralhe.');
 expCard('evolucao_guiada','Evolução Guiada','spell','Procure uma Criatura de Evolução no deck, adicione à mão e embaralhe.');
 expCard('chamado_criatura','Chamado da Criatura','spell','Procure uma Criatura Básica no deck, adicione à mão e embaralhe. Não pode buscar Evoluções ou Rituais.');
-expCard('bosque_energizado','Bosque Energizado','scenario','Cada Energia da Floresta anexada às suas criaturas no Ativo ou Banco vale por 2 energias, tanto para custos quanto para efeitos que contam energias.');
+expCard('bosque_energizado','Bosque Energizado','scenario','Cada Energia da Floresta anexada às suas criaturas no campo vale por 2 energias, tanto para custos quanto para efeitos que contam energias.');
 expCr('raiz_prisao','Raiz Aprisionadora','floresta',7,2,[M('Chicote de Raízes',2,'floresta')],{classifications:['Planta Viva','Mágica'],ab:{n:'Raízes Imóveis',d:'Enquanto estiver em campo, o adversário não pode mover suas criaturas.'}});
 expCard('colheita_selva','Colheita da Floresta','item','Olhe as 5 cartas do topo do deck. Pegue até 2 Energias da Floresta ou Criaturas de Floresta; mantenha as demais na ordem.');
 expCard('grimorio_vivo','Grimório Vivo','item','Neste turno, você pode usar até duas Magias. Não acumula.',{rar:'raro'});
@@ -2258,7 +2249,7 @@ expCard('oferta_floral','Oferta Floral','item','Descarte 2 outras cartas da mão
 expCard('renascer_flora','Renascer da Flora','item','Recupere até 3 cartas do descarte: Itens ou Criaturas Básicas.',{rar:'raro'});
 expCard('seiva_ritual','Seiva Ritualística','item','Cure completamente uma criatura Ritual ou de Evolução aliada.',{rar:'ultra raro',tgt:1});
 expCard('antidoto','Antídoto','item','Remova todas as condições especiais de uma criatura aliada.',{tgt:1});
-expCr('serpente_venenosa','Serpente Venenosa','floresta',5,1,[{...M('Mordida Tóxica',2,'floresta'),condition:'poison'}],{classifications:['Serpente','Fera'],ab:{n:'Presas Tóxicas',d:'Quando passa do Banco para o Ativo, fica Envenenada.'}});
+expCr('serpente_venenosa','Serpente Venenosa','floresta',5,1,[{...M('Mordida Tóxica',2,'floresta'),condition:'poison'}],{classifications:['Serpente','Fera'],ab:{n:'Presas Tóxicas',d:'Troque de coluna com outra criatura sua e envenene a criatura escolhida.'}});
 expCard('presa_toxica','Presa Tóxica','tool','A criatura equipada ganha +2 de dano nos ataques enquanto estiver Envenenada.',{tgt:1,rar:'raro'});
 expCr('serpente_alquimista','Serpente Alquimista','floresta',6,1,[M('Cuspe Ácido',2,'floresta')],{classifications:['Serpente','Mágica'],rar:'raro',ab:{act:1,n:'Metabolismo Tóxico',d:'Uma vez por rodada, anexe uma Energia do deck a uma criatura aliada Envenenada.'}});
 expCard('transfusao_toxica','Transfusão Tóxica','spell','Retire todos os marcadores de dano de uma criatura aliada Envenenada e coloque-os em outra criatura.',{rar:'ultra raro'});
@@ -2613,7 +2604,7 @@ const shuf = (a) => {
   return a;
 };
 const SIDE = ['b0', 'b1', 'b2', 'b3', 'b4'],
-  raw = (p, s) => (s == 'a' ? p.act : p.bench[+s[1]]),
+  raw=(p,s)=>SIDE.includes(s)?p.bench[+s[1]]:null,
   get = (p, s) => {
     const r = raw(p, s);
     return r && r.c ? r : null;
@@ -2621,11 +2612,12 @@ const SIDE = ['b0', 'b1', 'b2', 'b3', 'b4'],
   benchFree = (p) => SIDE.find((x) => !p.bench[+x[1]]),
   put = (p, s, v) => {
     if (v?.c && v.owner == null) v.owner = G.p.indexOf(p);
-    if (s == 'a') p.act = v;
-    else p.bench[+s[1]] = v;
+    if(!SIDE.includes(s))throw Error('Coluna inválida: '+s);
+    p.bench[+s[1]]=v;
+
   },
-  crs = (p) => ['a', ...SIDE].filter((s) => get(p, s));
-const freeSlot = (p) => (!p.act ? 'a' : SIDE.find((x) => !p.bench[+x[1]])),
+  crs = (p) => SIDE.filter((s) => get(p, s));
+const freeSlot=benchFree,
   mkCr = (c, owner) => ({
     uid: uid++,
     owner,
@@ -2762,7 +2754,7 @@ function mkP(name, hp, deck, max, king = 'k1') {
     deck: shuf(deck.slice()),
     hand: [],
     disc: [],
-    act: null,
+
     bench: [null, null, null, null, null],
     trap: null,
     attached: 0,
@@ -2829,7 +2821,7 @@ function startTurn(i) {
 }
 function endTurn() {
   if (!G || busy || $('#audioSettings').open || $('#modal').classList.contains('on') || G.over || G.cur != 0) return;
-  startTurn(1);
+  return closeBattleTurn(0);
 }
 // ---------- regras
 // Condições especiais: ficam na instância, não no cadastro da carta.
@@ -2837,8 +2829,9 @@ function frozen(unit){return !!unit?.ice;}
 function applyCondition(unit,type){
  if(!unit||!['poison','ice'].includes(type))return false;
  if(type==='poison'){if(unit.poison)return false;unit.poison=true;
- const i=G.p.findIndex(p=>p.act===unit);
- if(unit.c.id==='coral'&&i>=0&&!frozen(unit)&&G.p[1-i].act&&!G.p[1-i].act.poison)(G.selvaPending??=[]).push({id:'coral',i});}
+ const i=G.p.findIndex(p=>laneOf(p,unit)),lane=i<0?null:laneOf(G.p[i],unit);
+ if(unit.c.id==='coral'&&lane&&!frozen(unit)&&get(G.p[1-i],lane)&&!get(G.p[1-i],lane).poison)(G.selvaPending??=[]).push({id:'coral',i,lane});}
+
  else {if(unit.ice)return false;unit.ice=true;}
  sfx(type==='poison'?'poison':'ice');log(unit.c.name+' recebeu '+(type==='poison'?'Veneno':'Gelo')+'.');return true;
 }
@@ -2870,7 +2863,7 @@ function power(i, a, m) {
   const p = G.p[i];
   let d = m.perForest ? m.perForest*forestEnergyCards(p) : m.perHand ? p.hand.length : m.d;
   d += fireBonus(i, a);
-  if(i===1 && G.bossAura?.element===a.c.el)d+=G.bossAura.attack;
+  if(i===1 && G.bossAura && G.bossAura.element===a.c.el)d+=G.bossAura.attack;
   if(a.tool==='f1'&&!a.hit)d+=2;
   if(a.tool==='presa_toxica'&&a.poison)d+=2;
   if(a.c.id==='mamba'&&a.poison)d+=6;
@@ -2916,31 +2909,100 @@ function dmg(pi, s, n,source=G.cur) {
   log(`${c.c.name} (${p.name}) sofre ${n}.`);
   if (c.hp <= 0) leaveField(pi, s, 'destroy',source);
 }
-function targets(i, a = G.p[i].act) {
-  const p = G.p[1 - i],
-    slots = crs(p);
-  const list = slots.filter((s) => !hasTitle(get(p, s), 'Mergulhar') || hasTitle(a, 'Mergulhar'));
-  if (hasTitle(a, 'Voar') || !slots.some((s) => hasTitle(get(p, s), 'Defensor'))) list.push('k');
-  return list;
+// Five columns share indices across the two seats. Resolve live positions, not cached targets.
+function laneOf(p,unit){return SIDE.find(s=>unit&&get(p,s)===unit)}
+function interceptor(d,lane,a){
+  if(get(d,lane)||hasTitle(a,'Voar'))return null;
+  const distance=s=>Math.abs(+s[1]- +lane[1]);
+  return crs(d).filter(s=>hasTitle(get(d,s),'Defensor')).sort((x,y)=>distance(x)-distance(y))[0];
 }
-function doAttack(i, tg, mi, use, source='a') {
+function targets(i,a,lane=laneOf(G.p[i],a)){
+  if(!a||!SIDE.includes(lane))return [];
+  const d=G.p[1-i],target=get(d,lane)?lane:interceptor(d,lane,a);
+  if(!target)return ['k'];
+  return hasTitle(get(d,target),'Mergulhar')&&!hasTitle(a,'Mergulhar')?[]:[target];
+}
+function intercept(i,lane,a){
+  const d=G.p[1-i],from=interceptor(d,lane,a);
+  if(!from)return;
+  const guard=get(d,from),other=raw(d,lane);
+  const bounds=s=>rectOf('[data-p="'+(1-i)+'"][data-s="'+s+'"]');
+  // A hidden trap keeps its identity and stays face down in the vacated position.
+  put(d,from,other||null);put(d,lane,guard);
+  ANIMQ.push({t:'move',pi:1-i,s:lane,from:bounds(from)});
+  if(other)ANIMQ.push({t:'move',pi:1-i,s:from,from:bounds(lane)});
+  log('🛡 '+guard.c.name+' protege a coluna '+(+lane[1]+1)+'.');sfx('move');render();
+  return true;
+}
+function readyMove(i,a){
+  if(!a||!mayAttack(a))return -1;
+  const ready=a.c.moves.map((m,j)=>({j,m})).filter(x=>canPay(a,x.m.cost));
+  if(ready.some(x=>x.j===a.preferredMove))return a.preferredMove;
+  return ready.sort((x,y)=>power(i,a,y.m)-power(i,a,x.m))[0]?.j??-1;
+}
+function strikeLanes(source,m){
+  // Explicit offsets on a move allow adjacent or multiple columns.
+  return [...new Set((m.laneOffsets||[0]).map(n=>SIDE[+source[1]+n]).filter(Boolean))];
+}
+async function closeBattleTurn(i){
+  const match=G,p=G.p[i],queue=crs(p).map(s=>get(p,s));
+  const live=()=>G===match&&!match.over&&match.cur===i;
+  busy=true;UI={sel:null,mv:null};G.resolving=true;render();
+  try{
+    for(const a of queue){
+      if(!live())return;
+      for(let pass=0;pass<2;pass++){
+        const source=laneOf(p,a),mi=readyMove(i,a);
+        if(!source||mi<0)break;
+        let fired=false;
+        for(const lane of strikeLanes(source,a.c.moves[mi])){
+          if(!live()||get(p,source)!==a||frozen(a))break;
+          if(intercept(i,lane,a))await sleep(350);
+          if(!live())return;
+          const tg=targets(i,a,lane)[0];
+          if(!tg)continue;
+          let result=doAttack(i,tg,mi,undefined,source,lane,fired);
+          if(result.trap){
+            const use=await onlineChoice(1-i,()=>askTrap(CARDS[result.trap],a));
+            if(!live())return;
+            result=doAttack(i,tg,mi,use,source,lane,fired);
+          }
+          if(!result.ok||!live())break;
+          fired=true;render();await sleep(750);
+          if(!live())return;
+          for(const resolve of [resolveLily,resolveSelva,resolveDragon,resolvePlantGrowth,resolveWater]){
+            await resolve();if(!live())return;
+          }
+          if(result.stopped)break;
+        }
+        if(!live()||!fired||pass||!extraReady(i,a)||!targets(i,a).length)break;
+        const k=i===1&&!window.referee?aiDiscard(p):await onlineChoice(i,()=>askExtra(a));
+        if(!live()||k==null||!ability(i,source,k).ok)break;
+      }
+    }
+  }finally{
+    if(G===match){busy=false;match.resolving=false;if(live())startTurn(1-i);}
+  }
+}
+function doAttack(i,tg,mi,use,source,lane=source,continuing=false){
+
   const p = G.p[i],
     d = G.p[1 - i],
     a = get(p,source),
     m = a && a.c.moves[mi];
   if (G.over || G.cur != i) return no('Não é seu turno.');
-  if (!elfAttackSlot(p,source)) return no('Só o Ativo ou um Elfo habilitado pode atacar.');
-  if (G.tn <= 1) return no('Não é possível atacar no primeiro turno.');
+  if(!G.resolving||!a||!m||!strikeLanes(source,m).includes(lane))return no('Ataque fora da sequência.');
+
   if (frozen(a)) return no('Criatura congelada: não pode atacar.');
-  if (!mayAttack(a)) return no('Essa criatura já atacou neste turno.');
+  if (!continuing&&!mayAttack(a)) return no('Essa criatura já atacou neste turno.');
   if (!m) return no('Escolha um golpe.');
   if (!canPay(a, m.cost)) return no('Energias insuficientes para esse golpe.');
-  if (!targets(i,a).includes(tg))
-    return no(tg == 'k' ? 'Um Defensor protege o Rei. Só Voar ignora essa proteção.' : 'Alvo inválido.');
+  if(!targets(i,a,lane).includes(tg))return no('Alvo fora da coluna.');
+
   const ts=SIDE.find(x=>{const t=CARDS[d.bench[+x[1]]?.trap];return t&&(t.id!=='formacao'||hasClass(get(d,tg),'Fera'))&&(t.anyTrap||crs(d).filter(s=>hasClass(get(d,s),'Fera')).length>=3);}),rdy=!!ts;
   if (rdy && use === undefined && (window.referee || 1 - i == 0)) return { ok: false, trap: d.bench[+ts[1]].trap };
   a.att=true;
-  if(p.king==='elf_king'&&hasClass(a,'Elfo'))p.elfAttackChain=true;
+
   // A armadilha resolve antes de qualquer animação, som de ataque ou dano do golpe.
   let stopped=false,shield=0;
   if(rdy&&use!==false){
@@ -2951,8 +3013,8 @@ function doAttack(i, tg, mi, use, source='a') {
     if(t.cancelAttack)stopped=true;
     if(t.condition&&get(p,source)===a)applyCondition(a,t.condition);
   }
-  if(stopped||get(p,source)!==a||G.over||frozen(a)){log('Ataque interrompido pela armadilha.');return ok;}
-  a.attacks++;selvaAttack(i);
+  if(stopped||get(p,source)!==a||G.over||frozen(a)){log('Ataque interrompido pela armadilha.');return {ok:true,stopped:true};}
+  if(!continuing){a.attacks++;selvaAttack(i);}
   log(`⚔ ${a.c.name} usa ${m.n}!`);
   ANIMQ.push({t:'atk',pi:i,s:source,tg,id:a.c.id,move:m.n,target:tg==='k'?CARDS[d.king].name:get(d,tg)?.c?.name});
   sfx(a.c.el||'inc');
@@ -2964,17 +3026,17 @@ function doAttack(i, tg, mi, use, source='a') {
   if(m.condition&&tg!=='k'&&!G.over)applyCondition(get(d,tg),m.condition);
   return ok;
 }
-// Recuar permite trocar com uma criatura do Banco, mas nunca com uma armadilha.
+
 function moveCheck(p, from, to) {
 
   if (G.followUp || p.elfAttackChain || !fieldSlots.includes(from) || !fieldSlots.includes(to) || from === to)
     return no('Movimento indisponível.');
   const c = get(p, from);
   if (!c) return no('Nada para mover.');
-  const swap = from === 'a' && SIDE.includes(to) ? get(p, to) : null;
+  const swap=null;
   if (raw(p, to) && !swap) return no('Espaço ocupado.');
-  if (from === 'a' && usedRetreat(c)) return no('Homem Boto já recuou nesta rodada.');
-  const cost = retreatCost(p.act);
+  if (usedRetreat(c)) return no('Homem Boto já recuou nesta rodada.');
+  const cost = retreatCost(c);
   if (cost > energyTotal(c.en,c.owner))return no('Energias insuficientes para movimentar.');
   return { ok: true, c, swap, cost };
 }
@@ -2986,7 +3048,7 @@ function move(i, from, to, idx) {
   const { c, swap, cost } = check;
   if (cost && idx === undefined) return { ok: false, ask: cost };
   if(cost&&(!validIndices(idx,c.en,()=>true,1,c.en.length)||energyTotal(idx.map(k=>c.en[k]),c.owner)<cost))return no('Escolha energias suficientes, sem repetir.');
-  if (from === 'a') c.retreated = roundNo();
+  c.retreated=roundNo();
   const fr = rectOf(`[data-p="${i}"][data-s="${from}"]`);
   const dest = swap ? rectOf(`[data-p="${i}"][data-s="${to}"]`) : null;
   if (cost) [...idx].sort((a, b) => b - a).forEach((k) => p.disc.push('e_' + c.en.splice(k, 1)[0]));
@@ -2996,20 +3058,22 @@ function move(i, from, to, idx) {
   ANIMQ.push({ t: 'move', pi: i, s: to, from: fr });
   sfx('move');
   if (swap) ANIMQ.push({ t: 'move', pi: i, s: from, from: dest });
-  log(swap ? `${c.c.name} recuou; ${swap.c.name} assumiu o Ativo.` : `${c.c.name} movida.`);
+  log(c.c.name+' se moveu para a coluna '+(+to[1]+1)+'.');
   return ok;
 }
 function expGroup(label,list,min=1,max=1){return {label,list,min,max};}
 function expPeek(p,limit,filter){return p.deck.slice(0,limit).map((id,ref)=>({id,ref,ok:filter(CARDS[id]),tag:filter(CARDS[id])?'Disponível':'Não corresponde'}));}
 function expZone(p,zone,filter=()=>true,limit=Infinity){return p[zone].slice(0,limit).flatMap((id,ref)=>filter(CARDS[id])?[{id,ref,tag:zone==='hand'?'Mão':zone==='disc'?'Descarte':'Deck'}]:[]);}
-function expUnits(p,filter=()=>true){return crs(p).flatMap(s=>{const u=get(p,s);return filter(u)?[{id:u.c.id,ref:s,tag:(s==='a'?'Ativo':'Banco '+(+s[1]+1))+' · '+u.hp+' HP'}]:[];});}
+function expUnits(p,filter=()=>true){return crs(p).flatMap(s=>{const u=get(p,s);return filter(u)?[{id:u.c.id,ref:s,tag:('Coluna '+(+s[1]+1))+' · '+u.hp+' HP'}]:[];});}
 function expTake(p,zone,refs,dest='hand',shuffle=false){const cards=refs.map(k=>p[zone][k]);[...refs].sort((a,b)=>b-a).forEach(k=>p[zone].splice(k,1));p[dest].push(...cards);if(shuffle)shuf(p.deck);}
 function expDiscard(p,refs,k){expTake(p,'hand',refs.map(n=>n>k?n-1:n),'disc');}
 function expPlan(i,k,s){
  const p=G.p[i],op=G.p[1-i],id=p.hand[k],D=fn=>expZone(p,'deck',fn),H=()=>expZone(p,'hand').filter(x=>x.ref!==k),C=fn=>expZone(p,'disc',fn),U=fn=>expUnits(p,fn),V=fn=>expUnits(op,fn);
  const search=(fn,label)=>({groups:[expGroup(label,D(fn))],run:([a])=>expTake(p,'deck',a,'hand',true)}),plan=(groups,run,check)=>({groups,run,check}),creature=c=>c.type==='creature';
  switch(id){
- case 'troca_estrategica':if(!p.act)return null;return plan([expGroup('Escolha a criatura do Banco',U(u=>u!==p.act))],([[to]])=>{const old=p.act;put(p,'a',get(p,to));put(p,to,old);sfx('move');});
+ case 'm2':if(!benchFree(op))return null;return plan([expGroup('Escolha quem deslocar',V())],([[from]])=>{const to=benchFree(op);put(op,to,get(op,from));put(op,from,null);sfx('move')});
+ case 'chamas_selva':return plan([expGroup('Escolha o alvo das chamas',V())],([[to]])=>{const flames=liveUnits(p).some(u=>u.c.el==='chama');dmg(1-i,to,5);if(flames)for(const x of crs(op))if(x!==to)dmg(1-i,x,1)});
+ case 'troca_estrategica':return plan([expGroup('Escolha duas criaturas para trocar de coluna',U(),2,2)],([[from,to]])=>{const old=get(p,from);put(p,from,get(p,to));put(p,to,old);sfx('move');});
  case 'troca_suprimentos':return plan([expGroup('Descarte 3 cartas',H(),3,3),expGroup('Escolha uma criatura',D(creature)),expGroup('Escolha um item',D(c=>c.type==='item')),expGroup('Escolha uma Energia Básica',D(isBasicEnergy))],([hand,a,b,c])=>{expDiscard(p,hand,k);expTake(p,'deck',[...a,...b,...c],'hand',true);});
  case 'reserva_energetica':return plan([expGroup('Devolva 5 energias ao deck',C(c=>c.type==='energy'),5,5)],([a])=>expTake(p,'disc',a,'deck',true));
  case 'evolucao_guiada':return search(c=>c.kind==='evolution','Escolha uma evolução');
@@ -3126,7 +3190,7 @@ async function resolveLily(){
   if(G!==match||G.over)return;
   if(ref===null||!options().some(x=>x.ref===ref))continue;
   const id=p.deck[ref],slots=available();if(!slots.length)continue;
-  const slot=i===1&&!window.referee?slots[0]:await onlineChoice(i,()=>optionalSelvaChoice('Renascimento das Águas · Escolha um espaço livre',slots.map(s=>({id,ref:s,tag:s==='a'?'Ativo':'Banco '+(+s[1]+1)}))));
+  const slot=i===1&&!window.referee?slots[0]:await onlineChoice(i,()=>optionalSelvaChoice('Renascimento das Águas · Escolha um espaço livre',slots.map(s=>({id,ref:s,tag:'Coluna '+(+s[1]+1)}))));
   if(G!==match||G.over)return;
   if(!available().includes(slot)||p.deck[ref]!==id)continue;
   p.deck.splice(ref,1);shuf(p.deck);const unit=mkCr(CARDS[id],i);put(p,slot,unit);NEW.add(unit.uid);selvaEntry(i,unit);syncLife();
@@ -3137,7 +3201,7 @@ async function resolveDragon(){
  const match=G;while(G&&G===match&&!G.over&&G.dragonPending?.length){const ev=G.dragonPending.shift(),p=G.p[ev.i];
  const slots=fieldSlots.filter(s=>!raw(p,s)),moves=p.disc.flatMap((id,n)=>(CARDS[id].moves||[]).map((m,j)=>({id,ref:{n,j},tag:m.n+' · '+m.d+' de dano'})));
  if(!slots.length||!moves.length||!p.hand.includes('dragao_renascido'))continue;
- const to=ev.i===1&&!window.referee?slots[0]:await onlineChoice(ev.i,()=>optionalSelvaChoice('Herança Dracônica · Escolha onde convocar',slots.map(s=>({id:'dragao_renascido',ref:s,tag:s==='a'?'Ativo':'Banco '+(+s[1]+1)}))));
+ const to=ev.i===1&&!window.referee?slots[0]:await onlineChoice(ev.i,()=>optionalSelvaChoice('Herança Dracônica · Escolha onde convocar',slots.map(s=>({id:'dragao_renascido',ref:s,tag:'Coluna '+(+s[1]+1)}))));
  if(G!==match||G.over)return;if(to===null)continue;
  const ref=ev.i===1&&!window.referee?moves.slice().sort((a,b)=>{const x=CARDS[a.id].moves[a.ref.j],y=CARDS[b.id].moves[b.ref.j];return (y.d-y.cost.length)-(x.d-x.cost.length);})[0].ref:await onlineChoice(ev.i,()=>optionalSelvaChoice('Herança Dracônica · Escolha o golpe',moves));
  if(G!==match||G.over)return;if(ref===null||raw(p,to)||!p.hand.includes('dragao_renascido'))continue;
@@ -3146,7 +3210,7 @@ async function resolveDragon(){
  }
 }
 function expAI(id){const p=G.p[1],k=p.hand.indexOf(id),c=CARDS[id];if(k<0||!c)return;
- if(id==='troca_estrategica'){if(!p.act||aiAttack(p.act)||!SIDE.some(s=>aiAttack(get(p,s))))return;const s=SIDE.find(s=>aiAttack(get(p,s)));return play(1,k,undefined,[[s]]);}
+ if(id==='troca_estrategica'){const a=crs(p).find(s=>aiAttack(get(p,s))&&get(G.p[0],s)),b=crs(p).find(s=>!aiAttack(get(p,s))&&!get(G.p[0],s));if(a&&b)return play(1,k,undefined,[[a,b]]);return;}
  if(id==='novo_horizonte'&&p.hand.length>=5)return;
  if(id==='bosque_energizado'&&(G.scen?.id===id&&G.scen.o===1||!crs(p).some(s=>get(p,s).en.includes('floresta'))&&!p.hand.includes('e_floresta')))return;
  if(id==='formacao'||id==='armadilha_gelida'){if(!benchFree(p))return;return play(1,k);}
@@ -3221,7 +3285,7 @@ function play(i, k, s, pick) {
   if (G.over || G.cur != i) return no('Não é seu turno.');
   if (!c || c.type==='king'|| !Number.isInteger(k) || G.followUp || p.elfAttackChain) return no('Jogada indisponível.');
   let r, tsl;
-  if (s !== undefined && !['a', ...SIDE].includes(s)) s = undefined;
+  if (s !== undefined && !SIDE.includes(s)) s = undefined;
   if(c.type==='scenario'&&liveUnits(G.p[1-i]).some(u=>u.c.id==='raiz_prisao'&&!frozen(u)))return no('Raiz Aprisionadora impede jogar Locais.');
   const fr = p.support?.id===id&&p.support.index===k ? rectOf(`[data-p="${i}"][data-s="${p.support.slot}"]`) : i
     ? { left: innerWidth / 2 - 30, top: -90, width: 60, height: 84 }
@@ -3229,7 +3293,7 @@ function play(i, k, s, pick) {
   if (['spell', 'item', 'trap'].includes(c.type) && !benchFree(p) && !(p.support?.id===id&&p.support.index===k))
     return no('Sem slot livre no Banco: magias, itens e armadilhas ocupam um slot.');
   const bench=isSupportCard(c)?p.support?.slot||benchFree(p):undefined;
-  if(EXP_IDS.has(id)&&!['energy','creature','trap'].includes(c.type))return playExpansion(i,k,s,pick,c,fr,bench);
+  if((id==='m2'||id==='chamas_selva'||EXP_IDS.has(id))&&!['energy','creature','trap'].includes(c.type))return playExpansion(i,k,s,pick,c,fr,bench);
   if (c.type == 'creature') {
     if(c.reactionOnly)return no('Esta criatura só pode ser convocada por sua habilidade de reação.');
     if (c.kind === 'ritual') return no('Boitatá só pode ser convocado com Chamado da Selva.');
@@ -3298,7 +3362,7 @@ function play(i, k, s, pick) {
     countSpell(p);
     log(`✨ ${p.name} usa ${c.name}.`);
   } else if (c.type == 'trap') {
-    if (i == 0 && (!s || s == 'a' || raw(p, s)))
+    if (i == 0 && (!s || raw(p, s)))
       return no('Escolha um espaço livre do Banco para a armadilha.');
     tsl = i == 0 ? s : benchFree(p);
     p.bench[+tsl[1]] = { trap: id };
@@ -3426,12 +3490,10 @@ function invokeAlpha(i, k, pick) {
 async function weakEnemyTurn(me,step,wait,match){
  const choose=list=>list.length?list[Math.floor(Math.random()*list.length)]:null;
  for(let n=0;n<NORMAL_SUMMON_LIMIT&&canNormalSummon(me);n++){const plays=me.hand.flatMap((id,k)=>{const c=CARDS[id];if(c.kind==='basic'&&!c.reactionOnly&&freeSlot(me))return [{k,s:freeSlot(me)}];if(c.prev)return crs(me).filter(s=>get(me,s).c.id===c.prev).map(s=>({k,s}));return [];});const q=choose(plays);if(!q||!play(1,q.k,q.s).ok)break;await step();}
- if(!me.act){const s=choose(SIDE.filter(s=>get(me,s)));if(s&&move(1,s,'a').ok)await step();}
+
  const energy=choose(me.hand.map((id,k)=>({id,k})).filter(x=>CARDS[x.id].type==='energy')),slot=choose(crs(me));if(energy&&slot&&play(1,energy.k,slot).ok)await step();
  if(Math.random()<.45&&benchFree(me)){const q=choose(me.hand.map((id,k)=>({id,k})).filter(x=>['item','spell','scenario','trap','tool'].includes(CARDS[x.id].type)&&!CARDS[x.id].ritualTarget));if(q){const c=CARDS[q.id],s=c.tgt?choose(crs(me)):c.type==='trap'?benchFree(me):undefined;if((!c.tgt||s)&&play(1,q.k,s).ok)await step();}}
- if(G!==match||G.over||G.tn<=1||!me.act||!mayAttack(me.act))return;
- const a=me.act,options=a.c.moves.flatMap((m,mi)=>canPay(a,m.cost)?targets(1,a).map(tg=>({mi,tg})):[]);const plan=choose(options);if(!plan)return;
- let r=doAttack(1,plan.tg,plan.mi);if(r.trap){const u=await askTrap(CARDS[r.trap],me.act);if(G!==match)return;await wait(0);r=doAttack(1,plan.tg,plan.mi,u);}if(r.ok)await step();
+
 }
 
 async function runAI() {
@@ -3487,13 +3549,8 @@ async function runAI() {
         !crs(me).some((s) => fireAlly(get(me, s)) && get(me, s).c.moves.length)
       )
         return;
-      const threat = G.p[0].act;
-      const reserve = threat
-        ? Math.max(
-            0,
-            ...threat.c.moves.filter((m) => canPay(threat, m.cost)).map((m) => power(0, threat, m)),
-          )
-        : 0;
+      const reserve=crs(G.p[0]).reduce((sum,s)=>{const u=get(G.p[0],s);return sum+Math.max(0,...u.c.moves.filter(m=>canPay(u,m.cost)).map(m=>power(0,u,m)))},0);
+
       const hp = [15, 10, 5].find((n) => me.hp - n > reserve) ?? 0;
       if (!hp) return;
       if (
@@ -3515,14 +3572,17 @@ async function runAI() {
       const wantsRitual = ['chamado', 'boitata'].every((id) => H(id) >= 0 || me.deck.includes(id));
       const saveBoars =
         wantsRitual &&
-        me.act &&
+        crs(me).length &&
         crs(me).some((s) => fireAlly(get(me, s))) &&
         handRefs(me, 'javali').length <= 3;
-      const s=freeSlot(me);
+      const s=SIDE.filter(x=>!raw(me,x)).sort((a,b)=>{
+        const priority=x=>{const enemy=get(G.p[0],x);return enemy?(readyMove(0,enemy)>=0?10:1):3};
+        return priority(b)-priority(a);
+      })[0];
       if(!s)break;
       const candidates=me.hand.map((id,k)=>({id,k,c:CARDS[id]})).filter(x=>basicCreature(x.id)&&!x.c.reactionOnly&&!(saveBoars&&x.id==='javali'));
       if(!candidates.length)break;
-      const lastBench=s!=='a'&&SIDE.filter(x=>!raw(me,x)).length===1;
+      const lastBench=SIDE.filter(x=>!raw(me,x)).length===1;
       const needsSupport=me.hand.concat(me.deck).some(id=>['spell','item','trap'].includes(CARDS[id]?.type));
       if(lastBench&&(wantsRitual||needsSupport)&&!candidates.some(x=>x.id==='totem'&&crs(G.p[0]).length))break;
       const protectedKing=crs(me).some(x=>hasTitle(get(me,x),'Defensor'));
@@ -3530,10 +3590,10 @@ async function runAI() {
         const energy=me.hand.filter(id=>CARDS[id].type==='energy').map(id=>CARDS[id].e);
         const canAttack=x.c.moves.some(m=>missingEnergy(energy.slice(0,1),m.cost)===0);
         let value=x.c.hp+(x.c.moves.length?8:0)+(canAttack?12:0);
-        if(s==='a'&&!x.c.moves.length)value-=50;
-        if(x.id==='dragao_prisma')value+=s==='a'?-40:60;
-        if(s!=='a'&&hasTitle(x.id,'Defensor')&&!protectedKing)value+=24;
-        if(x.id==='c6'&&s!=='a'&&!crs(me).some(t=>get(me,t).c.id==='c6'))value+=G.aiRank===5?40:20;
+
+        if(x.id==='dragao_prisma')value+=60;
+        if(hasTitle(x.id,'Defensor')&&!protectedKing)value+=24;
+        if(x.id==='c6'&&!crs(me).some(t=>get(me,t).c.id==='c6'))value+=G.aiRank===5?40:20;
         if(G.aiRank===5&&isB(x.id)&&!crs(me).some(t=>get(me,t).c.name===x.c.name)&&crs(me).some(t=>get(me,t).c.id==='c6'))value+=15;
         if(x.id==='peixes'&&me.hand.includes('iara'))value+=14;
         if(me.hand.some(id=>CARDS[id].prev===x.id))value+=12;
@@ -3547,8 +3607,8 @@ async function runAI() {
     }
     if(['aureon','nagara','vig_0'].includes(me.king)&&newKingAbility(1).ok)await step();
     if(me.king==='vig_0'&&newKingAbility(1,undefined,'summon').ok)await step();
-    if (!me.act && aiSwitch()) await step();
-    if ((!me.act || SIDE.filter(x=>!raw(me,x)).length>1 || !me.hand.concat(me.deck).some(id=>['spell','item','trap'].includes(CARDS[id]?.type))) && aiHowl()) await step();
+
+    if ((!crs(me).length || SIDE.filter(x=>!raw(me,x)).length>1 || !me.hand.concat(me.deck).some(id=>['spell','item','trap'].includes(CARDS[id]?.type))) && aiHowl()) await step();
     for (const s of crs(me))
       if ((get(me,s).c.id==='c8'&&!get(me,s).ab)||(['iara','boto_cardume'].includes(get(me,s).c.id)&&!selvaUsed(get(me,s)))) {
         if(ability(1,s).ok)await step();
@@ -3561,7 +3621,7 @@ async function runAI() {
       if (pick && play(1, pick.k, pick.s).ok) await step();
     };
     await attach();
-    if (aiSwitch()) await step();
+
     for (const id of ['grande_riacho','s1','s2','chamas_selva','redemoinho','isca_pesca','vitoria_regia','m3','i2','m1','i1','f1','m2','a1']) {
       if (aiSupport(id)?.ok) await step();
     }
@@ -3576,63 +3636,22 @@ async function runAI() {
     aiCampos(me);
     await summon();
     await attach();
-    if (!me.act && aiSwitch()) await step();
-    if(me.king==='elf_king'&&elfAttackRemaining(1)){
-      for(let j=0;j<6&&!G.over;j++){
-        const plans=crs(me).filter(s=>hasClass(get(me,s),'Elfo')).map(s=>({s,plan:aiAttack(get(me,s))})).filter(x=>x.plan).sort((a,b)=>b.plan.score-a.plan.score);if(!plans.length)break;
-        const {s,plan}=plans[0];let r=doAttack(1,plan.tg,plan.mi,undefined,s);
-        if(r.trap){const use=await askTrap(CARDS[r.trap],get(me,s));if(G!==match)return;await wait(0);r=doAttack(1,plan.tg,plan.mi,use,s);}
-        if(!r.ok)break;await step();
-      }
-    }else for (let pass = 0; pass < 2 && me.act && !G.over && G.tn > 1; pass++) {
-      const a = me.act;
-      if (pass === 1) {
-        if (
-          !extraReady(1, a) ||
-          !aiAttack(a, { discard: 1, extra: true }) ||
-          !ability(1, 'a', aiDiscard(me)).ok
-        )
-          break;
-        await step();
-      }
-      const plan = aiAttack(a);
-      if (!plan) break;
-      render();
-      let r = doAttack(1, plan.tg, plan.mi);
-      if (r.trap) {
-        const u = await askTrap(CARDS[r.trap], me.act);
-        if (G !== match) return;
-        await wait(0);
-        r = doAttack(1, plan.tg, plan.mi, u);
-      }
-      if (!r.ok) break;
-      await step();
-      await resolveWater();
-      if (match !== G) return;
-      await wait(0);
-    }
+
     }
   } catch (e) {
     if (e !== cancelled) console.error(e);
   } finally {
     if (G === match) busy = false;
   }
-  if (G === match && !G.over) startTurn(0);
+  if (G === match && !G.over) await closeBattleTurn(1);
 }
 // ---------- UI
 const POS = {
-    b0: [24, 9],
-    b1: [35, 9],
-    b2: [46, 9],
-    b3: [57, 9],
-    b4: [68, 9],
-    deck: [11, 13],
-    disc: [80, 7],
-    k: [82, 24],
-    t: [10, 31],
-    a: [46, 31],
+    b0:[23,32],b1:[36.5,32],b2:[50,32],b3:[63.5,32],b4:[77,32],
+    deck:[9,24],disc:[91,9],k:[91,34],
   },
-  pos = (pi, s) => (pi ? POS[s] : POS[s].map((v) => 100 - v));
+  pos=(pi,s)=>SIDE.includes(s)?[POS[s][0],pi?32:68]:pi?POS[s]:POS[s].map(v=>100-v);
+
 const TIPO = {
   creature: 'Criatura',
   king: 'Rei',
@@ -3730,21 +3749,21 @@ function validSlots() {
     o = {};
   if (s.t == 'h') {
     const c = CARDS[me.hand[s.i]];
-    ['a', ...SIDE].forEach((x) => {
+    SIDE.forEach((x) => {
       const e = get(me, x);
       if (isSupportCard(c) && SIDE.includes(x) && !raw(me,x) && !me.support && (c.type!=='spell'||!me.spell))
         o[x + 0] = 'ok';
       if (c.type == 'creature' && c.kind !== 'ritual'&&!c.reactionOnly && (canNormalSummon(me)||portalAllowed(me,c)) && (c.prev ? e && e.c.id == c.prev : !raw(me, x)))
         o[x + 0] = 'ok';
       if ((c.type == 'energy' || (c.tgt&&!isSupportCard(c))) && e) o[x + 0] = 'ok';
-      if (c.type == 'trap' && x != 'a' && !raw(me, x)) o[x + 0] = 'ok';
+      if (c.type == 'trap' && !raw(me, x)) o[x + 0] = 'ok';
     });
   } else if (s.t == 'c') {
     const cr = get(me, s.s);
     if (cr) {
-      if (elfAttackSlot(me,s.s) && UI.mv != null && G.tn > 1 && mayAttack(cr) && cr.c.moves[UI.mv] && canPay(cr, cr.c.moves[UI.mv].cost))
-        targets(0,cr).forEach((x) => (o[x + 1] = 'tgt'));
-      ['a', ...SIDE].forEach((x) => {
+
+
+      SIDE.forEach((x) => {
         if (moveCheck(me, s.s, x).ok) o[x + 0] = 'ok';
       });
     }
@@ -3758,7 +3777,7 @@ const stack = (n) =>
   ).join(',') || 'none';
 function slotHTML(pi, s, lbl, v) {
   const p = G.p[pi],
-    [x, y] = s == 'sc' ? [40, 50] : pos(pi, s),
+    [x, y] = s == 'sc' ? [91, 59] : pos(pi, s),
     c = get(p, s),
     sel = UI.sel && UI.sel.t == 'c' && pi == 0 && UI.sel.s == s,
     cl =
@@ -3794,8 +3813,8 @@ function slotHTML(pi, s, lbl, v) {
 }
 function side(pi, v) {
   return [
-    ...SIDE.map((s) => [s, 'Banco']),
-    ['a', 'Ativo'],
+    ...SIDE.map((s,j)=>[s,'Coluna '+(j+1)]),
+
     ['k', 'Rei'],
     ['deck', 'Deck'],
     ['disc', 'Descarte'],
@@ -3827,7 +3846,7 @@ function render() {
   const v = validSlots(),
     me = G.p[0];
   $('#board').innerHTML =
-    `<div id="ehand">${'<div class="card back"></div>'.repeat(Math.min(G.p[1].hand.length, 9))}</div><div id="table">${side(1, v)}${slotHTML(0, 'sc', 'Cenário', v)}${side(0, v)}<button class="pass" ${G.cur || G.over ? 'disabled' : ''} onclick="endTurn()">Passar Turno</button></div><div id="hand">${me.hand.map((id, i) => `<div data-h="${i}" draggable="true" ${me.support?.index===i?'hidden style="display:none"':''}>${cardHTML(CARDS[id]).replace('class="card', 'class="card' + (UI.sel && UI.sel.t == 'h' && UI.sel.i == i ? ' sel' : ''))}</div>`).join('')}</div>`;
+    `<div id="ehand">${'<div class="card back"></div>'.repeat(Math.min(G.p[1].hand.length, 9))}</div><div id="table">${side(1, v)}${slotHTML(0, 'sc', 'Cenário', v)}${side(0, v)}<button class="pass" ${G.cur || G.over || G.resolving ? 'disabled' : ''} onclick="endTurn()">Passar Turno</button></div><div id="hand">${me.hand.map((id, i) => `<div data-h="${i}" draggable="true" ${me.support?.index===i?'hidden style="display:none"':''}>${cardHTML(CARDS[id]).replace('class="card', 'class="card' + (UI.sel && UI.sel.t == 'h' && UI.sel.i == i ? ' sel' : ''))}</div>`).join('')}</div>`;
   $('#status').innerHTML =
     `${encLabel()} · Rodada ${roundNo()}<br> ${G.over ? 'fim' : G.cur == 0 ? 'seu turno' : 'turno inimigo…'}<br>Energia: ${me.attached}/${me.maxAtt} · Magia: ${(me.castCount||0)+'/'+(me.grimoire?2:1)}<br>Convocações: ${me.normalSummons||0}/${NORMAL_SUMMON_LIMIT}<br>${kingSkillName(me.king)} · ${['vig_20','elf_king','vig_19'].includes(me.king)?'passiva':me.alfa?'usado':'livre'}${me.king==='vig_0'?' · Convocação Lunar: '+(me.lunarSummon?'usada':'livre'):''}${G.scen && G.scen.camp && G.scen.o == 0 ? ` · Campos: ${me.sc ? 'usado' : 'livre'}` : ''}<br>Mão inimiga: ${G.p[1].hand.length}`;
   refreshHandHighlights();
@@ -3898,11 +3917,7 @@ document.addEventListener('click', (e) => {
     abb = q('[data-ab]'),
     use = q('[data-use]');
   if (q('#modal') || $('#modal').classList.contains('on')) return;
-  if (G.followUp) {
-    const t = q('.slot[data-p="1"]');
-    if (t) humanAttack(t.dataset.s);
-    return;
-  }
+
   if(q('[data-king-exp]'))return go(pk=>newKingAbility(0,pk,q('[data-king-exp]').dataset.kingExp||'search'));
   if (q('[data-guardian]')) return go((pk) => guardian(0, pk));
   if(q('[data-desert]'))return res(desert(0));
@@ -3910,7 +3925,9 @@ document.addEventListener('click', (e) => {
   if(q('[data-refuge]'))return go(pk=>botanicalRefuge(0,pk));
   if(q('[data-stage-move]')) { UI.mv=null; UI.moving=true; render(); return toast('Escolha um espaço destacado para movimentar.'); }
   if (mvb) {
-    UI.mv = +mvb.dataset.mv;
+    const u=UI.sel?.t==='c'&&get(me,UI.sel.s),j=+mvb.dataset.mv;
+    if(!u||!u.c.moves[j]||!canPay(u,u.c.moves[j].cost))return;
+    u.preferredMove=j;UI.mv=null;
     return render();
   }
   if (abb) return go((pk) => ability(0, abb.dataset.ab, pk));
@@ -3971,16 +3988,12 @@ document.addEventListener('click', (e) => {
     if (pi != 0) return toast('Escolha um espaço do seu lado.');
     return playFromHand(sel.i,s);
   }
-  if ((raw(G.p[pi],s)?.trap || pi === 1) && !(sel?.t === 'c' && elfAttackSlot(me,sel.s) && UI.mv != null && pi === 1)) {
+  if(raw(G.p[pi],s)?.trap || pi===1){
     UI.sel = null; UI.mv = null; return render();
   }
   if (sel && sel.t == 'c') {
-    if (pi == 1) {
-      if (!elfAttackSlot(me,sel.s)) return toast('Só o Ativo ou um Elfo habilitado pode atacar.');
-      if (UI.mv == null) return toast('Escolha um golpe no pop-in da carta.');
-      return humanAttack(s);
-    }
-    if (s !== sel.s && fieldSlots.includes(s) && (!raw(me, s) || (sel.s === 'a' && SIDE.includes(s) && get(me, s) && moveCheck(me, sel.s, s).ok))) return mv(sel.s, s);
+    if(s!==sel.s&&fieldSlots.includes(s)&&!raw(me,s))return mv(sel.s,s);
+
     if (s == sel.s) {
       UI.sel = null;
       UI.mv = null;
@@ -3997,7 +4010,7 @@ function mv(f, t) {
   const r = move(0, f, t);
   if (r.ask) {
     const c = get(G.p[0], f);
-    return askEnergies(c, r.ask, (idx) => res(move(0, f, t, idx)), f === 'a');
+    return askEnergies(c, r.ask, (idx) => res(move(0, f, t, idx)), true);
   }
   res(r);
 }
@@ -4104,7 +4117,7 @@ function pop() {
     const caipora = me.king === 'caipora';
     h =
       infoHTML(CARDS[me.king], { hp: me.hp, max: me.max }) +
-      (me.king==='vig_19'?'<div class="hint">Correntes Livres · criaturas Mares têm recuo zero.</div>':me.king==='elf_king'?'<div class="hint">Marcha dos Elfos · cada Elfo pode atacar do Ativo ou Banco.</div>':me.king==='vig_20'?'<div class="hint">Jardim das Rosas · habilidade passiva ativa.</div>':me.king==='vig_0'?`<button data-king-exp="search" ${me.alfa?'disabled':''}>★ Vigília Lunar${me.alfa?' · Usada':''}</button><button data-king-exp="summon" ${me.lunarSummon?'disabled':''}>★ Convocação Lunar${me.lunarSummon?' · Usada':''}</button>`:me.alfa
+      (me.king==='vig_19'?'<div class="hint">Correntes Livres · criaturas Mares têm recuo zero.</div>':me.king==='elf_king'?'<div class="hint">Marcha dos Elfos · os Elfos atacam na fase de combate.</div>':me.king==='vig_20'?'<div class="hint">Jardim das Rosas · habilidade passiva ativa.</div>':me.king==='vig_0'?`<button data-king-exp="search" ${me.alfa?'disabled':''}>★ Vigília Lunar${me.alfa?' · Usada':''}</button><button data-king-exp="summon" ${me.lunarSummon?'disabled':''}>★ Convocação Lunar${me.lunarSummon?' · Usada':''}</button>`:me.alfa
         ? '<div class="hint">Habilidade do Rei já usada.</div>'
         : caipora
           ? `<button data-guardian ${me.deck.some(forestBasic) ? '' : 'disabled'}>Guardiã da Floresta · ${me.deck.some(forestBasic) ? 'Buscar Básica' : 'Sem alvos'}</button>`
@@ -4118,16 +4131,16 @@ function pop() {
     }
     el = document.querySelector(`[data-p="0"][data-s="${s.s}"]`);
     h = infoHTML(c.c, c, 0);
-    if (elfAttackSlot(me,s.s))
+    const planned=readyMove(0,c);
       c.c.moves.forEach((m, i) => {
-        const o = G.tn > 1 && canPay(c, m.cost) && mayAttack(c);
-        h += `<button data-mv="${i}" ${o ? '' : 'disabled'} style="${UI.mv == i ? 'outline:2px solid gold;' : ''}${o ? '' : 'opacity:.5'}">⚔ ${m.n} — ${power(0, c, m)} ${m.cost.map(chip).join('')}</button>`;
+        const o = canPay(c, m.cost) && mayAttack(c);
+        h += `<button data-mv="${i}" ${o ? '' : 'disabled'} style="${planned === i ? 'outline:2px solid gold;' : ''}${o ? '' : 'opacity:.5'}">${planned===i?'✓':'⚔'} ${m.n} — ${power(0, c, m)} ${m.cost.map(chip).join('')}</button>`;
       });
     if (c.c.ab?.act && c.c.id !== 'cuca')
-      {const used=['iara','boto_cardume'].includes(c.c.id)?selvaUsed(c):activePowers.includes(c.c.id)?c.expRound===roundNo():c.ab;const blocked=frozen(c)||me.elfAttackChain||(c.c.id==='vig_2'&&(s.s!=='a'||!c.en.length||me.hp>=me.max));h += `<button data-ab="${s.s}" ${used||blocked ? 'disabled' : ''}>★ ${c.c.ab.n}${used ? ' · Usada' : blocked?' · Indisponível':''}</button>`;}
+      {const used=['iara','boto_cardume'].includes(c.c.id)?selvaUsed(c):activePowers.includes(c.c.id)?c.expRound===roundNo():c.ab;const blocked=frozen(c)||me.elfAttackChain||(c.c.id==='vig_2'&&(!c.en.length||me.hp>=me.max));h += `<button data-ab="${s.s}" ${used||blocked ? 'disabled' : ''}>★ ${c.c.ab.n}${used ? ' · Usada' : blocked?' · Indisponível':''}</button>`;}
     const destinations=fieldSlots.filter(x=>moveCheck(me,s.s,x).ok);
-    h+=`<button data-stage-move ${destinations.length?'':'disabled'}>${s.s==='a'?'↩ Recuar':'↔ Mover'} · ${retreatCost(me.act)} energia(s)</button>`;
-    h += `<div class="hint">${G.followUp ? 'Ataque Extra • Escolha outro alvo ou ataque o mesmo.' : (elfAttackSlot(me,s.s) && c.c.moves.length ? (G.tn === 1 ? 'Não se ataca no primeiro turno. ' : !c.c.moves.some((m) => canPay(c, m.cost)) ? 'Faltam energias para atacar. ' : 'Escolha o golpe e o alvo vermelho. ') : '') + (s.s === 'a' && usedRetreat(c) ? '' : (s.s === 'a' ? (energyTotal(c.en,c.owner) >= retreatCost(c) ? 'Recuo: clique num espaço livre ou numa criatura do Banco para trocar.' : 'Energias insuficientes para recuar.') : 'Clique num espaço vazio para mover.'))}</div>`;
+    h+=`<button data-stage-move ${destinations.length?'':'disabled'}>↔ Mover · ${retreatCost(c)} energia(s)</button>`;
+    h+='<div class="hint">'+(frozen(c)?'Congelada':planned<0?'Sem golpe disponível':('Ao passar · '+c.c.moves[planned].n+' · coluna '+(+s.s[1]+1)))+'</div>';
   }
   if (window.arcaneMobile?.enabled) {
     const id = s.t === 'h' ? me.hand[s.i] : s.t === 'k' ? me.king : s.t === 'sc' ? G.scen?.id : get(me, s.s)?.c.id;
@@ -4594,7 +4607,7 @@ function runAnims() {
           fly(w.firstElementChild, a.from, to, { fade: 1, ms: 650 });
         }
       } else if (a.t == 'atk') {
-        const at = document.querySelector(`[data-p="${a.pi}"][data-s="${a.s||'a'}"]`),
+        const at = document.querySelector(`[data-p="${a.pi}"][data-s="${a.s}"]`),
           tg = document.querySelector(`[data-p="${1 - a.pi}"][data-s="${a.tg}"]`);
         if (!at || !tg) return;
         const x = at.getBoundingClientRect(),
@@ -4736,7 +4749,7 @@ function askTrap(c, a) {
 
 </script>
     <script>
-const fieldSlots = ['a', ...SIDE];
+const fieldSlots = SIDE;
 const validIndices = (indices, zone, allows, min, max) =>
   Array.isArray(indices) &&
   indices.length >= min &&
@@ -4762,7 +4775,7 @@ function resolveNewKingAbility(i,pick){
  let picks=pick??expAuto(groups);
  if(i===1&&pick===undefined){
    const discard=aiDiscard(p),slots=groups[1].list,es=groups[2].list;let best=null;
-   for(const s of slots)for(const e of es){const u=get(p,s.ref),type=CARDS[e.id].e;const score=Math.max(0,...u.c.moves.map(m=>energyMissing(u.en,m.cost,i)-energyMissing([...u.en,type],m.cost,i)))*10+(s.ref==='a'?2:0);
+   for(const s of slots)for(const e of es){const u=get(p,s.ref),type=CARDS[e.id].e;const score=Math.max(0,...u.c.moves.map(m=>energyMissing(u.en,m.cost,i)-energyMissing([...u.en,type],m.cost,i)))*10;
     if(!best||score>best.score)best={score,s:s.ref,e:e.ref};}
    if(!best||best.score<10)return no('Sem energia útil.');
    picks=[[discard],[best.s],[best.e]];
@@ -4863,7 +4876,7 @@ function ritual(i, spell, slot, pick) {
 function extraReady(i, a) {
   return (
     a?.c.id === 'cuca' && !frozen(a) &&
-    a === G.p[i].act &&
+    !!laneOf(G.p[i],a) &&
     a.attacks === 1 &&
     !a.ab &&
     G.p[i].hand.length > 0 &&
@@ -5030,7 +5043,7 @@ function askExtra(a) {
       `<small>Cuca • 2º ataque</small><h2>Ataque Extra</h2>
     <p>Descarte 1 carta da mão. O próximo golpe causará <b>${power(0, a, a.c.moves[0]) - 1}</b> de dano antes das defesas.</p>
     <div class="row pick">${p.hand.map((id, k) => `<button class="cardChoice handEligible" data-extra="${k}" aria-label="Descartar ${CARDS[id].name}">${cardHTML(CARDS[id])}</button>`).join('')}</div>
-    <div><button id="skip">Encerrar turno</button><button id="payExtra" disabled>Descartar e atacar</button></div>`,
+    <div><button id="skip">Pular ataque extra</button><button id="payExtra" disabled>Descartar e atacar</button></div>`,
       () => finish(null),
     );
     setHandChoices(p.hand.map((_,i)=>i));
@@ -5046,46 +5059,6 @@ function askExtra(a) {
       };
   });
 }
-async function humanAttack(slot) {
-  const match = G,
-    me = G.p[0],source=G.followUp?'a':UI.sel?.s||'a',mi=UI.mv,
-    a = get(me,source);
-  let r = doAttack(0, slot, mi,undefined,source);
-  if (window.referee && r.trap) {
-    busy = true;
-    const use = await referee.choice(1,()=>askTrap(CARDS[r.trap],a));
-    if (G !== match || G.over) return;
-    busy = false;
-    r = doAttack(0,slot,mi,use,source);
-  }
-  if (!r.ok) {
-    toast(r.msg);
-    return;
-  }
-  busy = true;
-  res(r);
-  await sleep(920);
-  if (G !== match || match.over) return;
-  await resolveLily();await resolveSelva();await resolveDragon();await resolvePlantGrowth();
-  await resolveWater();
-  if (G !== match || match.over) return;
-  if (extraReady(0, a) && canPay(a, a.c.moves[0].cost) && targets(0).length) {
-    const k = await askExtra(a);
-    if (G !== match || match.over) return;
-    if (k !== null && ability(0, 'a', k).ok) {
-      G.followUp = a.uid;
-      UI.sel = { t: 'c', s: 'a' };
-      UI.mv = 0;
-      busy = false;
-      render();
-      toast('Ataque Extra • Escolha um alvo vermelho.');
-      return;
-    }
-  }
-  busy = false;
-  if(me.elfAttackChain&&elfAttackRemaining(0)){UI.sel=null;UI.mv=null;render();toast('Marcha dos Elfos • escolha outro Elfo ou encerre o turno.');return;}
-  startTurn(1);
-}
 
 function ritualChoice(o, finish, onCancel) {
   const indices = new Set(),
@@ -5097,7 +5070,7 @@ function ritualChoice(o, finish, onCancel) {
   openChoice(
     `<small>Magia de Ritual</small><h2>Chamado da Selva</h2>
  <div class="ceremony"><div class="summoned">${cardHTML(CARDS.boitata)}
- <label>Convocar em <select id="destination">${o.slots.map((s) => `<option value="${s}" ${s === o.slot ? 'selected' : ''}>${s === 'a' ? 'Ativo' : 'Banco ' + (+s[1] + 1)}</option>`).join('')}</select></label></div>
+ <label>Convocar em <select id="destination">${o.slots.map((s) => `<option value="${s}" ${s === o.slot ? 'selected' : ''}>${'Coluna ' + (+s[1] + 1)}</option>`).join('')}</select></label></div>
  <div class="rites"><h3>1 · Escolha 3 Javalis da mão <b id="tributes">0/3</b></h3>
  <div class="row tribute">${o.boars.map((k, j) => `<button data-tribute="${k}" aria-pressed="false" class="cardChoice handEligible">${cardHTML(CARDS.javali)}<span>Javali ${j + 1}</span></button>`).join('')}</div>
  <h3>2 · Sopro da Cobra de Fogo</h3><p>Sacrifique HP do seu Rei para dar o mesmo bônus de dano às aliadas com Fera <strong>e</strong> Mágica enquanto o Boitatá estiver em campo.</p>
@@ -5144,22 +5117,22 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 2.0.0</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 3.0.0</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
- <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 1 espaço Ativo, 5 espaços de Banco e 1 Local compartilhado.</p>
+ <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
  <h3>2. Turno e rodada</h3>
- <p>Uma rodada é composta por um turno de cada jogador. No início do seu turno, compre 1 carta. Você pode realizar até 2 convocações normais, anexar 1 Energia da mão e usar 1 Magia por turno, salvo efeitos que concedam ações adicionais. Habilidades e Itens seguem suas próprias condições. Não é permitido atacar no primeiro turno da partida.</p>
+ <p>Uma rodada é composta por um turno de cada jogador. No início do seu turno, compre 1 carta. Você pode realizar até 2 convocações normais, anexar 1 Energia da mão e usar 1 Magia por turno, salvo efeitos que concedam ações adicionais. Habilidades e Itens seguem suas próprias condições. A fase de ataques acontece ao passar, inclusive no primeiro turno.</p>
  <h3>3. Convocações</h3>
- <p><b>Convocação normal (máximo 2 por turno):</b> convoque uma criatura Básica da sua mão em um espaço livre do Ativo ou Banco. Cada criatura convocada dessa forma consome uma das duas convocações.</p>
- <p><b>Evolução:</b> coloque a criatura de Evolução da mão sobre a criatura indicada na carta, no Ativo ou Banco. Cada Evolução consome uma convocação normal. Energias e Ferramentas permanecem anexadas; o dano recebido é preservado, respeitando o mínimo de 1 HP. Uma criatura pode evoluir novamente no mesmo turno se cumprir os requisitos e ainda houver uma convocação normal disponível.</p>
+ <p><b>Convocação normal (máximo 2 por turno):</b> convoque uma criatura Básica da sua mão em um espaço livre da sua fileira. Cada criatura convocada dessa forma consome uma das duas convocações.</p>
+ <p><b>Evolução:</b> coloque a criatura de Evolução da mão sobre a criatura indicada na carta, na mesma coluna. Cada Evolução consome uma convocação normal. Energias e Ferramentas permanecem anexadas; o dano recebido é preservado, respeitando o mínimo de 1 HP. Uma criatura pode evoluir novamente no mesmo turno se cumprir os requisitos e ainda houver uma convocação normal disponível.</p>
  <p><b>Convocação por Ritual:</b> use a Magia de Ritual correspondente e cumpra seus requisitos. Não consome uma convocação normal, mas a Magia utiliza o limite de Magias do turno.</p>
  <p><b>Convocação especial:</b> realizada por um efeito de carta ou habilidade que convoca uma criatura, como Ressurgimento Lunar, Uivo do Alfa e Herança Dracônica. É uma convocação extra e não consome o limite de 2 convocações normais. Respeite as condições do efeito e os espaços livres.</p>
  <p><b>Exemplo:</b> convoque uma criatura Básica e evolua outra: você utilizou 2/2 convocações normais. Ainda pode realizar uma convocação especial ou por Ritual, caso cumpra os requisitos.</p>
  <h3>4. Energias, ataques e movimento</h3>
  <p>As Energias anexadas permanecem após o ataque. Energia Incolor pode substituir outros elementos, exceto em ataques que exigem Energias específicas. Energia da Floresta é a Energia verde. A Rajada Prismática exige Chamas, Arcana, Mares, Terra e Ar; Fúria da Floresta exige Energias da Floresta.</p>
- <p>Para atacar, selecione sua criatura Ativa, o ataque e um alvo válido. Você pode atacar criaturas adversárias no Ativo ou Banco ou o Rei, respeitando os títulos. O ataque encerra o turno, exceto quando a Cuca utiliza Ataque Extra. Dano de efeito não é dano de ataque.</p>
- <p>Para mover uma criatura, selecione a origem e um destino permitido. O custo é determinado pelo recuo da criatura Ativa e pode ser pago com qualquer Energia anexada à criatura movida; descarte as Energias escolhidas. A criatura Ativa pode trocar com uma criatura do Banco. Homem Boto tem recuo 0 e só pode recuar uma vez por rodada. Mover uma criatura não é convocá-la.</p>
+ <p>Ao passar o turno, suas criaturas atacam da esquerda para a direita. Cada uma usa o golpe disponível de maior dano, salvo se você marcar outro na carta. Sem energia suficiente ou sob Gelo, ela não ataca. A criatura da frente bloqueia o Rei. Sem oponente na coluna, o Defensor mais próximo se desloca para interceptar, mesmo várias vezes. Voar evita essa interceptação. Se ninguém bloquear, o golpe atinge o Rei. Golpes com alcance próprio seguem o texto da carta.</p>
+ <p>Para mover uma criatura, selecione a origem e uma coluna vazia. Descarte energias anexadas à criatura movida conforme seu recuo. O Homem Boto só pode se mover uma vez por rodada. A interceptação do Defensor é gratuita.</p>
  <h3>5. Tipos de cartas e condições</h3>
  <p>Uma criatura possui uma forma (Básica, Evolução ou Ritual), um elemento e classificações, como Fera, Mágica, Planta Viva, Dragão e Serpente. Quando um efeito pedir uma carta da mão, as cartas disponíveis ficam destacadas em verde; as escolhidas em uma janela de seleção ficam douradas. Coloque Magias e Itens em um espaço livre do Banco, virados para cima. Eles ocupam esse espaço enquanto o efeito é resolvido e vão ao descarte após a resolução. Se cancelar antes de confirmar, a carta retorna à mão. Posicione Armadilhas viradas para baixo em um espaço livre no Banco; ative-as quando sua condição for atendida. Ferramentas são equipadas a criaturas. Um novo Local substitui o anterior.</p>
  <p>Uma criatura envenenada perde 1 HP a cada troca de turno. Uma criatura congelada não pode atacar nem utilizar habilidades enquanto estiver sob Gelo, que dura até o fim do próximo turno de seu controlador. Quando uma criatura for destruída, envie-a e suas cartas anexadas ao descarte, salvo efeitos específicos.</p>
@@ -5223,7 +5196,7 @@ function indicators(unit, pi) {
     G.cur === pi &&
     !G.over &&
     (extraReady(pi, unit) || unit.ab) &&
-    G.p[pi].act === unit &&
+    !!laneOf(G.p[pi],unit) &&
     canPay(unit, unit.c.moves[0].cost);
   if (!extra && (unit.att || unit.ab || unit.gd))
     icon(
@@ -5293,7 +5266,7 @@ function viewPile(pi) {
 // Compara jogadas usando só recursos próprios e o campo público.
 // O simulador nunca consome Proteção do Bando, cartas ou energias.
 function aiAttack(a, { energy, discard = 0, bonus = 0, extra = false } = {}) {
-  if (!a || frozen(a) || G.over || G.tn <= 1 || (!extra && !mayAttack(a))) return null;
+  if (!a || frozen(a) || G.over || (!extra && !mayAttack(a))) return null;
   const enemy = G.p[0],
     level = Math.max(0,(G.aiRank??G.level??0)-1);
   const payer = energy ? { en: [...a.en, energy],owner:a.owner } : a;
@@ -5314,7 +5287,7 @@ function aiAttack(a, { energy, discard = 0, bonus = 0, extra = false } = {}) {
       if (victim) {
         if (hasTitle(victim, 'Defensor')) score += 12;
         if(victim.c.plantStage)score+=12+victim.c.plantStage*5;
-        if (level >= 1) score += Math.min(4, victim.en.length) * 3 + (tg === 'a' ? 5 : 0);
+        if (level >= 1) score += Math.min(4, victim.en.length) * 3;
         if (level >= 2)
           score += (victim.breath || 0) * 2 + (victim.tool ? 6 : 0) + (victim.c.id === 'c6' ? 8 : 0);
         if (level >= 3 && finish) score += victim.c.moves.some((m) => canPay(victim, m.cost)) ? 18 : 0;
@@ -5324,70 +5297,36 @@ function aiAttack(a, { energy, discard = 0, bonus = 0, extra = false } = {}) {
   });
   return best;
 }
-function aiRetreatCost(a) {
-  if (!a) return [];
-  if (usedRetreat(a) || energyTotal(a.en,a.owner) < retreatCost(a)) return null;
-  const needed = a.c.moves.flatMap((m) => m.cost);
-  const weight = (e) => (e === 'inc' ? 2 : needed.includes(e) ? 1 : 0);
-  const cost=retreatCost(a),out=[];let paid=0;for(const i of a.en.map((e,i)=>i).sort((i,j)=>weight(a.en[i])-weight(a.en[j]))){if(paid>=cost)break;out.push(i);paid+=energyWeight(a.en[i],a.owner);}return out;
-}
-function aiSwitch() {
-  const p = G.p[1],
-    old = p.act,
-    idx = aiRetreatCost(old);
-  if (!idx) return false;
-  const current = aiAttack(old);
-  let choice = null;
-  for (const s of SIDE) {
-    const unit = get(p, s);
-    if (!unit?.c.moves.length) continue;
-    const plan = aiAttack(unit);
-    if (!plan && old) continue;
-    const score = plan?.score ?? -10 + Math.min(8, unit.en.length);
-    if (!choice || score > choice.score) choice = { s, score };
-  }
-  if (!choice) return false;
-  if (current) {
-    const threshold = [55,45,30,18,8,3][G.aiRank??3] ?? 18;
-    if (choice.score <= current.score + threshold + idx.length * 3) return false;
-  }
-  return old ? move(1, 'a', choice.s, idx).ok : move(1, choice.s, 'a').ok;
-}
+
 // Quantas cartas de energia ainda faltam, considerando o coringa Incolor.
 function missingEnergy(en,cost,owner=1){return energyMissing(en,cost,owner);}
 function aiEnergy(drink = false) {
   const p = G.p[1];
   if (!drink && p.attached >= p.maxAtt) return null;
-  const now = aiAttack(p.act);
+
   let best = null;
   for (const [k, id] of p.hand.entries()) {
     if (CARDS[id].type !== 'energy') continue;
     const e = CARDS[id].e;
     for (const s of crs(p)) {
       const a = get(p, s);
-      const canLead = s === 'a' || aiRetreatCost(p.act) !== null;
-      const plan = canLead ? aiAttack(a, { energy: e, discard: drink ? 2 : 1 }) : null;
+      const now=aiAttack(a),plan=aiAttack(a,{energy:e,discard:drink?2:1});
+
       const gain = (plan?.score || 0) - (now?.score || 0);
       let value = gain > 0 ? 100 + gain : 0;
       for (const m of a.c.moves) {
         const need = missingEnergy(a.en, m.cost);
         if (!need || missingEnergy([...a.en, e], m.cost) >= need) continue;
         const prep =
-          (s === 'a' ? 14 : 4) +
+          4 +
           (5 - need) * 2 +
           Math.min(12, power(1, a, m)) * (1 + (G.level || 0) / 3);
         value = Math.max(value, prep);
       }
-      if (
-        !now &&
-        s === 'a' &&
-        energyTotal(a.en,a.owner) < retreatCost(a) &&
-        SIDE.some((t) => aiAttack(get(p, t)))
-      )
-        value = Math.max(10, value);
+
       if (value <= 0) continue;
-      if (now && p.act.c.id === 'cuca' && gain <= 0) continue;
-      if (s === 'a') value += 2;
+      if (now && a.c.id === 'cuca' && gain <= 0) continue;
+
       if (e === 'inc') value -= 0.5;
       if (!best || value > best.value) best = { k, s, value };
     }
@@ -5408,10 +5347,10 @@ function aiDiscard(p) {
 }
 function aiHowl() {
   const p = G.p[1];
-  if (p.king !== 'k1' || p.alfa || !freeSlot(p) || !p.hand.length || p.act?.c.id === 'cuca')
+  if (p.king !== 'k1' || p.alfa || !freeSlot(p) || !p.hand.length || liveUnits(p).some(u=>u.c.id==='cuca'))
     return false;
   const k = aiDiscard(p);
-  if (p.act && ((G.aiRank??G.level)<2 || p.hand.length < 2)) return false;
+  if (crs(p).length && ((G.aiRank??G.level)<2 || p.hand.length < 2)) return false;
   const options = ['disc', 'deck'].flatMap((src) =>
     p[src].flatMap((id, n) =>
       isB(id)
@@ -5429,7 +5368,7 @@ function aiHowl() {
     ),
   );
   const pick = options.sort((a, b) => b.value - a.value)[0];
-  if (!pick || (p.act && pick.value < 10 && (G.aiRank??G.level)<4)) return false;
+  if (!pick || (crs(p).length && pick.value < 10 && (G.aiRank??G.level)<4)) return false;
   if (p.hand[k].startsWith('e_') && p.hand.filter((x) => x.startsWith('e_')).length === 1) return false;
   return invokeAlpha(1, k, pick);
 }
@@ -5454,7 +5393,7 @@ function aiEvolution(p) {
         continue;
       const score =
         (ready ? 30 : 0) +
-        (s === 'a' ? 10 : 0) +
+
         c.hp + (c.plantStage?25+c.plantStage*4:0) +
         (c.id === 'rasga' && targets(1, a).indexOf('k') < 0 ? 12 : 0);
       if (!best || score > best.score) best = { k, s, score };
@@ -5466,12 +5405,12 @@ function aiSupport(id) {
   const me = G.p[1],
     op = G.p[0],
     k = me.hand.indexOf(id),
-    a = me.act;
+    a=liveUnits(me).sort((a,b)=>(aiAttack(b)?.score||0)-(aiAttack(a)?.score||0))[0];
   if (k < 0) return;
   const now = aiAttack(a);
   if (now?.score >= 10000) return;
   if(id==='grande_riacho'&&G.scen?.id!=='grande_riacho'&&crs(me).some(s=>get(me,s).c.el==='mares'))return play(1,k);
-  if(id==='chamas_selva'&&op.act&&!me.spell)return play(1,k);
+  if(id==='chamas_selva'&&crs(op).length&&!me.spell)return play(1,k);
   if(id==='redemoinho'&&op.hand.length>2&&!me.spell)return play(1,k);
   if(id==='isca_pesca'&&fishOptions(me).length)return play(1,k);
   if(id==='vitoria_regia'){const s=crs(me).find(s=>get(me,s).hp<get(me,s).c.hp);if(s)return play(1,k,s);}
@@ -5516,7 +5455,7 @@ function aiSupport(id) {
       .sort((x, y) => CARDS[y.id].hp - CARDS[x.id].hp)[0];
     if (choice) return play(1, k, undefined, choice.n);
   }
-  if (id === 'm2' && op.act && benchFree(op) && op.act.en.length && now?.tg !== 'a') return play(1, k);
+  if(id==='m2'&&benchFree(op)&&crs(op).length)return play(1,k);
   if (
     id === 'a1' &&
     crs(me).filter((s) => hasClass(get(me, s), 'Fera')).length >= 3 &&
@@ -5553,7 +5492,7 @@ const PACKS = {
   "nagara": "Pacto Venenoso • Uma vez por rodada, envenene uma Serpente sua que ainda não esteja envenenada e compre 1 carta.",
   "aureon": "Forja Dracônica • Uma vez por rodada, descarte 1 carta da sua mão. Anexe uma Energia Básica do seu deck a um Dragão seu e embaralhe seu deck. Não conta no limite de anexação.",
   "m1": "Convoque especialmente uma Fera Básica do seu descarte em um espaço livre do seu campo. Esta convocação não conta no limite de convocações normais.",
-  "m2": "Mova a criatura Ativa adversária para um espaço livre do Banco adversário, sem pagar seu custo de recuo.",
+  "m2": "Escolha uma criatura adversária e desloque-a para a primeira coluna livre do lado dela.",
   "i1": "Cure 2 HP de uma Fera sua.",
   "i2": "Anexe uma Energia da sua mão a uma criatura sua. Não conta no limite de anexação da rodada.",
   "a1": "Quando o adversário declarar um ataque, se você controlar pelo menos 3 Feras, você pode ativar esta Armadilha. Cause 3 de dano à criatura atacante.",
@@ -5562,17 +5501,17 @@ const PACKS = {
   "s2": "Uma vez por rodada, descarte 1 carta da sua mão. Pegue uma criatura do elemento Incolor do seu deck, adicione-a à sua mão e embaralhe seu deck.",
   "m3": "Pegue de 1 a 3 Energias do seu descarte e adicione-as à sua mão.",
   "chamado": "Descarte exatamente 3 cartas Javali da sua mão e convoque por Ritual Boitatá | Cobra de Fogo da sua mão em um espaço livre do seu campo. Não conta no limite de convocações normais.",
-  "chamas_selva": "Cause 5 de dano à criatura Ativa adversária. Se você controlar uma criatura do elemento Chamas, cause também 1 de dano a cada criatura do Banco adversário.",
+  "chamas_selva": "Cause 5 de dano a uma criatura adversária. Se controlar uma criatura de Chamas, cause também 1 de dano a cada outra criatura adversária.",
   "redemoinho": "O adversário devolve todas as cartas da própria mão ao deck, embaralha o deck e compra 2 cartas.",
   "vitoria_regia": "Cure 2 HP de uma criatura sua. Se Grande Riacho estiver em campo, cure 6 HP em vez de 2.",
   "grande_riacho": "Uma vez por rodada, cada jogador pode curar 1 HP de uma criatura sua do elemento Mares. O custo de recuo de todas as criaturas Mares é reduzido em 1 (mínimo 0).",
   "isca_pesca": "Pegue uma carta Peixes do seu deck ou descarte e adicione-a à sua mão. Se pegar do deck, embaralhe-o.",
-  "troca_estrategica": "Mova uma criatura do seu Banco para o Ativo, trocando-a com sua criatura Ativa sem pagar o custo de recuo.",
+  "troca_estrategica": "Troque duas criaturas suas de coluna sem pagar recuo.",
   "troca_suprimentos": "Descarte 3 outras cartas da sua mão. Pegue uma criatura, um Item e uma Energia Básica do seu deck. Adicione essas 3 cartas à sua mão e embaralhe seu deck.",
   "reserva_energetica": "Pegue exatamente 5 Energias do seu descarte, devolva-as ao seu deck e embaralhe-o.",
   "evolucao_guiada": "Pegue uma criatura de Evolução do seu deck, adicione-a à sua mão e embaralhe seu deck.",
   "chamado_criatura": "Pegue uma criatura Básica do seu deck, adicione-a à sua mão e embaralhe seu deck.",
-  "bosque_energizado": "Enquanto este Local estiver em campo, cada Energia da Floresta anexada às suas criaturas no Ativo ou Banco vale por 2 Energias da Floresta para custos e efeitos.",
+  "bosque_energizado": "Enquanto este Local estiver em campo, cada Energia da Floresta anexada às suas criaturas no campo vale por 2 Energias da Floresta para custos e efeitos.",
   "colheita_selva": "Veja as 5 cartas do topo do seu deck. Pegue até 2 cartas entre Energias da Floresta e criaturas Planta Viva, adicione-as à sua mão e embaralhe seu deck.",
   "grimorio_vivo": "Nesta rodada, você pode usar até 2 Magias. Este efeito não acumula.",
   "oferta_floral": "Descarte 2 outras cartas da sua mão. Pegue uma criatura do seu deck, adicione-a à sua mão e embaralhe seu deck.",
@@ -5611,31 +5550,31 @@ const PACKS = {
   "boitata": "Quando esta criatura for convocada por Ritual, você pode sacrificar 5, 10 ou 15 HP do seu Rei, mantendo pelo menos 1 HP. Enquanto ela estiver em campo e não estiver congelada, os ataques das suas criaturas com exatamente Fera e Mágica causam dano adicional igual ao HP sacrificado.",
   "curupira": "Uma vez por rodada, quando o adversário realizar um ataque, você pode pegar uma Energia do seu deck e adicioná-la à sua mão. Embaralhe seu deck.",
   "saci": "Uma vez por rodada, quando esta criatura for convocada, você pode descartar uma Energia anexada a uma criatura adversária.",
-  "iara": "Uma vez por rodada, mova uma criatura do Banco adversário para o Ativo adversário, trocando-a com a criatura Ativa sem pagar o custo de recuo.",
+  "iara": "Uma vez por rodada, troque de posição duas criaturas adversárias sem pagar recuo.",
   "peixes": "Quando esta criatura for convocada, você pode pegar outra carta Peixes do seu deck, revelá-la e adicioná-la à sua mão. Embaralhe seu deck.",
   "boto_cardume": "Uma vez por rodada, se você controlar Peixes, pegue uma Energia Mares do seu descarte e adicione-a à sua mão.",
   "totem": "Descarte esta criatura do seu campo para causar 4 de dano de efeito a uma criatura adversária.",
   "raiz_prisao": "Enquanto esta criatura estiver em campo, o adversário não pode jogar cartas de Local.",
   "flor_renascer": "Uma vez por rodada, quando você evoluir uma Planta Viva, anexe uma Energia da Floresta do seu descarte à criatura evoluída.",
-  "serpente_venenosa": "Uma vez por rodada, mova uma criatura do seu Banco para o Ativo, trocando-a com sua criatura Ativa. Envenene a criatura movida para o Ativo.",
+  "serpente_venenosa": "Uma vez por rodada, troque de coluna com outra criatura sua e envenene a criatura escolhida.",
   "serpente_alquimista": "Uma vez por rodada, anexe uma Energia do seu deck a uma Serpente sua. Embaralhe seu deck.",
   "mamba": "Enquanto esta criatura estiver envenenada, seu ataque Mordida Letal causa +6 de dano.",
-  "coral": "Quando esta criatura estiver no Ativo e for envenenada, você pode envenenar a criatura Ativa adversária.",
+  "coral": "Quando esta criatura for envenenada, você pode envenenar a criatura à frente dela.",
   "dragao_bebe": "Enquanto esta criatura estiver em campo, seus Dragões Renascidos recebem +1 de HP máximo.",
   "dragao_renascido": "Quando seu Dragão Prismático for destruído pelo adversário, você pode convocar especialmente esta criatura da sua mão em um espaço livre do seu campo, sem consumir uma convocação normal. Copie um ataque de uma criatura do seu descarte e anexe até 2 Energias Básicas de elementos diferentes do seu descarte a esta criatura."
 };
  for(const [id,description] of Object.entries(descriptions))if(CARDS[id])CARDS[id].d=description;
  for(const [id,description] of Object.entries(abilities))if(CARDS[id]?.ab)CARDS[id].ab.d=description;
- for(const [id,element] of Object.entries(channels))CARDS[id].ab.d='Uma vez por rodada, anexe uma Energia '+ENN[element]+' do seu deck a um Dragão no seu Banco. Embaralhe seu deck.';
+ for(const [id,element] of Object.entries(channels))CARDS[id].ab.d='Uma vez por rodada, anexe uma Energia '+ENN[element]+' do seu deck a um Dragão no seu campo. Embaralhe seu deck.';
  for(const {id} of PLANT_CHAIN)if(CARDS[id].plantGrowth)CARDS[id].ab.d='Quando uma criatura adversária for destruída, você pode pegar uma Planta Viva do seu deck ou descarte e adicioná-la à sua mão. Se pegar do deck, embaralhe-o.';
  for(const c of Object.values(CARDS))if(isBasicEnergy(c))c.d='Anexe esta Energia a uma criatura sua. Você pode anexar 1 Energia da mão por rodada, exceto por efeitos de cartas.'+(c.e==='inc'?' Energia Incolor pode substituir outros elementos, exceto quando o ataque exigir Energias específicas.':'');
- CARDS.planta_colosso.moves[0].description='Cause 2 de dano para cada Energia da Floresta anexada às suas criaturas no Ativo e Banco. Considere os efeitos que multiplicam o valor dessas Energias.';
+ CARDS.planta_colosso.moves[0].description='Cause 2 de dano para cada Energia da Floresta anexada às suas criaturas no campo. Considere os efeitos que multiplicam o valor dessas Energias.';
  CARDS.cuca.moves[0].description='Cause 1 de dano para cada carta na sua mão.';
  CARDS.serpente_venenosa.moves[0].description='Envenene a criatura atingida por este ataque, se ela permanecer em campo.';
  CARDS.dragao_prisma.moves[0].description='Este ataque exige uma Energia de cada elemento: Chamas, Arcana, Mares, Terra e Ar.';
  Object.assign(TITULOS,{
-  Defensor:'Enquanto esta criatura estiver no Ativo ou Banco, o seu Rei não pode ser atacado diretamente, exceto por criaturas com Voar.',
-  Voar:'Esta criatura pode atacar o Rei adversário mesmo que o adversário controle uma criatura com Defensor.',
+  Defensor:'Protege o Rei ao se deslocar para a coluna atacada se ela estiver sem criatura. Voar evita essa interceptação.',
+  Voar:'Ignora a interceptação de Defensores em colunas livres. Se houver criatura à frente, ataca essa criatura.',
   Mergulhar:'Esta criatura só pode ser atacada por criaturas com Mergulhar. Ela ainda pode receber dano de efeitos.',
   Pulo:'No fim da rodada, devolva esta criatura e suas cartas anexadas à mão do proprietário, sem enviá-las ao descarte.'
  });

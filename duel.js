@@ -57,7 +57,7 @@ function createReferee(players, publish, finishMatch) {
         if(u.c.id==='dragao_renascido')v.copied=u.c.moves[0];
         return v;
       };
-      return {...src,act:unit(src.act),bench:src.bench.map(unit),deck:src.deck.length,
+      return {...src,bench:src.bench.map(unit),deck:src.deck.length,
         hand:k?src.hand.length-(src.support?1:0):src.hand,support:k?null:src.support,trap:null};
     });
     const asking=$('#modal').classList.contains('on');

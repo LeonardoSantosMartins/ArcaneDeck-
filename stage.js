@@ -96,7 +96,7 @@ window.Stage=(()=>{
    const to=c.type==='energy'?target(owner,s):null;
    note(action+' · '+c.name+(to?' → '+to:''));
   }else if(t==='atk'){
-   shine(slot(pi,a.s||'a'));
+   shine(slot(pi,a.s||'k'));
    note((c?.name||owner.name)+' · '+(a.move||'Ataque')+' → '+(a.target||target(G.p[1-pi],a.tg)||'Criatura'));
   }else if(t==='move'&&pi===1)note('Reposicionou · '+(target(owner,s)||'Criatura'));
  }
@@ -176,7 +176,7 @@ window.Stage=(()=>{
   for(const [index,s] of slots.entries()){
    const b=document.createElement('button');
    b.dataset.energySlot=s;
-   b.setAttribute('aria-label','Anexar energia · '+(get(G.p[0],s)?.c.name||s)+' · '+(s==='a'?'Ativo':'Banco '+(+s[1]+1)));
+   b.setAttribute('aria-label','Anexar energia · '+(get(G.p[0],s)?.c.name||s)+' · '+('Coluna '+(+s[1]+1)));
    b.onclick=()=>pick(index);m.append(b);
   }
   const bar=document.createElement('div');

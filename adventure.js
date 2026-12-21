@@ -312,7 +312,7 @@ function header(actions=true){
  return '<header class="ad-head"><button data-a="menu">‹ Menu</button><button data-a="voice" aria-label="Leitura em voz alta da Mestre">🔈 Ouvir</button>'+
  (s&&actions?'<button data-a="inventory">Editar deck · '+dsize(s.deck)+'</button>':'<strong>História</strong>')+'</header><div class="voiceNote" role="status"></div>';
 }
-function set(html){root.classList.toggle('expedition',!!state?.trail);root.innerHTML=state?.phase==='map'&&!state.trail?html.replace('<main',actionButton('migrate','Entrar na jornada infinita · 2.0.0')+'<main'):html;root.scrollTop=0;show('adventure');voiceLabel();narrate()}
+function set(html){root.classList.toggle('expedition',!!state?.trail);root.innerHTML=state?.phase==='map'&&!state.trail?html.replace('<main',actionButton('migrate','Entrar na jornada infinita')+'<main'):html;root.scrollTop=0;show('adventure');voiceLabel();narrate()}
 
 function startScreen(){
  state=load();draft=null;

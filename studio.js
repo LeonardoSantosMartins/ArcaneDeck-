@@ -41,7 +41,7 @@ window.Studio=(()=>{
  }
  function action(a){
   if(reduced()||document.hidden)return;
-  const c=CARDS[a.id],source=slot(a.pi,'a'),dest=slot(a.pi,a.s),el=c?.el||c?.e||'inc';
+  const c=CARDS[a.id],source=slot(a.pi,a.s),dest=slot(a.pi,a.s),el=c?.el||c?.e||'inc';
   if(a.t==='trigger')burst(dest,'arcana','Armadilha',0,true);
   if(a.t==='fall'&&dest&&c){
    const end=slot(a.pi,'disc');if(!end)return;
@@ -92,7 +92,7 @@ window.Studio=(()=>{
 
   if(!reduced()&&name==='gold'&&!G?.over)document.querySelector('.purse')?.animate([{filter:'brightness(2)'},{filter:'none'}],480);
   if(!G||!$('#game.on')||G.over)return;
-  if(name.startsWith('skill'))burst(slot(G.cur,'a')||slot(G.cur,'k'),'arcana','Habilidade');
+  if(name.startsWith('skill'))burst(slot(G.cur,'k'),'arcana','Habilidade');
  }
  function finale(win,king,name){
   if(window.referee||!CARDS[king])return;
