@@ -517,7 +517,8 @@ function linear(s){
  const paths=available(b);
  if(!paths.length)return set(header()+'<main class="ad-page"><div class="ad-report"><h2>O fim da jornada</h2>'+actionButton('journal','Diário')+legacy(s)+actionButton('abandonAdventure','Iniciar nova história')+'</div></main>');
  if(paths.length>1)return page(s,15,'Encruzilhada','Três caminhos, um juramento','Abro seu mapa sobre a mesa. A tinta só desenha estradas que você ainda não percorreu. Qual delas devo seguir com o dedo?',paths.map(i=>actionButton('arc',ARCOS[i].place,String(i))).join('')+actionButton('journal','Diário'));
- const copy=clone(s);routeTo(copy,paths[0]);if(persist(copy))scene(copy);
+ // Render the persisted encounter through the same dispatcher used when returning from the journal.
+ const copy=clone(s);routeTo(copy,paths[0]);if(persist(copy))return linear(copy);
 }
 function page(s,art,place,title,body,buttons,extra='',section=''){
  set(header()+'<main class="chronicle'+(section?' passage':'')+'" style="--scene:url(story/'+art+'.jpg)"><aside><small>'+(section||'Capítulo '+Math.min(15,s.book.done.length+1)+' de 15')+'</small><h2>'+esc(place)+'</h2></aside><article><small>A Mestre da Mesa</small><h1>'+esc(title)+'</h1><p data-narrate>'+esc(body)+'</p>'+extra+'<div class="decisions">'+buttons+'</div></article></main>');
