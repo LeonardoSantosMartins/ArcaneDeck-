@@ -112,7 +112,7 @@ function persist(s){
 function load(){
  try{const raw=localStorage.getItem(KEY)||localStorage.getItem(OLD);if(!raw)return null;const s=JSON.parse(raw);
  // These cards were creatures in older saves. Preserve deck size and the chosen king.
- for(const [id,energy] of [['vig_0','e_arcana'],['vig_20','e_floresta']]){if(s.deck?.[id]){s.deck[energy]=(s.deck[energy]||0)+s.deck[id];delete s.deck[id];}if(s.inventory?.[id])delete s.inventory[id];if(s.pending?.cards?.[id]){s.pending.cards[energy]=(s.pending.cards[energy]||0)+s.pending.cards[id];delete s.pending.cards[id];}}
+ for(const [id,energy] of [['vig_0','e_arcana'],['vig_20','e_floresta'],['vig_19','e_mares']]){if(s.deck?.[id]){s.deck[energy]=(s.deck[energy]||0)+s.deck[id];delete s.deck[id];}if(s.inventory?.[id])delete s.inventory[id];if(s.pending?.cards?.[id]){s.pending.cards[energy]=(s.pending.cards[energy]||0)+s.pending.cards[id];delete s.pending.cards[id];}}
  if(s.version===1){s.version=VERSION;if(s.world)beginBook(s)}
  if(s.version!==VERSION||!REGIONS[s.region]||!CARDS[s.king]||!Array.isArray(s.route)||!s.route.length||!Number.isInteger(s.position)||s.position<0||s.position>=s.route.length||!['origin','prologue','map','event','battle','result','won','lost'].includes(s.phase)||!s.inventory||!s.deck||!Array.isArray(s.history)||!s.flags)throw Error('save incompatível');
  if(s.phase==='prologue'&&!Object.hasOwn(ORIGINS,s.origin))throw Error('prólogo inválido');if(s.world&&!validBook(s.book))throw Error('campanha inválida');return s;}catch(e){storageError='Save da Aventura indisponível ou incompatível. Nenhum progresso antigo foi sobrescrito.';return null;}
@@ -563,7 +563,7 @@ const stops=[
 ['Dara','capitã da guarda','f','Na mesa do conselho, você alinha os documentos e retira a cera das assinaturas. Sob as rasuras aparece o nome de quem falsificou os votos.','Sou Dara, a capitã que enviou o bilhete. Nossa prova impediu uma nova abertura. Agora precisamos decidir quem pode usar as chaves.','Identifiquei a pessoa responsável pela fraude.','criatura',12,'deus_uivar'],
 ['Lia','moradora de Brumavale','f','O sino de Brumavale finalmente soa onde deveria. No balcão da taverna, uma carta de cada região espera por você.','Sou Lia. Toco o sino para guiar os viajantes. Você vai ficar para nos ensinar a ler os mapas ou vai sair em busca de novas estradas?','Voltei a Brumavale e recebi notícias dos aliados.',null,null]
 ];
-const prizes=[[5,22],[8,14],[13,15],[7,6],[3,21],[4,23],[1,13],[11,6],[19,7],[10,12,15],[15,17],[9,10],[12,14],[18,16,21],[16,22]];
+const prizes=[[5,22],[8,14],[13,15],[7,6],[3,21],[4,23],[1,13],[11,6],[11,7],[10,12,15],[15,17],[9,10],[12,14],[18,16,21],[16,22]];
 
 const effects=[
  [[0,0,1],[0,3,0]],[[2,-1,1],[-1,3,0]], [[-2,0,1],[0,4,-1]], [[-2,2,0],[1,-1,1]], [[2,-2,1],[-1,3,-1]], [[-2,2,1],[1,-1,0]], [[-1,1,1],[2,0,0]], [[0,3,1],[1,2,-1]], [[1,-2,1],[-1,3,0]], [[-2,0,1],[0,3,0],[2,-1,-1]], [[-2,2,1],[2,-1,0]], [[-2,2,1],[1,1,-1]], [[-1,-2,1],[-2,3,0]], [[-2,0,1],[0,2,-1],[1,-1,0]], [[1,0,1],[0,2,0]]
@@ -634,7 +634,7 @@ function settle(s,n,k){
  (b.changes??={})[n]=effect.summary;
  if(!effect.full)reward(s,effect.id);
  b.done.push(n);b.active=null;b.step=0;
- const royal=({4:'vig_20',5:'elf_king',11:'vig_0'})[n];
+ const royal=({4:'vig_20',5:'elf_king',8:'vig_19',11:'vig_0'})[n];
  let royalNote='';
  if(royal&&!(D.royalEarned||{})[royal]&&!(s.royalRewards||[]).includes(royal)){(s.royalRewards??=[]).push(royal);royalNote='Carta de Rei conquistada · '+name(royal)+' · disponível na coleção para próximas jornadas.';}
  worldReport(s,'Escolha confirmada',c.result,[effect.summary,...(royalNote?[royalNote]:[])]);
