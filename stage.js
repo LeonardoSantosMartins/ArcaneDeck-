@@ -79,7 +79,7 @@ window.Stage=(()=>{
   if(t==='draw'&&pi===1&&!find('.turnCaption'))note('Oponente comprou uma carta',950);
   const owner=G.p[pi],target=(p,x)=>x==='k'?CARDS[p.king].name:get(p,x)?.c?.name;
   if(t==='trigger'){shine(d);note('Armadilha ativada · '+(c?.name||'Defesa'));return}
-  if(t==='skill'){shine(d);if(c)note(c.name+' · '+(c.ab?.n||kingSkillName(id)));return}
+  if(t==='skill'){shine(d);if(c)note(c.name+' · '+(a.skill||c.ab?.n||kingSkillName(id)));return}
   if(t==='play'&&c){
    if(a.bench){
     if(RUN?.online&&pi===1)support(pi,id,a.bench);
