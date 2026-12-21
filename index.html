@@ -1879,7 +1879,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
     </dialog>
     <script>
 // Independentes do elemento e dos títulos. Aceita definições ou instâncias em campo.
-const CLASSES = ['Fera', 'Mágica', 'Guerreiro', 'Dragão','Serpente','Planta Viva','Pessoa Animal'];
+const CLASSES = ['Fera', 'Mágica', 'Guerreiro', 'Dragão','Serpente','Planta Viva','Pessoa Animal','Submundo'];
 const FORMA = { basic: 'Básica', evolution: 'Evolução', ritual: 'Ritual' };
 const TITULOS = {
   Defensor: 'Protege o Rei contra ataques diretos enquanto estiver no Ativo ou no Banco.',
@@ -2402,7 +2402,7 @@ const SAVE = {
   k: 'arcane_deck_save_v4',
   blocked: false,
   def() {
-    const col={k1:1,...Object.fromEntries(Object.entries(starter).filter(([id])=>!isBasicEnergy(id)))};
+    const col={k1:1,vig_0:1,vig_20:1,...Object.fromEntries(Object.entries(starter).filter(([id])=>!isBasicEnergy(id)))};
     return {version:4,col,kingPacks:{},royalUnlocks:true,wins:0,runs:0,best:0,gold:0,
       rogueDecks:[freshDeck('Matilha da Lua Cheia','k1',{...starter})]};
   },
@@ -2435,6 +2435,11 @@ const SAVE = {
           throw Error('Carta ou quantidade incompatível.');
       }
     }
+    // Former creatures are now kings. Keep old decks playable without resetting saves.
+    const migrateRoyalCards=cards=>{if(!cards||typeof cards!=='object'||Array.isArray(cards))return cards;const next={...cards};for(const [id,energy] of [['vig_0','e_arcana'],['vig_20','e_floresta']])if(Number.isSafeInteger(next[id])&&next[id]>0){next[energy]=(next[energy]||0)+next[id];delete next[id];}return next;};
+    for(const id of ['vig_0','vig_20'])data.col[id]=1;
+    for(const key of ['deck','run'])if(data[key])data[key]={...data[key],[key==='run'?'deck':'cards']:migrateRoyalCards(data[key][key==='run'?'deck':'cards'])};
+    for(const key of ['rogueDecks','trainingDecks'])if(Array.isArray(data[key]))data[key]=data[key].map(d=>d?{...d,cards:migrateRoyalCards(d.cards)}:d);
     validate(data.col, true);
     if(!data.royalUnlocks){
       for(const d of [data.run,data.deck,...(Array.isArray(data.rogueDecks)?data.rogueDecks:[])])
@@ -2788,7 +2793,7 @@ function startTurn(i) {
   p.normalSummons = 0;
   p.maxAtt = 1;
   p.spell = false;p.grimoire=false;p.castCount=0;
-  p.alfa = p.sc = false;
+  p.alfa = p.sc = p.lunarSummon = false;
   crs(p).forEach((s) => {
     const c = get(p, s);
     c.attacks = 0;
@@ -2850,6 +2855,7 @@ function power(i, a, m) {
   if(G.scen?.id==='s1'&&G.scen.o===i&&a.c.el==='inc'&&hasClass(a,'Fera'))d++;
   const others=liveUnits(p).filter(u=>u!==a);
   if(a.c.family!=null)d+=storyPower(i,a,others);
+  if(G.scen?.id==='vig_8'&&G.scen.o===i&&isLive(a))d++;
   if(isB(a)&&others.some(u=>['c6','c7'].includes(u.c.id)&&!frozen(u)))d+=2*others.filter(isB).length;
   return d;
 }
@@ -3189,7 +3195,7 @@ function play(i, k, s, pick) {
       n.att = o.att;
       n.hit = o.hit;
       n.attacks = o.attacks;
-      n.hp = Math.max(1, c.hp - (o.c.hp - o.hp));
+      n.hp = Math.max(1, c.hp - Math.max(0,o.c.hp+(o.lifeAura||0)-o.hp));
       leaveField(i, s, 'evolve');
       put(p, s, n);
       NEW.add(n.uid);
@@ -3479,7 +3485,8 @@ async function runAI() {
       if(!play(1,k,s).ok)break;
       await step();
     }
-    if(['aureon','nagara'].includes(me.king)&&newKingAbility(1).ok)await step();
+    if(['aureon','nagara','vig_0'].includes(me.king)&&newKingAbility(1).ok)await step();
+    if(me.king==='vig_0'&&newKingAbility(1,undefined,'summon').ok)await step();
     if (!me.act && aiSwitch()) await step();
     if ((!me.act || SIDE.filter(x=>!raw(me,x)).length>1 || !me.hand.concat(me.deck).some(id=>['spell','item','trap'].includes(CARDS[id]?.type))) && aiHowl()) await step();
     for (const s of crs(me))
@@ -3750,7 +3757,7 @@ function render() {
   $('#board').innerHTML =
     `<div id="ehand">${'<div class="card back"></div>'.repeat(Math.min(G.p[1].hand.length, 9))}</div><div id="table">${side(1, v)}${slotHTML(0, 'sc', 'Cenário', v)}${side(0, v)}<button class="pass" ${G.cur || G.over ? 'disabled' : ''} onclick="endTurn()">Passar Turno</button></div><div id="hand">${me.hand.map((id, i) => `<div data-h="${i}" draggable="true" ${me.support?.index===i?'hidden style="display:none"':''}>${cardHTML(CARDS[id]).replace('class="card', 'class="card' + (UI.sel && UI.sel.t == 'h' && UI.sel.i == i ? ' sel' : ''))}</div>`).join('')}</div>`;
   $('#status').innerHTML =
-    `${encLabel()} · Rodada ${roundNo()}<br> ${G.over ? 'fim' : G.cur == 0 ? 'seu turno' : 'turno inimigo…'}<br>Energia: ${me.attached}/${me.maxAtt} · Magia: ${(me.castCount||0)+'/'+(me.grimoire?2:1)}<br>Convocações: ${me.normalSummons||0}/${NORMAL_SUMMON_LIMIT}<br>${kingSkillName(me.king)} · ${me.alfa ? 'usado' : 'livre'}${G.scen && G.scen.camp && G.scen.o == 0 ? ` · Campos: ${me.sc ? 'usado' : 'livre'}` : ''}<br>Mão inimiga: ${G.p[1].hand.length}`;
+    `${encLabel()} · Rodada ${roundNo()}<br> ${G.over ? 'fim' : G.cur == 0 ? 'seu turno' : 'turno inimigo…'}<br>Energia: ${me.attached}/${me.maxAtt} · Magia: ${(me.castCount||0)+'/'+(me.grimoire?2:1)}<br>Convocações: ${me.normalSummons||0}/${NORMAL_SUMMON_LIMIT}<br>${kingSkillName(me.king)} · ${me.king==='vig_20'?'passiva':me.alfa?'usado':'livre'}${me.king==='vig_0'?' · Convocação Lunar: '+(me.lunarSummon?'usada':'livre'):''}${G.scen && G.scen.camp && G.scen.o == 0 ? ` · Campos: ${me.sc ? 'usado' : 'livre'}` : ''}<br>Mão inimiga: ${G.p[1].hand.length}`;
   refreshHandHighlights();
   pop();
   FXQ.splice(0).forEach((f) => {
@@ -3824,7 +3831,7 @@ document.addEventListener('click', (e) => {
     if (t) humanAttack(t.dataset.s);
     return;
   }
-  if(q('[data-king-exp]'))return go(pk=>newKingAbility(0,pk));
+  if(q('[data-king-exp]'))return go(pk=>newKingAbility(0,pk,q('[data-king-exp]').dataset.kingExp||'search'));
   if (q('[data-guardian]')) return go((pk) => guardian(0, pk));
   if(q('[data-desert]'))return res(desert(0));
   if(q('[data-riacho]'))return go(pk=>healRiacho(0,pk));
@@ -4023,7 +4030,7 @@ function pop() {
     const caipora = me.king === 'caipora';
     h =
       infoHTML(CARDS[me.king], { hp: me.hp, max: me.max }) +
-      (me.alfa
+      (me.king==='vig_20'?'<div class="hint">Jardim das Rosas · habilidade passiva ativa.</div>':me.king==='vig_0'?`<button data-king-exp="search" ${me.alfa?'disabled':''}>★ Vigília Lunar${me.alfa?' · Usada':''}</button><button data-king-exp="summon" ${me.lunarSummon?'disabled':''}>★ Convocação Lunar${me.lunarSummon?' · Usada':''}</button>`:me.alfa
         ? '<div class="hint">Habilidade do Rei já usada.</div>'
         : caipora
           ? `<button data-guardian ${me.deck.some(forestBasic) ? '' : 'disabled'}>Guardiã da Floresta · ${me.deck.some(forestBasic) ? 'Buscar Básica' : 'Sem alvos'}</button>`
@@ -4660,9 +4667,9 @@ const handRefs = (p, id) => p.hand.flatMap((v, n) => (v === id ? [n] : []));
 const roundNo = () => Math.ceil(G.tn / 2);
 const usedRetreat = (unit) => unit.c.id === 'boto' && unit.retreated === roundNo();
 
-function newKingAbility(i,pick){
+function newKingAbility(i,pick,mode='search'){
   const source='k',id=G.p[i].king;
-  const outcome=resolveNewKingAbility(i,pick);
+  const outcome=G.p[i].king==='vig_0'?lunarKing(i,pick,mode):resolveNewKingAbility(i,pick);
   if(outcome?.ok&&id)ANIMQ.push({t:'skill',pi:i,s:source,id});
   return outcome;
 }
