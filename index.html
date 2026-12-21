@@ -2450,7 +2450,7 @@ const SAVE = {
     validate(data.col, true);
     if(!data.royalUnlocks){
       for(const d of [data.run,data.deck,...(Array.isArray(data.rogueDecks)?data.rogueDecks:[])])
-        if(CARDS[d?.king]?.type==='king')data.col[d.king]=1;
+        if(CARDS[d?.king]?.type==='king'&&!newStoryKings.includes(d.king))data.col[d.king]=1;
       data.royalUnlocks=true;
     }
     data.col.k1=1;
@@ -3709,7 +3709,7 @@ function slotHTML(pi, s, lbl, v) {
     cl =
       (v[s + pi] || '') +
       (sel ? ' sel' : '') +
-      (s == 'sc' && G.scen && G.cur==0 && ((G.scen.camp&&G.scen.o==0&&!p.sc)||(G.scen.id==='grande_riacho'&&G.p[0].riachoRound!==roundNo())) ? ' act' : '');
+      (s == 'sc' && G.scen && G.cur==0 && ((G.scen.camp&&G.scen.o==0&&!p.sc)||(G.scen.id==='grande_riacho'&&G.p[0].riachoRound!==roundNo())||(G.scen.id==='vig_22'&&G.scen.o===0&&G.p[0].refugeTurn!==G.tn&&!G.p[0].elfAttackChain)) ? ' act' : '');
   let h = '';
   if (s == 'k')
     h =
@@ -4072,7 +4072,7 @@ function pop() {
       {const used=frozen(c)||(['iara','boto_cardume'].includes(c.c.id)?selvaUsed(c):activePowers.includes(c.c.id)?c.expRound===roundNo():c.ab);h += `<button data-ab="${s.s}" ${used ? 'disabled' : ''}>★ ${c.c.ab.n}${used ? ' · Usada' : ''}</button>`;}
     const destinations=fieldSlots.filter(x=>moveCheck(me,s.s,x).ok);
     h+=`<button data-stage-move ${destinations.length?'':'disabled'}>${s.s==='a'?'↩ Recuar':'↔ Mover'} · ${retreatCost(me.act)} energia(s)</button>`;
-    h += `<div class="hint">${G.followUp ? 'Ataque Extra • Escolha outro alvo ou ataque o mesmo.' : (s.s == 'a' && c.c.moves.length ? (G.tn === 1 ? 'Não se ataca no primeiro turno. ' : !c.c.moves.some((m) => canPay(c, m.cost)) ? 'Faltam energias para atacar. ' : 'Escolha o golpe e o alvo vermelho. ') : '') + (s.s === 'a' && usedRetreat(c) ? '' : (s.s === 'a' ? (energyTotal(c.en,c.owner) >= retreatCost(c) ? 'Recuo: clique num espaço livre ou numa criatura do Banco para trocar.' : 'Energias insuficientes para recuar.') : 'Clique num espaço vazio para mover.'))}</div>`;
+    h += `<div class="hint">${G.followUp ? 'Ataque Extra • Escolha outro alvo ou ataque o mesmo.' : (elfAttackSlot(me,s.s) && c.c.moves.length ? (G.tn === 1 ? 'Não se ataca no primeiro turno. ' : !c.c.moves.some((m) => canPay(c, m.cost)) ? 'Faltam energias para atacar. ' : 'Escolha o golpe e o alvo vermelho. ') : '') + (s.s === 'a' && usedRetreat(c) ? '' : (s.s === 'a' ? (energyTotal(c.en,c.owner) >= retreatCost(c) ? 'Recuo: clique num espaço livre ou numa criatura do Banco para trocar.' : 'Energias insuficientes para recuar.') : 'Clique num espaço vazio para mover.'))}</div>`;
   }
   if (window.arcaneMobile?.enabled) {
     const id = s.t === 'h' ? me.hand[s.i] : s.t === 'k' ? me.king : s.t === 'sc' ? G.scen?.id : get(me, s.s)?.c.id;
@@ -4216,6 +4216,7 @@ const MENU_SLIDE_MS=40000;
 const KING_EXPANSIONS={caipora:'wild',k1:'howl',sylvara:'flora',aureon:'dragoes'};
 const menuSlideState={index:0,layer:0,timer:null,settle:null,items:null};
 function kingArtURL(c){
+  if(c.customArt&&c.customArtReady)return c.customArt;
   if(newArtIds.has(c.id)||EXP_IDS.has(c.id))return newArt(c);
   if(c.menuArt)return arcaneAsset(c.menuArt);
   if(SELVA_IDS.has(c.id))return globalThis.ENCANTOS_ARTES?.[c.id]||'';
@@ -4540,7 +4541,7 @@ function runAnims() {
           fly(w.firstElementChild, a.from, to, { fade: 1, ms: 650 });
         }
       } else if (a.t == 'atk') {
-        const at = document.querySelector(`[data-p="${a.pi}"][data-s="a"]`),
+        const at = document.querySelector(`[data-p="${a.pi}"][data-s="${a.s||'a'}"]`),
           tg = document.querySelector(`[data-p="${1 - a.pi}"][data-s="${a.tg}"]`);
         if (!at || !tg) return;
         const x = at.getBoundingClientRect(),
