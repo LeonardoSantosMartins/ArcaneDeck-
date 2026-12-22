@@ -81,3 +81,8 @@ A Mestre apresenta a coroa inimiga e criaturas do deck adversário antes do duel
 ## Beta 3.2.7
 
 Criaturas com Mergulhar ficam viradas para baixo no turno adversário. Os golpes da coluna atingem o Rei. A carta reaparece no turno do dono.
+
+
+## Beta 3.2.8
+
+No Modo Livre, use seu deck ativo do Expandido e escolha o adversário entre os decks do Bestiário.
