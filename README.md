@@ -107,3 +107,7 @@ A Ranqueada usa automaticamente o deck ativo salvo em Aventura · Meus decks, va
 ## Beta 3.4.2
 
 A busca ranqueada utiliza o deck ativo de Aventura e tenta novamente em caso de falhas de conexão por até 60 segundos, com opção de cancelamento. O protocolo e o cache foram atualizados.
+
+## Beta 3.4.3
+
+Corrige IDs das salas ranqueadas: o PeerJS não aceita pontos. O protocolo continua usando a versão completa. A busca mostra o estágio da conexão e preserva o limite total de 60 segundos.
