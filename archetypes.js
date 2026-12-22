@@ -367,13 +367,13 @@ expCr('caveirinho','Caveirinho','arcana',4,1,[M('Pancada de Osso',1,'arcana')],{
 expCr('caveira_guerreira','Caveira Guerreira','arcana',8,2,[M('Corte Sepulcral',4,'arcana,arcana')],{classifications:['Submundo','Guerreiro'],rar:'raro',expansionKey:'rubra',titles:['Defensor']});
 // Nimbélia — Reino das Nuvens; cartas de ataque simples, sem efeitos individuais.
 expCard('nimbelia','Nimbélia','king','Rainha das Nuvens. Sem habilidade por enquanto.',{hp:30,rar:'ultra raro',royalTitle:'Rainha das Nuvens',kingSkill:'Sem habilidade',expansionKey:'nuvens'});
-expCr('nuvens_correio','Mensageiro dos Ventos','ar',6,1,[M('Rasante',2,'ar')],{classifications:['Fera','Pessoa Animal'],rar:'comum',expansionKey:'nuvens'});
+expCr('nuvens_correio','Mensageiro dos Ventos','terra',6,1,[M('Rasante',2,'terra')],{classifications:['Fera','Pessoa Animal'],rar:'comum',expansionKey:'nuvens'});
 expCard('nuvens_condutor','Condutor das Dunas','tool','Efeito de Ferramenta em definição.',{tgt:1,pendingEffect:true,rar:'raro',expansionKey:'nuvens'});
 expCr('nuvens_escorpiao','Escorpião Errante','terra',8,2,[M('Golpe de Ferrão',4,'terra,terra')],{classifications:['Fera','Pessoa Animal','Guerreiro'],rar:'raro',expansionKey:'nuvens'});
 expCard('nuvens_batedora','Caçada Noturna','spell','Efeito de Magia em definição.',{pendingEffect:true,rar:'comum',expansionKey:'nuvens'});
-expCr('nuvens_protetora','Nira, Guardiã do Desfiladeiro','terra',8,2,[M('Golpe de Proteção',3,'terra,inc')],{prev:'nuvens_rato',classifications:['Fera','Pessoa Animal','Guerreiro'],rar:'raro',expansionKey:'nuvens'});
-expCr('nuvens_rato','Nira, Pequena Errante','inc',4,1,[M('Pancada Rápida',1,'inc')],{classifications:['Fera','Pessoa Animal'],rar:'comum',expansionKey:'nuvens'});
-expCr('nuvens_raposa','Vigia Raposa','ar',6,1,[M('Flecha Certeira',3,'ar,inc')],{classifications:['Fera','Pessoa Animal','Guerreiro'],rar:'raro',expansionKey:'nuvens'});
+expCr('nuvens_protetora','Nira, Guardiã do Desfiladeiro','terra',8,2,[M('Golpe de Proteção',3,'terra,terra')],{prev:'nuvens_rato',classifications:['Fera','Pessoa Animal','Guerreiro'],rar:'raro',expansionKey:'nuvens'});
+expCr('nuvens_rato','Nira, Pequena Errante','terra',4,1,[M('Pancada Rápida',1,'terra')],{classifications:['Fera','Pessoa Animal'],rar:'comum',expansionKey:'nuvens'});
+expCr('nuvens_raposa','Vigia Raposa','terra',6,1,[M('Flecha Certeira',3,'terra,terra')],{classifications:['Fera','Pessoa Animal','Guerreiro'],rar:'raro',expansionKey:'nuvens'});
 expCard('nuvens_vila','Vila das Dunas','scenario','Efeito de Local em definição.',{pendingEffect:true,rar:'raro',expansionKey:'nuvens'});
 expCard('nuvens_orbes','Orbes Extraviados','item','Efeito de Item em definição.',{pendingEffect:true,rar:'comum',expansionKey:'nuvens'});
 expCard('nuvens_reprimenda','Reprimenda da Capataz','spell','Efeito de Magia em definição.',{pendingEffect:true,rar:'comum',expansionKey:'nuvens'});
@@ -451,7 +451,7 @@ function rebuildEnemyFactions(){
  add('mares_guarda','Guarda das Marés','Patrulha Costeira','Reino dos Mares',2,'vig_19','vig_11','Troca criaturas livremente e acelera Energia Mares.',{vig_11:4,peixes:4,boto_cardume:4,iara:2,boto:2,vig_7:2,vig_6:3,i2:2,e_mares:24,e_inc:3});
  add('elite_maressa','Maressa','Correntes Livres','Reino dos Mares',3,'vig_19','vig_11','Recuo gratuito, Mergulhar e aceleração de Energia.',{vig_7:3,vig_11:4,peixes:4,boto_cardume:4,iara:3,boto:3,vig_6:3,grande_riacho:2,i2:2,e_mares:26,e_inc:4});
  add('boss_mares','Almirante das Marés','Cerco dos Recifes','Reino dos Mares',4,'vig_19','vig_7','Rotaciona atacantes e usa Vitória-Régia para manter o campo.',{vig_7:4,vig_11:2,mares_feiticeira:4,peixes:2,boto_cardume:4,iara:4,boto:3,vig_6:4,grande_riacho:2,i2:3,e_mares:24,e_inc:4});
- add('boss_nuvens','Nimbélia','Caravana das Nuvens','Reino das Nuvens',4,'nimbelia','nuvens_correio','Criaturas de Ar e Terra, com ataques simples e evolução de Nira.',{nuvens_correio:4,vig_13:4,nuvens_escorpiao:4,nuvens_protetora:4,nuvens_rato:4,nuvens_raposa:4,e_ar:10,e_terra:18,e_inc:4});
+ add('boss_nuvens','Nimbélia','Caravana das Nuvens','Reino das Nuvens',4,'nimbelia','nuvens_correio','Criaturas Terrestres, com ataques simples e evolução de Nira.',{nuvens_correio:4,vig_13:4,nuvens_escorpiao:4,nuvens_protetora:4,nuvens_rato:4,nuvens_raposa:4,e_terra:32});
  const factionByKing={k1:'Alcateia da Lua',caipora:'Guardiões Selvagens',sylvara:'Bosque Primordial',nagara:'Serpentes',aureon:'Dragões',vig_0:'Submundo',vig_20:'Reino das Flores',elf_king:'Elfos de Silvavento',vig_19:'Reino dos Mares',nimbelia:'Reino das Nuvens'};
  for(const p of ENEMY_PROFILES){
    p.faction??=factionByKing[p.king]||'Viajantes';

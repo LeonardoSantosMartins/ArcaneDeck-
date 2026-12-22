@@ -147,3 +147,8 @@ Nira, Pequena Errante evolui para Nira, Guardiã do Desfiladeiro. Caçada Noturn
 ## Beta 3.4.11
 
 Três cartas de Nimbélia — Reino das Nuvens: Vila das Dunas (Local raro), Orbes Extraviados (Item comum) e Reprimenda da Capataz (Magia comum). Artes originais em WebP e cache offline atualizado. Efeitos pendentes: não podem ser ativadas e não integram o deck de batalha da IA até definição das mecânicas. Disponíveis no cadastro da expansão.
+
+
+## Beta 3.4.12
+
+Todas as cinco criaturas da expansão de Nimbélia — Reino das Nuvens são Terrestres e exigem exclusivamente Energias Terrestres nos golpes, preservando quantidade de energias, dano, HP, recuo, raridade e evolução. A Caravana das Nuvens usa 32 Energias Terrestres, mantendo 56 cartas. Cavaleiro Lebre permanece como apoio de outra expansão, com seu custo original Incolor pagável por Energia Terrestre. Nenhuma mudança nas cartas de suporte.
