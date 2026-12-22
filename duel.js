@@ -120,7 +120,7 @@ function createReferee(players, publish, finishMatch) {
       if(G.over)return;
       G.over=true;
       clearTimeout(timer);
-      finishMatch({winner:w^active,why,seconds:Math.round((Date.now()-started)/1000)});
+      finishMatch({winner:w===-1?-1:w^active,why,seconds:Math.round((Date.now()-started)/1000)});
     }
   };
   new MutationObserver(schedule).observe($('#modal'),{attributes:true,childList:true,subtree:true});
