@@ -1859,7 +1859,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 3.2.6 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 3.2.7 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -1966,7 +1966,7 @@ const TITULOS = {
   Defensor: 'Move-se para a coluna vazia atacada e protege o Rei. Voar ignora a interceptação.',
   Voar: 'Ignora a interceptação de Defensores. Uma criatura à frente ainda bloqueia o Rei.',
   Mergulhar:
-    'Só pode receber ataques de criaturas com Mergulhar. Magias e outras habilidades continuam válidas.',
+    'Fica virada para baixo no turno adversário. Ataques na sua coluna atingem o Rei. Vira para cima no turno do dono. Magias e habilidades ainda podem afetá-la.',
   Pulo: 'Após atacar, volta à mão do proprietário com todas as cartas anexadas.',
 };
 function traits(card) {
@@ -3003,19 +3003,23 @@ function dmg(pi, s, n,source=G.cur) {
 }
 // Five columns share indices across the two seats. Resolve live positions, not cached targets.
 function laneOf(p,unit){return SIDE.find(s=>unit&&get(p,s)===unit)}
-function interceptor(d,lane,a){
+function isSubmerged(owner,unit){
+  return !!unit&&G.cur!==owner&&hasTitle(unit,'Mergulhar');
+}
+function interceptor(owner,lane,a){
+  const d=G.p[owner];
   if(!SIDE.includes(lane)||hasTitle(a,'Voar')||raw(d,lane))return null;
   const distance=s=>Math.abs(+s[1]- +lane[1]);
-  return crs(d).filter(s=>hasTitle(get(d,s),'Defensor')).sort((x,y)=>distance(x)-distance(y))[0];
+  return crs(d).filter(s=>hasTitle(get(d,s),'Defensor')&&!isSubmerged(owner,get(d,s))).sort((x,y)=>distance(x)-distance(y))[0];
 }
 function targets(i,a,lane=laneOf(G.p[i],a)){
   if(!a||!SIDE.includes(lane))return [];
-  const d=G.p[1-i],target=interceptor(d,lane,a)||(get(d,lane)?lane:null);
-  if(!target)return ['k'];
-  return hasTitle(get(d,target),'Mergulhar')&&!hasTitle(a,'Mergulhar')?[]:[target];
+  const owner=1-i,d=G.p[owner],unit=get(d,lane);
+  if(isSubmerged(owner,unit))return ['k'];
+  return [interceptor(owner,lane,a)||(unit?lane:'k')];
 }
 function intercept(i,lane,a){
-  const d=G.p[1-i],from=interceptor(d,lane,a);
+  const d=G.p[1-i],from=interceptor(1-i,lane,a);
   if(!from)return;
   const guard=get(d,from);
   const bounds=s=>rectOf('[data-p="'+(1-i)+'"][data-s="'+s+'"]');
@@ -3911,6 +3915,8 @@ function slotHTML(pi, s, lbl, v) {
   else if (raw(p,s)?.support) h=cardHTML(CARDS[raw(p,s).support])+'<span class="supportBadge">Em resolução</span>';
   else if (raw(p, s) && raw(p, s).trap)
     h = `<div class="card back" aria-label="Armadilha oculta"></div>`;
+  else if (isSubmerged(pi,c))
+    h = '<div class="card back" role="img" aria-label="Criatura submersa"></div>';
   else if (c) {
     const bonus = fireBonus(pi, c);
     h = `<div class="cr"><div class="ens">${c.en.map(chip).join('')}</div><div class="${NEW.has(c.uid) ? 'pop' : ''}">${cardHTML(c.c, c, pi)}</div>${indicators(c, pi)}${bonus ? `<span class="bonus" title="Sopro da Cobra de Fogo">+${bonus}</span>` : ''}</div>`;
@@ -5236,7 +5242,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 3.2.6</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 3.2.7</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -5250,7 +5256,7 @@ function rules() {
  <p><b>Exemplo:</b> escolha entre convocar uma Básica ou evoluir uma criatura em campo. Qualquer uma dessas ações usa sua única convocação normal. Ainda pode realizar uma convocação especial ou por Ritual, caso cumpra os requisitos.</p>
  <h3>4. Energias, ataques e movimento</h3>
  <p>As Energias anexadas permanecem após o ataque. A Energia Incolor só paga custos Incolores. Qualquer Energia pode pagar um custo Incolor. Energia da Floresta é a Energia verde. A Rajada Prismática exige Chamas, Arcana, Mares, Terra e Ar; Fúria da Floresta exige Energias da Floresta.</p>
- <p>Ao passar o turno, suas criaturas atacam da esquerda para a direita. Cada uma usa o golpe disponível de maior dano, salvo se você marcar outro na carta. Sem energia suficiente ou sob Gelo, ela não ataca. A criatura da frente bloqueia o Rei. O Defensor mais próximo se move para proteger o Rei quando o golpe vem por um espaço vazio. Se o espaço estiver ocupado, ele permanece na própria coluna. A proteção pode ocorrer várias vezes. Voar evita essa interceptação. Se ninguém bloquear, o golpe atinge o Rei. Golpes com alcance próprio seguem o texto da carta.</p>
+ <p>Ao passar o turno, suas criaturas atacam da esquerda para a direita. Cada uma usa o golpe disponível de maior dano, salvo se você marcar outro na carta. Sem energia suficiente ou sob Gelo, ela não ataca. A criatura da frente bloqueia o Rei. O Defensor mais próximo se move para proteger o Rei quando o golpe vem por um espaço vazio. Se o espaço estiver ocupado, ele permanece na própria coluna. A proteção pode ocorrer várias vezes. Voar evita essa interceptação. Se ninguém bloquear, o golpe atinge o Rei. Mergulhar vira a criatura para baixo no turno adversário e deixa os golpes da coluna passarem direto para o Rei. Golpes com alcance próprio seguem o texto da carta.</p>
  <p>Para mover uma criatura, selecione a origem e uma coluna vazia. Descarte energias anexadas à criatura movida conforme seu recuo. O Homem Boto só pode se mover uma vez por rodada. A interceptação do Defensor é gratuita.</p>
  <h3>5. Tipos de cartas e condições</h3>
  <p>Uma criatura possui uma forma (Básica, Evolução ou Ritual), um elemento e classificações, como Fera, Mágica, Planta Viva, Dragão e Serpente. Quando um efeito pedir uma carta da mão, as cartas disponíveis ficam destacadas em verde; as escolhidas em uma janela de seleção ficam douradas. Coloque Magias e Itens em um espaço livre do Banco, virados para cima. Eles ocupam esse espaço enquanto o efeito é resolvido e vão ao descarte após a resolução. Se cancelar antes de confirmar, a carta retorna à mão. Posicione Armadilhas viradas para baixo em um espaço livre no Banco; ative-as quando sua condição for atendida. Ferramentas são equipadas a criaturas. Um novo Local substitui o anterior.</p>
@@ -5695,7 +5701,7 @@ const PACKS = {
  Object.assign(TITULOS,{
   Defensor:'Move-se para a coluna vazia atacada e protege o Rei. Voar ignora a interceptação.',
   Voar:'Ignora a interceptação de Defensores. Se houver criatura à frente, ataca essa criatura.',
-  Mergulhar:'Esta criatura só pode ser atacada por criaturas com Mergulhar. Ela ainda pode receber dano de efeitos.',
+  Mergulhar:'Fica virada para baixo no turno adversário. Ataques na sua coluna atingem o Rei. Vira para cima no turno do dono. Magias e habilidades ainda podem afetá-la.',
   Pulo:'Após o ataque, devolva esta criatura e suas cartas anexadas à mão do proprietário, sem enviá-las ao descarte.'
  });
 })();
