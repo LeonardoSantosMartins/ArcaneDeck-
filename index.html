@@ -1542,7 +1542,8 @@ button.mark:hover {
 #hand > [data-h].handEligible {z-index:6;}
 .supportBadge{position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);z-index:4;white-space:nowrap;color:#ffe6a0;background:#28173c;border:1px solid #d3ab60;border-radius:6px;padding:2px 4px;font:clamp(8px,1.5vh,12px) system-ui;pointer-events:none}
 .slot:has(.supportBadge){outline:2px solid #d3ab60;box-shadow:0 0 10px #d3ab6077}
-html.mobileDevice #hand { touch-action: none; }
+html.mobileDevice #hand, #hand > [draggable="false"] { touch-action: none; }
+#hand > [draggable="false"] { user-select:none; -webkit-user-select:none; -webkit-user-drag:none; cursor:grab; }
 html.mobileDevice #hand *, html.mobileDevice .slot, html.mobileDevice [data-ed] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 html.mobileDevice .mobileOnly:not([hidden]) { display: inline-flex !important; align-items: center; justify-content: center; }
 html.mobileDevice button { touch-action: manipulation; -webkit-tap-highlight-color: #e8c26a33; }
@@ -1861,7 +1862,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 3.4.6 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 3.4.7 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -3866,7 +3867,8 @@ function validSlots() {
     o = {};
   if (s.t == 'h') {
     const c = CARDS[me.hand[s.i]];
-    if(openingSummonBlocked(c))return o;
+    if(!c||openingSummonBlocked(c))return o;
+    if(c.type==='scenario')o.sc0='ok';
     SIDE.forEach((x) => {
       const e = get(me, x);
       if (isSupportCard(c) && SIDE.includes(x) && !raw(me,x) && !me.support && (c.type!=='spell'||!me.spell))
@@ -3966,7 +3968,7 @@ function render() {
   const v = validSlots(),
     me = G.p[0];
   $('#board').innerHTML =
-    `<div id="ehand">${'<div class="card back"></div>'.repeat(Math.min(G.p[1].hand.length, 9))}</div><div id="table">${side(1, v)}${slotHTML(0, 'sc', 'Cenário', v)}${side(0, v)}<button class="pass" ${G.cur || G.over || G.resolving ? 'disabled' : ''} onclick="endTurn()">${G.resolving?'Atacando…':'Passar turno'}</button></div><div id="hand">${me.hand.map((id, i) => `<div data-h="${i}" draggable="true" ${me.support?.index===i?'hidden style="display:none"':''}>${cardHTML(CARDS[id]).replace('class="card', 'class="card' + (UI.sel && UI.sel.t == 'h' && UI.sel.i == i ? ' sel' : ''))}</div>`).join('')}</div>`;
+    `<div id="ehand">${'<div class="card back"></div>'.repeat(Math.min(G.p[1].hand.length, 9))}</div><div id="table">${side(1, v)}${slotHTML(0, 'sc', 'Cenário', v)}${side(0, v)}<button class="pass" ${G.cur || G.over || G.resolving ? 'disabled' : ''} onclick="endTurn()">${G.resolving?'Atacando…':'Passar turno'}</button></div><div id="hand">${me.hand.map((id, i) => `<div data-h="${i}" draggable="${!RUN?.online}" ${me.support?.index===i?'hidden style="display:none"':''}>${cardHTML(CARDS[id]).replace('class="card', 'class="card' + (UI.sel && UI.sel.t == 'h' && UI.sel.i == i ? ' sel' : ''))}</div>`).join('')}</div>`;
   $('#status').innerHTML =
     `${encLabel()} · Rodada ${roundNo()}<br> ${G.over ? 'fim' : G.cur == 0 ? 'seu turno' : 'turno inimigo…'}<br>Energia: ${me.attached}/${me.maxAtt} · Magia: ${(me.castCount||0)+'/'+(me.grimoire?2:1)}<br>Convocações: ${me.normalSummons||0}/${NORMAL_SUMMON_LIMIT}<br>${kingSkillName(me.king)} · ${['vig_20','elf_king','vig_19'].includes(me.king)?'passiva':me.alfa?'usado':'livre'}${me.king==='vig_0'?' · Convocação Lunar: '+(me.lunarSummon?'usada':'livre'):''}${G.scen && G.scen.camp && G.scen.o == 0 ? ` · Campos: ${me.sc ? 'usado' : 'livre'}` : ''}<br>Mão inimiga: ${G.p[1].hand.length}`;
   refreshHandHighlights();
@@ -4294,6 +4296,7 @@ document.addEventListener('mouseover', (e) => {
 });
 document.addEventListener('dragstart', (e) => {
   const h = e.target.closest && e.target.closest('[data-h]');
+  if (h && RUN?.online) return;
   if (h && G && G.cur == 0 && !busy && !G.followUp) {
     UI.sel = { t: 'h', i: +h.dataset.h };
     sfx('cardDrag','ui');
@@ -4305,7 +4308,7 @@ document.addEventListener('dragover', (e) => {
 });
 document.addEventListener('drop', (e) => {
   const sl = e.target.closest('.slot');
-  if (!G || G.followUp || !sl || !UI.sel || UI.sel.t != 'h' || busy || G.cur != 0) return;
+  if (RUN?.online || !G || G.followUp || !sl || !UI.sel || UI.sel.t != 'h' || busy || G.cur != 0) return;
   e.preventDefault();
   if (sl.dataset.p != '0') return toast('Solte no seu lado do campo.');
   playFromHand(UI.sel.i,sl.dataset.s);
@@ -5251,7 +5254,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 3.4.6</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 3.4.7</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -6351,7 +6354,7 @@ if (window !== top && location.search==='?referee') {
 
 </script>
     <script>
-/* Entrada por toque, orientação e tela cheia. Mouse e teclado mantêm os controles antigos. */
+/* Entrada por toque, orientação e tela cheia; online usa o mesmo arraste por ponteiro no mouse. */
 (() => {
   const coarse = matchMedia('(any-pointer: coarse)');
   const portrait = matchMedia('(orientation: portrait)');
@@ -6365,7 +6368,7 @@ if (window !== top && location.search==='?referee') {
     get paused() { return paused; },
     get touchInput() { return touchInput; },
     get suppressClick() { return performance.now() < suppressUntil; },
-    beforeRender: () => { if(gesture?.drag) { suppressUntil=performance.now()+500; clean(gesture); } },
+    beforeRender: () => { if(gesture?.drag || (gesture && RUN?.online)) cancelGesture(); },
     resume: () => paused ? new Promise(resolve => waiters.push(resolve)) : Promise.resolve(),
   };
   document.documentElement.classList.toggle('mobileDevice', enabled);
@@ -6469,7 +6472,9 @@ if (window !== top && location.search==='?referee') {
   }
   document.addEventListener('pointerdown', e => {
     touchInput = e.pointerType === 'touch';
-    if (!touchInput || !e.isPrimary || paused || gesture || e.target.closest('#inspect, #rotateNotice, #pop')) return;
+    // Online mouse/pen and touch share the same actual card-drag gesture.
+    const onlinePointer=!!RUN?.online&&!window.referee&&!!e.target.closest('#hand [data-h]');
+    if ((!touchInput&&!onlinePointer) || !e.isPrimary || e.button!==0 || paused || gesture || e.target.closest('#inspect, #rotateNotice, #pop')) return;
     suppressUntil = 0;
     const card = e.target.closest('[data-cid]');
     if (!card) return;
@@ -6479,7 +6484,7 @@ if (window !== top && location.search==='?referee') {
     if (!inspectable || (slot?.dataset.p === '1' && card.classList.contains('back'))) return;
     const g = gesture = { pointer: e.pointerId, x: e.clientX, y: e.clientY, id: card.dataset.cid, card, hand, match: G, drag: false };
     if (hand) g.index = +hand.dataset.h;
-    g.timer = setTimeout(() => {
+    if(touchInput)g.timer = setTimeout(() => {
       if (gesture !== g || paused) return;
       clean(g); suppressUntil = performance.now() + 850;
       inspectCard(g.id);
@@ -6529,7 +6534,7 @@ if (window !== top && location.search==='?referee') {
     suppressUntil=performance.now()+500;
     if(e.cancelable)e.preventDefault();
     if(target&&G===g.match&&G.cur===0&&!busy&&!G.over&&!paused&&G.p[0].hand[g.index]===g.id){
-      if(RUN?.online)window.arcaneMobile.onlineDrop?.(g.index,target.dataset.s);
+      if(RUN?.online)window.arcaneMobile.onlineDrop?.(g.index,target.dataset.s,g.id);
       else playFromHand(g.index,target.dataset.s);
     }
   }, true);
