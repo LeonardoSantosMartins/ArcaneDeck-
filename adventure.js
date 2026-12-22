@@ -60,7 +60,7 @@ function worldAction(action,id){
  worldReport(s,'Conversar com '+w.npc[loc],text);}
  else if(action==='event'&&PLACE_EVENTS[loc]?.includes(id)&&!w.completed[id]){worldEvent(s,id);}
  else if(action==='buy'&&['village','camp'].includes(loc)&&worldStock(w).includes(id)&&s.gold>=price(id)){s.gold-=price(id);w.market[loc+':'+id]=true;worldReport(s,'Comércio','O comerciante entrega a carta escolhida.',['−'+price(id)+' moedas',reward(s,id)]);}
- else if(action==='sell'&&['village','camp'].includes(loc)&&CARDS[id]&&CARDS[id].type!=='king'&&!isBasicEnergy(id)&&owned(s,id)>(s.deck[id]||0)){s.inventory[id]--;const n=value(id);s.gold+=n;worldReport(s,'Comércio','O comerciante aceita sua carta.',['−1 '+name(id),'+'+n+' moedas']);}
+ else if(action==='sell'&&['village','camp'].includes(loc)&&CARDS[id]&&CARDS[id].type!=='king'&&!isBasicEnergy(id)&&owned(s,id)>(s.deck[id]||0)){forgetRecoveryCard(s,id);s.inventory[id]--;const n=value(id);s.gold+=n;worldReport(s,'Comércio','O comerciante aceita sua carta.',['−1 '+name(id),'+'+n+' moedas']);}
  else if(action==='job'&&loc==='village'&&!w.side.delivery){w.side.delivery='active';worldReport(s,'Pedido da curandeira','A curandeira pede um Antídoto para tratar um morador. Você pode trazer a carta quando quiser.');}
  else if(action==='deliver'&&loc==='village'&&w.side.delivery==='active'&&owned(s,'antidoto')>0){const r=apply(s,outcome('',spend('antidoto'),money(4),flag('villageAlly')));w.side.delivery='done';worldReport(s,'Pedido concluído','O morador se recupera e a vila agradece.',r.notes);}
  else if(action==='hunt'&&['woods','ruins'].includes(loc)&&!w.side['hunt_'+loc]){w.side['hunt_'+loc]='active';worldBattle(s,pick(s,loc==='woods'?['raposa','bandido_batedor']:['cacador','submundo_acolito']));s.pending.job='hunt_'+loc;}
@@ -82,9 +82,37 @@ const style=document.createElement('style');style.textContent=`
 .ad-map-scroll{overflow-x:auto;overflow-y:hidden;border:1px solid #74643d;border-radius:12px;min-height:220px;background:#111e1c;box-shadow:inset 0 0 35px #0009;scrollbar-color:#a28e58 #101a16}.ad-map{position:relative;width:1900px;height:350px;isolation:isolate;background:radial-gradient(ellipse at 18% 68%,#63805266,transparent 31%),radial-gradient(ellipse at 80% 25%,#65775a66,transparent 28%),linear-gradient(150deg,#172e28,#314839 47%,#121f20);overflow:hidden}.ad-map:after{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 48% 45%,transparent 25%,#0b1518b8 100%);pointer-events:none}.ad-terrain{position:absolute;inset:0;width:100%;height:100%;z-index:-2}.ad-fog{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 5%,#a7b6a018 24%,transparent 45%,#a7b6a019 73%,transparent);animation:ad-mist 15s ease-in-out infinite alternate;z-index:-1}@keyframes ad-mist{to{transform:translateX(80px)}}.ad-node{position:absolute;transform:translate(-50%,-50%);width:62px;height:46px;border-radius:50%!important;box-shadow:0 7px 0 #101915,0 10px 15px #0009;display:grid;place-items:center;font-size:22px;padding:0!important;margin:0!important}.ad-node span{position:absolute;top:54px;width:108px;font-size:11px;text-shadow:0 2px 4px black;color:#ede5c9;text-align:center}.ad-node.done{background:#48604a!important;opacity:.8}.ad-node.next{border:2px solid #f6cd77!important;box-shadow:0 6px 0 #4d3a1c,0 0 22px #e7b85c88;animation:ad-pulse 1.8s infinite}.ad-node.locked{filter:grayscale(1);opacity:.46}.ad-node.boss{background:#572f36!important}.ad-marker{position:absolute;transform:translate(-50%,-100%);font-size:32px;filter:drop-shadow(0 3px 3px #000);pointer-events:none;z-index:2}@keyframes ad-pulse{50%{filter:brightness(1.3)}}
 .ad-story{display:grid;grid-template-columns:minmax(170px,1fr) minmax(230px,1.3fr);gap:18px;background:#10211edb;border:1px solid #74643d;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px #0007}.ad-art{position:relative;min-height:205px;background:linear-gradient(#213a30,#101e1b);overflow:hidden}.ad-art .artw{position:absolute;inset:0;width:100%;height:100%;background-position:center;background-size:cover}.ad-art:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 50%,#0c1715a8);pointer-events:none}.ad-story-body{padding:18px 18px 18px 0}.ad-story-body p{line-height:1.5}.ad-choices{display:grid;gap:6px}.ad-choices button{text-align:left;margin:0;padding:10px}.ad-choices small{display:block;opacity:.7}.ad-log{margin:12px 0;font-size:13px;color:#c7c2af}.ad-log p{margin:4px 0}.ad-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:12px;align-items:start}.ad-card{background:#12241f;border:1px solid #5d6550;border-radius:8px;text-align:center;padding:7px}.ad-card .card{--cw:100px;--ch:140px;margin:auto}.ad-card button{padding:4px 10px}.ad-card small{display:block;margin:5px 0}.ad-toolbar{position:sticky;top:65px;background:#101d19;z-index:4;padding:10px 0}.ad-report{max-width:680px;margin:18px auto;background:#162820;padding:24px;border:1px solid #9a8050;border-radius:10px;text-align:center}.ad-report p{line-height:1.5}.ad-error{color:#ffaaa2}
 .ad-world-top{display:flex;justify-content:space-between;gap:12px;align-items:center}.ad-world-layout{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}.ad-world-local{background:#10211edb;border:1px solid #74643d;border-radius:10px;padding:12px;min-width:0}.ad-world-local .ad-art{min-height:140px;border-radius:7px}.ad-world-map{position:relative;height:320px;border:1px solid #8b7748;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 68% 24%,#70815a66,transparent 28%),radial-gradient(ellipse at 20% 80%,#567c5966,transparent 28%),repeating-linear-gradient(130deg,#1c3327 0 28px,#213a2b 30px 36px,#172b25 39px 61px);box-shadow:inset 0 0 45px #07110f}.ad-world-map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.ad-world-node{position:absolute;transform:translate(-50%,-50%);border-radius:50%!important;width:42px;height:38px;padding:0!important;margin:0!important;box-shadow:0 4px 0 #111c16;font-size:22px}.ad-world-node small{position:absolute;top:38px;left:50%;transform:translateX(-50%);width:100px;color:#f5e3ac;text-shadow:0 2px 3px #000;font-size:10px}.ad-world-node.current{border:2px solid gold!important;opacity:1!important;box-shadow:0 0 18px #e2b84e}.ad-travel{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.ad-world-top p{margin:6px 0}.ad-world-local p{line-height:1.4}@media(max-width:720px){.ad-world-layout{grid-template-columns:1fr}.ad-world-map{height:260px}}@media(max-height:550px){.ad-world-map{height:245px}.ad-world-local .ad-art{min-height:100px}}.ad-origin-tag{color:#e6cf91;font-style:italic}.ad-origins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.ad-origin{display:flex;flex-direction:column;text-align:left;padding:0!important;overflow:hidden;border-radius:10px!important;margin:0!important;min-width:0;transition:transform .2s,filter .2s}.ad-origin:hover,.ad-origin:focus-visible{transform:translateY(-3px);filter:brightness(1.16)}.ad-origin-art{position:relative;height:145px;overflow:hidden;background:#1b2b23}.ad-origin-art .artw{position:absolute;inset:0;width:100%;height:100%;background-size:cover;background-position:center}.ad-origin-art:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent,#13241dc0)}.ad-origin-copy{padding:12px}.ad-origin-copy h3{font-size:18px}.ad-origin-copy p{font-size:13px;line-height:1.4;margin:8px 0}.ad-origin-icon{font-size:23px;color:#e6c680}.ad-prologue-actions{text-align:center;margin:10px}.ad-prologue{margin-top:14px}.ad-prologue .ad-art{min-height:300px}.ad-prologue .ad-story-body p{font-size:17px;line-height:1.65}.ad-lead{font-style:italic;color:#e4c78a;border-left:2px solid #a28e58;padding-left:12px}@media(max-width:800px){.ad-origins{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-height:550px){.ad-origin-art{height:85px}.ad-origin-copy{padding:8px}.ad-origin-copy h3{font-size:15px}.ad-prologue .ad-art{min-height:190px}.ad-prologue .ad-story-body p{font-size:14px;line-height:1.5}}@media(max-width:420px){.ad-origins{grid-template-columns:1fr 1fr}.ad-origin-copy h3{font-size:14px}.ad-origin-copy p{font-size:12px}}@media(max-height:550px){.ad-head{padding:5px 10px}.ad-page{padding:8px}.ad-map{height:300px}.ad-story-body{padding:10px 10px 10px 0}.ad-story-body p{margin:8px 0}.ad-intro{margin:8px auto}.ad-toolbar{top:48px}}@media(max-width:520px){.ad-story{grid-template-columns:1fr}.ad-art{min-height:125px}.ad-story-body{padding:10px}.ad-head{position:relative}.ad-toolbar{top:0}}@media(prefers-reduced-motion:reduce){.ad-fog,.ad-node.next{animation:none}}
+
+/* Fixed defeat screen, with four cards per page instead of scroll. */
+#adventure.screen.on.deathView{display:flex!important;flex-direction:column;height:100dvh;overflow:hidden!important;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+html.mobileDevice #adventure.screen.on.deathView{height:100%;padding:0}
+#adventure.deathView .ad-head{flex:0 0 auto;padding:4px 8px;position:static;flex-wrap:nowrap}
+#adventure.deathView .voiceNote{display:none}
+#adventure .deathRecovery{display:flex;flex-direction:column;flex:1 1 0;min-height:0;min-width:0;width:min(100%,900px);margin:0 auto;padding:5px 10px 8px;gap:5px;overflow:hidden;text-align:center}
+#adventure .deathTitle{flex:0 0 auto}
+#adventure .deathTitle h2{font-size:clamp(18px,4.8dvh,32px)}
+#adventure .deathTitle p{font-size:clamp(11px,2.8dvh,15px);line-height:1.18;margin:3px auto;max-width:640px}
+#adventure .deathCount{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 14px;font:600 clamp(11px,3dvh,15px)/1.3 system-ui;color:#f2d299;flex:0 0 auto}
+#adventure .deathGrid{flex:1 1 0;min-height:0;min-width:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;container-type:size;align-items:stretch;overflow:hidden}
+#adventure .deathTile{min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;border:1px solid #866345;border-radius:8px;background:#21170f88;padding:3px;--cw:min(21cqw,140px,max(30px,calc((100cqh - 60px)/1.4)));--ch:calc(var(--cw)*1.4)}
+#adventure .deathTile.chosen{border:2px solid #9bcf7d;background:#31452c}
+#adventure .deathTile strong{font:600 clamp(10px,2.8dvh,13px)/1.15 system-ui;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#adventure .deathTile button.vInspect{width:var(--cw);height:var(--ch);min-height:0;border:0;padding:0;margin:0;background:transparent;box-shadow:none}
+#adventure .deathTile button.vInspect .card{width:100%;height:100%;pointer-events:none}
+#adventure .deathTile button[data-a=recover-toggle]{padding:3px 4px;min-height:26px;margin:0;width:100%;font:600 clamp(10px,2.8dvh,13px)/1.1 system-ui}
+#adventure .deathTile.chosen button[data-a=recover-toggle]{background:#385f33;color:#e1ffcf}
+#adventure .deathFooter{display:flex;flex:0 0 auto;justify-content:center;align-items:center;gap:5px;flex-wrap:wrap}
+#adventure .deathFooter button{padding:5px 8px;margin:0;min-height:30px;font:600 clamp(11px,3dvh,14px)/1.1 system-ui}
+#adventure .deathFooter button[data-a=recover-claim]{background:#ddb16a;color:#2c1a10;border-color:#ffe0a8}
+#adventure .deathPages{display:flex;align-items:center;gap:5px;font:12px system-ui}
+#adventure .deathEmpty{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px}
+#adventure .deathEmpty p{margin:0;font-size:clamp(12px,3dvh,16px)}
+@media (orientation:portrait) and (max-width:600px){#adventure .deathGrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}#adventure .deathTile{--cw:min(42cqw,130px,max(30px,calc((50cqh - 60px)/1.4)))}}
+@media (orientation:landscape) and (max-height:450px){#adventure.deathView .ad-head button{padding:3px 7px;min-height:26px;font-size:12px}#adventure .deathRecovery{gap:3px;padding:3px 8px}#adventure .deathTitle p{margin:2px auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#adventure .deathTile{--cw:min(21cqw,140px,max(25px,calc((100cqh - 49px)/1.4)))}}
+
 `;document.head.appendChild(style);
 const btn=document.querySelector('#adventureMode')||document.createElement('button');btn.id='adventureMode';btn.classList.add('primary');btn.textContent='Modo História';if(!btn.isConnected)document.querySelector('#modes').insertBefore(btn,document.querySelector('#free'));
-let state=null, storageError='', draft=null;
+let state=null, storageError='', draft=null, deathPage=0;
 window.ArcaneAdventure={clearMemory(){state=null;draft=null;storageError='';}};
 const rng=s=>{s.rng=(Math.imul(s.rng,1664525)+1013904223)>>>0;return s.rng/4294967296;};
 const pick=(s,a)=>a[Math.floor(rng(s)*a.length)];
@@ -105,6 +133,7 @@ function syncRoyalRewards(s){
  SAVE.store(D);
 }
 function persist(s){
+ if(s.phase==='lost')prepareRecovery(s);
  try{localStorage.setItem(KEY,JSON.stringify(s));state=s;storageError='';}
  catch(e){storageError='Não foi possível salvar a aventura. A ação não foi aplicada.';toast(storageError);return false;}
  syncRoyalRewards(s);return true;
@@ -179,7 +208,7 @@ function generate(s){
  let i=0;const encounters=[pick(s,['patrulha','submundo_capanga','flores_morador']),pick(s,['bandido_batedor','elfos_batedor','pescador']),pick(s,['presas','flores_guarda','mares_guarda','submundo_acolito'])];return [{type:'start',id:'start'}].concat(sequence.map(id=>id==='fight'?{type:'battle',id:encounters[i++]}:id==='boss'?{type:'boss',id:REGIONS[s.region].boss}:special[id]?{type:id,id}:{type:'event',id}));
 }
 function makeState(d,seed){
- const s={version:VERSION,seed,rng:seed,region:'forest',king:d.king,kingMax:CARDS[d.king].hp,kingHp:CARDS[d.king].hp,deck:clone(d.cards),inventory:{},gold:0,position:0,phase:'origin',origin:null,flags:{},history:[],rewards:[],route:[{type:'start',id:'start'}],pending:null};
+ const s={version:VERSION,seed,rng:seed,region:'forest',king:d.king,kingMax:CARDS[d.king].hp,kingHp:CARDS[d.king].hp,deck:clone(d.cards),inventory:{},gold:0,position:0,phase:'origin',origin:null,flags:{},history:[],rewards:[],recoveryEarned:{},route:[{type:'start',id:'start'}],pending:null};
  for(const [id,n] of Object.entries(d.cards))if(!isBasicEnergy(id))s.inventory[id]=Math.min(4,n);
  return s;
 }
@@ -188,6 +217,7 @@ function reward(s,id){
  if(owned(s,id)>=4){
  const amount=value(id);s.gold+=amount;return 'Limite de cópias · +'+amount+' moedas';
  }
+ const earned=recoveryLedger(s);earned[id]=(earned[id]||0)+1;
  s.inventory[id]=(s.inventory[id]||0)+1;s.rewards.push({id,converted:false});s.lastGift=id;return 'Carta recebida · '+name(id);
 }
 
@@ -196,7 +226,7 @@ function reqText(r){return !r?'':r.card?'Requer '+name(r.card):r.gold?'Requer '+
 function apply(s,o){
  const notes=[];let battleId=null;
  for(const e of o.effects){
-  if(e.spend){if(!owned(s,e.spend)||isBasicEnergy(e.spend))throw Error('Carta indisponível');s.inventory[e.spend]--;if((s.deck[e.spend]||0)>s.inventory[e.spend]){if(--s.deck[e.spend]===0)delete s.deck[e.spend];}notes.push('−1 '+name(e.spend));}
+  if(e.spend){if(!owned(s,e.spend)||isBasicEnergy(e.spend))throw Error('Carta indisponível');forgetRecoveryCard(s,e.spend);s.inventory[e.spend]--;if((s.deck[e.spend]||0)>s.inventory[e.spend]){if(--s.deck[e.spend]===0)delete s.deck[e.spend];}notes.push('−1 '+name(e.spend));}
   if(e.gold){if(s.gold+e.gold<0)throw Error('Moedas insuficientes');s.gold+=e.gold;notes.push((e.gold>0?'+':'')+e.gold+' moedas');}
   if(e.card){const text=reward(s,e.card);if(text)notes.push(text);}
   if(e.hp){const before=s.kingHp;s.kingHp=Math.max(0,Math.min(s.kingMax,s.kingHp+e.hp));const change=s.kingHp-before;notes.push((change>=0?'+':'')+change+' HP');}
@@ -403,13 +433,13 @@ function focusRoute(view){
  view.scrollTop=Math.max(0,Math.min(map.offsetHeight-view.clientHeight,
    map.offsetHeight*242/370-view.clientHeight/2));
 }
-function set(html,scene=false){mapResize?.disconnect();root.classList.toggle('sceneView',scene);root.classList.toggle('routeView',html.includes('class="vRoute"'));root.classList.toggle('expedition',!!state?.trail);root.innerHTML=state?.phase==='map'&&!state.trail?html.replace('<main',actionButton('migrate','Entrar na jornada infinita')+'<main'):html;root.scrollTop=0;show('adventure');voiceLabel();narrate()}
+function set(html,scene=false){mapResize?.disconnect();root.classList.toggle('deathView',html.includes('class="deathRecovery"'));root.classList.toggle('sceneView',scene);root.classList.toggle('routeView',html.includes('class="vRoute"'));root.classList.toggle('expedition',!!state?.trail);root.innerHTML=state?.phase==='map'&&!state.trail?html.replace('<main',actionButton('migrate','Entrar na jornada infinita')+'<main'):html;root.scrollTop=0;show('adventure');voiceLabel();narrate()}
 
 function startScreen(){
  state=load();draft=null;
  if(state){syncRoyalRewards(state);return draw();}
  const decks=deckList('rogue').filter(d=>D.col[d.king]&&deckErrors({deck:d.cards,inventory:Object.fromEntries(Object.entries(D.col).map(([id,n])=>[id,Math.min(4,n)]))}).length===0);
- set(header(false)+'<main class="ad-page"><div class="ad-intro"><div class="ad-kicker">Nova jornada</div><h2>O caminho das cartas</h2><p>Escolha seu Rei e seu deck. A Mestre vai mostrar os primeiros caminhos. O que conquistar ou gastar ficará apenas nesta aventura.</p><p class="ad-muted">A morte encerra a jornada. Seu Rei não poderá ser substituído.</p>'+(storageError?'<p class="ad-error">'+esc(storageError)+'</p>':'')+'</div><div class="ad-decks">'+decks.map(d=>'<div class="ad-deck">'+cardHTML(CARDS[d.king])+'<h3>'+esc(d.name)+'</h3><p>'+dsize(d.cards)+' cartas</p><button data-a="start" data-id="'+esc(d.id)+'" '+(storageError?'disabled':'')+'>Escolher deck</button></div>').join('')+'</div>'+(!decks.length?'<p>Monte um deck de Aventura válido (40 a 60 cartas) em Meus decks antes de iniciar.</p>':'')+'</main>');
+ set(header(false)+'<main class="ad-page"><div class="ad-intro"><div class="ad-kicker">Nova jornada</div><h2>O caminho das cartas</h2><p>Escolha seu Rei e seu deck. A Mestre vai mostrar os primeiros caminhos. As cartas conquistadas podem ser recuperadas em parte após uma derrota.</p><p class="ad-muted">A morte encerra a jornada, mas você poderá guardar de 30% a 50% das cartas conquistadas que ainda possuir. Seu Rei não poderá ser substituído durante a jornada.</p>'+(storageError?'<p class="ad-error">'+esc(storageError)+'</p>':'')+'</div><div class="ad-decks">'+decks.map(d=>'<div class="ad-deck">'+cardHTML(CARDS[d.king])+'<h3>'+esc(d.name)+'</h3><p>'+dsize(d.cards)+' cartas</p><button data-a="start" data-id="'+esc(d.id)+'" '+(storageError?'disabled':'')+'>Escolher deck</button></div>').join('')+'</div>'+(!decks.length?'<p>Monte um deck de Aventura válido (40 a 60 cartas) em Meus decks antes de iniciar.</p>':'')+'</main>');
 }
 function point(i){return [60+i*105,[195,120,215,145,220,110][i%6]];}
 const icons={start:'♜',event:'✦',battle:'⚔',boss:'☠',camp:'🔥',merchant:'◈',chest:'▣'};
@@ -811,6 +841,7 @@ function swap(s,id,item){
  const n=s.book.active;
  if(!s.deck[id]||!qualifies(CARDS[id],stops[n][6])||id===item||owned(s,item)>=4||value(id)<value(item))return;
  const next=clone(s);
+ forgetRecoveryCard(next,id);
  for(const pile of [next.deck,next.inventory])if(!--pile[id])delete pile[id];
  reward(next,item);next.deck[item]=(next.deck[item]||0)+1;
  if(!deckErrors(next).length)return next;
@@ -888,6 +919,7 @@ function encounter(cmd,token){
  }
  if((cmd==='remedy'||cmd==='useRemedy')&&n===4&&s.deck.antidoto&&!b.treated){
   if(cmd==='remedy')return showOffer(s,'Tratar as raízes','Entregue o Antídoto. Receba uma Energia da Floresta e recupere até 3 de vida.',visual('antidoto','Entregar')+visual('e_floresta','Receber'),actionButton('useRemedy','Confirmar entrega',key)+back);
+  forgetRecoveryCard(s,'antidoto');
   for(const pile of [s.deck,s.inventory])if(!--pile.antidoto)delete pile.antidoto;
   s.deck.e_floresta=(s.deck.e_floresta||0)+1;s.kingHp=Math.min(s.kingMax,s.kingHp+3);b.treated=true;s.lastGift='e_floresta';
   worldReport(s,'Raízes tratadas','A floresta devolve uma parte da força do seu Rei.',['Antídoto entregue']);s.report.gift='e_floresta';return worldCommit(s);
@@ -932,11 +964,88 @@ function battleView(){
  const s=state,p=adventureOpponent(s),errors=deckErrors(s);
  story(p.enemy,p.icon,(s.report?s.report.text+' ':'')+p.strategy+' · '+enemyHP(p,s.kingMax)+' HP.'+(errors.length?' '+errors[0]:''),actionButton('battle','Enfrentar '+p.enemy,'',!!errors.length)+(s.pending.ambush?Object.keys(s.deck).filter(id=>CARDS[id]?.type==='trap'&&s.deck[id]>0).map(id=>actionButton('counterTrap','Preparar '+name(id)+' antes do combate',id,!!errors.length)).join(''):'')+actionButton('inventory','Editar deck'));
 }
-function report(){
+
+ // Death recovery: count earned copies separately from the starting deck.
+ // Migrate existing runs using their recorded rewards and remaining inventory.
+ function recoveryLedger(s){
+  if(!s.recoveryEarned){
+   s.recoveryEarned={};
+   for(const r of s.rewards||[])if(!r.converted&&CARDS[r.id]&&CARDS[r.id].type!=='king'&&!isBasicEnergy(r.id))
+    s.recoveryEarned[r.id]=(s.recoveryEarned[r.id]||0)+1;
+   for(const id of Object.keys(s.recoveryEarned))s.recoveryEarned[id]=Math.min(s.recoveryEarned[id],s.inventory[id]||0);
+  }
+  return s.recoveryEarned;
+ }
+ function forgetRecoveryCard(s,id){
+  const ledger=recoveryLedger(s);
+  // Earned copies are spent first; starting cards cannot be recovered as loot.
+  if(ledger[id]>0)ledger[id]--;
+ }
+ function prepareRecovery(s){
+  if(s.recovery)return;
+  const cards=[];
+  for(const [id,n] of Object.entries(recoveryLedger(s))){
+   if(!CARDS[id]||CARDS[id].type==='king'||isBasicEnergy(id))continue;
+   for(let i=0;i<Math.min(n,s.inventory[id]||0);i++)cards.push(id);
+  }
+  const percent=[30,40,50][Math.floor(rng(s)*3)];
+  const token=globalThis.crypto?.randomUUID?.()||[s.seed,s.rng,Date.now()].join('-');
+  s.recovery={token,percent,cards,limit:Math.ceil(cards.length*percent/100),selected:[]};
+ }
+ function recoveryReceipt(s){
+  const receipt=D.adventureRecoveryReceipt;
+  return s.recovery&&receipt?.token===s.recovery.token?receipt:null;
+ }
+ function recoveryView(s){
+  if(!s.recovery){const copy=clone(s);if(!persist(copy))return report();s=state;}
+  const r=s.recovery,receipt=recoveryReceipt(s),pageSize=4,pages=Math.max(1,Math.ceil(r.cards.length/pageSize));
+  deathPage=Math.max(0,Math.min(deathPage,pages-1));
+  const message=s.report?.text||'Seu Rei caiu. A jornada terminou.';
+  let body='';
+  if(receipt){
+   body='<div class="deathEmpty"><h2>Cartas recuperadas!</h2><p>'+receipt.saved+' adicionadas à coleção'+(receipt.converted?' · '+receipt.converted+' excedentes convertidas em '+receipt.gold+' moedas':'')+'.</p><p>O próximo deck pode usar suas novas cartas.</p></div><footer class="deathFooter">'+actionButton('restart','Nova jornada')+actionButton('menu','Voltar ao menu')+'</footer>';
+  }else{
+   const tiles=r.cards.slice(deathPage*pageSize,(deathPage+1)*pageSize).map((id,i)=>{
+    const index=deathPage*pageSize+i,selected=r.selected.includes(index);
+    return '<div class="deathTile'+(selected?' chosen':'')+'">'+inspectTile(id)+'<strong>'+esc(name(id))+'</strong><button data-a="recover-toggle" data-id="'+index+'" aria-pressed="'+selected+'" '+(!selected&&r.selected.length>=r.limit?'disabled':'')+'>'+(selected?'✓ Selecionada':'Selecionar')+'</button></div>';
+   }).join('');
+   body='<div class="deathCount"><b>'+r.cards.length+' conquistadas</b><b>'+r.percent+'% · Guarde '+r.limit+'</b><b aria-live="polite">'+r.selected.length+'/'+r.limit+' selecionadas</b></div>'+
+   (r.cards.length?'<div class="deathGrid">'+tiles+'</div>':'<div class="deathEmpty"><p>Nenhuma carta conquistada ficou disponível para recuperação.</p></div>')+
+   '<footer class="deathFooter"><div class="deathPages">'+actionButton('recover-page','‹ Anterior',String(deathPage-1),deathPage===0)+'<span>Página '+(deathPage+1)+'/'+pages+'</span>'+actionButton('recover-page','Próxima ›',String(deathPage+1),deathPage>=pages-1)+'</div>'+actionButton('recover-claim',r.limit?'Guardar '+r.limit+' cartas':'Encerrar jornada','',r.selected.length!==r.limit)+'</footer>';
+  }
+  set(header(false)+'<main class="deathRecovery"><div class="deathTitle"><div class="ad-kicker">Fim da jornada</div><h2>O Rei caiu</h2><p>'+esc(message)+'</p></div>'+body+'</main>');
+ }
+ function recoveryAction(action,token){
+  if(state?.phase!=='lost'||!state.recovery||recoveryReceipt(state))return;
+  const s=clone(state),r=s.recovery;
+  if(action==='page'){
+   const page=Number(token);if(!Number.isInteger(page)||page<0||page>=Math.max(1,Math.ceil(r.cards.length/4)))return;
+   deathPage=page;return recoveryView(state);
+  }
+  if(action==='toggle'){
+   const i=Number(token);if(!Number.isInteger(i)||i<0||i>=r.cards.length)return;
+   if(r.selected.includes(i))r.selected=r.selected.filter(x=>x!==i);
+   else if(r.selected.length<r.limit)r.selected.push(i);else return;
+   if(persist(s))recoveryView(state);return;
+  }
+  if(action!=='claim'||r.selected.length!==r.limit||new Set(r.selected).size!==r.limit||r.selected.some(i=>!Number.isInteger(i)||!CARDS[r.cards[i]]))return;
+  // Commit the receipt and collection in the same save. Reopening the defeat
+  // screen cannot duplicate the cards, even if the adventure save is stale.
+  const before=D;D=clone(D);
+  const receipt={token:r.token,saved:0,converted:0,gold:0};
+  const oldGold=D.gold;
+  for(const i of r.selected){const result=acquire(r.cards[i]);if(result.converted)receipt.converted++;else receipt.saved++;}
+  receipt.gold=D.gold-oldGold;
+  D.adventureRecoveryReceipt=receipt;
+  if(!SAVE.store(D)){D=before;return;}
+  recoveryView(state);
+ }
+
+ function report(){
  const s=state,r=s.report||{title:'Fim da aventura',text:'A jornada terminou.',notes:[]},end=['won','lost'].includes(s.phase);
  set(header(false)+'<main class="ad-page"><div class="ad-report"><div class="ad-kicker">'+(r.road?r.time:s.phase==='won'?'Aventura concluída':s.phase==='lost'?'Derrota definitiva':'Consequências')+'</div><h2>'+esc(r.title)+'</h2><p'+(r.narrative?' data-narrate':'')+'>'+esc(r.text)+'</p>'+(r.voice?roadVoice(r.voice):'')+r.notes.map(n=>'<p>'+esc(n)+'</p>').join('')+(r.gift||r.royalGift?'<div class="offerGrid">'+(r.gift?visual(r.gift,'Recebida'):'')+(r.royalGift?visual(r.royalGift,'Rei desbloqueado'):'')+'</div>':'')+(end?'<p>O progresso e as recompensas desta aventura permanecem separados da coleção principal.</p>'+actionButton('restart','Nova aventura')+actionButton('menu','Menu'):actionButton('inventory','Editar deck')+actionButton('next',r.road?'Seguir viagem':'Continuar história'))+'</div></main>');
 }
-function draw(){draft=null;if(!state)return startScreen();if(state.trail)return trailDraw(state);if(['origin','prologue'].includes(state.phase)){const s=clone(state);if(s.phase==='origin')s.gold=3;return beginTrail(s)}if(state.phase==='map')return state.world?linear(state):map();if(state.phase==='event'&&state.book){const copy=clone(state);copy.phase='map';if(persist(copy))draw();return}if(state.phase==='event')return eventView();if(state.phase==='battle')return battleView();return report();}
+function draw(){draft=null;if(!state)return startScreen();if(state.phase==='lost')return recoveryView(state);if(state.trail)return trailDraw(state);if(['origin','prologue'].includes(state.phase)){const s=clone(state);if(s.phase==='origin')s.gold=3;return beginTrail(s)}if(state.phase==='map')return state.world?linear(state):map();if(state.phase==='event'&&state.book){const copy=clone(state);copy.phase='map';if(persist(copy))draw();return}if(state.phase==='event')return eventView();if(state.phase==='battle')return battleView();return report();}
 function inventory(){
  if(!state||storyEdit)return;
  const ids=['fq','ft','fr','fpack','fsort'],filters=ids.map(id=>$('#'+id).value),only=$('#onlyAvailable').checked;
@@ -1072,6 +1181,7 @@ function trailOfferable(s){
  });
 }
 function removeTrailCard(s,id,replace){
+ forgetRecoveryCard(s,id);
  for(const p of [s.deck,s.inventory])if(!--p[id])delete p[id];
  if(replace)s.deck[replace]=(s.deck[replace]||0)+1;
  else if(dsize(s.deck)<40){
@@ -1532,6 +1642,7 @@ function trailDraw(s){
 
 function click(e){
  const b=e.target.closest('[data-a]');if(!b||b.disabled||b.dataset.wait!==undefined)return;const a=b.dataset.a,id=b.dataset.id;
+ if(a.startsWith('recover-'))return recoveryAction(a.slice(8),id);
  if(a.startsWith('t-'))return trailAction(a.slice(2),id);
  if(a==='migrate'&&state&&!state.trail&&state.phase==='map'&&confirm('Entrar na jornada infinita? Você mantém Rei, vida, ouro e cartas. O caminho antigo será encerrado.'))return beginTrail(clone(state));
  if(a==='opening')return openingAction(id);
@@ -1541,7 +1652,7 @@ function click(e){
  if(['arc','store','pay','shop','offer','purchase','remedy','useRemedy','challenge','commit','review','finishOld'].includes(a))return encounter(a,id);
  if(a==='voice'){root.querySelector('.voiceNote').textContent='';reading=!reading;try{localStorage.setItem('arcane_voice',reading?'on':'off')}catch{}voiceLabel();narrate(true);return}if(a==='menu')return menu();if(a==='start'){const d=deckList('rogue').find(x=>x.id===id);if(!d||state||storageError)return;const seed=(globalThis.crypto?.getRandomValues(new Uint32Array(1))[0]??Date.now())>>>0;const s=makeState(d,seed);if(!deckErrors(s).length){s.gold=3;return beginTrail(s)}return;}
  if(a==='worldBack')return draw();
- if(a==='restart'||a==='abandonAdventure'){if(a==='restart'?!['won','lost'].includes(state?.phase):state?.phase!=='map')return;if(!confirm(a==='restart'?'Começar outra aventura? O registro atual será substituído.':'Abandonar a aventura atual? Você perderá somente o progresso e os recursos deste modo.'))return;try{localStorage.removeItem(OLD);localStorage.removeItem(KEY);state=null;startScreen();}catch(e){toast('Não foi possível remover o save.');}return;}
+ if(a==='restart'||a==='abandonAdventure'){if(a==='restart'&&state?.phase==='lost'&&!recoveryReceipt(state))return toast('Confirme as cartas recuperadas antes de recomeçar.');if(a==='restart'?!['won','lost'].includes(state?.phase):state?.phase!=='map')return;if(!confirm(a==='restart'?'Começar outra aventura? O registro atual será substituído.':'Abandonar a aventura atual? Você perderá somente o progresso e os recursos deste modo.'))return;try{localStorage.removeItem(OLD);localStorage.removeItem(KEY);state=null;deathPage=0;startScreen();}catch(e){toast('Não foi possível remover o save.');}return;}
  if(a==='advance')return advance(+id);if(a==='choice')return finishChoice(+id);if(a==='special')return specialAction(id);if(a==='buy')return specialAction('buy',id);if(a==='next')return next();if(a==='battle')return launch();if(a==='counterTrap')return launch(id);if(a==='inventory')return inventory();if(a==='inspect')return inspectCard(id);
 }
 root.addEventListener('click',click);btn.addEventListener('click',startScreen);
