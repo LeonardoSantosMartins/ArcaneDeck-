@@ -1,0 +1,29 @@
+
+/* Finishes are presentation only: no new card IDs or modified rules. */
+.card.finish-full{isolation:isolate;overflow:hidden;background-image:none!important;background-color:#141a26}
+.card.finish-full:not(.t-energy)>.artw{inset:0!important;width:100%!important;height:100%!important;border:0!important;border-radius:inherit;z-index:0;background-size:cover!important;background-position:50% 44%}
+.card.finish-full:before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;background:var(--finish-frame) center/100% 100% no-repeat;pointer-events:none}
+.card.finish-full>:not(.artw):not(img){z-index:2}
+.card.finish-full .artw .titleBadge{top:19%;bottom:auto}
+.card.finish-full .box,.card.finish-full .rec,.card.finish-full .tipo{color:#fff5dc;text-shadow:0 1px 2px #000}
+.card.finish-full .box .mvr b{color:#9ef59c!important}
+.card.finish-full .formLine{background:#111927bb!important}
+.card.finish-full .hpv{color:#78101d}
+.card.finish-full.t-energy>img{z-index:0}
+.card.finish-full.t-energy .energyName{color:#141a26}
+.card.finish-shiny{isolation:isolate;overflow:hidden}
+.card.finish-shiny:after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:4;pointer-events:none;background:linear-gradient(120deg,transparent 0%,#9efff766 16%,transparent 30%,#ffd9fc44 48%,#7eaaff66 53%,transparent 66%,#fff2a34d 84%,transparent 100%);background-size:230% 230%;box-shadow:inset 0 0 0 .7cqw #f5faff99,inset 0 0 1.6cqw #91aaffaa;mix-blend-mode:screen;animation:finishSheen 7s ease-in-out infinite alternate}
+@keyframes finishSheen{from{background-position:0% 0%}to{background-position:100% 100%}}
+@media(prefers-reduced-motion:reduce){.card.finish-shiny:after{animation:none;background-position:50% 50%}}
+.card.finish-full.t-spell{--finish-frame:url("./frames-full/spell.svg")}
+.card.finish-full.t-creature{--finish-frame:url("./frames-full/creature.svg")}
+.card.finish-full.t-king{--finish-frame:url("./frames-full/king.svg")}
+.card.finish-full.t-trap{--finish-frame:url("./frames-full/trap.svg")}
+.card.finish-full.t-scenario{--finish-frame:url("./frames-full/scenario.svg")}
+.card.finish-full.t-energy{--finish-frame:url("./frames-full/energy.svg")}
+.card.finish-full.t-tool{--finish-frame:url("./frames-full/tool.svg")}
+.card.finish-full.t-item{--finish-frame:url("./frames-full/item.svg")}
+.finish-controls{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:.4rem 0}
+.finish-controls button[aria-pressed="true"]{outline:2px solid #e4bf75}
+.finish-controls small{flex-basis:100%}
+.finish-label{color:#edcf97;font-size:.85em}

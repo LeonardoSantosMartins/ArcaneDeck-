@@ -131,11 +131,28 @@ function syncRoyalRewards(s){
  for(const id of earned)acquire(id);
  SAVE.store(D);
 }
+function syncFinishes(s){
+ const before=D.cardFinishes?{...D.cardFinishes}:undefined;
+ if(CardFinishes.merge(D,s.cardFinishes)&&!SAVE.store(D)){
+  if(before)D.cardFinishes=before;else delete D.cardFinishes;
+ }
+}
+function finishReward(s,id){
+ const finish=CardFinishes.roll(Math.random());
+ CardFinishes.grant(s,id,finish);
+ // Basic energies are unlimited. A small independent discovery unlocks their cosmetics
+ // without adding cards or changing any energy count.
+ if(Math.random()<.10){
+  const energies=Object.keys(CARDS).filter(k=>isBasicEnergy(k));
+  if(energies.length)CardFinishes.grant(s,energies[Math.floor(Math.random()*energies.length)],CardFinishes.roll(Math.random()));
+ }
+ return finish;
+}
 function persist(s){
  if(s.phase==='lost')prepareRecovery(s);
  try{localStorage.setItem(KEY,JSON.stringify(s));state=s;storageError='';}
  catch(e){storageError='Não foi possível salvar a aventura. A ação não foi aplicada.';toast(storageError);return false;}
- syncRoyalRewards(s);return true;
+ syncRoyalRewards(s);syncFinishes(s);return true;
 }
 function load(){
  try{const raw=localStorage.getItem(KEY)||localStorage.getItem(OLD);if(!raw)return null;const s=JSON.parse(raw);
@@ -222,7 +239,7 @@ window.ArcaneAdventure.rankedDeck=()=>{
 function reward(s,id){
  if(!CARDS[id]||CARDS[id].type==='king'||isBasicEnergy(id))return '';
  const earned=recoveryLedger(s);earned[id]=(earned[id]||0)+1;
- s.inventory[id]=(s.inventory[id]||0)+1;s.rewards.push({id,converted:false});s.lastGift=id;return 'Carta recebida · '+name(id);
+ s.inventory[id]=(s.inventory[id]||0)+1;s.rewards.push({id,converted:false});s.lastGift=id;const finish=finishReward(s,id);s.lastGiftFinish=finish;return 'Carta recebida · '+name(id)+(finish==='normal'?'':' · '+CardFinishes.labels[finish]);
 }
 
 function requirement(s,r){return !r||((!r.card||owned(s,r.card)>0)&&(!r.gold||s.gold>=r.gold)&&(!r.flag||s.flags[r.flag]));}
@@ -626,9 +643,9 @@ function set(html,scene=false){mapResize?.disconnect();root.classList.toggle('de
 
 function startScreen(){
  state=load();draft=null;
- if(state){syncRoyalRewards(state);return draw();}
+ if(state){syncRoyalRewards(state);syncFinishes(state);return draw();}
  const decks=deckList('rogue').filter(d=>D.col[d.king]&&deckErrors({deck:d.cards,inventory:Object.fromEntries(Object.entries(D.col).map(([id,n])=>[id,Math.min(4,n)]))}).length===0);
- set(header(false)+'<main class="ad-page"><div class="ad-intro"><div class="ad-kicker">Nova jornada</div><h2>O caminho das cartas</h2><p>Escolha seu Rei e seu deck. A Mestre vai mostrar os primeiros caminhos. As cartas conquistadas podem ser recuperadas em parte após uma derrota.</p><p class="ad-muted">A morte encerra a jornada, mas a Mestre sorteia de 30% a 50% das cartas conquistadas que ainda possuir para sua coleção. Seu Rei não poderá ser substituído durante a jornada.</p>'+(storageError?'<p class="ad-error">'+esc(storageError)+'</p>':'')+'</div><div class="ad-decks">'+decks.map(d=>'<div class="ad-deck">'+cardHTML(CARDS[d.king])+'<h3>'+esc(d.name)+'</h3><p>'+dsize(d.cards)+' cartas</p><button data-a="start" data-id="'+esc(d.id)+'" '+(storageError?'disabled':'')+'>Escolher deck</button></div>').join('')+'</div>'+(!decks.length?'<p>Monte um deck de Aventura válido (40 a 60 cartas) em Meus decks antes de iniciar.</p>':'')+'</main>');
+ set(header(false)+'<main class="ad-page"><div class="ad-intro"><div class="ad-kicker">Nova jornada</div><h2>O caminho das cartas</h2><p>Escolha seu Rei e seu deck. A Mestre vai mostrar os primeiros caminhos. Ao conquistar cartas, descubra acabamentos Brilhantes (9%) e Full Art (1%). Os acabamentos permanecem desbloqueados mesmo que a jornada termine. As cartas conquistadas podem ser recuperadas em parte após uma derrota.</p><p class="ad-muted">A morte encerra a jornada, mas a Mestre sorteia de 30% a 50% das cartas conquistadas que ainda possuir para sua coleção. Seu Rei não poderá ser substituído durante a jornada.</p>'+(storageError?'<p class="ad-error">'+esc(storageError)+'</p>':'')+'</div><div class="ad-decks">'+decks.map(d=>'<div class="ad-deck">'+cardHTML(CARDS[d.king])+'<h3>'+esc(d.name)+'</h3><p>'+dsize(d.cards)+' cartas</p><button data-a="start" data-id="'+esc(d.id)+'" '+(storageError?'disabled':'')+'>Escolher deck</button></div>').join('')+'</div>'+(!decks.length?'<p>Monte um deck de Aventura válido (40 a 60 cartas) em Meus decks antes de iniciar.</p>':'')+'</main>');
 }
 function point(i){return [60+i*105,[195,120,215,145,220,110][i%6]];}
 const icons={start:'♜',event:'✦',battle:'⚔',boss:'☠',camp:'🔥',merchant:'◈',chest:'▣'};
@@ -1010,7 +1027,7 @@ const goalText={revenge:'Descobrir quem foi responsável pelo ataque',knowledge:
 function goal(s){if(openings[s.book.opening]&&!s.book.done.includes(0))return 'Descobrir o que aconteceu perto de casa';if(s.book.done.length===15)return 'Jornada concluída';return goalText[s.origin]+' · '+(s.book.done.length<3?'Siga a marca da pedra':s.book.done.length<9?'Reúna as provas das três regiões':s.book.done.length<13?'Descubra quem falsificou os votos':'Decida o futuro das passagens')}
 function allies(s){return s.book.allies||[]}
 function stats(s){return '<div class="routeStats">♥ '+s.kingHp+'/'+s.kingMax+'　 ◈ '+s.gold+' moedas　 ✦ '+allies(s).length+' aliados</div>'}
-function visual(id,caption=''){return '<div class="storyTile">'+cardHTML(CARDS[id])+'<strong>'+esc(name(id))+'</strong><small>'+esc(caption)+'</small></div>'}
+function visual(id,caption=''){return '<div class="storyTile">'+cardHTML(CARDS[id],null,undefined,CardFinishes.preferred(D,id))+'<strong>'+esc(name(id))+'</strong><small>'+esc(caption)+'</small></div>'}
 function journal(s){
  const b=s.book,seen=[...b.done,...(b.active===null||b.road||b.fork?[]:[b.active])];
  set(header()+'<main class="ad-page"><div class="ad-report memories">'+actionButton('worldBack','Voltar')+stats(s)+'<h2>Meu diário</h2><h3>Objetivo</h3><p>'+esc(goal(s))+'</p><p data-narrate>'+esc(s.world.campaign.truth)+'</p><h3>Aliados</h3><p>Ter pelo menos um aliado reduz em 1 a perda de vida nas decisões.</p><p>'+esc(allies(s).join(' · ')||'Ainda sem aliados')+'</p>'+(b.travel?.length?'<h3>Memórias da estrada</h3>'+[...b.travel].reverse().map(x=>'<p><b>'+esc(x.title+' · '+x.time)+'</b><br>'+esc(x.label)+'<br>'+esc(x.result||'')+'<br>'+(x.person?esc(x.person.join(' · '))+'<br>':'')+esc(x.notes.join(' · '))+'</p>').join(''):'')+seen.reverse().map(n=>{
@@ -1083,7 +1100,7 @@ function settle(s,n,k){
  b.done.push(n);b.active=null;b.step=0;
  const royal=({4:'vig_20',5:'elf_king',8:'vig_19',11:'vig_0'})[n];
  let royalNote='';
- if(royal&&!(D.royalEarned||{})[royal]&&!(s.royalRewards||[]).includes(royal)){(s.royalRewards??=[]).push(royal);royalNote='Carta de Rei conquistada · '+name(royal)+' · disponível na coleção para próximas jornadas.';}
+ if(royal&&!(D.royalEarned||{})[royal]&&!(s.royalRewards||[]).includes(royal)){(s.royalRewards??=[]).push(royal);finishReward(s,royal);royalNote='Carta de Rei conquistada · '+name(royal)+' · disponível na coleção para próximas jornadas.';}
  const memory=memories[n][k]+(effect.id?' Seu grimório guarda essa lembrança na carta '+name(effect.id)+'.':'');
  worldReport(s,'Escolha confirmada',c.result+' '+memory,[effect.summary,...(royalNote?[royalNote]:[])].filter(Boolean));
  s.report.narrative=true;s.report.gift=effect.full?null:effect.id;if(royalNote)s.report.royalGift=royal;
@@ -1273,7 +1290,7 @@ endGame=function(w,why){
   s.report.narrative=true;
   s.report.text=win?(clash==='bones'?'Caveirinho recolhe a pá e volta a vigiar a cova. Você segue sem ele.':'Você rompe o cerco e retoma o caminho. O combate deixou marcas no seu Rei.'):'Seu Rei caiu no confronto com '+p.enemy+'. A jornada termina aqui.';
  }
- if(win&&s.lastGift&&notes.includes('Carta recebida · '+name(s.lastGift)))s.report.gift=s.lastGift;
+ if(win&&s.lastGift&&notes.some(n=>n.startsWith('Carta recebida · '+name(s.lastGift))))s.report.gift=s.lastGift;
  if(win&&openingChoice!=null){finishOpening(s,openingChoice);s.report.notes=notes;}
  }
  const saved=persist(s);
@@ -1761,7 +1778,7 @@ function finishTrailBattle(s,win,p,notes){
  s.gold+=gold;
  const prizes=boss?bossSpoils(s,s.pending.cards):[];
  const royal=boss&&newStoryKings.includes(p.king)&&!D.royalEarned?.[p.king]&&!s.royalRewards?.includes(p.king)?p.king:null;
- if(royal)(s.royalRewards??=[]).push(royal);
+ if(royal){(s.royalRewards??=[]).push(royal);finishReward(s,royal);}
  const line=e.k==='grave'?verse(s,['“Tá bom, tá bom! Pode passar.” Caveirinho recolhe os ossos e volta ao posto. Você parte sem ele.','“Já chega! Você venceu!” Caveirinho abre caminho e fica na cova.','“Minha costela!” Caveirinho sai da frente. Você segue sem ele.'],4):boss?verse(s,['A coroa de '+p.enemy+' se parte. Do outro lado da passagem, uma estrada nova se desenha no mapa.','Você venceu '+p.enemy+'. A coroa vira pó e revela outra trilha.','O portão cede. A vitória sobre '+p.enemy+' abriu a estrada.'],4):verse(s,['Você vence o duelo contra '+p.enemy+'. Só agora os pássaros voltam a cantar.','Você derrota '+p.enemy+'. A estrada volta a aparecer sob a poeira.','A última carta de '+p.enemy+' cai no chão. A vitória é sua.']);
  trailFinish(s,line+' Você recolhe '+gold+(gold===1?' moeda de ouro.':' moedas de ouro.')+(royal?' O Rei '+name(royal)+' agora está na coleção.':''),royal);
  s.report.notes=notes;
@@ -1879,7 +1896,7 @@ function trailCards(s,ids,selected){
  return '<div class="vCards">'+ids.map(id=>'<div class="'+(id===selected?'vSelected':'')+'">'+eventCard(id,copiesInGrimoire(s,id))+trailBtn('select',id===selected?'Selecionada':'Selecionar',id)+'</div>').join('')+'</div>';
 }
 function inspectTile(id){
- return '<button class="vInspect" data-a="inspect" data-id="'+esc(id)+'" aria-label="Ampliar '+esc(name(id))+'">'+cardHTML(CARDS[id])+'</button>';
+ return '<button class="vInspect" data-a="inspect" data-id="'+esc(id)+'" aria-label="Ampliar '+esc(name(id))+'">'+cardHTML(CARDS[id],null,undefined,CardFinishes.preferred(D,id))+'</button>';
 }
 function shopView(s,e,leave){
  const offers=e.stock.map((x,i)=>{

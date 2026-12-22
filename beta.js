@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-3.4.13',net=$('#net'),panel=net.firstElementChild;
+const version='beta-3.5.0',net=$('#net'),panel=net.firstElementChild;
 const key='arcane.beta.nickname';let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
 let nick='',deferred,loading=false,ranked=false;
@@ -492,7 +492,7 @@ window.addEventListener('offline',()=>{if(activeMatch())pause(conn,true);});
 window.addEventListener('online',reconnectPaused);
 setTimeout(recoverJournal,0);
 function info(){
-  return {profile,name:nick,title:deck.name,king:deck.king,cards:deck.cards,points:ranked?readSeason().points:0,ready:false};
+  return {profile,name:nick,title:deck.name,king:deck.king,cards:deck.cards,finishes:CardFinishes.snapshot(D,deck),points:ranked?readSeason().points:0,ready:false};
 }
 function valid(d){
   return d&&typeof d.profile==='string'&&uuidPattern.test(d.profile)&&typeof d.name==='string'&&/^[\p{L}\p{N} ._-]{1,22}$/u.test(d.name)&&typeof d.title==='string'&&d.title.length<=100&&
@@ -508,7 +508,7 @@ function receive(m){
     if(m.t==='sync')return sync();
     if(phase==='lobby'){
       if(m.t==='deck'&&valid(m.d)){
-        roster[1]={...m.d,points:rankedPoints(m.d.points),ready:ranked};roster[0].ready=ranked;
+        roster[1]={...m.d,finishes:CardFinishes.safeMap(m.d.finishes),points:rankedPoints(m.d.points),ready:ranked};roster[0].ready=ranked;
         if(ranked){finishRankSearch();sync();return begin();}
       }else if(m.t==='ready'&&roster[1])roster[1].ready=m.ready===true;
       else if(m.t==='deck')return rankSearching?retryRank(queueSession):error('Deck inválido. Confira o deck do modo Aventura.');
@@ -539,7 +539,7 @@ function receive(m){
 function sync(){
   if(!host||!conn)return;
   if(phase==='lobby'&&roster.every(Boolean)){
-    send({t:'lobby',roster:roster.map(({profile,name,title,king,ready,points})=>({profile,name,title,king,ready,points}))});
+    send({t:'lobby',roster:roster.map(({profile,name,title,king,ready,points,finishes})=>({profile,name,title,king,ready,points,finishes:CardFinishes.safeMap(finishes)}))});
     lobby();
   }else if(phase==='playing'&&remote){
     send({t:'state',match,view:remote});paint(latest);
@@ -639,6 +639,7 @@ function paint(v){
     RUN={free:true,online:true,ranked,lvl:0};show('game');$('#log').textContent='';
     $('#abandon').textContent='Sair da sala';
   }
+  RUN.finishes=[CardFinishes.safeMap(roster?.[seat]?.finishes),CardFinishes.safeMap(roster?.[1-seat]?.finishes)];
   const {p,tn,cur,scen,followUp}=data;
   G={p,tn,cur,scen,followUp,resolving:!!data.resolving,pending:[],over:false};
   if(introMatch!==match){introMatch=match;if(!matchStarted)matchStarted=Date.now();Stage.versus(p);}
@@ -739,7 +740,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
       try{
         await reg.update();
         if(reg.waiting)offer();
-        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 3.4.13 · Versão atual';
+        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 3.5.0 · Versão atual';
       }catch{notice.textContent='Não foi possível verificar. Confira sua conexão.'}
     };
     document.addEventListener('visibilitychange',()=>{
