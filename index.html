@@ -1859,7 +1859,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 3.4.3 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 3.4.4 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -2837,6 +2837,8 @@ const enemyStars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 function enemyHP(p,kingMax){return p.hp??kingMax*(p.role==='Master'?3:2);}
 const NORMAL_SUMMON_LIMIT=1;
 const canNormalSummon=p=>(p.normalSummons||0)<NORMAL_SUMMON_LIMIT;
+const openingSummonBlocked=c=>G?.tn===1&&(c?.kind==='evolution'||c?.kind==='ritual'||!!c?.ritualTarget);
+const openingSummonMessage='Quem começa não pode evoluir nem realizar Rituais no primeiro turno da partida.';
 function mkP(name, hp, deck, max, king = 'k1') {
   const p = {
     name,
@@ -3332,6 +3334,7 @@ const isSupportCard=c=>c?.type==='spell'||c?.type==='item';
 function playFromHand(k,s){
  const match=G,p=G?.p[0],id=p?.hand[k],c=CARDS[id];
  if(!p||G.over||G.cur!==0||busy||G.followUp||p.support)return;
+ if(openingSummonBlocked(c))return toast(openingSummonMessage);
  if(!isSupportCard(c))return go(pk=>play(0,k,s,pk));
  if(!SIDE.includes(s)||raw(p,s))return toast('Coloque a carta em um espaço livre do Banco.');
  if(c.type==='spell'&&p.spell)return toast('Limite de Magias atingido.');
@@ -3384,13 +3387,14 @@ function playFromHand(k,s){
 function portalCosts(p){
  return expZone(p,'deck',c=>c.id==='e_floresta').map(x=>({...x,ref:'deck:'+x.ref})).concat(expZone(p,'hand',c=>c.id==='e_floresta').map(x=>({...x,ref:'hand:'+x.ref})));
 }
-function portalAllowed(p,c){return G.scen?.id==='vig_17'&&isLive(c)&&!c.reactionOnly&&c.kind!=='ritual'&&portalCosts(p).length>0;}
+function portalAllowed(p,c){return !openingSummonBlocked(c)&&G.scen?.id==='vig_17'&&isLive(c)&&!c.reactionOnly&&c.kind!=='ritual'&&portalCosts(p).length>0;}
 function play(i, k, s, pick) {
   const p = G.p[i],
     id = p.hand[k],
     c = CARDS[id];
   if (G.over || G.cur != i) return no('Não é seu turno.');
   if (!c || c.type==='king'|| !Number.isInteger(k) || G.followUp || p.elfAttackChain) return no('Jogada indisponível.');
+  if(openingSummonBlocked(c))return no(openingSummonMessage);
   let r, tsl;
   if (s !== undefined && !SIDE.includes(s)) s = undefined;
   if(c.type==='scenario'&&liveUnits(G.p[1-i]).some(u=>u.c.id==='raiz_prisao'&&!frozen(u)))return no('Raiz Aprisionadora impede jogar Locais.');
@@ -3599,7 +3603,7 @@ function invokeAlpha(i, k, pick, to) {
 // ---------- IA
 async function weakEnemyTurn(me,step,wait,match){
  const choose=list=>list.length?list[Math.floor(Math.random()*list.length)]:null;
- for(let n=0;n<NORMAL_SUMMON_LIMIT&&canNormalSummon(me);n++){const plays=me.hand.flatMap((id,k)=>{const c=CARDS[id];if(c.kind==='basic'&&!c.reactionOnly&&freeSlot(me))return [{k,s:freeSlot(me)}];if(c.prev)return crs(me).filter(s=>get(me,s).c.id===c.prev).map(s=>({k,s}));return [];});const q=choose(plays);if(!q||!play(1,q.k,q.s).ok)break;await step();}
+ for(let n=0;n<NORMAL_SUMMON_LIMIT&&canNormalSummon(me);n++){const plays=me.hand.flatMap((id,k)=>{const c=CARDS[id];if(c.kind==='basic'&&!c.reactionOnly&&freeSlot(me))return [{k,s:freeSlot(me)}];if(c.prev&&!openingSummonBlocked(c))return crs(me).filter(s=>get(me,s).c.id===c.prev).map(s=>({k,s}));return [];});const q=choose(plays);if(!q||!play(1,q.k,q.s).ok)break;await step();}
 
  const energy=choose(me.hand.map((id,k)=>({id,k})).filter(x=>CARDS[x.id].type==='energy')),slot=choose(crs(me));if(energy&&slot&&play(1,energy.k,slot).ok)await step();
  if(Math.random()<.45&&benchFree(me)){const q=choose(me.hand.map((id,k)=>({id,k})).filter(x=>['item','spell','scenario','trap','tool'].includes(CARDS[x.id].type)&&!CARDS[x.id].ritualTarget));if(q){const c=CARDS[q.id],s=c.tgt?choose(crs(me)):c.type==='trap'?benchFree(me):undefined;if((!c.tgt||s)&&play(1,q.k,s).ok)await step();}}
@@ -3646,6 +3650,7 @@ async function runAI() {
     // Evita gastar os tributos antes da Magia. Prefere o Banco para quem não ataca.
     const summon = async () => {
       if (
+        G.tn===1 ||
         H('chamado') < 0 ||
         H('boitata') < 0 ||
         handRefs(me, 'javali').length < 3 ||
@@ -3859,6 +3864,7 @@ function validSlots() {
     o = {};
   if (s.t == 'h') {
     const c = CARDS[me.hand[s.i]];
+    if(openingSummonBlocked(c))return o;
     SIDE.forEach((x) => {
       const e = get(me, x);
       if (isSupportCard(c) && SIDE.includes(x) && !raw(me,x) && !me.support && (c.type!=='spell'||!me.spell))
@@ -4204,7 +4210,7 @@ function pop() {
     el = document.querySelector(`[data-h="${s.i}"]`);
     h =
       infoHTML(c) +
-      (c.reactionOnly?'<div class="hint">Aguarde a derrota de Dragão Prismático.</div>':c.kind === 'ritual'
+      (openingSummonBlocked(c)?'<div class="hint">'+openingSummonMessage+'</div>':c.reactionOnly?'<div class="hint">Aguarde a derrota de Dragão Prismático.</div>':c.kind === 'ritual'
         ? '<div class="hint">Use Chamado da Selva na mão.</div>'
         : im
           ? `<button data-use="${s.i}">✨ Usar</button>`
@@ -4938,6 +4944,7 @@ function stopBreath(unit) {
   unit.breath = 0;
 }
 function ritual(i, spell, slot, pick) {
+  if(G?.tn===1)return no(openingSummonMessage);
   const p = G.p[i],
     id = spell.ritualTarget;
   if (
@@ -5242,18 +5249,18 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 3.4.3</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 3.4.4</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
  <h3>2. Turno e rodada</h3>
- <p>Uma rodada é composta por um turno de cada jogador. No início do seu turno, compre 1 carta. Você pode realizar 1 convocação normal, anexar 1 Energia da mão e usar 1 Magia por turno, salvo efeitos que concedam ações adicionais. Habilidades e Itens seguem suas próprias condições. Ao passar o turno, todas as suas criaturas aptas atacam automaticamente antes de o adversário jogar, inclusive no primeiro turno.</p>
+ <p>Uma rodada é composta por um turno de cada jogador. No início do seu turno, compre 1 carta. Você pode realizar 1 convocação normal, anexar 1 Energia da mão e usar 1 Magia por turno, salvo efeitos que concedam ações adicionais. Habilidades e Itens seguem suas próprias condições. Quem começa a partida não pode evoluir nem realizar Rituais no primeiro turno, inclusive por efeitos de convocação especial. O segundo jogador pode evoluir ou realizar Rituais normalmente desde seu primeiro turno, se cumprir os requisitos. Ao passar o turno, todas as suas criaturas aptas atacam automaticamente antes de o adversário jogar, inclusive no primeiro turno.</p>
  <h3>3. Convocações</h3>
  <p><b>Convocação normal (máximo 1 por turno):</b> convoque uma criatura Básica da sua mão em um espaço livre da sua fileira. Se fizer isso, só poderá convocar outra criatura neste turno por efeito.</p>
  <p><b>Evolução:</b> coloque a criatura de Evolução da mão sobre a criatura indicada na carta, na mesma coluna. Cada Evolução consome uma convocação normal. Energias e Ferramentas permanecem anexadas; o dano recebido é preservado, respeitando o mínimo de 1 HP. Uma Evolução por efeito segue as condições da carta.</p>
  <p><b>Convocação por Ritual:</b> use a Magia de Ritual correspondente e cumpra seus requisitos. Não consome uma convocação normal, mas a Magia utiliza o limite de Magias do turno.</p>
  <p><b>Convocação especial:</b> realizada por um efeito de carta ou habilidade que convoca uma criatura, como Ressurgimento Lunar, Uivo do Alfa e Herança Dracônica. É uma convocação extra e não consome a convocação normal do turno. Se houver mais de uma coluna livre, toque na coluna destacada onde deseja convocar. Uma única coluna livre é usada automaticamente.</p>
- <p><b>Exemplo:</b> escolha entre convocar uma Básica ou evoluir uma criatura em campo. Qualquer uma dessas ações usa sua única convocação normal. Ainda pode realizar uma convocação especial ou por Ritual, caso cumpra os requisitos.</p>
+ <p><b>Exemplo:</b> escolha entre convocar uma Básica ou evoluir uma criatura em campo. Qualquer uma dessas ações usa sua única convocação normal. Ainda pode realizar uma convocação especial ou por Ritual, caso cumpra os requisitos e respeite a restrição do primeiro turno da partida.</p>
  <h3>4. Energias, ataques e movimento</h3>
  <p>As Energias anexadas permanecem após o ataque. A Energia Incolor só paga custos Incolores. Qualquer Energia pode pagar um custo Incolor. Energia da Floresta é a Energia verde. A Rajada Prismática exige Chamas, Arcana, Mares, Terra e Ar; Fúria da Floresta exige Energias da Floresta.</p>
  <p>Ao passar o turno, suas criaturas atacam da esquerda para a direita. Cada uma usa o golpe disponível de maior dano, salvo se você marcar outro na carta. Sem energia suficiente ou sob Gelo, ela não ataca. A criatura da frente bloqueia o Rei. O Defensor mais próximo se move para proteger o Rei quando o golpe vem por um espaço vazio. Se o espaço estiver ocupado, ele permanece na própria coluna. A proteção pode ocorrer várias vezes. Voar evita essa interceptação. Se ninguém bloquear, o golpe atinge o Rei. Mergulhar vira a criatura para baixo no turno adversário e deixa os golpes da coluna passarem direto para o Rei. Golpes com alcance próprio seguem o texto da carta.</p>
@@ -5499,7 +5506,7 @@ function aiHowl() {
   return invokeAlpha(1, k, pick);
 }
 function aiEvolution(p) {
-  if(!canNormalSummon(p))return null;
+  if(G.tn===1||!canNormalSummon(p))return null;
   let best = null;
   for (const [k, id] of p.hand.entries()) {
     const c = CARDS[id];
