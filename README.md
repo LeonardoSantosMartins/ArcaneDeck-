@@ -125,3 +125,7 @@ O diretório de presença PeerJS conta outros perfis disponíveis na rede compat
 ## Beta 3.4.6
 
 Interface ranqueada compacta, com sete brasões vetoriais exclusivos, barra de progresso sem pontos visíveis, contador de disponibilidade e deck de Aventura em tamanho discreto. Layout adaptado à orientação horizontal no celular. Regras de pontuação e busca preservadas.
+
+## Beta 3.4.7
+
+Corrige o arraste de cartas da mão nas partidas online: mouse e toque utilizam o mesmo gesto visual, com indicação de destino e validação da carta e do turno pelo árbitro da partida. O arraste nativo permanece disponível nos modos locais. Atualiza protocolo e cache; ambos os jogadores devem usar a mesma versão.
