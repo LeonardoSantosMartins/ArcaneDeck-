@@ -91,3 +91,6 @@ No Modo Livre, use seu deck ativo do Expandido e escolha o adversário entre os 
 ## Beta 3.3.0
 
 A Temporada 1 começa em salas ranqueadas privadas por código. Vitória vale 25 pontos e derrota desconta até 15. A classificação fica no navegador, de Júnior até Master.
+
+
+A Beta 3.3.1 identifica a Temporada 1 também no tabuleiro da partida ranqueada.
