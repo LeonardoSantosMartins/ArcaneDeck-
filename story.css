@@ -271,3 +271,47 @@
 .vPast svg{width:21px;stroke:currentColor;fill:none;stroke-width:2}
 #adventure .vFire{width:min(94%,360px);filter:drop-shadow(0 2px 12px #f85a0d90)}
 @media(prefers-reduced-motion:no-preference){.vReveal .storyTile{animation:revealCard .32s ease-out}}
+
+/* Only the route scrolls. Other encounters keep their normal page layout. */
+#adventure.screen.on.routeView{
+ display:flex!important;flex-direction:column;height:100dvh;overflow:hidden!important;
+ padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+html.mobileDevice #adventure.screen.on.routeView{height:100%;padding:0}
+html.mobileDevice #adventure.routeView .ad-head{padding-top:6px}
+#adventure.routeView .vigil{
+ flex:1 1 0;min-height:0;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;
+ padding:6px 10px;gap:6px;align-items:center;
+}
+#adventure.routeView .vSpeech{margin:0 auto;padding:0 5px;text-wrap:balance}
+#adventure.routeView .vSpeech p{margin:2px 0}
+#adventure.routeView .vBar{margin:0 auto;white-space:nowrap}
+#adventure.routeView .voiceNote:not(:empty){font-size:12px;padding:3px 10px;text-align:center}
+#adventure.routeView .vGuide{color:#f6d7a8;font-size:13px}
+#adventure .vRoute{
+ --paper:min(100%,max(320px,60dvh),560px);
+ height:100%;min-height:0;overflow-x:hidden;overflow-y:auto;touch-action:pan-y;
+ overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ae773e #24120b;
+}
+#adventure .vRoute .vMap{width:var(--paper);margin-bottom:0}
+#adventure .vRoute .vPast{width:var(--paper);margin:0 auto;border:3px double #683f1e;border-top:0}
+@media (orientation:landscape) and (max-height:740px){
+ #adventure.routeView .vigil{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  grid-template-rows:1fr auto auto auto 1fr;
+  column-gap:12px;padding:5px 12px;
+ }
+ #adventure.routeView .vEyes{grid-area:1/1;align-self:end;height:22px}
+ #adventure.routeView .vSpeech{grid-area:2/1;font-size:clamp(14px,4.5dvh,21px);line-height:1.24;max-width:510px}
+ #adventure.routeView .vBar{grid-area:3/1;gap:clamp(6px,1.5vw,18px);font-size:clamp(12px,1.8vw,15px)}
+ #adventure.routeView .vGuide{grid-area:4/1;font-size:12px}
+ #adventure .vRoute{grid-area:1/2/-1/3;--paper:min(100%,max(285px,calc(96dvh - 64px)))}
+ #adventure.routeView .ad-head{padding-bottom:4px}
+ #adventure.routeView .vMap button[data-a]{font-size:clamp(11px,1.8vw,15px);padding:3px 0}
+}
+@media (max-height:360px),(max-width:350px){
+ #adventure.routeView :is(.vBar,.ad-head) button[data-a]{min-height:34px;padding:5px 7px;font-size:12px}
+ #adventure.routeView .vBar{gap:6px;font-size:12px}
+ #adventure.routeView .vigil{gap:4px;padding:4px 7px}
+ #adventure.routeView .vSpeech{font-size:14px}
+}

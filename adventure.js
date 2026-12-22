@@ -316,7 +316,16 @@ function header(actions=true){
  return '<header class="ad-head"><button data-a="menu">‹ Menu</button><button data-a="voice" aria-label="Leitura em voz alta da Mestre">🔈 Ouvir</button>'+
  (s&&actions?'<button data-a="inventory">Editar deck · '+dsize(s.deck)+'</button>':'<strong>História</strong>')+'</header><div class="voiceNote" role="status"></div>';
 }
-function set(html){root.classList.toggle('expedition',!!state?.trail);root.innerHTML=state?.phase==='map'&&!state.trail?html.replace('<main',actionButton('migrate','Entrar na jornada infinita')+'<main'):html;root.scrollTop=0;show('adventure');voiceLabel();narrate()}
+const mapResize=typeof ResizeObserver==='undefined'?null:new ResizeObserver(entries=>{
+ for(const {target} of entries)if(target.isConnected&&target.clientHeight)focusRoute(target);
+});
+function focusRoute(view){
+ const map=view.querySelector('.vMap');
+ // Keep the whole map in view when it fits, otherwise frame the current choices.
+ view.scrollTop=Math.max(0,Math.min(map.offsetHeight-view.clientHeight,
+   map.offsetHeight*242/370-view.clientHeight/2));
+}
+function set(html){mapResize?.disconnect();root.classList.toggle('routeView',html.includes('class="vRoute"'));root.classList.toggle('expedition',!!state?.trail);root.innerHTML=state?.phase==='map'&&!state.trail?html.replace('<main',actionButton('migrate','Entrar na jornada infinita')+'<main'):html;root.scrollTop=0;show('adventure');voiceLabel();narrate()}
 
 function startScreen(){
  state=load();draft=null;
@@ -1017,7 +1026,8 @@ function openTrailNode(s,k){
 function trailFinish(s,line,gift){
  const t=s.trail,e=t.event,row=t.rows.shift();
  t.depth++;if(e.k==='boss')t.bosses++;
- t.log.push({n:row.n,k:e.k,line,person:e.person});t.log=t.log.slice(-80);
+ t.log.push({n:row.n,k:e.k,line,person:e.person});// Keep older steps on the map without retaining the full journal text.
+ while(t.log.length>80)(t.archive??=[]).push(t.log.shift().k);
  t.event=null;s.pending=null;s.phase='result';s.report={title:trailTypes[e.k],text:line,gift,notes:[]};
  s.rewards=s.rewards.slice(-120);extendTrail(s);
 }
@@ -1127,13 +1137,17 @@ function trailMap(s){
   const x=(i*73+t.depth*19)%360,y=(i*47+13)%365;
   if(x<30||x>330||!rows.some((_,j)=>cols(j).some(cx=>Math.abs(x-cx)<48&&Math.abs(y-242+j*96)<48))&&Math.abs(x-180)>66)trees+='<use href="#fir" x="'+x+'" y="'+y+'"/>';
  }
- const past=t.log.slice().reverse().map(x=>'<li><svg viewBox="0 0 24 24"><path d="'+marks[x.k]+'"/></svg>'+x.n+' · '+trailTypes[x.k]+'</li>').join('');
+ const archive=t.archive||[],offset=t.depth-t.log.length-archive.length;
+ const past=archive.map((k,i)=>({k,n:offset+i+1})).concat(t.log).reverse().map(x=>'<li><svg viewBox="0 0 24 24"><path d="'+marks[x.k]+'"/></svg>'+x.n+' · '+trailTypes[x.k]+'</li>').join('');
  const pathsNow=rows[0].kinds,forced=pathsNow.length===1&&['fight','boss'].includes(pathsNow[0]);
  const signs={bag:'dois viajantes acenam',grave:'uma mão se agita na terra',fight:'um inimigo espreita',shop:'uma mercadora abre a banca',altar:'o altar exige uma carta',camp:'há gente junto ao fogo'};
  const where=pathsNow.length===3?['À esquerda','No centro','À direita']:pathsNow.length===2?['À esquerda','À direita']:['À frente'];
  const line=forced?(pathsNow[0]==='boss'?'O senhor desta estrada bloqueia a passagem. Prepare seu deck. Você terá de derrotá-lo.':'Você ouve passos atrás de si. A saída está cercada. Prepare seu deck. Só a vitória abre caminho.'):
    (t.depth===0?'Proteja seu Rei. ':'')+pathsNow.map((k,j)=>where[j]+', '+signs[k]+'.').join(' ')+(pathsNow.length>1?' Por onde vai?':'');
- trailFrame(s,line,'<section class="vMap" aria-label="Mapa da jornada"><svg viewBox="0 0 360 370" aria-hidden="true"><defs><g id="fir"><path d="M0 0L-6 12H-3L-9 20H-1V24H1V20H9L3 12H6Z"/></g></defs><g opacity=".48">'+trees+'</g><g stroke="#502710" fill="none" stroke-width="2.4" stroke-dasharray="5 5">'+paths+'</g><circle cx="180" cy="338" r="8"/><text x="180" y="360" text-anchor="middle" font-size="12">Você</text></svg>'+nodes+'</section><small>'+(forced?'Combate obrigatório · Prepare seu deck':pathsNow.length===1?'Siga pela casa iluminada':'Escolha uma das casas iluminadas')+'</small>'+(past?'<ol class="vPast" aria-label="Caminho percorrido">'+past+'</ol>':''));
+ trailFrame(s,line,'<div class="vRoute" tabindex="0" role="region" aria-label="Mapa e caminho percorrido"><section class="vMap" aria-label="Mapa da jornada"><svg viewBox="0 0 360 370" aria-hidden="true"><defs><g id="fir"><path d="M0 0L-6 12H-3L-9 20H-1V24H1V20H9L3 12H6Z"/></g></defs><g opacity=".48">'+trees+'</g><g stroke="#502710" fill="none" stroke-width="2.4" stroke-dasharray="5 5">'+paths+'</g><circle cx="180" cy="338" r="8"/><text x="180" y="360" text-anchor="middle" font-size="12">Você</text></svg>'+nodes+'</section>'+(past?'<ol class="vPast" aria-label="Caminho percorrido">'+past+'</ol>':'')+'</div><small class="vGuide">'+(forced?'Combate obrigatório · Prepare seu deck':pathsNow.length===1?'Siga pela casa iluminada':'Escolha uma das casas iluminadas')+'</small>');
+ const view=root.querySelector('.vRoute');
+ focusRoute(view);
+ mapResize?.observe(view);
 }
 function trailCards(ids,selected){
  return '<div class="vCards">'+ids.map(id=>'<div class="'+(id===selected?'vSelected':'')+'">'+visual(id)+trailBtn('select',id===selected?'Selecionada':'Selecionar',id)+'</div>').join('')+'</div>';
