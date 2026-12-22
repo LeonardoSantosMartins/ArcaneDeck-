@@ -73,6 +73,7 @@ function eligible(d){
 }
 function rogueDecks(){return D.rogueDecks.filter(eligible)}
 function snapshot(d){return d?{id:d.id,name:d.name,king:d.king,cards:{...d.cards}}:null}
+function rankedAdventureDeck(){const d=activeDeck('rogue');return eligible(d)?snapshot(d):null;}
 
 const button=(id,label,disabled=false)=>'<button id="'+id+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
 function display(title,html,actions={}){
@@ -90,7 +91,8 @@ function menu(){
 function form(){
   const nameInput='<label>Apelido <input id="nick" maxlength="22" autocomplete="nickname" value="'+escDeck(nick)+'"></label>';
   if(ranked){
-    display(roomTitle(),seasonBar()+nameInput+button('findRank','Entrar na partida')+'<p id="error" role="status"></p><small>Busca automática. Use o deck do Modo História com cartas conquistadas e Energias Básicas.</small>'+button('back','Voltar'),{findRank:startRankSearch,back:menu});
+    const active=activeDeck('rogue');
+    display(roomTitle(),seasonBar()+nameInput+'<p>Deck ativo de Aventura: <b>'+escDeck(active?.name||'Nenhum')+'</b></p>'+button('findRank','Entrar na partida')+'<p id="error" role="status"></p><small>Busca automática com o deck ativo salvo em Aventura · Meus decks. O Expandido não é permitido.</small>'+button('back','Voltar'),{findRank:startRankSearch,back:menu});
     return;
   }
   display(roomTitle(),nameInput+button('create','Criar sala')+'<hr><label>Código <input id="code" maxlength="6" placeholder="ABC482" autocapitalize="characters"></label>'+button('join','Entrar na sala')+'<p id="error" role="status"></p><small>Sala por convite. O anfitrião processa a batalha.</small>'+button('back','Voltar'),{create:()=>connect(true),join:()=>connect(false),back:menu});
@@ -140,8 +142,8 @@ async function loadPeer(){
 // The signaling service grants each queue slot to only one host at a time.
 async function startRankSearch(){
   if(!readNickname())return;
-  deck=window.ArcaneAdventure?.rankedDeck();
-  if(!deck){$('#error').textContent='Monte um deck válido no Modo História com as cópias conquistadas que você ainda possui e Energias Básicas.';return;}
+  deck=rankedAdventureDeck();
+  if(!deck){$('#error').textContent='Ative um deck válido de 40 a 60 cartas em Aventura · Meus decks, com seu Rei e cartas disponíveis na coleção.';return;}
   const session=++queueSession;
   phase='searching';nonce=received=0;queueSlot=0;
   progress('Buscando adversário…');
