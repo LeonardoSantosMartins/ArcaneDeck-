@@ -94,3 +94,8 @@ A Temporada 1 começa em salas ranqueadas privadas por código. Vitória vale 25
 
 
 A Beta 3.3.1 identifica a Temporada 1 também no tabuleiro da partida ranqueada.
+
+
+## Beta 3.4.0
+
+A Ranqueada da Temporada 1 usa busca automática, a barra de progresso e o grimório da História com cópias conquistadas.
