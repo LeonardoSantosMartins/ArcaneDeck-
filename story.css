@@ -462,3 +462,13 @@ html.mobileDevice #adventure:is(.routeView,.sceneView) .ad-head{padding-top:6px}
 #adventure .vQuick .vDie{display:grid;place-items:center;width:clamp(58px,20dvh,116px);aspect-ratio:1;background:#5c2819;border:2px solid #efb65f;border-radius:24%;font:700 clamp(24px,8dvh,47px) Georgia;color:#ffe2a3}
 
 #adventure.expedition .vMap button.vUnreachable:disabled{opacity:.47;border-style:dashed}
+
+/* Rare collection chest, using the existing adventure layout. */
+#adventure .vChest{gap:8px;text-align:center;color:#ffedc7}
+#adventure .vChest h2,#adventure .vChest p{margin:0}
+#adventure .vChestArt{width:min(220px,75%);max-height:35vh;flex:none;filter:drop-shadow(0 4px 8px #0008)}
+#adventure .vChestRewards .storyTile{min-width:0;width:var(--cw)}
+#adventure .vChestRewards small{font-size:11px;line-height:1.2;color:#f4d38c}
+#adventure.sceneView .vChestRewards{--cw:min(28cqw,155px,max(58px,calc((100cqh - 180px)/1.4)));--ch:calc(var(--cw)*1.4);gap:6px}
+@media(max-width:480px) and (orientation:portrait){#adventure.sceneView .vChestRewards{--cw:min(27vw,112px);gap:4px}}
+#adventure.expedition .vMap button[data-id$="-chest"]:not(:disabled){background:#66421b;border-color:#ffe4a0;box-shadow:0 0 0 2px #b78435,0 0 12px #ffcf7055}

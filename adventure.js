@@ -284,7 +284,7 @@ function specialAction(action,id){
  if(state?.phase!=='event')return;
  const s=clone(state),node=s.route[s.position],type=node.type;let text='',notes=[];
  if(type==='camp'&&action==='rest'){const old=s.kingHp;s.kingHp=Math.min(s.kingMax,s.kingHp+10);notes=['+'+(s.kingHp-old)+' HP'];text='O Rei descansa junto à fogueira.';}
- else if(type==='chest'&&action==='open'){const loot=pick(s,['c3','c8','i1','antidoto','totem'].filter(x=>CARDS[x]));notes=[reward(s,loot)];text='O baú revela uma carta esquecida.';}
+ else if(type==='chest'&&action==='open'){const loot=chestLoot(s),rewards=claimChest(s,loot);if(!rewards)return toast('Não foi possível abrir este baú.');notes=rewards.map(x=>x.note);text='O baú de '+royalExpansions[loot.key].name+' revela três cartas.';}
  else if(type==='merchant'&&action==='buy'&&stock(s).includes(id)){const cost=price(id);if(s.gold<cost)return;s.gold-=cost;notes=['−'+cost+' moedas',reward(s,id)];text='O mercador conclui a negociação.';}
  else if(type==='merchant'&&action==='trade'&&!s.merchantBought?.trade&&owned(s,'c3')>0&&CARDS.antidoto){notes=apply(s,outcome('',spend('c3'),card('antidoto'))).notes;text='O mercador aceita o lobo em troca do Antídoto.';}
  else if(action==='leave'){text='Você continua sua jornada.';}
@@ -1313,7 +1313,7 @@ const rooms=[
  {id:'suite',title:'Cara',bed:'Quarto com banho quente',cost:10,hp:22}
 ];
 const roomHeal=(s,r)=>Math.max(0,Math.min(r.hp,s.kingMax-s.kingHp));
-const trailTypes={pass:'Passagem',inn:'Taverna',bag:'Mochila',altar:'Sacrifício',camp:'Fogueira',shop:'Comércio',fight:'Batalha',boss:'Chefe',grave:'A cova'};
+const trailTypes={pass:'Passagem',inn:'Taverna',bag:'Mochila',altar:'Sacrifício',camp:'Fogueira',shop:'Comércio',fight:'Batalha',boss:'Chefe',grave:'A cova',chest:'Baú raro'};
 const ranks=['comum','raro','super raro','ultra raro'];
 const elements={ar:'Ar',chama:'Chamas',terra:'Terra',arcana:'Arcana',mares:'Mares',floresta:'Floresta',inc:'Incolor'};
 function dice(s,n){return Math.floor(rng(s)*n)}
@@ -1342,6 +1342,15 @@ function availableTrailNodes(trail){
  const row=trail.rows[0];
  return row.kinds.filter((_,i)=>connectsTrail(trail.lane??0,trailLane(row,i)));
 }
+// A chest may replace one ordinary path per eligible row, never a boss,
+ // mandatory ambush or the reserved opportunity to rest.
+const CHEST_CHANCE=.05;
+function addRareChest(s,kinds,n){
+ if(n<=1||!kinds.some(k=>k!=='inn'&&k!=='camp')||rng(s)>=CHEST_CHANCE)return kinds;
+ const eligible=kinds.map((k,i)=>['inn','camp','boss'].includes(k)?-1:i).filter(i=>i>=0);
+ if(!eligible.length)return kinds;
+ const out=kinds.slice();out[pick(s,eligible)]='chest';return out;
+}
 function extendTrail(s){
  const t=s.trail;
  // Uma oportunidade por etapa, mesmo se o jogador passar sem descansar.
@@ -1363,7 +1372,7 @@ function extendTrail(s){
   else{
    const pool=['fight','bag','altar','shop','pass','grave'];
    if(!t.healOffered&&n>1)pool.push(pick(s,['inn','camp']));
-   kinds=shuffle(s,pool).slice(0,pathCount(s));
+   kinds=addRareChest(s,shuffle(s,pool).slice(0,pathCount(s)),n);
    if(kinds.some(k=>k==='inn'||k==='camp'))t.healOffered=true;
   }
   t.rows.push({n,kinds});
@@ -1375,6 +1384,23 @@ function beginTrail(s){
 }
 function trailPool(s,rank,except){
  return Object.keys(CARDS).filter(id=>{const c=CARDS[id];return id!==except&&c.type!=='king'&&!isBasicEnergy(id)&&(rank==null||c.rar===ranks[rank])});
+}
+// One expansion per chest. Rarity is drawn using the same weighted selector
+// as ordinary rewards. Three distinct cards; kings and unlimited energies excluded.
+function chestLoot(s){
+ const groups=Object.keys(royalExpansions).map(key=>({key,ids:Object.keys(CARDS).filter(id=>CARDS[id].expansionKey===key&&CARDS[id].type!=='king'&&!isBasicEnergy(id))})).filter(g=>g.ids.length>=3);
+ if(!groups.length)return null;
+ const {key,ids}=pick(s,groups),pool=ids.slice(),cards=[];
+ for(let i=0;i<3;i++){
+  const id=selectRarityReward(pool,()=>rng(s));
+  if(!id)return null;
+  cards.push(id);pool.splice(pool.indexOf(id),1);
+ }
+ return {key,cards};
+}
+function claimChest(s,loot){
+ if(!loot||!royalExpansions[loot.key]||!Array.isArray(loot.cards)||loot.cards.length!==3||new Set(loot.cards).size!==3||loot.cards.some(id=>!Object.hasOwn(CARDS,id)||CARDS[id].type==='king'||isBasicEnergy(id)||CARDS[id].expansionKey!==loot.key))return null;
+ return loot.cards.map(id=>{const note=reward(s,id);return {id,finish:s.lastGiftFinish||'normal',note};});
 }
 function trailStock(s,i,old){
  const ids=trailPool(s,i,old);
@@ -1531,6 +1557,10 @@ function canPayPassage(s,id){
 function openTrailNode(s,k){
  const t=s.trail,e=t.event={k,open:[],bought:[],line:''};
  if(k==='pass')askPassage(s,e);
+ else if(k==='chest'){
+  e.chest=chestLoot(s);
+  e.line=e.chest?verse(s,['Sob as raízes de uma árvore antiga, você encontra um baú selado. O brasão no metal pertence a um dos reinos.','Entre pedras cobertas de musgo, um baú ainda guarda o selo de sua coleção. Três cartas repousam lá dentro.','Um brilho escapa de um baú esquecido à beira da estrada. A fechadura já cedeu.']):'O baú está vazio.';
+ }
  else if(k==='bag'){
   const ids=trailPool(s).filter(id=>basicCreature(CARDS[id])&&!CARDS[id].reactionOnly);
   e.options=[];while(ids.length&&e.options.length<2){const id=selectRarityReward(ids,()=>rng(s));e.options.push(id);ids.splice(ids.indexOf(id),1)}
@@ -1711,6 +1741,14 @@ function trailAction(a,token){
    const rest={bench:'A palha estala sob o cobertor. Em poucos minutos, seu Rei já está roncando.',bed:'As brasas contam histórias baixinho até seu Rei adormecer.',suite:'A água quente leva a poeira da estrada. Seu Rei dorme até o sol aquecer a janela.'};
    trailFinish(s,verse(s,[rest[room.id],({bench:'Seu Rei se enrola na manta de lã e dorme ao som da chuva.',bed:'O fogo desenha estrelas no teto até seu Rei pegar no sono.',suite:'A banheira se enche de flores. Seu Rei dorme entre lençóis de seda.'})[room.id],({bench:'A palha cheira a verão. Seu Rei fecha os olhos e descansa.',bed:'Mara atiça a lareira. O calor alivia as dores do seu Rei.',suite:'O travesseiro canta uma cantiga de ninar. Seu Rei só acorda com o sol.'})[room.id]],8)+' Por '+room.cost+' moedas, seu Rei recuperou '+hp+' de vida. Agora tem '+s.kingHp+' de '+s.kingMax+'.');
   }else return;
+ }else if(e.k==='chest'){
+  if(a==='open-chest'){
+   const loot=e.chest,rewards=claimChest(s,loot);
+   if(!rewards)return toast('Não foi possível abrir este baú.');
+   trailFinish(s,'Você abriu o baú de '+royalExpansions[loot.key].name+'. As três cartas foram guardadas no grimório.');
+   s.report.chest={key:loot.key,rewards};s.report.notes=rewards.map(x=>x.note);
+  }else if(a==='leave')trailFinish(s,'Você deixa o baú para trás e segue viagem.');
+  else return;
  }else if(a==='leave'&&['shop','altar','camp','grave','bag'].includes(e.k)){
   if(e.k==='bag'&&e.options.length)return;
   const goodbye={
@@ -1801,6 +1839,7 @@ const marks={
  pass:'M3 21V11A9 9 0 0 1 21 11V21H16V12A4 4 0 0 0 8 12V21ZM12 2V7M4 7L9 10M20 7L15 10',
  inn:'M2 11L12 3L22 11M5 9V21H19V9M9 21V14H15V21M12 8V11M10.5 9.5H13.5',
  bag:'M8 10V7Q8 2 12 2Q16 2 16 7V10M5 9Q12 6 19 9L21 21H3ZM7 14H17M12 14V17',
+ chest:'M3 10V7Q3 4 7 4H17Q21 4 21 7V10ZM3 10H21V20H3ZM10 10V14H14V10M6 5V20M18 5V20',
  altar:'M3 17L12 3L21 17ZM12 10V22M6 21H18',
  camp:'M11 2C12 9 5 9 6 15C6 20 11 20 12 17C17 21 23 13 15 8L14 11ZM3 19L21 23M21 19L3 23',
  shop:'M3 10L6 3H18L21 10ZM5 11V21H19V11M9 21V15H15V21M10 3L9 10M14 3L15 10',
@@ -1824,6 +1863,7 @@ function trailDirections(s,paths,forced){
   shop:['uma mercadora espalha suas cartas','uma mercadora abre a mala','uma mercadora chama você'],
   grave:['uma mão acena sob a terra','dedos de osso batem nas raízes','uma mão de osso sai da cova'],
   bag:['dois viajantes pedem passagem','dois viajantes esperam companhia','dois viajantes acenam'],
+  chest:['um baú reluz entre as raízes','um baú esquecido repousa na trilha','um brasão dourado brilha sobre um baú'],
   altar:['um altar pulsa em azul','uma carta flutua sobre o altar','um altar pede uma oferenda'],
   fight:['um inimigo monta guarda','alguém espera por um duelo','um desafiante saca uma carta']
  };
@@ -1838,7 +1878,8 @@ function trailDirections(s,paths,forced){
    altar:['A luz azul se apaga.','A pedra se cala.','O altar vira pó.'],
    camp:['A fumaça fica para trás.','O vento leva as cinzas.','A fogueira some de vista.'],
    inn:['A lanterna ainda brilha ao longe.','A taverna fica para trás.','Mara acena da janela.'],
-   bag:['A mochila balança no seu ombro.','Você aperta as alças.','A trilha faz uma curva.']
+   bag:['A mochila balança no seu ombro.','Você aperta as alças.','A trilha faz uma curva.'],
+   chest:['O baú fica para trás.','As cartas repousam no grimório.','A estrada esconde seus próximos segredos.']
   })[last]||[''],9);
  const guide=paths.length===1?'Adiante, '+clues[0]+'.':
   'À esquerda, '+clues[0]+'. À direita, '+clues.at(-1)+'.';
@@ -1895,8 +1936,9 @@ function copiesInGrimoire(s,id){
 function trailCards(s,ids,selected){
  return '<div class="vCards">'+ids.map(id=>'<div class="'+(id===selected?'vSelected':'')+'">'+eventCard(id,copiesInGrimoire(s,id))+trailBtn('select',id===selected?'Selecionada':'Selecionar',id)+'</div>').join('')+'</div>';
 }
-function inspectTile(id){
- return '<button class="vInspect" data-a="inspect" data-id="'+esc(id)+'" aria-label="Ampliar '+esc(name(id))+'">'+cardHTML(CARDS[id],null,undefined,CardFinishes.preferred(D,id))+'</button>';
+function inspectTile(id,finish){
+ const exact=Object.hasOwn(CardFinishes.labels,finish);
+ return '<button class="vInspect" data-a="inspect" data-id="'+esc(id)+'"'+(exact?' data-loot-finish="'+finish+'"':'')+' aria-label="Ampliar '+esc(name(id))+'">'+cardHTML(CARDS[id],null,undefined,exact?finish:CardFinishes.preferred(D,id))+'</button>';
 }
 function shopView(s,e,leave){
  const offers=e.stock.map((x,i)=>{
@@ -1914,6 +1956,10 @@ function shopView(s,e,leave){
 function trailDraw(s){
  const previousList=root.querySelector('.campList'),previousTop=previousList?.scrollTop;
  const t=s.trail,e=t.event,r=s.report,leave=trailBtn('leave','Seguir viagem');
+ if(s.phase==='result'&&r.chest){
+  const chest=r.chest;
+  return trailFrame(s,r.text,'<section class="vTable vChest"><h2>'+esc(royalExpansions[chest.key]?.name||'Baú de cartas')+'</h2><div class="vCards vReveal vSpoils vChestRewards">'+chest.rewards.map(x=>'<div class="storyTile">'+inspectTile(x.id,x.finish)+'<strong>'+esc(name(x.id))+'</strong><small>'+esc(CARDS[x.id].rar+' · '+CardFinishes.labels[x.finish])+'</small></div>').join('')+'</div><p>3 cartas recebidas · Adicionadas ao inventário da jornada.</p>'+trailBtn('continue','Voltar ao mapa')+'</section>');
+ }
  if(s.phase==='result'&&r.prizes?.length){
   const cards=r.prizes.map(id=>'<div>'+eventCard(id,CARDS[id].rar)+trailBtn('prize','Escolher',id)+'</div>').join('');
   return trailFrame(s,r.text,'<section class="vTable"><div class="vCards vReveal vSpoils">'+cards+'</div></section>');
@@ -1933,6 +1979,9 @@ function trailDraw(s){
   speech='<blockquote data-narrate data-person="'+esc(who)+'" data-role="'+esc(role)+'" data-gender="'+c.gender+'">'+esc(e.speech)+'</blockquote>';
   const ok=canPayPassage(s,e.request);
   html=eventCard(e.request,copiesInGrimoire(s,e.request))+'<div class="vEnemy"><strong>'+esc(e.person)+'</strong>'+trailBtn('pay',ok?'Entregar 1 cópia e passar':'Falta no deck',e.request,!ok)+trailBtn('duel','Desafiar para um duelo')+'</div>';
+ }else if(e.k==='chest'){
+  html='<svg class="vChestArt" viewBox="0 0 280 180" role="img" aria-label="Baú antigo fechado"><defs><linearGradient id="chestWood" x2="0" y2="1"><stop stop-color="#8b4b28"/><stop offset="1" stop-color="#3f2118"/></linearGradient><linearGradient id="chestMetal" x2="1" y2="1"><stop stop-color="#ffdc80"/><stop offset=".6" stop-color="#b47b32"/><stop offset="1" stop-color="#6f401c"/></linearGradient></defs><ellipse cx="140" cy="162" rx="108" ry="12" fill="#100b0a" opacity=".65"/><path d="M36 80V61Q36 28 70 24H210Q244 28 244 61V80Z" fill="url(#chestWood)" stroke="#2c170f" stroke-width="5"/><rect x="36" y="80" width="208" height="73" rx="8" fill="url(#chestWood)" stroke="#2c170f" stroke-width="5"/><path d="M62 27H80V153H62ZM200 27H218V153H200ZM36 76H244V90H36Z" fill="url(#chestMetal)" stroke="#70401b" stroke-width="2"/><path d="M126 69H154L160 84V110L140 124L120 110V84Z" fill="url(#chestMetal)" stroke="#ffe1a0" stroke-width="2"/><circle cx="140" cy="91" r="5" fill="#321e15"/><path d="M140 94V105" stroke="#321e15" stroke-width="5" stroke-linecap="round"/></svg>'+(e.chest?'<h2>Baú de coleção</h2><strong>'+esc(royalExpansions[e.chest.key].name)+'</strong><p>Três cartas da mesma expansão. Nenhum custo.</p>'+trailBtn('open-chest','Abrir baú'): '<p>Não há cartas neste baú.</p>')+leave;
+  return trailFrame(s,e.line,'<section class="vTable vChest">'+html+'</section>');
  }else if(e.k==='bag'){
   html='<div class="vCards vReveal">'+e.options.map((id,i)=>e.open.includes(id)?'<div>'+eventCard(id)+trailBtn('flip','Ouvir descrição',id)+trailBtn('take','Levar comigo',id)+'</div>':'<button class="vBack" data-a="t-flip" data-id="'+esc(id)+'"><span>✧</span>Virar carta '+(i+1)+'</button>').join('')+'</div>'+(!e.options.length?leave:'');
  }else if(e.k==='inn'){
@@ -1980,7 +2029,7 @@ function click(e){
  if(a==='menu')return menu();if(a==='start'){const d=deckList('rogue').find(x=>x.id===id);if(!d||state||storageError)return;const seed=(globalThis.crypto?.getRandomValues(new Uint32Array(1))[0]??Date.now())>>>0;const s=makeState(d,seed);if(!deckErrors(s).length){s.gold=3;return beginTrail(s)}return;}
  if(a==='worldBack')return draw();
  if(a==='restart'||a==='abandonAdventure'){if(a==='restart'&&state?.phase==='lost'&&!recoveryReceipt(state))return toast('Salve as cartas recuperadas antes de recomeçar.');if(a==='restart'?!['won','lost'].includes(state?.phase):state?.phase!=='map')return;if(!confirm(a==='restart'?'Começar outra aventura? O registro atual será substituído.':'Abandonar a aventura atual? Você perderá somente o progresso e os recursos deste modo.'))return;try{localStorage.removeItem(OLD);localStorage.removeItem(KEY);state=null;deathPage=0;startScreen();}catch(e){toast('Não foi possível remover o save.');}return;}
- if(a==='advance')return advance(+id);if(a==='choice')return finishChoice(+id);if(a==='special')return specialAction(id);if(a==='buy')return specialAction('buy',id);if(a==='next')return next();if(a==='battle')return launch();if(a==='counterTrap')return launch(id);if(a==='inventory')return inventory();if(a==='inspect')return inspectCard(id);
+ if(a==='advance')return advance(+id);if(a==='choice')return finishChoice(+id);if(a==='special')return specialAction(id);if(a==='buy')return specialAction('buy',id);if(a==='next')return next();if(a==='battle')return launch();if(a==='counterTrap')return launch(id);if(a==='inventory')return inventory();if(a==='inspect')return inspectCard(id,undefined,b.dataset.lootFinish);
 }
 root.addEventListener('click',click);btn.addEventListener('click',startScreen);
 })();
