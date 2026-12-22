@@ -129,3 +129,7 @@ Interface ranqueada compacta, com sete brasões vetoriais exclusivos, barra de p
 ## Beta 3.4.7
 
 Corrige o arraste de cartas da mão nas partidas online: mouse e toque utilizam o mesmo gesto visual, com indicação de destino e validação da carta e do turno pelo árbitro da partida. O arraste nativo permanece disponível nos modos locais. Atualiza protocolo e cache; ambos os jogadores devem usar a mesma versão.
+
+## Beta 3.4.8
+
+Abandono de partida online: pausa de até 60 segundos com contagem regressiva, retorno voluntário ou reconexão automática. Após o prazo, o jogador identificado como ausente perde, e o outro vence; o histórico e a pontuação ranqueada são atualizados uma vez por partida. A saída antes da batalha não gera penalidade. Um registro local permite recuperar a penalidade após reabrir o aplicativo e tentar reconectar como convidado se o anfitrião continuar ativo. Como o árbitro está no navegador do anfitrião e não há servidor autoritativo, fechar/recarregar a aba do anfitrião impossibilita restaurar seu tabuleiro; falhas de rede simultâneas também podem causar resultados divergentes entre clientes. Testes reais entre dispositivos ainda são necessários.
