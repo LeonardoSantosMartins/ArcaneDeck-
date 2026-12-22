@@ -61,3 +61,8 @@ A versão atual grava em `arcane_deck_save_v4`. Na primeira abertura, procura pr
 Um save ilegível bloqueia a gravação automática para preservar o original. Se outra aba modificar o progresso, recarregue a aba desatualizada antes de continuar.
 
 Use o mesmo navegador, perfil e origem da versão antiga. A disponibilidade de dados em arquivos locais depende das permissões do navegador. Um endereço web e o arquivo local usam armazenamentos separados.
+
+
+## Beta 3.2.4
+
+No evento da mochila do Modo História, você pode virar as cartas e escolher uma enquanto a narração toca.
