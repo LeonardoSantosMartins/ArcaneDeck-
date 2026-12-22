@@ -452,3 +452,8 @@ html.mobileDevice #adventure:is(.routeView,.sceneView) .ad-head{padding-top:6px}
  #adventure .vInn strong{font-size:15px}
  #adventure.sceneView .vInn{gap:4px}
 }
+
+#adventure.expedition .vigil button[data-wait]{cursor:wait;filter:saturate(.45);opacity:.68}
+#adventure.expedition .vMap button.vFour[data-a]{width:22.5%;font-size:clamp(9px,2.6vw,12px);overflow-wrap:anywhere}
+#adventure.sceneView .vReveal.vSpoils{--cw:min(29cqw,160px,max(65px,calc((100cqh - 145px)/1.4)));gap:6px}
+#adventure.sceneView .vSpoils strong{overflow-wrap:anywhere;font-size:12px}
