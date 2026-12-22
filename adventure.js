@@ -279,19 +279,126 @@ function menu(){draft=null;toMenu();menuPage('modes');}
 let reading=false,utter=null,voiceEpoch=0;
 try{reading=localStorage.getItem('arcane_voice')!=='off';window.speechSynthesis?.getVoices()}catch{}
 let revealTimer,voiceTimer,lastRead='';
+
+const voiceKey='arcane_voice_prefs_v1',voiceDefaults={narrator:'',male:'',female:'',rate:.88,pitch:.84};
+const voiceClamp=(x,min,max)=>Math.max(min,Math.min(max,x));
+let voicePrefs={...voiceDefaults},preview=null,previewEpoch=0;
+try{
+ const saved=JSON.parse(localStorage.getItem(voiceKey)||'{}')||{};
+ for(const k of ['narrator','male','female'])if(typeof saved[k]==='string')voicePrefs[k]=saved[k];
+ for(const k of ['rate','pitch'])if(Number.isFinite(saved[k]))voicePrefs[k]=voiceClamp(saved[k],.5,1.5);
+}catch{}
+function saveVoicePrefs(){try{localStorage.setItem(voiceKey,JSON.stringify(voicePrefs))}catch{}}
+function soundMuted(){return !!document.querySelector('#audioSettings [data-audio-mute]')?.checked}
+function voiceProfile(el){
+ const engine=window.speechSynthesis;
+  const br=(engine?.getVoices()||[]).filter(v=>/^pt[-_]BR/i.test(v.lang));
+  const quality=v=>/natural|neural|premium|enhanced|aprimorada/i.test(v.name)?2:/google|online/i.test(v.name)?1:0;
+  const voices=(br.length?br:(engine?.getVoices()||[]).filter(v=>/^pt/i.test(v.lang))).sort((a,b)=>quality(b)-quality(a));
+  const women=voices.filter(v=>/maria|francisca|thalita|luciana|fernanda|camila|vit[oó]ria|let[ií]cia|joana|helena|raquel|isabela|female|feminina|ant[oô]nia|yara|brenda|beatriz|ana\b/i.test(v.name));
+  const men=voices.filter(v=>/daniel|antonio|antônio|felipe|ricardo|fabio|fábio|carlos|duarte|joaquim|tiago|bento|masculin|\bmale\b/i.test(v.name));
+  const feminine=women[0]||voices.find(v=>!men.includes(v))||voices[0];
+  const male=el.dataset.gender==='m',actor=el.dataset.person;
+  const auto=!actor?feminine:male?men[0]||voices.find(v=>v!==feminine&&!women.includes(v))||feminine:women[1]||feminine;
+  const tone=actor?[...actor].reduce((sum,c)=>sum+c.charCodeAt(0),0)%5:0;
+  const role=!actor?'narrator':male?'male':'female';
+  const voice=(engine?.getVoices()||[]).find(v=>v.voiceURI===voicePrefs[role])||auto;
+  return {voice,pitch:voiceClamp(voicePrefs.pitch+(!actor?0:male?-.04+tone*.035:.22+tone*.04),.5,1.5),rate:voiceClamp(voicePrefs.rate+(actor?.03+tone*.025:0),.5,1.5)};
+ }
+function initVoiceSettings(){
+ const dialog=document.getElementById('audioSettings');
+ if(!dialog||dialog.querySelector('.soundTabs'))return;
+ const title=dialog.querySelector('h2'),sound=document.createElement('section');
+ sound.className='soundPanel';sound.id='soundEffectsPanel';
+ const buttons=dialog.querySelector('.audioButtons'),footer=document.createElement('div');
+ footer.className='soundFooter';
+ while(title.nextSibling&&title.nextSibling!==buttons)sound.append(title.nextSibling);
+ sound.append(buttons.querySelector('[data-audio-test]'));
+ footer.append(buttons.querySelector('[data-audio-close]'));
+ buttons.remove();
+ const tabs=document.createElement('div');
+ tabs.className='soundTabs';
+ tabs.innerHTML='<button type="button" data-sound-tab="effects" aria-pressed="true">Som</button><button type="button" data-sound-tab="voice" aria-pressed="false">Vozes e narração</button>';
+ const panel=document.createElement('section');panel.id='soundVoicePanel';panel.className='soundPanel voiceSettings';panel.hidden=true;
+ panel.innerHTML='<div class="voiceRows">'+[['narrator','Mestre da Mesa'],['male','Personagens masculinos'],['female','Personagens femininos']].map(([k,label])=>
+  '<div class="voiceRow"><label for="voice-'+k+'">'+label+'</label><select id="voice-'+k+'" data-voice-role="'+k+'"></select><button type="button" data-voice-test="'+k+'" aria-label="Ouvir '+label+'">▶ Ouvir</button></div>').join('')+'</div>'+
+  '<div class="voiceSliders"><label>Velocidade <output data-voice-out="rate"></output><input type="range" data-voice-number="rate" min="0.5" max="1.5" step="0.01"></label><label>Tonalidade <output data-voice-out="pitch"></output><input type="range" data-voice-number="pitch" min="0.5" max="1.5" step="0.01"></label></div>'+
+  '<div class="voiceActions"><label class="audioMute"><input type="checkbox" data-voice-enabled> Ativar narração</label><button type="button" data-voice-reset>Restaurar padrão</button></div><p class="voiceStatus" role="status"></p>';
+ dialog.append(tabs,sound,panel,footer);
+ const engine=window.speechSynthesis,status=panel.querySelector('.voiceStatus');
+ function stopPreview(){
+  previewEpoch++;if(preview){preview=null;engine?.cancel()}
+ }
+ function syncNumbers(){
+  for(const k of ['rate','pitch']){
+   panel.querySelector('[data-voice-number="'+k+'"]').value=voicePrefs[k];
+   panel.querySelector('[data-voice-out="'+k+'"]').textContent=voicePrefs[k].toFixed(2)+(k==='rate'?'x':'');
+  }
+  panel.querySelector('[data-voice-enabled]').checked=reading;
+ }
+ function refreshVoices(){
+  const all=engine?.getVoices()||[],pt=all.filter(v=>/^pt/i.test(v.lang));
+  const voices=(pt.length?pt:all).slice().sort((a,b)=>Number(/^pt[-_]BR/i.test(b.lang))-Number(/^pt[-_]BR/i.test(a.lang))||a.name.localeCompare(b.name));
+  for(const select of panel.querySelectorAll('[data-voice-role]')){
+   const k=select.dataset.voiceRole;
+   select.replaceChildren(new Option('Automática',''));
+   for(const v of voices)select.append(new Option(v.name+' · '+v.lang,v.voiceURI));
+   if(voicePrefs[k]&&!voices.some(v=>v.voiceURI===voicePrefs[k]))select.append(new Option('Voz salva (indisponível)',voicePrefs[k]));
+   select.value=voicePrefs[k];
+  }
+  status.textContent=!engine?'Narração indisponível neste navegador.':!voices.length?'Nenhuma voz carregada. Verifique a síntese de voz do dispositivo.':pt.length?pt.length+' voz(es) em português disponíveis.':'Nenhuma voz em português; mostrando outros idiomas.';
+  for(const b of panel.querySelectorAll('[data-voice-test]'))b.disabled=!engine||!window.SpeechSynthesisUtterance;
+ }
+ function tab(which){
+  stopPreview();sound.hidden=which!=='effects';panel.hidden=which!=='voice';
+  tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.soundTab===which)));
+  if(which==='voice'){refreshVoices();syncNumbers()}
+ }
+ tabs.addEventListener('click',e=>{const b=e.target.closest('[data-sound-tab]');if(b)tab(b.dataset.soundTab)});
+ panel.addEventListener('input',e=>{
+  const k=e.target.dataset.voiceNumber;if(!['rate','pitch'].includes(k))return;
+  voicePrefs[k]=voiceClamp(Number(e.target.value),.5,1.5);saveVoicePrefs();syncNumbers();
+ });
+ panel.addEventListener('change',e=>{
+  const k=e.target.dataset.voiceRole;
+  if(['narrator','male','female'].includes(k)){stopPreview();voicePrefs[k]=e.target.value;saveVoicePrefs()}
+  if(e.target.hasAttribute('data-voice-enabled')){reading=e.target.checked;try{localStorage.setItem('arcane_voice',reading?'on':'off')}catch{}voiceLabel();syncNumbers()}
+ });
+ panel.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-voice-reset')){stopPreview();voicePrefs={...voiceDefaults};saveVoicePrefs();refreshVoices();syncNumbers();return}
+  const role=b.dataset.voiceTest;if(!role||!engine||!window.SpeechSynthesisUtterance)return;
+  stopPreview();
+  if(soundMuted()){status.textContent='Desative “Silenciar tudo” na aba Som para testar a voz.';return}
+  const samples={narrator:'Toda carta guarda uma história. Qual caminho você vai escolher?',male:'Viajante, prepare seu grimório. A estrada esconde muitos perigos.',female:'Bem-vindo à minha taverna. Descanse antes de seguir viagem.'};
+  const {voice,pitch,rate}=voiceProfile({dataset:role==='narrator'?{}:{person:role==='male'?'Bento':'Mara',gender:role==='male'?'m':'f'}});
+  const u=preview=new SpeechSynthesisUtterance(samples[role]),epoch=previewEpoch;
+  if(voice)u.voice=voice;u.lang=voice?.lang||'pt-BR';u.pitch=pitch;u.rate=rate;
+  u.onend=()=>{if(epoch===previewEpoch&&preview===u){preview=null;status.textContent='Demonstração concluída.'}};
+  u.onerror=()=>{if(epoch===previewEpoch&&preview===u){preview=null;status.textContent='Não foi possível reproduzir esta voz. Tente outra.'}};
+  status.textContent='Reproduzindo demonstração…';try{engine.speak(u)}catch{u.onerror()}
+ });
+ engine?.addEventListener?.('voiceschanged',refreshVoices);
+ dialog.addEventListener('input',e=>{if(e.target.hasAttribute('data-audio-mute')&&e.target.checked)stopPreview()});
+ dialog.addEventListener('close',()=>{stopPreview();if(root.classList.contains('on')&&!document.hidden)narrate(true)});
+ window.ArcaneAdventure.soundSettingsOpened=()=>{silence();syncNumbers();tab('effects')};
+ refreshVoices();syncNumbers();
+}
+
 function silence(){
  clearInterval(revealTimer);clearTimeout(voiceTimer);
  voiceEpoch++;root.querySelectorAll('.speaking').forEach(el=>el.classList.remove('speaking'));
  if(utter){window.speechSynthesis?.cancel();utter=null}
 }
 window.ArcaneAdventure.silence=silence;
+initVoiceSettings();
 function voiceLabel(){
  const b=root.querySelector('[data-a=voice]');
  if(b){b.textContent=reading?'🔊 Voz ligada':'🔈 Ouvir';b.setAttribute('aria-pressed',String(reading))}
 }
 function narrate(replay=false){
  silence();
- if(document.hidden||!root.classList.contains('on'))return;
+ if(document.hidden||!root.classList.contains('on')||document.getElementById('audioSettings')?.open)return;
  const engine=window.speechSynthesis,epoch=voiceEpoch,main=root.querySelector('main');
  if(!main)return;
  const trail=main.classList.contains('vigil'),lines=[],parts=[];
@@ -368,20 +475,9 @@ function narrate(replay=false){
   if(note)note.textContent='Voz indisponível. A história continua em texto.';
   engine?.cancel();
  }
- if(!reading)return timed();
+ if(!reading||soundMuted())return timed();
  if(!engine||!window.SpeechSynthesisUtterance)return failed();
- function profile(el){
-  const br=engine.getVoices().filter(v=>/^pt[-_]BR/i.test(v.lang));
-  const quality=v=>/natural|neural|premium|enhanced|aprimorada/i.test(v.name)?2:/google|online/i.test(v.name)?1:0;
-  const voices=(br.length?br:engine.getVoices().filter(v=>/^pt/i.test(v.lang))).sort((a,b)=>quality(b)-quality(a));
-  const women=voices.filter(v=>/maria|francisca|thalita|luciana|fernanda|camila|vit[oó]ria|let[ií]cia|joana|helena|raquel|isabela|female|feminina|ant[oô]nia|yara|brenda|beatriz|ana\b/i.test(v.name));
-  const men=voices.filter(v=>/daniel|antonio|antônio|felipe|ricardo|fabio|fábio|carlos|duarte|joaquim|tiago|bento|masculin|\bmale\b/i.test(v.name));
-  const feminine=women[0]||voices.find(v=>!men.includes(v))||voices[0];
-  const male=el.dataset.gender==='m',actor=el.dataset.person;
-  const voice=!actor?feminine:male?men[0]||voices.find(v=>v!==feminine&&!women.includes(v))||feminine:women[1]||feminine;
-  const tone=actor?[...actor].reduce((sum,c)=>sum+c.charCodeAt(0),0)%5:0;
-  return {voice,pitch:!actor?(women.length?.84:.91):male?.80+tone*.035:1.06+tone*.04,rate:actor?.91+tone*.025:.88};
- }
+
  function speak(){
   if(epoch!==voiceEpoch||!reading)return;
   clearInterval(revealTimer);clearTimeout(voiceTimer);
@@ -389,7 +485,7 @@ function narrate(replay=false){
   if(!lines.length)return done();
   const {el,phrase,intro,start,end}=lines.shift();
   el.classList.add('speaking');
-  const {voice,pitch,rate}=profile(intro?{dataset:{}}:el);
+  const {voice,pitch,rate}=voiceProfile(intro?{dataset:{}}:el);
   function play(v){
    const u=utter=new SpeechSynthesisUtterance(phrase);
    const current=()=>epoch===voiceEpoch&&utter===u;
@@ -418,7 +514,7 @@ function narrate(replay=false){
 document.addEventListener('visibilitychange',()=>document.hidden?silence():narrate());
 function header(actions=true){
  const s=state;
- return '<header class="ad-head"><button data-a="menu">‹ Menu</button><button data-a="voice" aria-label="Leitura em voz alta da Mestre">🔈 Ouvir</button>'+
+ return '<header class="ad-head"><button data-a="menu">‹ Menu</button><button data-a="voice" aria-label="Leitura em voz alta da Mestre">🔈 Ouvir</button><button data-a="sound" aria-label="Configurações de som">⚙ Som</button>'+
  (s&&actions?'<button data-a="inventory">Editar deck · '+dsize(s.deck)+'</button>':'<strong>História</strong>')+'</header><div class="voiceNote" role="status"></div>';
 }
 const mapResize=typeof ResizeObserver==='undefined'?null:new ResizeObserver(entries=>{
@@ -1641,6 +1737,7 @@ function click(e){
  if(a==='road')return travelAction(id);
  if(a==='journal'&&state?.book)return journal(state);
  if(['arc','store','pay','shop','offer','purchase','remedy','useRemedy','challenge','commit','review','finishOld'].includes(a))return encounter(a,id);
+ if(a==='sound'){ARCANE_AUDIO.open();return}
  if(a==='voice'){root.querySelector('.voiceNote').textContent='';reading=!reading;try{localStorage.setItem('arcane_voice',reading?'on':'off')}catch{}voiceLabel();narrate(true);return}if(a==='menu')return menu();if(a==='start'){const d=deckList('rogue').find(x=>x.id===id);if(!d||state||storageError)return;const seed=(globalThis.crypto?.getRandomValues(new Uint32Array(1))[0]??Date.now())>>>0;const s=makeState(d,seed);if(!deckErrors(s).length){s.gold=3;return beginTrail(s)}return;}
  if(a==='worldBack')return draw();
  if(a==='restart'||a==='abandonAdventure'){if(a==='restart'&&state?.phase==='lost'&&!recoveryReceipt(state))return toast('Salve as cartas recuperadas antes de recomeçar.');if(a==='restart'?!['won','lost'].includes(state?.phase):state?.phase!=='map')return;if(!confirm(a==='restart'?'Começar outra aventura? O registro atual será substituído.':'Abandonar a aventura atual? Você perderá somente o progresso e os recursos deste modo.'))return;try{localStorage.removeItem(OLD);localStorage.removeItem(KEY);state=null;deathPage=0;startScreen();}catch(e){toast('Não foi possível remover o save.');}return;}
