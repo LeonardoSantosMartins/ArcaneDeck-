@@ -41,6 +41,8 @@ function addCards(){
  expCr('ovos','Ovos de Serpente','arcana',3,0,[M('Rachadura',1,'arcana')],{classifications:['Serpente']});
  expCr('mamba','Mamba Negra','arcana',12,2,[M('Mordida Letal',5,'arcana,arcana,arcana')],{...snake,prev:'ovos',ab:{n:'Potência Tóxica',d:'Enquanto estiver Envenenada, Mordida Letal causa +6 de dano.'}});
  expCr('coral','Serpente Coral','arcana',7,1,[M('Mordida Dupla',3,'arcana,arcana')],{...snake,ab:{n:'Veneno Compartilhado',d:'Ao ser Envenenada, pode envenenar a criatura à frente.'}});
+ expCr('serpente_guarda','Guardiã das Presas','arcana',9,2,[M('Estocada Real',4,'arcana,arcana')],{prev:'serpente_venenosa',classifications:['Serpente','Fera','Guerreiro'],rar:'raro',expansionKey:'serpentes'});
+ expCr('gorgona_dunas','Górgona das Dunas','arcana',10,2,[M('Mordida Múltipla',5,'arcana,arcana,arcana')],{prev:'ovos',classifications:['Serpente','Fera','Mágica'],rar:'super raro',expansionKey:'serpentes'});
  c.transfusao_toxica.type='item';c.transfusao_toxica.d='Transfira até 3 de dano de uma aliada Envenenada para uma criatura adversária.';
  expCard('frasco','Frasco de Veneno','item','Envenene uma criatura de qualquer lado.');
  expCard('vampiricas','Presas Vampíricas','tool','Ao causar dano de ataque a uma criatura Envenenada, cure 2 de vida da criatura equipada.',{tgt:1});
@@ -62,7 +64,7 @@ function addCards(){
  PACKS.howl.name='Pacote da Lua Cheia';
  for(const [key,groups] of Object.entries({
    howl:[[],['chamado_matilha','formacao']],wild:[['manada'],['conhecimento_selva','cinzas']],
-   flora:[['adubo'],['fotossintese','flor_renascer']],serpentes:[['frasco','ovos'],['coral','vampiricas','escamas'],['deserto','mamba']],
+   flora:[['adubo'],['fotossintese','flor_renascer']],serpentes:[['frasco','ovos'],['coral','vampiricas','escamas','serpente_guarda','gorgona_dunas'],['deserto','mamba']],
    dragoes:[[],['dragao_arcano','dragao_montanha','chamado_dragoes'],['ninho']]
  })){
    groups.forEach((ids,n)=>PACKS[key].tiers[n].push(...ids));
@@ -274,12 +276,12 @@ function tuneOpponents(){
   ['elite_lua','Argos','Vigília Lunar','lua',4,{formacao:4,a1:1}],
   ['elite_aguas','Jaci','Maré da Selva','selva',4,{iara:4,grande_riacho:2}],
   ['boss_flora','Sequoia','Muralha Viva','flora',4,{raiz_prisao:4,bosque_energizado:4}],
-  ['boss_serpentes','Krait','Ninho da Mamba','serpentes',4,{escamas:4,deserto:3}],
+  ['boss_serpentes','Krait','Ninho da Mamba','serpentes',4,{escamas:4,deserto:3,mamba:2,gorgona_dunas:2}],
   ['boss_dragoes','Ígneo','Círculo dos Cinco','dragoes',4,{dragao_brasa:4,dragao_montanha:4}],
   ['master_lua','Selene','Eclipse Total','lua',5,{a1:4,formacao:3}],
   ['master_selva','Tupã','Chama Ancestral','selva',5,{chamado:4,boitata:3,manada:4}],
   ['master_flora','Gaia','Colossos Eternos','flora',5,{planta_colosso:4,planta_ancia:4,fotossintese:4}],
-  ['master_presas','Sibilo','Veneno Carmesim','serpentes',5,{vampiricas:4,presa_toxica:4,transfusao_toxica:4}],
+  ['master_presas','Sibilo','Veneno Carmesim','serpentes',5,{vampiricas:4,presa_toxica:4,transfusao_toxica:4,mamba:2,gorgona_dunas:2,serpente_guarda:2,coral:1}],
   ['master_dragoes','Orion','Estrelas Renascidas','dragoes',5,{dragao_renascido:4,dragao_arcano:4,ninho:3}]
  ];
  for(const [id,enemy,name,key,rank,changes] of entries){
@@ -402,7 +404,7 @@ function rebalanceCollection(){
  const rare=['c8','c9','f1','s1','s2','m2','adubo','planta_muda','planta_arvore','dragao_brasa','dragao_ventos','dragao_guardiao','dragao_montanha','dragao_arcano','coral','frasco','escamas','vig_2','vig_3','vig_14','vig_16','vig_18','vig_21','vig_22','vig_6','vig_15','chamado_criatura','evolucao_guiada','colheita_selva','farejar_ferramentas','troca_estrategica'];
  const superRare=['c6','c7','m1','i2','a1','m3','formacao','chamado_matilha','conhecimento_selva','boto','cuca','rasga','saci','chamas_selva','redemoinho','grande_riacho','raiz_prisao','bosque_energizado','planta_ancia','fotossintese','flor_renascer','grimorio_vivo','renascer_flora','serpente_venenosa','serpente_alquimista','mamba','presa_toxica','vampiricas','transfusao_toxica','deserto','armadilha_gelida','vento_gelido','ninho','chamado_dragoes','e_tripla','vig_1','vig_4','vig_9','vig_12'];
  // Overrides for powerful reusable searches, acceleration, and hand reset.
- superRare.push('vig_6','vig_18','novo_horizonte','totem');rare.push('c1','reserva_energetica');
+ superRare.push('vig_6','vig_18','novo_horizonte','totem','gorgona_dunas');rare.push('c1','reserva_energetica');
  const ultra=['boitata','curupira','chamado','iara','planta_colosso','dragao_prisma','dragao_renascido','vig_7','vig_8','vig_17'];
  for(const [n,ids] of [common,rare,superRare,ultra].entries())for(const id of ids)if(CARDS[id]&&CARDS[id].type!=='king')CARDS[id].rar=rarityLevels[n];
  for(const c of Object.values(CARDS)){

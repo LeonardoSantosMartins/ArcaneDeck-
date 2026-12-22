@@ -152,3 +152,8 @@ Três cartas de Nimbélia — Reino das Nuvens: Vila das Dunas (Local raro), Orb
 ## Beta 3.4.12
 
 Todas as cinco criaturas da expansão de Nimbélia — Reino das Nuvens são Terrestres e exigem exclusivamente Energias Terrestres nos golpes, preservando quantidade de energias, dano, HP, recuo, raridade e evolução. A Caravana das Nuvens usa 32 Energias Terrestres, mantendo 56 cartas. Cavaleiro Lebre permanece como apoio de outra expansão, com seu custo original Incolor pagável por Energia Terrestre. Nenhuma mudança nas cartas de suporte.
+
+
+## Beta 3.4.13
+
+Nove artes originais do usuário para a expansão Nagara — Presas Venenosas: sete substituições (Escamas Renovadas, Transfusão Tóxica, Serpente Venenosa, Serpente Coral, Serpente Alquimista, Mamba Negra e Nagara) e duas novas evoluções Arcanas: Guardiã das Presas, de Serpente Venenosa, e Górgona das Dunas, de Ovos de Serpente (alternativa à Mamba Negra). As novas evoluções têm apenas golpes de dano, sem habilidades adicionais; as cartas antigas mantêm suas mecânicas. Novas cartas no catálogo, cache offline e decks selecionados da IA. Versão online atualizada.
