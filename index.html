@@ -1841,6 +1841,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="playModes" data-page="modes">Jogar</button>
+        <small data-online-count role="status">Disponibilidade online: consultando</small>
         <button id="collection" onclick="openDeckManager('rogue')">Meus decks</button>
         <button data-page="preferences">Configurações</button>
         <div id="saveWarn" hidden>Gravação indisponível. O save anterior foi preservado.</div>
@@ -1850,6 +1851,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button class="primary" id="adventureMode">Modo História</button>
         <button id="free" onclick="freeBattle()">Modo Livre</button>
         <button id="online">Online</button>
+        <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div class="menuRow"><button onclick="openEnemies()">Inimigos</button><button onclick="rules()">Manual de regras</button></div>
         <button data-page="home">‹ Voltar</button>
       </div>
@@ -1859,7 +1861,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 3.4.4 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 3.4.5 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -5249,7 +5251,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 3.4.4</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 3.4.5</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -6540,6 +6542,6 @@ if (window !== top && location.search==='?referee') {
 
 </script>
   <section hidden id="net"><article></article></section>
-    <script src="./studio.js"></script><script src="./duel.js"></script><script src="./beta.js"></script><script src="./story-data.js"></script><script src="./adventure.js"></script>
+    <script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js"></script><script src="./beta.js"></script><script src="./story-data.js"></script><script src="./adventure.js"></script>
   <link rel="stylesheet" href="./story.css"></body>
 </html>
