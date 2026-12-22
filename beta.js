@@ -1,11 +1,13 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-3.4.7',net=$('#net'),panel=net.firstElementChild;
-const key='arcane.beta.nickname', token=crypto.getRandomValues(new Uint32Array(4)).join('-');
+const version='beta-3.4.8',net=$('#net'),panel=net.firstElementChild;
+const key='arcane.beta.nickname';let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
 let nick='',deferred,loading=false,ranked=false;
 let queueSlot=0,queueTimer,queueSession=0,rankSearching=false,rankStatus='';
 let presence,presenceCount=null,rankDirectory=false,rankAssigned=null,rankStarted=0;
+const abandonMs=60000;
+let pauseUntil=0,pauseTimer,pauseTicker,pauseSeat=null,voluntaryPause=false,resumeRoom=null,reconnectAttempt=null,matchStarted=0;
 try{nick=localStorage.getItem(key)||''}catch{}
 const profileKey='arcane.beta.profile',historyKey='arcane.beta.opponents';
 const uuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -54,7 +56,8 @@ function seasonBar(){
   const percent=next?Math.floor((points-min)*100/(next[1]-min)):100;
   return '<div class="seasonBar">'+rankCrest(index)+'<div class="rankProgress"><small class="rankCaption">Ranque atual</small><strong class="rankName">'+level+'</strong><progress max="100" value="'+percent+'" aria-label="Progresso do ranque '+level+'" aria-valuetext="'+percent+'%"></progress><small class="rankNext">'+(next?'Próximo: '+next[0]:'Ranque máximo')+'</small></div></div>';
 }
-function recordRank(){
+function recordRank(ctx={ranked,match,result,roster,seat}){
+  const {ranked,match,result,roster,seat}=ctx;
   if(!ranked||!uuidPattern.test(match||'')||!rankOutcome(result?.winner))return '';
   const opponent=roster?.[1-seat]?.profile;
   if(!uuidPattern.test(opponent||'')||opponent===profile)return 'A partida entre cópias do mesmo perfil não vale pontos.';
@@ -71,7 +74,7 @@ function recordRank(){
 }
 // PeerJS IDs forbid dots; keep the full dotted version for the protocol handshake.
 const queueVersion=version.replace(/\./g,'-');
-const roomId=()=> ranked?(rankAssigned?.room||'arcane-queue-'+queueVersion+'-s1-'+queueSlot):'arcane-private-'+code;
+const roomId=()=> resumeRoom||(ranked?(rankAssigned?.room||'arcane-queue-'+queueVersion+'-s1-'+queueSlot):'arcane-private-'+code);
 const roomTitle=()=>ranked?'Ranqueada · Temporada 1':'Casual Privado';
 function readHistory(){
   try{const h=JSON.parse(localStorage.getItem(historyKey)||'{}');if(h&&typeof h==='object'&&!Array.isArray(h))historyCache=h}catch{}
@@ -81,7 +84,8 @@ function score(id){
   const r=readHistory()[id];
   return 'Vitórias '+(r?.wins||0)+' / Derrotas '+(r?.losses||0)+' / Empates '+(r?.draws||0);
 }
-function recordResult(){
+function recordResult(ctx={roster,seat,match,result}){
+  const {roster,seat,match,result}=ctx;
   const opponent=roster?.[1-seat];
   if(!opponent||!uuidPattern.test(opponent.profile||'')||!uuidPattern.test(match||'')||!rankOutcome(result?.winner))return;
   const h=readHistory(),r=h[opponent.profile]||{name:opponent.name,wins:0,losses:0,matches:[]};
@@ -137,15 +141,19 @@ function clearBattle(){
   if(RUN?.online){closeChoice();toMenu();}
 }
 function leave(){
-  send({t:'leave'});
+  if(phase==='playing'&&match&&roster?.every(Boolean))return requestAway();
+  if(phase==='paused'&&previous==='playing')return;
+  if(phase!=='end')send({t:'leave'});
+  clearPause();resumeRoom=null;clearJournal();
   clearTimeout(timeout);clearTimeout(queueTimer);queueSession++;rankSearching=false;rankDirectory=false;rankAssigned=null;
   const old=peer;
-  phase=peer=conn=secret=roster=null;
+  phase=peer=conn=secret=roster=null;matchStarted=0;reconnectAttempt=null;
   clearBattle();net.hidden=true;presence?.refresh();
   setTimeout(()=>old?.destroy(),180);
 }
 function error(msg){
-  leave();
+  // Protocol/board errors are not voluntary abandonment.
+  phase='error';leave();
   display('Conexão interrompida','<p>'+escDeck(msg)+'</p>'+button('retry','Tentar novamente')+button('exit','Menu principal'),{retry:form,exit:leave});
 }
 function send(m){
@@ -186,7 +194,7 @@ async function startPresence(){
   }catch{updatePresence(null);}
 }
 startPresence();setInterval(()=>{if(!presence)startPresence();else presence.refresh();},4000);
-window.addEventListener('pagehide',()=>{presence?.stop();presence=null;});
+window.addEventListener('pagehide',()=>{if(activeMatch()){saveJournal(true);try{send({t:'away',match});}catch{}}presence?.stop();presence=null;});
 window.addEventListener('pageshow',startPresence);
 document.addEventListener('visibilitychange',()=>presence?.refresh());
 // Ranked searches share one 60-second deadline across all attempts.
@@ -341,8 +349,14 @@ async function connect(create){
 function reject(c,msg){c.send({t:'error',msg});setTimeout(()=>c.close(),400);}
 function join(){
   const p=peer;
-  const c=p.connect(roomId(),{reliable:true,metadata:{version,token,ranked}});
-  c.on('open',()=>{if(peer===p&&!conn)bind(c);else c.close();});
+  if(!p||p.destroyed||p.disconnected||conn||reconnectAttempt)return;
+  let c;
+  try{c=p.connect(roomId(),{reliable:true,metadata:{version,token,ranked}});}catch{return;}
+  reconnectAttempt=c;
+  const done=()=>{if(reconnectAttempt===c)reconnectAttempt=null;};
+  c.on('open',()=>{done();if(peer===p&&!conn)bind(c);else c.close();});
+  c.on('close',done);c.on('error',done);
+  setTimeout(()=>{if(reconnectAttempt===c){done();c.close();}},8000);
 }
 function waiting(){
   display(roomTitle(),'<strong class="code">'+code+'</strong><p class="pulse">Aguardando adversário…</p>'+button('copy','Copiar código')+(navigator.share?button('share','Compartilhar'):'')+button('cancelNet','Cancelar sala'),{
@@ -351,7 +365,7 @@ function waiting(){
 }
 function bind(c){
   conn=c;lastSeen=Date.now();if(!rankSearching)clearTimeout(timeout);
-  if(phase==='paused'){phase=previous;net.hidden=true;}
+  if(phase==='paused'&&host&&!voluntaryPause)resumePaused();
   c.on('close',()=>pause(c));c.on('error',()=>pause(c));
   let count=0,epoch=Date.now();
   c.on('data',m=>{
@@ -363,24 +377,119 @@ function bind(c){
   });
 }
 let previous;
-function pause(c){
-  if(!c||conn!==c)return;
-  if(rankSearching)return retryRank(queueSession,!host);
-  conn=null;c.close();previous=phase;phase='paused';
-  display('Partida pausada','<p class="pulse">Conexão perdida. Aguardando reconexão…</p>'+(host?'':button('rejoin','Reconectar'))+button('exit','Menu principal'),{
-    rejoin:()=>{if(peer&&!peer.disconnected)join()},exit:leave});
-  if(!host)for(const ms of [1800,7500,20000]){
-    const room=peer;
-    setTimeout(()=>{if(phase==='paused'&&peer===room&&!room.disconnected)join()},ms);
-  }
+const journalKey='arcane.beta.pending.'+profile;
+function activeMatch(){return uuidPattern.test(match||'')&&!!roster?.every(Boolean)&&(phase==='playing'||phase==='paused'&&previous==='playing');}
+function clearJournal(id=match){
+ try{const old=JSON.parse(localStorage.getItem(journalKey)||'null');if(old?.match===id)localStorage.removeItem(journalKey);}catch{}
+}
+function saveJournal(leaving=false){
+ if(!activeMatch()||(!latest&&!engine))return;
+ try{localStorage.setItem(journalKey,JSON.stringify({version,match,seat,host,ranked,room:roomId(),token,nick,roster,started:matchStarted,
+   until:phase==='paused'&&pauseUntil?pauseUntil:Date.now()+abandonMs,leaving}));}catch{}
+}
+function clearPause(){
+ clearTimeout(pauseTimer);clearInterval(pauseTicker);pauseUntil=0;pauseSeat=null;voluntaryPause=false;
+}
+function pauseText(){
+ const el=$('#reconnectSeconds');if(el)el.textContent=String(Math.max(0,Math.ceil((pauseUntil-Date.now())/1000)));
+}
+function showPause(){
+ const own=pauseSeat===seat;
+ display('Partida pausada','<p>'+(own?'Você está ausente. Retorne para continuar a partida.':'Aguardando o retorno do adversário.')+'</p><strong class="code"><span id="reconnectSeconds">60</span>s</strong><p>Ao terminar o tempo, quem abandonou perde a partida.</p>'+
+  (own&&voluntaryPause?button('returnMatch','Retornar à partida'):!host?button('rejoin','Reconectar'):''),
+  {returnMatch:returnMatch,rejoin:reconnectPaused});
+ pauseText();
+}
+function startPause(who=null,voluntary=false,until=Date.now()+abandonMs){
+ if(!activeMatch())return;
+ if(phase!=='paused'){previous=phase;phase='paused';pauseUntil=until;pauseSeat=who;voluntaryPause=voluntary;
+  pauseTimer=setTimeout(expirePause,Math.max(0,pauseUntil-Date.now()));
+  pauseTicker=setInterval(()=>{pauseText();if(!voluntaryPause||!conn?.open)reconnectPaused();},1000);
+ }else if(who!==null&&pauseSeat===null){pauseSeat=who;voluntaryPause=voluntary;}
+ showPause();saveJournal();
+}
+function expirePause(){
+ if(!activeMatch()||phase!=='paused')return;
+ if(Date.now()<pauseUntil){pauseTimer=setTimeout(expirePause,pauseUntil-Date.now());return;}
+ // Without a server, an explicit absence or local offline state is the best available evidence.
+ const absent=pauseSeat??(navigator.onLine?1-seat:seat);
+ finishAbandon(absent);
+}
+function finishAbandon(absent){
+ if(!activeMatch())return;
+ const oldPeer=peer,oldConn=conn;
+ result={winner:1-absent,why:'Partida encerrada por abandono após 60 segundos.',seconds:Math.max(0,Math.round((Date.now()-matchStarted)/1000)),abandon:true};
+ ready=[false,false];phase='end';clearPause();clearTimeout(boardTimer);clearTimeout(queueTimer);
+ frame?.remove();frame=engine=null;
+ if(G)G.over=true;
+ if(host&&oldConn?.open)try{send({t:'end',match,result,ready});}catch{}
+ conn=peer=null;reconnectAttempt=null;
+ setTimeout(()=>{oldConn?.close();oldPeer?.destroy();},350);
+ summary();presence?.refresh();
+}
+function resumePaused(){
+ if(phase!=='paused'||previous!=='playing')return;
+ if(Date.now()>=pauseUntil)return expirePause();
+ clearPause();phase='playing';net.hidden=true;saveJournal();
+}
+function requestAway(){
+ if(!activeMatch()||phase!=='playing')return;
+ startPause(seat,true);
+ try{send({t:'away',match});}catch{}
+}
+function returnMatch(){
+ if(phase!=='paused'||pauseSeat!==seat)return;
+ if(Date.now()>=pauseUntil)return expirePause();
+ if(!conn?.open){voluntaryPause=false;reconnectPaused();return;}
+ send({t:'return',match});resumePaused();if(host)sync();else send({t:'sync'});
+}
+function reconnectPaused(){
+ if(phase!=='paused'||previous!=='playing'||!navigator.onLine||conn?.open)return;
+ if(peer?.disconnected&&!peer.destroyed){try{peer.reconnect();}catch{}return;}
+ if(host)return;
+ if(!peer||peer.destroyed){
+  if(!window.Peer){loadPeer().then(reconnectPaused).catch(()=>{});return;}
+  try{
+   const p=peer=new Peer('arcane-guest-'+crypto.randomUUID(),{secure:true});
+   p.on('open',()=>{if(peer===p&&phase==='paused')join();});
+   p.on('error',()=>{if(peer===p&&phase==='paused'&&p.destroyed)peer=null;});
+  }catch{}
+ }else if(peer.open)join();
+}
+function pause(c,local=false){
+ if(c&&conn!==c)return;
+ if(rankSearching){if(c)return retryRank(queueSession,!host);return;}
+ if(!activeMatch()){
+  if(c&&phase!=='end')error('Conexão interrompida antes do início da partida.');
+  return;
+ }
+ const old=conn;conn=null;reconnectAttempt=null;old?.close();
+ startPause(local?seat:null,false);
+ reconnectPaused();
+}
+function recoverJournal(){
+ let j;
+ try{j=JSON.parse(localStorage.getItem(journalKey)||'null');}catch{return;}
+ if(!j||!uuidPattern.test(j.match||'')||![0,1].includes(j.seat)||!Array.isArray(j.roster)||j.roster.length!==2||
+  j.roster[j.seat]?.profile!==profile||!uuidPattern.test(j.roster[1-j.seat]?.profile||'')||!Number.isFinite(j.until))return;
+ const already=readHistory()[j.roster[1-j.seat].profile]?.matches?.includes(j.match)||(j.ranked&&Object.hasOwn(readSeason().results,j.match));
+ if(already){clearJournal(j.match);return;}
+ // A guest can rejoin a surviving host using the saved room and token.
+ // The host's in-memory referee cannot be restored after closing/reloading its tab.
+ ranked=!!j.ranked;match=j.match;seat=j.seat;host=!!j.host;roster=j.roster;matchStarted=Number.isFinite(j.started)?j.started:Date.now();
+ nick=j.nick||nick;token=j.token||token;resumeRoom=j.room;phase='playing';
+ startPause(seat,false,Math.min(j.until,Date.now()+abandonMs));
+ if(!host&&j.version===version&&Date.now()<pauseUntil)reconnectPaused();
 }
 setInterval(()=>{
-  if(!conn)return;
-  if(Date.now()-lastSeen>18000)return pause(conn);
-  send({t:'ping'});
+ if(activeMatch())saveJournal();
+ if(!conn)return;
+ if(Date.now()-lastSeen>18000)return pause(conn,!navigator.onLine);
+ send({t:'ping'});
 },4000);
-window.addEventListener('offline',()=>pause(conn));
-window.addEventListener('online',()=>{if(phase==='paused'&&!host&&peer&&!peer.disconnected)join()});
+window.addEventListener('offline',()=>{if(activeMatch())pause(conn,true);});
+window.addEventListener('online',reconnectPaused);
+setTimeout(recoverJournal,0);
 function info(){
   return {profile,name:nick,title:deck.name,king:deck.king,cards:deck.cards,points:ranked?readSeason().points:0,ready:false};
 }
@@ -390,7 +499,9 @@ function valid(d){
     Object.keys(d.cards).every(id=>Object.hasOwn(CARDS,id)&&(isBasicEnergy(CARDS[id])||d.cards[id]<=4))&&!deckIssues(d.cards,true).length;
 }
 function receive(m){
-  if(m.t==='leave')return rankSearching?retryRank(queueSession,!host):error('O adversário saiu da sala.');
+  if(m.t==='away'&&m.match===match&&activeMatch())return startPause(1-seat,true);
+  if(m.t==='return'&&m.match===match&&phase==='paused'&&pauseSeat===1-seat&&voluntaryPause){resumePaused();if(host)sync();else send({t:'sync'});return;}
+  if(m.t==='leave'){if(phase==='end')return;if(activeMatch())return startPause(1-seat,true);return rankSearching?retryRank(queueSession,!host):error('O adversário saiu da sala.');}
   if(m.t==='ping')return;
   if(host){
     if(m.t==='sync')return sync();
@@ -411,7 +522,7 @@ function receive(m){
     return;
   }
   switch(m.t){
-    case 'error':return rankSearching?retryRank(queueSession,true):error(String(m.msg).slice(0,100));
+    case 'error':if(phase==='paused'&&previous==='playing'){const c=conn;conn=null;c?.close();return;}return rankSearching?retryRank(queueSession,true):error(String(m.msg).slice(0,100));
     case 'welcome':
       if(m.version!==version||m.ranked!==ranked)return error('Versão ou modo de sala incompatível.');
       if(phase==='connecting'||phase==='lobby'){phase='lobby';send({t:'deck',d:info()})}
@@ -419,9 +530,9 @@ function receive(m){
       break;
     case 'lobby':clearBattle();phase='lobby';roster=m.roster;if(rankSearching&&roster?.every(Boolean))finishRankSearch();lobby();break;
     case 'state':
-      if(m.match!==match){clearBattle();match=m.match}
-      if(rankSearching)finishRankSearch();phase='playing';paint(m.view);break;
-    case 'end':if(m.match!==match||!rankOutcome(m.result?.winner))return;phase='end';result=m.result;ready=m.ready;summary();break;
+      if(m.match!==match){clearBattle();match=m.match;matchStarted=Date.now();}
+      if(rankSearching)finishRankSearch();if(phase==='paused'){if(voluntaryPause)return;resumePaused();if(phase==='end')return;}phase='playing';paint(m.view);break;
+    case 'end':if(m.match!==match||!rankOutcome(m.result?.winner)||phase==='end')return;clearPause();phase='end';result=m.result;ready=m.ready;summary();break;
   }
 }
 function sync(){
@@ -451,7 +562,7 @@ function lobby(){
 }
 function begin(){
   if(!host||!['lobby','end'].includes(phase)||!conn?.open||!roster.every(d=>valid(d)&&d.ready))return;
-  clearBattle();phase='playing';match=crypto.randomUUID();
+  clearBattle();clearPause();phase='playing';match=crypto.randomUUID();matchStarted=Date.now();
   progress('Preparando o tabuleiro…');
   const f=frame=document.createElement('iframe');
   f.setAttribute('aria-hidden','true');f.inert=true;
@@ -475,9 +586,8 @@ function begin(){
     },r=>{
       if(f!==frame)return;
       clearTimeout(boardTimer);
-      result=r;ready=[false,false];
-      if(phase==='paused')previous='end';else phase='end';
-      sync();
+      result=r;ready=[false,false];clearPause();phase='end';
+      if(conn?.open)sync();else summary();
     });
     }catch(e){failed(e)}
   };
@@ -493,11 +603,11 @@ function summary(){
   closeChoice();
   recordResult();
   const rankResult=recordRank();
-  Stage.reset();
+  clearJournal();Stage.reset();
   const draw=result.winner===-1;
   if(presentedMatch!==match){presentedMatch=match;if(!draw){const won=result.winner===seat;Studio.finale(won,roster[seat].king,roster[seat].name);sfx(won?"win":"loss");}}
   const w=roster[result.winner],sec=result.seconds;
-  display(draw?'Empate':result.winner===seat?'Vitória':'Derrota','<p>'+(draw?'Partida empatada':escDeck(w.name)+' venceu com '+escDeck(CARDS[w.king].name))+' · '+Math.floor(sec/60)+'m '+sec%60+'s</p><p>'+escDeck(result.why)+'</p><p>Contra '+escDeck(roster[1-seat].name)+' · '+score(roster[1-seat].profile)+'</p>'+(ranked?seasonBar():'')+(rankResult?'<p>'+escDeck(rankResult)+'</p>':'')+(ranked?button('nextRank','Buscar outra partida'):button('again',ready[seat]?'Aguardando…':ready[1-seat]?'Aceitar revanche':'Revanche',ready[seat])+button('return','Retornar ao lobby'))+button('exit','Menu principal'),{
+  display(draw?'Empate':result.winner===seat?'Vitória':'Derrota','<p>'+(draw?'Partida empatada':escDeck(w.name)+' venceu com '+escDeck(CARDS[w.king].name))+' · '+Math.floor(sec/60)+'m '+sec%60+'s</p><p>'+escDeck(result.why)+'</p><p>Contra '+escDeck(roster[1-seat].name)+' · '+score(roster[1-seat].profile)+'</p>'+(ranked?seasonBar():'')+(rankResult?'<p>'+escDeck(rankResult)+'</p>':'')+(ranked?button('nextRank','Buscar outra partida'):result.abandon?'' :button('again',ready[seat]?'Aguardando…':ready[1-seat]?'Aceitar revanche':'Revanche',ready[seat])+button('return','Retornar ao lobby'))+button('exit','Menu principal'),{
     nextRank:()=>{leave();form();},again:()=>host?vote(0,'again'):send({t:'again'}),return:()=>host?vote(0,'lobby'):send({t:'lobby'}),exit:leave});
 }
 let introMatch;
@@ -530,7 +640,8 @@ function paint(v){
   }
   const {p,tn,cur,scen,followUp}=data;
   G={p,tn,cur,scen,followUp,resolving:!!data.resolving,pending:[],over:false};
-  if(introMatch!==match){introMatch=match;Stage.versus(p);}
+  if(introMatch!==match){introMatch=match;if(!matchStarted)matchStarted=Date.now();Stage.versus(p);}
+  saveJournal();
   closeChoice();
   UI=data.ui;busy=!v.allowed;
   if(fresh)log('Turno '+tn+' · '+escDeck(p[cur].name));
@@ -627,7 +738,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
       try{
         await reg.update();
         if(reg.waiting)offer();
-        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 3.4.7 · Versão atual';
+        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 3.4.8 · Versão atual';
       }catch{notice.textContent='Não foi possível verificar. Confira sua conexão.'}
     };
     document.addEventListener('visibilitychange',()=>{
