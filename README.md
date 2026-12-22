@@ -133,3 +133,7 @@ Corrige o arraste de cartas da mão nas partidas online: mouse e toque utilizam 
 ## Beta 3.4.8
 
 Abandono de partida online: pausa de até 60 segundos com contagem regressiva, retorno voluntário ou reconexão automática. Após o prazo, o jogador identificado como ausente perde, e o outro vence; o histórico e a pontuação ranqueada são atualizados uma vez por partida. A saída antes da batalha não gera penalidade. Um registro local permite recuperar a penalidade após reabrir o aplicativo e tentar reconectar como convidado se o anfitrião continuar ativo. Como o árbitro está no navegador do anfitrião e não há servidor autoritativo, fechar/recarregar a aba do anfitrião impossibilita restaurar seu tabuleiro; falhas de rede simultâneas também podem causar resultados divergentes entre clientes. Testes reais entre dispositivos ainda são necessários.
+
+## Beta 3.4.9
+
+Nova expansão Nimbélia — Reino das Nuvens: Rainha sem habilidade e sete criaturas básicas com um golpe simples cada. Aprendiz de Silvavento pertence a Aelthar e Feiticeira das Marés a Maressa. As dez artes originais são armazenadas em ilustracoes/ e incluídas no cache offline. Novas criaturas disponíveis no Livre · Expandido e em recompensas de chefes da Aventura; Nimbélia segue o desbloqueio de Reis pela história. Sem habilidades, títulos ou efeitos individuais novos.

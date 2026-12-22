@@ -343,7 +343,7 @@ function storyPower(i,a,others){
 ENEMY_PROFILES.push({id:'elite_rosas',enemy:'Rosélia',name:'Jardim das Rosas',rank:3,role:'Elite',difficulty:levels[3],hp:30,king:'vig_20',icon:'vig_12',strategy:'Amplia a vida de suas Plantas Vivas e redistribui Energias com a Anciã.',cards:{vig_12:4,vig_3:4,vig_5:4,vig_16:4,vig_21:3,planta_broto:4,vig_8:2,fotossintese:3,adubo:2,e_floresta:18,e_chama:4}},{id:'elite_rubra',enemy:'Vespera',name:'Vigília Lunar',rank:3,role:'Elite',difficulty:levels[3],hp:30,king:'vig_0',icon:'vig_9',strategy:'Busca criaturas do Submundo e as convoca especialmente com Energia Arcana.',cards:{vig_9:4,vig_10:2,vig_15:2,chamado_criatura:4,m3:4,i2:4,e_arcana:28,e_inc:4}});
 ENEMY_PROFILES.sort((a,b)=>a.rank-b.rank);
 
-const newStoryKings=['vig_0','vig_20','elf_king','vig_19'];
+const newStoryKings=['vig_0','vig_20','elf_king','vig_19','nimbelia'];
 expCard('elf_king','Aelthar','king','Marcha dos Elfos • Cada criatura Elfo sua pode atacar uma vez por turno, uma de cada vez. Os custos de Energia e as regras de alvo continuam valendo.',{hp:30,rar:'ultra raro',kingSkill:'Marcha dos Elfos',family:1,expansion:storyFamilies[1],storyArt:23,customArt:'./story/rei-dos-elfos.webp',customArtReady:true});
 
 
@@ -365,6 +365,18 @@ ENEMY_PROFILES.sort((a,b)=>a.rank-b.rank);
 // New Underworld creatures. Their artwork is stored locally with the other card illustrations.
 expCr('caveirinho','Caveirinho','arcana',4,1,[M('Pancada de Osso',1,'arcana')],{classifications:['Submundo'],rar:'comum',expansionKey:'rubra'});
 expCr('caveira_guerreira','Caveira Guerreira','arcana',8,2,[M('Corte Sepulcral',4,'arcana,arcana')],{classifications:['Submundo','Guerreiro'],rar:'raro',expansionKey:'rubra',titles:['Defensor']});
+// Nimbélia — Reino das Nuvens; cartas de ataque simples, sem efeitos individuais.
+expCard('nimbelia','Nimbélia','king','Rainha das Nuvens. Sem habilidade por enquanto.',{hp:30,rar:'ultra raro',royalTitle:'Rainha das Nuvens',kingSkill:'Sem habilidade',expansionKey:'nuvens'});
+expCr('nuvens_correio','Mensageiro dos Ventos','ar',6,1,[M('Rasante',2,'ar')],{classifications:['Fera','Pessoa Animal'],rar:'comum',expansionKey:'nuvens'});
+expCr('nuvens_condutor','Condutor das Dunas','terra',8,2,[M('Investida Mecânica',3,'terra,inc')],{classifications:['Elfo','Guerreiro'],rar:'raro',expansionKey:'nuvens'});
+expCr('nuvens_escorpiao','Escorpião Errante','terra',8,2,[M('Golpe de Ferrão',4,'terra,terra')],{classifications:['Fera','Pessoa Animal','Guerreiro'],rar:'raro',expansionKey:'nuvens'});
+expCr('nuvens_batedora','Batedora do Desfiladeiro','terra',6,1,[M('Investida Ágil',2,'terra')],{classifications:['Fera','Pessoa Animal','Guerreiro'],rar:'comum',expansionKey:'nuvens'});
+expCr('nuvens_protetora','Protetora do Desfiladeiro','terra',8,2,[M('Golpe de Proteção',3,'terra,inc')],{classifications:['Fera','Pessoa Animal','Guerreiro'],rar:'raro',expansionKey:'nuvens'});
+expCr('nuvens_rato','Pequeno Sobrevivente','inc',4,1,[M('Pancada Rápida',1,'inc')],{classifications:['Fera','Pessoa Animal'],rar:'comum',expansionKey:'nuvens'});
+expCr('nuvens_raposa','Vigia Raposa','ar',6,1,[M('Flecha Certeira',3,'ar,inc')],{classifications:['Fera','Pessoa Animal','Guerreiro'],rar:'raro',expansionKey:'nuvens'});
+// Artes 18 e 19 pertencem às expansões reais já existentes.
+expCr('elfo_aprendiz','Aprendiz de Silvavento','arcana',5,1,[M('Disco Arcano',2,'arcana')],{classifications:['Elfo','Mágica'],rar:'comum',expansionKey:'elfos'});
+expCr('mares_feiticeira','Feiticeira das Marés','mares',7,2,[M('Onda Mágica',4,'mares,mares')],{classifications:['Mágica'],rar:'raro',expansionKey:'mares'});
 const royalExpansions={
  howl:{king:'k1',name:'Rei Lobisomem — Alcateia da Lua'},
  wild:{king:'caipora',name:'Caipora — Guardiões Selvagens'},
@@ -374,7 +386,8 @@ const royalExpansions={
  rubra:{king:'vig_0',name:'Vespera — Vigília Lunar'},
  elfos:{king:'elf_king',name:'Aelthar — Silvavento'},
  mares:{king:'vig_19',name:'Maressa — Corte das Marés'},
- rosas:{king:'vig_20',name:'Rosélia — Reino das Flores'}
+ rosas:{king:'vig_20',name:'Rosélia — Reino das Flores'},
+ nuvens:{king:'nimbelia',name:'Nimbélia — Reino das Nuvens'}
 };
 const rarityLevels=['comum','raro','super raro','ultra raro'];
 function rebalanceCollection(){
@@ -426,7 +439,7 @@ function rebuildEnemyFactions(){
  add('boss_submundo','Arquimago das Catacumbas','Eclipse da Necrópole','Submundo',4,'vig_0','vig_9','Ossírio apoiado por criaturas arcanas, Veneno e convocações extras.',{caveirinho:4,caveira_guerreira:4,vig_9:4,c4:3,javali:3,rasga:3,serpente_venenosa:3,serpente_alquimista:2,frasco:2,transfusao_toxica:2,i2:3,e_arcana:27});
  add('elfos_batedor','Batedor de Silvavento','Primeira Patrulha','Elfos de Silvavento',1,'elf_king','vig_23','Elfos básicos com energias suficientes para ataques individuais.',{vig_23:4,vig_10:4,vig_4:3,vig_14:3,vig_15:3,c1:3,m2:2,e_ar:12,e_arcana:8,e_floresta:6,e_inc:2});
  add('elite_elfos','Aelthar','Marcha de Silvavento','Elfos de Silvavento',3,'elf_king','vig_23','Ataca em sequência com Elfos em campo.',{vig_4:4,vig_14:4,vig_23:4,vig_10:4,vig_15:4,i2:4,chamado_criatura:3,e_ar:12,e_floresta:7,e_arcana:8,e_inc:2});
- add('boss_elfos','General de Silvavento','Tempestade de Flechas','Elfos de Silvavento',4,'elf_king','vig_15','Mantém vários Elfos energizados e ataca em sequência.',{vig_4:4,vig_14:4,vig_23:4,vig_10:4,vig_15:4,i2:4,m3:2,chamado_criatura:2,vento_gelido:2,e_ar:12,e_floresta:7,e_arcana:9});
+ add('boss_elfos','General de Silvavento','Tempestade de Flechas','Elfos de Silvavento',4,'elf_king','vig_15','Mantém vários Elfos energizados e ataca em sequência.',{vig_4:4,vig_14:4,vig_23:4,vig_10:2,elfo_aprendiz:4,vig_15:2,i2:4,m3:2,chamado_criatura:2,vento_gelido:2,e_ar:12,e_floresta:7,e_arcana:9});
  add('flores_morador','Guarda do Bairro das Flores','Jardim Popular','Reino das Flores',0,'vig_20','vig_5','Plantas simples e proteção de campo.',{vig_5:4,vig_13:4,planta_broto:4,vig_16:3,vig_18:2,i1:3,adubo:2,e_floresta:20,e_terra:4,e_inc:2});
  add('flores_guarda','Guarda da Corte Floral','Muralha de Pétalas','Reino das Flores',2,'vig_20','vig_18','Busca guerreiros e protege o Rei com Plantas Vivas.',{vig_5:4,vig_18:4,vig_12:2,vig_13:3,vig_2:3,planta_broto:3,vig_1:2,adubo:2,e_floresta:22,e_terra:5});
  add('elite_rosas','Rosélia','Jardim das Rosas','Reino das Flores',3,'vig_20','vig_12','Vida extra, cura e redistribuição de Energia.',{vig_12:3,vig_3:3,vig_5:4,vig_16:4,vig_21:3,vig_2:3,vig_8:2,vig_22:2,vig_1:2,fotossintese:2,e_floresta:22,e_chama:6});
@@ -434,8 +447,9 @@ function rebuildEnemyFactions(){
  add('pescador','Pescador da Costa','Rede de Pesca','Reino dos Mares',1,'vig_19','peixes','Peixes e criaturas aquáticas com recuo gratuito.',{peixes:4,boto_cardume:4,vig_11:4,vig_7:1,iara:1,isca_pesca:3,vig_6:2,e_mares:24,e_inc:3});
  add('mares_guarda','Guarda das Marés','Patrulha Costeira','Reino dos Mares',2,'vig_19','vig_11','Troca criaturas livremente e acelera Energia Mares.',{vig_11:4,peixes:4,boto_cardume:4,iara:2,boto:2,vig_7:2,vig_6:3,i2:2,e_mares:24,e_inc:3});
  add('elite_maressa','Maressa','Correntes Livres','Reino dos Mares',3,'vig_19','vig_11','Recuo gratuito, Mergulhar e aceleração de Energia.',{vig_7:3,vig_11:4,peixes:4,boto_cardume:4,iara:3,boto:3,vig_6:3,grande_riacho:2,i2:2,e_mares:26,e_inc:4});
- add('boss_mares','Almirante das Marés','Cerco dos Recifes','Reino dos Mares',4,'vig_19','vig_7','Rotaciona atacantes e usa Vitória-Régia para manter o campo.',{vig_7:4,vig_11:4,peixes:4,boto_cardume:4,iara:4,boto:3,vig_6:4,grande_riacho:2,i2:3,e_mares:24,e_inc:4});
- const factionByKing={k1:'Alcateia da Lua',caipora:'Guardiões Selvagens',sylvara:'Bosque Primordial',nagara:'Serpentes',aureon:'Dragões',vig_0:'Submundo',vig_20:'Reino das Flores',elf_king:'Elfos de Silvavento',vig_19:'Reino dos Mares'};
+ add('boss_mares','Almirante das Marés','Cerco dos Recifes','Reino dos Mares',4,'vig_19','vig_7','Rotaciona atacantes e usa Vitória-Régia para manter o campo.',{vig_7:4,vig_11:2,mares_feiticeira:4,peixes:2,boto_cardume:4,iara:4,boto:3,vig_6:4,grande_riacho:2,i2:3,e_mares:24,e_inc:4});
+ add('boss_nuvens','Nimbélia','Caravana das Nuvens','Reino das Nuvens',4,'nimbelia','nuvens_correio','Criaturas básicas de Ar e Terra, com ataques simples.',{nuvens_correio:4,nuvens_condutor:4,nuvens_escorpiao:4,nuvens_batedora:4,nuvens_protetora:4,nuvens_rato:4,nuvens_raposa:4,e_ar:10,e_terra:14,e_inc:4});
+ const factionByKing={k1:'Alcateia da Lua',caipora:'Guardiões Selvagens',sylvara:'Bosque Primordial',nagara:'Serpentes',aureon:'Dragões',vig_0:'Submundo',vig_20:'Reino das Flores',elf_king:'Elfos de Silvavento',vig_19:'Reino dos Mares',nimbelia:'Reino das Nuvens'};
  for(const p of ENEMY_PROFILES){
    p.faction??=factionByKing[p.king]||'Viajantes';
    // Validate and normalize the older lists as well. Preserve their tactical core and cap non-basic copies.
