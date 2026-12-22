@@ -8,9 +8,9 @@ O canal de dados usa WebRTC com o PeerJS 1.5.5 distribuído com o jogo (licença
 
 Use **Configurações → Instalar Arcane Deck** em um navegador compatível. No iPhone, use Compartilhar no Safari e Adicionar à Tela de Início. Aguarde o carregamento inicial com internet para o cache dos modos locais. O progresso depende do armazenamento deste navegador, perfil e origem. O aplicativo instalado pode ter armazenamento separado. Não limpe os dados do site se quiser conservar o progresso.
 
-## Modo Rogue · Beta 3.8.0
+## Modo Rogue · Beta 3.8.1
 
-Entre em **Jogar → Modo Rogue** com o deck ativo. Escolha a próxima rota pelo mapa. Uma rota de batalha, fogueira ou Master leva direto ao duelo. Cartas e itens pedem uma escolha entre as opções apresentadas. Baús raros aparecem em 5% das regiões elegíveis e entregam três cartas distintas de uma expansão.
+Entre em **Jogar → Modo Rogue** com o deck ativo. Escolha a próxima rota pelo mapa. Uma rota de batalha, fogueira ou Master leva direto ao duelo. Cartas e itens pedem uma escolha entre as opções apresentadas. Nas regiões comuns, há uma trilha em 60% das vezes e duas em 40%. Ao escolher um lado, siga por ele enquanto as trilhas estiverem separadas. O mapa mostra duas regiões à frente. Emboscadas, Chefes e Masters têm uma passagem obrigatória. Baús raros aparecem em 5% das bifurcações elegíveis e entregam três cartas distintas de uma expansão.
 
 O HP do Rei e as alterações do deck persistem durante a run. Após vencer um Chefe ou Master, você pode encerrar a run e guardar as recompensas ou continuar pelo mapa. A derrota descarta o inventário, o ouro e as alterações desta run. **Nova run** começa no acampamento com vida cheia e o deck inicial.
 

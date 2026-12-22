@@ -1867,7 +1867,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 3.8.0 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 3.8.1 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -5278,7 +5278,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 3.8.0</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 3.8.1</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -5303,7 +5303,7 @@ function rules() {
  <h3>8. Coleção e modos de jogo</h3>
  <p>No Rogue, escolha um deck inicial com as cartas e Reis disponíveis na coleção. A coleção não tem limite de cópias das cartas não-Rei. Cada deck admite até 4 cópias por carta, exceto Energias Básicas. No Modo Livre, use o deck ativo do Expandido e escolha o deck adversário no Bestiário. Essas partidas não dão recompensas. No Casual Privado online, escolha um deck válido da coleção do Rogue; as partidas não alteram a run e o histórico por adversário fica salvo no navegador.</p>
  <h3>9. Modo Rogue</h3>
- <p>Escolha uma rota e enfrente o adversário da região. As rotas podem oferecer cura, cartas, itens ou um baú raro com três cartas de uma expansão. O HP do Rei persiste entre duelos. Edite o deck entre batalhas para usar o que encontrou.</p>
+ <p>O mapa revela as duas próximas regiões. Regiões comuns têm uma trilha em 60% das vezes e duas em 40%. Em bifurcações consecutivas, você segue pelo seu lado até as trilhas voltarem a se unir. As rotas podem oferecer cura, cartas, itens ou um baú raro com três cartas de uma expansão. O HP do Rei persiste entre duelos. Edite o deck entre batalhas para usar o que encontrou.</p>
  <p>Após vencer um Chefe ou Master, você pode encerrar a run e guardar suas recompensas. Se perder, as cartas, moedas e alterações no deck desta run são descartadas. Uma nova run começa no acampamento, com o deck inicial e vida cheia.</p>
  </div>
  <button id="closeRules">Voltar</button>`,
@@ -5949,9 +5949,10 @@ const NODES = {
   arcane: ['✨', 'Pacote Arcano', 'Recibo da versão anterior.'],
   heal: ['🔥', 'Fogueira da Alcateia', 'Seu Rei recupera 10 de vida.'],
   fight: ['⚔', 'Batalha', 'Vença para receber ouro extra.'],
+  ambush: ['⚔', 'Emboscada', 'Enfrente o adversário para avançar.'],
   chest: ['▣', 'Baú raro', 'Receba três cartas da mesma expansão.'],
   start: ['🏕', 'Início', ''],
-  boss: ['💀', 'Boss', ''],
+  boss: ['💀', 'Chefe', 'Enfrente o chefe para avançar.'],
   god: ['👑', 'Master obrigatório', 'Enfrente um Master para avançar.'],
 };
 const POOL = (t) =>
@@ -6002,6 +6003,7 @@ function genMap() {
 }
 // Novas Runs são contínuas. As antigas (sem endless) mantêm o mapa original.
 const DIVINE_INTERVAL=6;
+const ROGUE_LOOKAHEAD=2;
 function endlessOpponent(stage,previous){
   const slot=(stage-1)%DIVINE_INTERVAL;
   const rank=stage<=6?slot:[2,3,4,4,4,5][slot];
@@ -6009,30 +6011,44 @@ function endlessOpponent(stage,previous){
   const choices=pool.filter(p=>p.id!==previous);
   return (choices.length?choices:pool)[Math.floor(Math.random()*(choices.length||pool.length))];
 }
+function rogueStageTypes(stage, opponent){
+  if(opponent.role==='Master')return ['god'];
+  if(opponent.role==='Boss')return ['boss'];
+  const step=(stage-1)%DIVINE_INTERVAL+1;
+  if(step===3)return ['ambush'];
+  const count=Math.random()<.6?1:2;
+  const types=shuf(['fight','card','item','beast']).slice(0,count);
+  if(step===4)types[0]='heal';
+  if(stage>1&&count===2&&Math.random()<.05){
+    const index=step===4?1:Math.floor(Math.random()*count);
+    types[index]='chest';
+  }
+  return types;
+}
 function extendEndless(run){
   if(!run.endless)return;
-  const stage=run.map.length;
-  if(stage>run.lvl+1)return;
-  const opponent=endlessOpponent(stage,run.enemyRoute.at(-1));
-  const count=2+Math.floor(Math.random()*2);
-  const types=shuf(['fight','card','item','beast']).slice(0,count);
-  if(opponent.role==='Boss')types[0]='heal';
-  else if(stage>1&&opponent.role!=='Master'&&Math.random()<.05)types[0]='chest';
-  else if(stage>1&&Math.random()<.25)types[0]='heal';
-  const row=opponent.role==='Master'?[{t:'god',x:50,to:[]}]:types.map((t,i)=>({t,x:(i+1)*100/(count+1),to:[]}));
-  const prev=run.map.at(-1);
-  prev.forEach((n,i)=>{
-    if(prev.length===1||row.length===1)n.to=row.map((_,j)=>j);
-    else{const j=Math.round(i*(row.length-1)/(prev.length-1));const neighbors=[j-1,j+1].filter(k=>k>=0&&k<row.length);n.to=[j,neighbors[Math.floor(Math.random()*neighbors.length)]];}
-    if(stage%DIVINE_INTERVAL===DIVINE_INTERVAL-1&&!n.to.includes(0))n.to.push(0);
-  });
-  row.forEach((_,j)=>{if(!prev.some(n=>n.to.includes(j)))prev[Math.min(prev.length-1,Math.round(j*(prev.length-1)/Math.max(1,row.length-1)))].to.push(j);});
-  run.map.push(row);run.enemyRoute.push(opponent.id);
+  while(run.map.length<=run.lvl+ROGUE_LOOKAHEAD){
+    const stage=run.map.length;
+    const opponent=endlessOpponent(stage,run.enemyRoute.at(-1));
+    const types=rogueStageTypes(stage,opponent);
+    const row=types.map((t,i)=>({t,x:(i+1)*100/(types.length+1),to:[]}));
+    const prev=run.map.at(-1);
+    const lane=(width,i)=>width===1?0:i===0?-1:i===width-1?1:0;
+    prev.forEach((node,i)=>{
+      const from=lane(prev.length,i);
+      node.to=row.flatMap((_,j)=>{
+        const to=lane(row.length,j);
+        return !from||!to||from===to?[j]:[];
+      });
+    });
+    run.map.push(row);
+    run.enemyRoute.push(opponent.id);
+  }
 }
 function validEndlessRun(r){
-  if(!Number.isSafeInteger(r.lvl)||r.lvl<0||!Array.isArray(r.map)||r.map.length!==r.lvl+2||!Array.isArray(r.enemyRoute)||r.enemyRoute.length!==r.map.length-1||!Array.isArray(r.path)||r.path.length!==r.lvl+(r.phase==='map'?1:2))return false;
+  if(!Number.isSafeInteger(r.lvl)||r.lvl<0||!Array.isArray(r.map)||(r.map.length<r.lvl+2||r.map.length>r.lvl+ROGUE_LOOKAHEAD+1)||!Array.isArray(r.enemyRoute)||r.enemyRoute.length!==r.map.length-1||!Array.isArray(r.path)||r.path.length!==r.lvl+(r.phase==='map'?1:2))return false;
   if(!r.path.every((p,i)=>Array.isArray(p)&&p[0]===i&&Number.isInteger(p[1])&&r.map[i]?.[p[1]]&&(i===0?p[1]===0:r.map[i-1]?.[r.path[i-1][1]]?.to?.includes(p[1]))))return false;
-  return r.map.every((row,l)=>Array.isArray(row)&&row.length>=1&&row.length<=3&&row.every(n=>n&&Number.isFinite(n.x)&&Object.hasOwn(NODES,n.t)&&Array.isArray(n.to)&&n.to.every(j=>Number.isInteger(j)&&j>=0&&j<(r.map[l+1]?.length||0))&&(l===r.map.length-1?n.to.length===0:n.to.length>0))&&(l===0?row.length===1&&row[0].t==='start':((l%DIVINE_INTERVAL===0)?row.length===1&&row[0].t==='god'&&enemyById(r.enemyRoute[l-1])?.role==='Master':row.every(n=>['card','item','beast','heal','fight','chest'].includes(n.t)||Object.hasOwn(PACKS,n.t))&&['Buxinha','Elite','Boss'].includes(enemyById(r.enemyRoute[l-1])?.role))));
+  return r.map.every((row,l)=>Array.isArray(row)&&row.length>=1&&row.length<=3&&row.every(n=>n&&Number.isFinite(n.x)&&Object.hasOwn(NODES,n.t)&&Array.isArray(n.to)&&n.to.every(j=>Number.isInteger(j)&&j>=0&&j<(r.map[l+1]?.length||0))&&(l===r.map.length-1?n.to.length===0:n.to.length>0))&&(l===0?row.length===1&&row[0].t==='start':((l%DIVINE_INTERVAL===0)?row.length===1&&row[0].t==='god'&&enemyById(r.enemyRoute[l-1])?.role==='Master':row.every(n=>['card','item','beast','heal','fight','chest','ambush','boss'].includes(n.t)||Object.hasOwn(PACKS,n.t))&&['Buxinha','Elite','Boss'].includes(enemyById(r.enemyRoute[l-1])?.role))));
 }
 function canExtract(run){return run?.endless===true&&run.phase==='map'&&!run.bossPrizes?.length&&run.lvl>0&&['Boss','Master'].includes(enemyById(run.enemyRoute[run.lvl-1])?.role);}
 function finishEndlessRun(){
@@ -6097,6 +6113,9 @@ function resumeRun() {
   if (!$('#menu').classList.contains('on') || !D.run) return;
   RUN = D.run;
   ensureEnemyRoute(RUN);
+  const previousLength=RUN.map.length;
+  extendEndless(RUN);
+  if(RUN.map.length!==previousLength)save();
   const p = RUN.phase;
   if (p === 'battle' && RUN.receipt) return showReceipt();
   if (p == 'event' && RUN.offer) showEvent();
@@ -6115,7 +6134,7 @@ const cur = () => RUN.path[RUN.path.length - 1],
 // O mapa completo continua salvo na Run. A interface revela apenas as regiões alcançadas.
 function mapReveal(run){
   const current=run.path.at(-1)[0];
-  const last=Math.min(run.map.length-1,current+1);
+  const last=Math.min(run.map.length-1,current+(run.endless?ROGUE_LOOKAHEAD:1));
   const fog=run.endless===true||last<run.map.length-1;return {last,fog,columns:last+1+(fog?1:0)};
 }
 function showMap() {
@@ -6133,7 +6152,7 @@ function showMap() {
   for(let l=0;l<=last;l++){
     const opponent=RUN.endless&&l>0?enemyById(RUN.enemyRoute[l-1]):null;
     const title=l===0?'Acampamento':RUN.endless?'Região '+l+(opponent?.role==='Master'?' · Master':opponent?.role==='Boss'?' · Boss':''):l===M.length-1?'Desafio final':'Região '+l;
-    head+=`<div class="routeRegion ${l===last?'revealed':''} ${opponent?.role==='Master'?'divineRegion':opponent?.role==='Boss'?'bossRegion':''}" style="left:${X(l)}%;width:${100/columns}%"><small>${l===0?'Ponto de partida':l<c[0]?'Explorada':l===c[0]?'Você está aqui':'Nova região'}</small><strong>${title}</strong></div>`;
+    head+=`<div class="routeRegion ${l===last?'revealed':''} ${opponent?.role==='Master'?'divineRegion':opponent?.role==='Boss'?'bossRegion':''}" style="left:${X(l)}%;width:${100/columns}%"><small>${l===0?'Ponto de partida':l<c[0]?'Explorada':l===c[0]?'Você está aqui':l===c[0]+1?'Próxima região':'Adiante'}</small><strong>${title}</strong></div>`;
     M[l].forEach((n,i)=>{
       if(l<last)for(const j of n.to||[]){
         if(!M[l+1]?.[j])continue;
@@ -6142,7 +6161,7 @@ function showMap() {
         ln+=`<path class="${k}" d="M ${x1} ${y1} C ${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}"/>`;
       }
       const isAv=available(l,i),st=isAv?'av':has(l,i)?(c[0]===l&&c[1]===i?'cur':'done'):'lock',N=NODES[n.t];
-      nd+=`<button class="nd ${st} ${n.t} ${l===last&&isAv?'routeNew':''}" style="left:${X(l)}%;top:${Y(l,i)}%" ${isAv?`onclick="pickNode(${l},${i})"`:'disabled'} title="${N[1]}${N[2]?': '+N[2]:''}" ${st==='cur'?'aria-current="step"':''}><span class="ic">${st==='done'?'✔':N[0]}</span><small>${n.t==='boss'?'Boss / Master':N[1]}</small></button>`;
+      nd+=`<button class="nd ${st} ${n.t} ${l===last&&isAv?'routeNew':''}" style="left:${X(l)}%;top:${Y(l,i)}%" ${isAv?`onclick="pickNode(${l},${i})"`:'disabled'} title="${N[1]}${N[2]?': '+N[2]:''}" ${st==='cur'?'aria-current="step"':''}><span class="ic">${st==='done'?'✔':N[0]}</span><small>${n.t==='boss'&&!RUN.endless?'Boss / Master':N[1]}</small></button>`;
     });
   }
   if(fog){head+=`<div class="routeRegion unknown" style="left:${X(last+1)}%;width:${100/columns}%"><small>Área desconhecida</small><strong>???</strong></div>`;nd+=`<div class="routeFog" style="left:${X(last+1)}%;width:${100/columns}%"><div>?</div><small>Avance para revelar</small></div>`;ln+=`<path class="dim unknownPath" d="M ${X(last)+100/columns*.24} 49 L ${X(last+1)-100/columns*.22} 49"/>`;}
@@ -6171,7 +6190,7 @@ function pickNode(l, j) {
   if (RUN?.phase != 'map' || !availNodes().some((a) => a[0] == l && a[1] == j)) return;
   const n = RUN.map[l][j];
   RUN.path.push([l, j]);
-  if(['god','fight','heal','chest'].includes(n.t)) {
+  if(['god','fight','heal','chest','ambush'].includes(n.t)) {
     RUN.phase='battle';
     if(n.t==='heal'){
       const gain=Math.min(10,RUN.kingMax-RUN.kingHp);
@@ -6191,7 +6210,7 @@ function pickNode(l, j) {
   if (n.t == 'boss') {
     RUN.phase = 'battle';
     save();
-    return bossIntro();
+    return RUN.endless?battle():bossIntro();
   }
   const t = n.t;
   let o = { t };
