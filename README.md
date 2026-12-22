@@ -66,3 +66,8 @@ Use o mesmo navegador, perfil e origem da versão antiga. A disponibilidade de d
 ## Beta 3.2.4
 
 No evento da mochila do Modo História, você pode virar as cartas e escolher uma enquanto a narração toca.
+
+
+## Beta 3.2.5
+
+Corrige um erro ao mostrar cartas em encontros, recompensas e batalhas do Modo História. Jornadas já salvas podem ser retomadas.
