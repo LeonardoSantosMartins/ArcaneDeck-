@@ -564,13 +564,32 @@ function narrate(replay=false){
    try{engine.speak(u)}catch{failed()}
   }
   if(pack&&!failedPacks.has(pack)){
-   const current=()=>epoch===voiceEpoch;
-   playPack(pack,phrase,pitch,rate,()=>{},fraction=>{if(current()&&!intro)reveal(Math.round(start+(end-start)*fraction))},()=>{
-    if(!current())return;if(!intro)reveal(end);speak();
-   },()=>{
-    if(!current())return;failedPacks.add(pack);
+   let waitingForAudio=true;
+   let active=true;
+   const current=()=>active&&epoch===voiceEpoch;
+   function useFallback(){
+    if(!current())return;
+    active=false;
+    clearTimeout(voiceTimer);
+    stopPack();
+    failedPacks.add(pack);
     if(engine&&window.SpeechSynthesisUtterance)play(voice);else failed();
-   });
+   }
+   // A voice download must not hold game controls while the user is playing.
+   voiceTimer=setTimeout(useFallback,4500);
+   playPack(pack,phrase,pitch,rate,()=>{},fraction=>{
+    if(!current())return;
+    if(waitingForAudio&&fraction>0){
+     waitingForAudio=false;
+     clearTimeout(voiceTimer);
+    }
+    if(!intro)reveal(Math.round(start+(end-start)*fraction));
+   },()=>{
+    if(!current())return;
+    active=false;
+    if(!intro)reveal(end);
+    speak();
+   },useFallback);
   }else if(engine&&window.SpeechSynthesisUtterance)play(voice);else failed();
  }
  try{speak()}catch{failed()}
