@@ -325,7 +325,7 @@ function focusRoute(view){
  view.scrollTop=Math.max(0,Math.min(map.offsetHeight-view.clientHeight,
    map.offsetHeight*242/370-view.clientHeight/2));
 }
-function set(html){mapResize?.disconnect();root.classList.toggle('routeView',html.includes('class="vRoute"'));root.classList.toggle('expedition',!!state?.trail);root.innerHTML=state?.phase==='map'&&!state.trail?html.replace('<main',actionButton('migrate','Entrar na jornada infinita')+'<main'):html;root.scrollTop=0;show('adventure');voiceLabel();narrate()}
+function set(html,scene=false){mapResize?.disconnect();root.classList.toggle('sceneView',scene);root.classList.toggle('routeView',html.includes('class="vRoute"'));root.classList.toggle('expedition',!!state?.trail);root.innerHTML=state?.phase==='map'&&!state.trail?html.replace('<main',actionButton('migrate','Entrar na jornada infinita')+'<main'):html;root.scrollTop=0;show('adventure');voiceLabel();narrate()}
 
 function startScreen(){
  state=load();draft=null;
@@ -1109,8 +1109,10 @@ function finishTrailBattle(s,win,p,notes){
  s.report.notes=notes;
 }
 const trailBtn=(a,label,id='',disabled=false)=>actionButton('t-'+a,label,id,disabled);
-function trailFrame(s,line,html,speech=''){
- set(header()+'<main class="vigil"><div class="vEyes" aria-hidden="true"><i></i><i></i></div><div class="vSpeech" aria-live="polite"><p data-narrate>'+esc(line)+'</p>'+speech+'</div><div class="vBar"><b>♥ '+s.kingHp+'/'+s.kingMax+'</b><b>◈ '+s.gold+' ouro</b><span>Casa '+s.trail.depth+'</span>'+trailBtn('log','Diário')+'</div>'+html+'</main>');
+function trailFrame(s,line,html,speech='',sidebar=''){
+ const scene=!!sidebar||html.startsWith('<section class="vTable');
+ const talk='<div class="vEyes" aria-hidden="true"><i></i><i></i></div><div class="vSpeech" aria-live="polite"><p data-narrate>'+esc(line)+'</p>'+speech+'</div><div class="vBar"><b>♥ '+s.kingHp+'/'+s.kingMax+'</b><b>◈ '+s.gold+' ouro</b><span>Casa '+s.trail.depth+'</span>'+trailBtn('log','Diário')+'</div>';
+ set(header()+'<main class="vigil">'+(scene?'<div class="vTalk">'+talk+sidebar+'</div>':talk)+html+'</main>',scene);
 }
 function trailLog(s){
  const t=s.trail;
@@ -1149,31 +1151,51 @@ function trailMap(s){
  focusRoute(view);
  mapResize?.observe(view);
 }
+function eventCard(id,caption=''){
+ return '<div class="storyTile">'+inspectTile(id)+'<strong>'+esc(name(id))+'</strong>'+(caption?'<small>'+esc(caption)+'</small>':'')+'</div>';
+}
 function trailCards(ids,selected){
- return '<div class="vCards">'+ids.map(id=>'<div class="'+(id===selected?'vSelected':'')+'">'+visual(id)+trailBtn('select',id===selected?'Selecionada':'Selecionar',id)+'</div>').join('')+'</div>';
+ return '<div class="vCards">'+ids.map(id=>'<div class="'+(id===selected?'vSelected':'')+'">'+eventCard(id)+trailBtn('select',id===selected?'Selecionada':'Selecionar',id)+'</div>').join('')+'</div>';
+}
+function inspectTile(id){
+ return '<button class="vInspect" data-a="inspect" data-id="'+esc(id)+'" aria-label="Ampliar '+esc(name(id))+'">'+cardHTML(CARDS[id])+'</button>';
+}
+function shopView(s,e,leave){
+ const offers=e.stock.map((x,i)=>{
+  const tier=['Comum','Rara','Super rara'][i];
+  if(!x)return '<div class="vSold">'+tier+' · Esgotado</div>';
+  const short=s.gold<x.cost;
+  return '<div class="vOffer"><small>'+tier+'</small>'+inspectTile(x.id)+
+    '<strong>'+esc(name(x.id))+'</strong><button data-a="t-buy" data-id="'+esc(x.id)+'" '+
+    (short?'disabled ':'')+'aria-label="'+(short?'Ouro insuficiente para comprar ':'Comprar ')+esc(name(x.id))+' por '+x.cost+' de ouro">'+
+    (short?'Preço':'Comprar')+' <b>◈ '+x.cost+'</b></button></div>';
+ }).join('');
+ const purchases=e.bought.length?'<section class="vPurchases" aria-label="Suas compras"><span>Compras <b>'+e.bought.length+'</b></span><div>'+e.bought.slice().reverse().map(inspectTile).join('')+'</div></section>':'<span class="vShopTip">Toque na carta para ampliar</span>';
+ trailFrame(s,e.line,'<section class="vOffers" aria-label="Cartas à venda">'+offers+'</section>','',purchases+leave);
 }
 function trailDraw(s){
  const t=s.trail,e=t.event,r=s.report,leave=trailBtn('leave','Seguir viagem');
- if(s.phase==='result'||s.phase==='lost')return trailFrame(s,r.text,'<section class="vTable">'+(r.gift?visual(r.gift,'Recebida'):'')+(s.phase==='lost'?actionButton('restart','Nova jornada'):actionButton('inventory','Editar deck')+trailBtn('continue','Voltar ao mapa'))+'</section>');
+ if(s.phase==='result'||s.phase==='lost')return trailFrame(s,r.text,'<section class="vTable">'+(r.gift?eventCard(r.gift,'Recebida'):'')+(s.phase==='lost'?actionButton('restart','Nova jornada'):trailBtn('continue','Voltar ao mapa'))+'</section>');
  if(!e)return trailMap(s);
  let html='',speech='';
  if(s.phase==='battle'){
   const p=adventureOpponent(s),a=s.pending.aura,err=deckErrors(s);
-  html=visual(CARDS[p.icon]?p.icon:p.king,'')+'<strong>'+esc(p.enemy)+' · ♥ '+s.pending.hp+'</strong>'+(a?'<p>Criaturas inimigas de '+elements[a.element]+' recebem +'+a.attack+' de ataque.</p>':'')+esc(err[0]||'')+actionButton('battle','Enfrentar', '',!!err.length)+actionButton('inventory','Editar deck');
+  html=eventCard(CARDS[p.icon]?p.icon:p.king,'')+'<div class="vEnemy"><strong>'+esc(p.enemy)+' · ♥ '+s.pending.hp+'</strong>'+(a?'<p>Criaturas inimigas de '+elements[a.element]+' recebem +'+a.attack+' de ataque.</p>':'')+esc(err[0]||'')+actionButton('battle','Enfrentar', '',!!err.length)+'</div>';
  }else if(e.k==='bag'){
-  html='<div class="vCards vReveal">'+e.options.map((id,i)=>e.open.includes(id)?'<div>'+visual(id)+trailBtn('flip','Ouvir descrição',id)+trailBtn('take','Levar comigo',id)+'</div>':'<button class="vBack" data-a="t-flip" data-id="'+id+'"><span>✧</span>Virar carta '+(i+1)+'</button>').join('')+'</div>'+(!e.options.length?leave:'');
+  html='<div class="vCards vReveal">'+e.options.map((id,i)=>e.open.includes(id)?'<div>'+eventCard(id)+trailBtn('flip','Ouvir descrição',id)+trailBtn('take','Levar comigo',id)+'</div>':'<button class="vBack" data-a="t-flip" data-id="'+id+'"><span>✧</span>Virar carta '+(i+1)+'</button>').join('')+'</div>'+(!e.options.length?leave:'');
  }else if(e.k==='shop'){
-  html='<div class="vCards vShop">'+e.stock.map((x,i)=>x?'<div>'+visual(x.id,['Comum','Rara','Super rara'][i])+trailBtn('buy','◈ '+x.cost,x.id,s.gold<x.cost)+'</div>':'<small>Esgotado</small>').join('')+'</div>'+leave+(e.bought.length?'<h3>Suas compras</h3><div class="vCards">'+e.bought.map(id=>visual(id)).join('')+'</div>':'');
+  return shopView(s,e,leave);
  }else if(e.k==='grave')html=trailBtn('dig','Pegar a pá e ajudar')+leave;
  else{
   if(e.k==='camp'){
    speech='<blockquote data-narrate data-person="'+esc(e.person.split(' · ')[0])+'" data-role="'+esc(e.person.split(' · ')[1])+'" data-gender="'+(e.person.startsWith('Bento')?'m':'f')+'">'+esc(e.speech)+'</blockquote>';
    html='<svg class="vFire" viewBox="0 0 320 84" aria-hidden="true"><defs><g id="traveller" fill="#1c1010" stroke="#ad6434" stroke-width="1.6"><path d="M0 66L4 31Q14 18 24 31L32 66Z"/><path d="M2 24Q6 -2 18 2L28 23Q15 34 2 24Z"/><path d="M8 20L16 10L22 22Z" fill="#090707"/><path d="M28 60L33 12"/></g></defs><use href="#traveller" x="30" y="9"/><use href="#traveller" x="85" y="3"/><use href="#traveller" x="205" y="5"/><use href="#traveller" x="254" y="11"/><path d="M136 76L184 66M136 66L184 76" stroke="#be693e" stroke-width="6"/><path d="M160 8Q166 32 173 30Q195 60 160 66Q130 61 146 30Q148 37 154 36Z" fill="#ff711c"/><path d="M160 35Q180 55 160 65Q143 58 160 35" fill="#ffde74"/></svg><small>'+esc(e.person)+'</small>';
-  }else if(e.gift)html=visual(e.gift,'Você recebe')+'<div class="vSlot">'+(e.selected?visual(e.selected,'Você perde'):'Escolha uma carta para sacrificar')+'</div>';
+  }else if(e.gift)html=eventCard(e.gift,'Você recebe')+'<div class="vSlot">'+(e.selected?eventCard(e.selected,'Você perde'):'Escolha uma carta para sacrificar')+'</div>';
   const ids=e.k==='camp'?trailOfferable(s):e.options?.filter(id=>s.deck[id])||[];
-  html+=(ids.includes(e.selected)?trailBtn('give',(e.k==='camp'?'Entregar ':'Sacrificar ')+name(e.selected),e.selected):'')+leave+trailCards(ids,e.selected);
+  html='<div class="vTradeTop">'+html+'</div>'+trailCards(ids,e.selected)+'<div class="vActions">'+(ids.includes(e.selected)?trailBtn('give',(e.k==='camp'?'Entregar ':'Sacrificar ')+name(e.selected),e.selected):'')+leave+'</div>';
  }
- trailFrame(s,e.line,'<section class="vTable">'+html+'</section>',speech);
+ trailFrame(s,e.line,'<section class="vTable'+(s.phase==='battle'?' vBattle':e.k==='camp'||e.k==='altar'?' vTrade':'')+'">'+html+'</section>',speech);
+ if(e.selected)root.querySelector('.vTrade .vSelected')?.scrollIntoView({block:'nearest',inline:'center'});
 }
 
 function click(e){
