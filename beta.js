@@ -206,9 +206,9 @@ async function tryRankSlot(session){
   if(!rankPending(session))return;
   try{
     await loadPeer();
-    if(!rankPending(session))return;
+    if(!rankPending(session)||peer)return;
     if(rankDirectory&&!rankAssigned){
-      if(presence?.ready()||Date.now()-rankStarted<10000){queueTimer=setTimeout(()=>tryRankSlot(session),600);return;}
+      if(presence?.ready()||Date.now()-rankStarted<10000){clearTimeout(queueTimer);queueTimer=setTimeout(()=>tryRankSlot(session),600);return;}
       rankDirectory=false;presence?.refresh();rankStatus='Diretório indisponível; busca geral';progress('Buscando adversário… · '+rankStatus);
     }
     if(rankAssigned&&!rankAssigned.host)joinRankSlot(session);else claimRankSlot(session);
@@ -225,6 +225,7 @@ function claimRankSlot(session){
     if(!pending())return;
     clearTimeout(queueTimer);
     rankStatus='Sala registrada; aguardando adversário';phase='waiting';progress('Buscando adversário… · '+rankStatus);
+    if(rankAssigned)queueTimer=setTimeout(()=>{if(pending())retryRank(session);},Math.max(0,18000-(Date.now()-rankAssigned.since)));
   });
   current.on('connection',c=>{
     if(peer!==current||session!==queueSession)return c.close();
@@ -234,6 +235,7 @@ function claimRankSlot(session){
       if(m?.version!==version||!m.ranked||typeof m.token!=='string'||!m.token||m.token.length>64)return c.close();
       if(phase!=='waiting'&&!(phase==='paused'&&secret===m.token))return reject(c,'Sala ocupada.');
       secret=m.token;
+      clearTimeout(queueTimer);
       if(phase==='waiting'){phase='lobby';roster=[info(),null];}
       bind(c);send({t:'welcome',version,ranked:true});sync();
       if(pending())queueTimer=setTimeout(()=>{if(pending())retryRank(session);},7000);
