@@ -143,6 +143,7 @@ function load(){
  for(const [id,energy] of [['vig_0','e_arcana'],['vig_20','e_floresta'],['vig_19','e_mares']]){if(s.deck?.[id]){s.deck[energy]=(s.deck[energy]||0)+s.deck[id];delete s.deck[id];}if(s.inventory?.[id])delete s.inventory[id];if(s.pending?.cards?.[id]){s.pending.cards[energy]=(s.pending.cards[energy]||0)+s.pending.cards[id];delete s.pending.cards[id];}}
  if(s.version===1){s.version=VERSION;if(s.world)beginBook(s)}
  if(s.version!==VERSION||!REGIONS[s.region]||!CARDS[s.king]||!Array.isArray(s.route)||!s.route.length||!Number.isInteger(s.position)||s.position<0||s.position>=s.route.length||!['origin','prologue','map','event','battle','result','won','lost'].includes(s.phase)||!s.inventory||!s.deck||!Array.isArray(s.history)||!s.flags)throw Error('save incompatível');
+ if(s.trail)normalizeTrailRows(s.trail);
  if(s.phase==='prologue'&&!Object.hasOwn(ORIGINS,s.origin))throw Error('prólogo inválido');if(s.world&&!validBook(s.book))throw Error('campanha inválida');return s;}catch(e){storageError='Save da Aventura indisponível ou incompatível. Nenhum progresso antigo foi sobrescrito.';return null;}
 }
 const flag=(key,val=true)=>({flag:key,val});
@@ -1271,8 +1272,29 @@ const ranks=['comum','raro','super raro','ultra raro'];
 const elements={ar:'Ar',chama:'Chamas',terra:'Terra',arcana:'Arcana',mares:'Mares',floresta:'Floresta',inc:'Incolor'};
 function dice(s,n){return Math.floor(rng(s)*n)}
 function pathCount(s){
- const roll=dice(s,100);
- return roll<60?1:roll<95?2:roll<99?3:4;
+ return dice(s,100)<60?1:2;
+}
+function normalizeTrailRows(trail){
+ // Preserve a committed event or D20 interruption in saves with old wide rows.
+ for(const [index,row] of trail.rows.entries()){
+  if(row.kinds.length<=2)continue;
+  const committed=index===0?(trail.event?.k||trail.quick?.next):null;
+  const first=row.kinds[0],last=row.kinds.at(-1);
+  if(committed&&row.kinds.includes(committed)&&committed!==first&&committed!==last){
+   const onLeft=row.kinds.indexOf(committed)<row.kinds.length/2;
+   row.kinds=onLeft?[committed,last]:[first,committed];
+  }else row.kinds=[first,last];
+ }
+}
+function trailLane(row,index){
+ return row.kinds.length===1?0:index===0?-1:1;
+}
+function connectsTrail(from,to){
+ return !from||!to||from===to;
+}
+function availableTrailNodes(trail){
+ const row=trail.rows[0];
+ return row.kinds.filter((_,i)=>connectsTrail(trail.lane??0,trailLane(row,i)));
 }
 function extendTrail(s){
  const t=s.trail;
@@ -1498,6 +1520,7 @@ function openTrailNode(s,k){
 }
 function trailFinish(s,line,gift){
  const t=s.trail,e=t.event,row=t.rows.shift();
+ t.lane=trailLane(row,row.kinds.indexOf(e.k));
  t.depth++;if(e.k==='boss')t.bosses++;
  t.log.push({n:row.n,k:e.k,line:t.quickNote?t.quickNote+' '+line:line,person:e.person});
  delete t.quickNote;// Keep older steps on the map without retaining the full journal text.
@@ -1597,7 +1620,7 @@ function trailAction(a,token){
  if(s.phase!=='map')return;
  if(!e){
   if(a!=='node')return;
-  const row=t.rows[0],k=row.kinds.find(x=>token===row.n+'-'+x);
+  const row=t.rows[0],k=availableTrailNodes(t).find(x=>token===row.n+'-'+x);
   if(!k)return;
   if(t.depth>=1&&(t.lastQuick==null||row.n-t.lastQuick>=4)&&rng(s)<.08){
    const kind=pick(s,Object.keys(roadTrouble));
@@ -1756,17 +1779,25 @@ function trailDirections(s,paths,forced){
    bag:['A mochila balança no seu ombro.','Você aperta as alças.','A trilha faz uma curva.']
   })[last]||[''],9);
  const guide=paths.length===1?'Adiante, '+clues[0]+'.':
-  'À esquerda, '+clues[0]+'. '+(paths.length===4?'No meio, '+clues[1]+' e '+clues[2]+'. ':paths.length===3?'No centro, '+clues[1]+'. ':'')+'À direita, '+clues.at(-1)+'.';
+  'À esquerda, '+clues[0]+'. À direita, '+clues.at(-1)+'.';
  const ask=paths.length>1?verse(s,['Por onde vamos?','Qual trilha você escolhe?','O que chama sua atenção?'],5):'';
  return [start,guide,ask].filter(Boolean).join(' ');
 }
 function trailMap(s){
- const t=s.trail,rows=t.rows,cols=i=>rows[i].kinds.map((_,j)=>180+(j-(rows[i].kinds.length-1)/2)*(rows[i].kinds.length===4?88:108));
+ const t=s.trail,rows=t.rows,current=t.lane??0,pathsNow=availableTrailNodes(t);
+ const pointX=lane=>180+lane*54;
+ const cols=i=>rows[i].kinds.map((_,j)=>pointX(trailLane(rows[i],j)));
  let paths='',nodes='',trees='';
  for(let i=0;i<3;i++)cols(i).forEach((x,j)=>{
   const y=242-i*96,k=rows[i].kinds[j];
-  for(const prev of i?cols(i-1):[180])paths+='<path d="M'+prev+' '+(y+96)+' C'+prev+' '+(y+50)+' '+x+' '+(y+54)+' '+x+' '+y+'"/>';
-  nodes+='<button '+(rows[i].kinds.length===4?'class="vFour" ':'')+'style="left:'+x/3.6+'%;top:'+y/3.7+'%" data-a="t-node" data-id="'+rows[i].n+'-'+k+'" '+(i?'disabled':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+marks[k]+'"/></svg>'+trailTypes[k]+'</button>';
+  const lane=trailLane(rows[i],j);
+  const prevLanes=i?rows[i-1].kinds.map((_,p)=>trailLane(rows[i-1],p)):[current];
+  for(const from of prevLanes.filter(p=>connectsTrail(p,lane))){
+   const prev=pointX(from);
+   paths+='<path d="M'+prev+' '+(y+96)+' C'+prev+' '+(y+50)+' '+x+' '+(y+54)+' '+x+' '+y+'"/>';
+  }
+  const blocked=i===0&&!pathsNow.includes(k);
+  nodes+='<button '+(blocked?'class="vUnreachable" ':'')+'style="left:'+x/3.6+'%;top:'+y/3.7+'%" data-a="t-node" data-id="'+rows[i].n+'-'+k+'" '+(i||blocked?'disabled':'')+(blocked?' aria-label="'+esc(trailTypes[k])+' · fora da sua trilha"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+marks[k]+'"/></svg>'+trailTypes[k]+'</button>';
  });
  for(let i=0;i<88;i++){
   const x=(i*73+t.depth*19)%360,y=(i*47+13)%365;
@@ -1774,7 +1805,7 @@ function trailMap(s){
  }
  const archive=t.archive||[],offset=t.depth-t.log.length-archive.length;
  const past=archive.map((k,i)=>({k,n:offset+i+1})).concat(t.log).reverse().map(x=>'<li><svg viewBox="0 0 24 24"><path d="'+marks[x.k]+'"/></svg>'+x.n+' · '+trailTypes[x.k]+'</li>').join('');
- const pathsNow=rows[0].kinds,forced=pathsNow.length===1&&['fight','boss'].includes(pathsNow[0]);
+ const forced=rows[0].kinds.length===1&&['fight','boss'].includes(pathsNow[0]);
  const warning=pathsNow.includes('boss')||(pathsNow.includes('fight')&&s.kingHp*2<=s.kingMax&&verse(s,[true,false,false],20));
  const advice=warning?verse(s,[
   'Sente o peso no ar? Antes de seguir, abra seu grimório e escolha quem pode proteger seu Rei.',
@@ -1782,7 +1813,7 @@ function trailMap(s){
   'Escute o silêncio. Quem guarda essa trilha é forte. Reveja o grimório enquanto ainda estamos no mapa.'
  ],21):'';
  const line=[trailDirections(s,pathsNow,forced),advice].filter(Boolean).join(' ');
- trailFrame(s,line,'<div class="vRoute" tabindex="0" role="region" aria-label="Mapa e caminho percorrido"><section class="vMap" aria-label="Mapa da jornada"><svg viewBox="0 0 360 370" aria-hidden="true"><defs><g id="fir"><path d="M0 0L-6 12H-3L-9 20H-1V24H1V20H9L3 12H6Z"/></g></defs><g opacity=".48">'+trees+'</g><g stroke="#502710" fill="none" stroke-width="2.4" stroke-dasharray="5 5">'+paths+'</g><circle cx="180" cy="338" r="8"/><text x="180" y="360" text-anchor="middle" font-size="12">Você</text></svg>'+nodes+'</section>'+(past?'<ol class="vPast" aria-label="Caminho percorrido">'+past+'</ol>':'')+'</div><small class="vGuide">'+(forced?'Combate obrigatório · Prepare seu deck':pathsNow.length===1?'Siga pela casa iluminada':'Escolha uma das casas iluminadas')+'</small>');
+ trailFrame(s,line,'<div class="vRoute" tabindex="0" role="region" aria-label="Mapa e caminho percorrido"><section class="vMap" aria-label="Mapa da jornada"><svg viewBox="0 0 360 370" aria-hidden="true"><defs><g id="fir"><path d="M0 0L-6 12H-3L-9 20H-1V24H1V20H9L3 12H6Z"/></g></defs><g opacity=".48">'+trees+'</g><g stroke="#502710" fill="none" stroke-width="2.4" stroke-dasharray="5 5">'+paths+'</g><circle cx="'+pointX(current)+'" cy="338" r="8"/><text x="'+pointX(current)+'" y="360" text-anchor="middle" font-size="12">Você</text></svg>'+nodes+'</section>'+(past?'<ol class="vPast" aria-label="Caminho percorrido">'+past+'</ol>':'')+'</div><small class="vGuide">'+(forced?'Combate obrigatório · Prepare seu deck':pathsNow.length===1?'Siga pela casa ligada à sua trilha':'Escolha uma das casas iluminadas')+'</small>');
  const view=root.querySelector('.vRoute');
  focusRoute(view);
  mapResize?.observe(view);
