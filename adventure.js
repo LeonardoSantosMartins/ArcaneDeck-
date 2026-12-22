@@ -1154,6 +1154,12 @@ function trailMap(s){
 function eventCard(id,caption=''){
  return '<div class="storyTile">'+inspectTile(id)+'<strong>'+esc(name(id))+'</strong>'+(caption?'<small>'+esc(caption)+'</small>':'')+'</div>';
 }
+function campCards(ids,selected){
+ return '<div class="campList" tabindex="0" role="region" aria-label="Cartas disponíveis para entregar">'+(ids.length?ids.map(id=>
+  '<div class="campRow'+(id===selected?' vSelected':'')+'">'+inspectTile(id)+'<strong>'+esc(name(id))+'</strong>'+
+  '<button data-a="t-select" data-id="'+esc(id)+'" aria-pressed="'+(id===selected)+'">'+(id===selected?'Selecionada':'Selecionar')+'</button></div>'
+ ).join(''):'<p>Não há cartas disponíveis para entregar.</p>')+'</div>';
+}
 function trailCards(ids,selected){
  return '<div class="vCards">'+ids.map(id=>'<div class="'+(id===selected?'vSelected':'')+'">'+eventCard(id)+trailBtn('select',id===selected?'Selecionada':'Selecionar',id)+'</div>').join('')+'</div>';
 }
@@ -1174,6 +1180,7 @@ function shopView(s,e,leave){
  trailFrame(s,e.line,'<section class="vOffers" aria-label="Cartas à venda">'+offers+'</section>','',purchases+leave);
 }
 function trailDraw(s){
+ const previousList=root.querySelector('.campList'),previousTop=previousList?.scrollTop;
  const t=s.trail,e=t.event,r=s.report,leave=trailBtn('leave','Seguir viagem');
  if(s.phase==='result'||s.phase==='lost')return trailFrame(s,r.text,'<section class="vTable">'+(r.gift?eventCard(r.gift,'Recebida'):'')+(s.phase==='lost'?actionButton('restart','Nova jornada'):trailBtn('continue','Voltar ao mapa'))+'</section>');
  if(!e)return trailMap(s);
@@ -1192,10 +1199,19 @@ function trailDraw(s){
    html='<svg class="vFire" viewBox="0 0 320 84" aria-hidden="true"><defs><g id="traveller" fill="#1c1010" stroke="#ad6434" stroke-width="1.6"><path d="M0 66L4 31Q14 18 24 31L32 66Z"/><path d="M2 24Q6 -2 18 2L28 23Q15 34 2 24Z"/><path d="M8 20L16 10L22 22Z" fill="#090707"/><path d="M28 60L33 12"/></g></defs><use href="#traveller" x="30" y="9"/><use href="#traveller" x="85" y="3"/><use href="#traveller" x="205" y="5"/><use href="#traveller" x="254" y="11"/><path d="M136 76L184 66M136 66L184 76" stroke="#be693e" stroke-width="6"/><path d="M160 8Q166 32 173 30Q195 60 160 66Q130 61 146 30Q148 37 154 36Z" fill="#ff711c"/><path d="M160 35Q180 55 160 65Q143 58 160 35" fill="#ffde74"/></svg><small>'+esc(e.person)+'</small>';
   }else if(e.gift)html=eventCard(e.gift,'Você recebe')+'<div class="vSlot">'+(e.selected?eventCard(e.selected,'Você perde'):'Escolha uma carta para sacrificar')+'</div>';
   const ids=e.k==='camp'?trailOfferable(s):e.options?.filter(id=>s.deck[id])||[];
-  html='<div class="vTradeTop">'+html+'</div>'+trailCards(ids,e.selected)+'<div class="vActions">'+(ids.includes(e.selected)?trailBtn('give',(e.k==='camp'?'Entregar ':'Sacrificar ')+name(e.selected),e.selected):'')+leave+'</div>';
+  html='<div class="vTradeTop">'+html+'</div>'+(e.k==='camp'?campCards:trailCards)(ids,e.selected)+'<div class="vActions">'+(ids.includes(e.selected)?trailBtn('give',(e.k==='camp'?'Entregar ':'Sacrificar ')+name(e.selected),e.selected):'')+leave+'</div>';
  }
- trailFrame(s,e.line,'<section class="vTable'+(s.phase==='battle'?' vBattle':e.k==='camp'||e.k==='altar'?' vTrade':'')+'">'+html+'</section>',speech);
- if(e.selected)root.querySelector('.vTrade .vSelected')?.scrollIntoView({block:'nearest',inline:'center'});
+ trailFrame(s,e.line,'<section class="vTable'+(s.phase==='battle'?' vBattle':e.k==='camp'?' vTrade vCamp':e.k==='altar'?' vTrade':'')+'">'+html+'</section>',speech);
+ const list=root.querySelector('.campList');
+ if(list){
+  if(previousList)list.scrollTop=previousTop;
+  const row=list.querySelector('.vSelected');
+  if(row){
+   const box=row.getBoundingClientRect(),frame=list.getBoundingClientRect();
+   if(box.top<frame.top)list.scrollTop+=box.top-frame.top-4;
+   else if(box.bottom>frame.bottom)list.scrollTop+=box.bottom-frame.bottom+4;
+  }
+ }else if(e.selected)root.querySelector('.vTrade .vSelected')?.scrollIntoView({block:'nearest',inline:'center'});
 }
 
 function click(e){
