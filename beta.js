@@ -1,10 +1,10 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-3.4.1',net=$('#net'),panel=net.firstElementChild;
+const version='beta-3.4.2',net=$('#net'),panel=net.firstElementChild;
 const key='arcane.beta.nickname', token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
 let nick='',deferred,loading=false,ranked=false;
-let queueSlot=0,queueTimer,queueSession=0;
+let queueSlot=0,queueTimer,queueSession=0,rankSearching=false;
 try{nick=localStorage.getItem(key)||''}catch{}
 const profileKey='arcane.beta.profile',historyKey='arcane.beta.opponents';
 const uuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -106,7 +106,7 @@ function clearBattle(){
 }
 function leave(){
   send({t:'leave'});
-  clearTimeout(timeout);clearTimeout(queueTimer);queueSession++;
+  clearTimeout(timeout);clearTimeout(queueTimer);queueSession++;rankSearching=false;
   const old=peer;
   phase=peer=conn=secret=roster=null;
   clearBattle();net.hidden=true;
@@ -129,36 +129,60 @@ function readNickname(){
   const fail=msg=>{$('#error').textContent=msg;return false;};
   nick=$('#nick').value.trim();
   if(!/^[\p{L}\p{N} ._-]{1,22}$/u.test(nick))return fail('Use um apelido válido de até 22 caracteres.');
-  if(!navigator.onLine)return fail('Sem internet. Confira a conexão e tente novamente.');
   try{localStorage.setItem(key,nick)}catch{}
   return true;
 }
 async function loadPeer(){
   if(window.Peer)return;
   await new Promise((ok,no)=>{
-    const script=document.createElement('script');script.src='./peerjs.min.js';script.onload=ok;script.onerror=no;document.head.append(script);
+    const script=document.createElement('script');script.src='./peerjs.min.js';script.onload=ok;script.onerror=()=>{script.remove();no();};document.head.append(script);
   });
 }
-// The signaling service grants each queue slot to only one host at a time.
+// Ranked searches share one 60-second deadline across all attempts.
+const rankSearchMs=60000;
+function rankPending(session){return rankSearching&&session===queueSession;}
+function finishRankSearch(){
+  rankSearching=false;clearTimeout(timeout);clearTimeout(queueTimer);
+}
+function retryRank(session,advance=false,delay=1200){
+  if(!rankPending(session))return;
+  clearTimeout(queueTimer);
+  const oldPeer=peer,oldConn=conn;
+  peer=conn=secret=roster=null;phase='searching';
+  oldConn?.close();oldPeer?.destroy();
+  if(advance)queueSlot=(queueSlot+1)%32;
+  progress('Buscando adversário…');
+  queueTimer=setTimeout(()=>tryRankSlot(session),delay);
+}
 async function startRankSearch(){
   if(!readNickname())return;
   deck=rankedAdventureDeck();
   if(!deck){$('#error').textContent='Ative um deck válido de 40 a 60 cartas em Aventura · Meus decks, com seu Rei e cartas disponíveis na coleção.';return;}
   const session=++queueSession;
-  phase='searching';nonce=received=0;queueSlot=0;
+  rankSearching=true;phase='searching';nonce=received=0;queueSlot=0;
   progress('Buscando adversário…');
-  timeout=setTimeout(()=>{if(session===queueSession)error('A busca demorou demais. Tente novamente.');},90000);
-  try{await loadPeer();if(session===queueSession)claimRankSlot(session);}
-  catch{if(session===queueSession)error('Não foi possível conectar ao serviço de salas.');}
+  timeout=setTimeout(()=>{
+    if(rankPending(session))error('Nenhum adversário ou conexão disponível em 60 segundos. Tente novamente.');
+  },rankSearchMs);
+  tryRankSlot(session);
 }
+async function tryRankSlot(session){
+  if(!rankPending(session))return;
+  try{
+    await loadPeer();
+    if(rankPending(session))claimRankSlot(session);
+  }catch{retryRank(session);}
+}
+// The signaling service grants each queue slot to only one host at a time.
 function claimRankSlot(session){
-  if(session!==queueSession)return;
-  phase='searching';
-  if(queueSlot>=32){queueSlot=0;queueTimer=setTimeout(()=>claimRankSlot(session),2200);return;}
-  host=true;seat=0;
+  if(!rankPending(session))return;
+  phase='searching';host=true;seat=0;
   const current=peer=new Peer(roomId(),{secure:true});
+  const pending=()=>peer===current&&rankPending(session);
+  queueTimer=setTimeout(()=>{if(pending())retryRank(session);},7000);
   current.on('open',()=>{
-    if(peer!==current||session!==queueSession)return;
+    if(!pending())return;
+    clearTimeout(queueTimer);
     phase='waiting';progress('Buscando adversário…');
   });
   current.on('connection',c=>{
@@ -171,38 +195,44 @@ function claimRankSlot(session){
       secret=m.token;
       if(phase==='waiting'){phase='lobby';roster=[info(),null];}
       bind(c);send({t:'welcome',version,ranked:true});sync();
+      if(pending())queueTimer=setTimeout(()=>{if(pending())retryRank(session);},7000);
     });
   });
   current.on('error',e=>{
-    if(peer!==current||session!==queueSession||conn?.open||phase==='paused')return;
-    peer=null;current.destroy();
-    if(e.type==='unavailable-id')joinRankSlot(session);
-    else error('Falha no serviço de salas. Tente novamente.');
+    if(!pending())return;
+    if(e.type==='unavailable-id'&&!conn){
+      clearTimeout(queueTimer);peer=null;current.destroy();
+      try{joinRankSlot(session);}catch{retryRank(session);}
+    }else retryRank(session);
   });
-  current.on('disconnected',()=>{if(peer===current&&!current.destroyed)queueTimer=setTimeout(()=>{if(peer===current&&current.disconnected)current.reconnect()},1800)});
+  current.on('disconnected',()=>{
+    if(pending())return retryRank(session);
+    if(peer===current&&!current.destroyed)queueTimer=setTimeout(()=>{if(peer===current&&current.disconnected)current.reconnect()},1800);
+  });
 }
 function joinRankSlot(session){
+  if(!rankPending(session))return;
   host=false;seat=1;
   const current=peer=new Peer('arcane-guest-'+crypto.randomUUID(),{secure:true});
+  const pending=()=>peer===current&&rankPending(session);
   function next(){
-    if(peer!==current||session!==queueSession||phase!=='searching')return;
-    clearTimeout(queueTimer);peer=null;current.destroy();queueSlot++;
-    claimRankSlot(session);
+    if(pending())retryRank(session,true,300);
   }
   current.on('open',()=>{
-    if(peer!==current||session!==queueSession)return;
-    const c=current.connect(roomId(),{reliable:true,metadata:{version,token,ranked:true}});
-    c.on('data',m=>{
-      if(peer!==current||session!==queueSession||phase!=='searching')return;
-      if(m?.t==='error')return next();
-      if(m?.t!=='welcome'||m.version!==version||m.ranked!==true)return;
-      clearTimeout(queueTimer);
-      phase='lobby';bind(c);send({t:'deck',d:info()});
-    });
-    c.on('close',next);c.on('error',next);
+    if(!pending())return;
+    try{
+      const c=current.connect(roomId(),{reliable:true,metadata:{version,token,ranked:true}});
+      c.on('data',m=>{
+        if(!pending()||phase!=='searching')return;
+        if(m?.t==='error')return next();
+        if(m?.t!=='welcome'||m.version!==version||m.ranked!==true)return;
+        phase='lobby';bind(c);send({t:'deck',d:info()});
+      });
+      c.on('close',next);c.on('error',next);
+    }catch{next();}
   });
-  current.on('error',next);
-  queueTimer=setTimeout(next,5500);
+  current.on('error',next);current.on('disconnected',next);
+  queueTimer=setTimeout(next,7000);
 }
 async function connect(create){
   const fail=m=>$('#error').textContent=m;
@@ -260,7 +290,7 @@ function waiting(){
     share:()=>navigator.share({text:'Arcane Deck · Entre na sala '+code,url:location.href}).catch(()=>{}),cancelNet:leave});
 }
 function bind(c){
-  conn=c;lastSeen=Date.now();clearTimeout(timeout);
+  conn=c;lastSeen=Date.now();if(!rankSearching)clearTimeout(timeout);
   if(phase==='paused'){phase=previous;net.hidden=true;}
   c.on('close',()=>pause(c));c.on('error',()=>pause(c));
   let count=0,epoch=Date.now();
@@ -275,6 +305,7 @@ function bind(c){
 let previous;
 function pause(c){
   if(!c||conn!==c)return;
+  if(rankSearching)return retryRank(queueSession,!host);
   conn=null;c.close();previous=phase;phase='paused';
   display('Partida pausada','<p class="pulse">Conexão perdida. Aguardando reconexão…</p>'+(host?'':button('rejoin','Reconectar'))+button('exit','Menu principal'),{
     rejoin:()=>{if(peer&&!peer.disconnected)join()},exit:leave});
@@ -299,16 +330,16 @@ function valid(d){
     Object.keys(d.cards).every(id=>Object.hasOwn(CARDS,id)&&(isBasicEnergy(CARDS[id])||d.cards[id]<=4))&&!deckIssues(d.cards,true).length;
 }
 function receive(m){
-  if(m.t==='leave')return error('O adversário saiu da sala.');
+  if(m.t==='leave')return rankSearching?retryRank(queueSession,!host):error('O adversário saiu da sala.');
   if(m.t==='ping')return;
   if(host){
     if(m.t==='sync')return sync();
     if(phase==='lobby'){
       if(m.t==='deck'&&valid(m.d)){
         roster[1]={...m.d,points:rankedPoints(m.d.points),ready:ranked};roster[0].ready=ranked;
-        if(ranked){sync();return begin();}
+        if(ranked){finishRankSearch();sync();return begin();}
       }else if(m.t==='ready'&&roster[1])roster[1].ready=m.ready===true;
-      else if(m.t==='deck')return error('Deck inválido. Confira o deck do modo Aventura.');
+      else if(m.t==='deck')return rankSearching?retryRank(queueSession):error('Deck inválido. Confira o deck do modo Aventura.');
       else return;
       return sync();
     }
@@ -320,16 +351,16 @@ function receive(m){
     return;
   }
   switch(m.t){
-    case 'error':return error(String(m.msg).slice(0,100));
+    case 'error':return rankSearching?retryRank(queueSession,true):error(String(m.msg).slice(0,100));
     case 'welcome':
       if(m.version!==version||m.ranked!==ranked)return error('Versão ou modo de sala incompatível.');
       if(phase==='connecting'||phase==='lobby'){phase='lobby';send({t:'deck',d:info()})}
       else send({t:'sync'});
       break;
-    case 'lobby':clearBattle();phase='lobby';roster=m.roster;lobby();break;
+    case 'lobby':clearBattle();phase='lobby';roster=m.roster;if(rankSearching&&roster?.every(Boolean))finishRankSearch();lobby();break;
     case 'state':
       if(m.match!==match){clearBattle();match=m.match}
-      phase='playing';paint(m.view);break;
+      if(rankSearching)finishRankSearch();phase='playing';paint(m.view);break;
     case 'end':if(m.match!==match||![0,1].includes(m.result?.winner))return;phase='end';result=m.result;ready=m.ready;summary();break;
   }
 }
@@ -542,7 +573,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
       try{
         await reg.update();
         if(reg.waiting)offer();
-        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 3.4.1 · Versão atual';
+        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 3.4.2 · Versão atual';
       }catch{notice.textContent='Não foi possível verificar. Confira sua conexão.'}
     };
     document.addEventListener('visibilitychange',()=>{
