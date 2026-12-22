@@ -472,3 +472,10 @@ html.mobileDevice #adventure:is(.routeView,.sceneView) .ad-head{padding-top:6px}
 #adventure.sceneView .vChestRewards{--cw:min(28cqw,155px,max(58px,calc((100cqh - 180px)/1.4)));--ch:calc(var(--cw)*1.4);gap:6px}
 @media(max-width:480px) and (orientation:portrait){#adventure.sceneView .vChestRewards{--cw:min(27vw,112px);gap:4px}}
 #adventure.expedition .vMap button[data-id$="-chest"]:not(:disabled){background:#66421b;border-color:#ffe4a0;box-shadow:0 0 0 2px #b78435,0 0 12px #ffcf7055}
+
+/* Narrative encounter */
+#adventure .vNarrative h2{margin:0;color:#ffdf9e;text-align:center;font:700 clamp(18px,3cqw,26px) Georgia,serif}
+#adventure .vNarrativeChoices{display:grid;gap:8px;width:min(100%,520px);padding:5px;box-sizing:border-box}
+#adventure .vNarrativeChoices button[data-a]{width:100%;white-space:normal;text-align:left;padding:10px 12px;line-height:1.25}
+#adventure .vNarrativeChoices small{display:block;font-size:.85em;opacity:.85;margin-top:4px}
+#adventure.expedition .vMap button[data-id$="-grave"]:not(:disabled){border-color:#e6caff;box-shadow:0 0 0 2px #74518f,0 0 12px #b581de55}
