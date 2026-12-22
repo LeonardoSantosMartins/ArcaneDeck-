@@ -86,3 +86,8 @@ Criaturas com Mergulhar ficam viradas para baixo no turno adversário. Os golpes
 ## Beta 3.2.8
 
 No Modo Livre, use seu deck ativo do Expandido e escolha o adversário entre os decks do Bestiário.
+
+
+## Beta 3.3.0
+
+A Temporada 1 começa em salas ranqueadas privadas por código. Vitória vale 25 pontos e derrota desconta até 15. A classificação fica no navegador, de Júnior até Master.
