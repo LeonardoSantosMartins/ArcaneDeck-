@@ -87,5 +87,19 @@ with sync_playwright() as pw:
             active.click(".pass")
             for page in (a,b):
                 page.wait_for_function(f"G.tn==={turn}")
+        # Ranked queue: desktop and mobile must discover each other automatically.
+        a.close()
+        b.close()
+        a, b = client(browser), client(browser, True)
+        for page, nick in ((a, "Leo"), (b, "Bia")):
+            page.click("#playModes")
+            page.click("#online")
+            page.click("#ranked")
+            page.fill("#nick", nick)
+            page.click("#findRank")
+        for page in (a, b):
+            page.wait_for_function("G?.tn===1 && RUN?.ranked", timeout=90000)
+        a.close()
+        b.close()
     assert not errors, errors
     browser.close()
