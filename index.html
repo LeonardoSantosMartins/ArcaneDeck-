@@ -1786,7 +1786,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 3.0.2 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 3.0.3 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -1894,7 +1894,7 @@ const TITULOS = {
   Voar: 'Em coluna livre, ignora a interceptação de Defensores. Uma criatura à frente ainda bloqueia o Rei.',
   Mergulhar:
     'Só pode receber ataques de criaturas com Mergulhar. Magias e outras habilidades continuam válidas.',
-  Pulo: 'Volta à mão do proprietário no fim da rodada, sem passar pelo descarte.',
+  Pulo: 'Após atacar, volta à mão do proprietário com todas as cartas anexadas.',
 };
 function traits(card) {
   const c = typeof card === 'string' ? CARDS[card] : (card?.c ?? card);
@@ -2815,7 +2815,6 @@ function startTurn(i) {
   if (window.referee && i === 1) { referee.flip(); i = 0; }
   if (!G || G.over) return;
   tickConditions(i);
-  finishRound();
   const p = G.p[i];
   G.tn++;
   G.followUp = null;
@@ -2993,12 +2992,19 @@ async function closeBattleTurn(i){
             result=doAttack(i,tg,mi,use,source,lane,fired);
           }
           if(!result.ok||!live())break;
-          fired=true;render();await sleep(750);
+          if(!result.stopped)fired=true;
+          render();await sleep(750);
           if(!live())return;
           for(const resolve of [resolveLily,resolveSelva,resolveDragon,resolvePlantGrowth,resolveWater]){
             await resolve();if(!live())return;
           }
           if(result.stopped)break;
+        }
+        // Pulo ocorre uma vez após todos os alvos do golpe, antes do próximo atacante.
+        if(live()&&fired&&hasTitle(a,'Pulo')){
+          const slot=laneOf(p,a);
+          if(slot){leaveField(i,slot,'jump');render();}
+          break;
         }
         if(!live()||!fired||pass||!extraReady(i,a)||!targets(i,a).length)break;
         const k=i===1&&!window.referee?aiDiscard(p):await onlineChoice(i,()=>askExtra(a));
@@ -4961,15 +4967,6 @@ function leaveField(i, slot, reason,source) {
   if(unit.c.id==='dragao_prisma'&&reason==='destroy'&&source===1-i&&home.hand.includes('dragao_renascido'))(G.dragonPending??=[]).push({i:owner});
   if (unit.c.id === 'boto' && !frozen(unit)&&home.disc.includes('e_mares')) G.pending.push({ owner, uid: unit.uid });
 }
-function finishRound() {
-  if (!G.tn || G.tn % 2 || G.finished === G.tn || G.over) return;
-  G.finished = G.tn;
-  G.p.forEach((p, i) =>
-    crs(p).forEach((s) => {
-      if (hasTitle(get(p, s), 'Pulo')) leaveField(i, s, 'jump');
-    }),
-  );
-}
 function recoverWater(event, indices) {
   if (!event || G.pending[0] !== event) return no('Efeito já resolvido.');
   const p = G.p[event.owner];
@@ -5142,7 +5139,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 3.0.2</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 3.0.3</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -5601,7 +5598,7 @@ const PACKS = {
   Defensor:'Protege o Rei ao se deslocar para a coluna atacada se ela estiver sem criatura. Voar evita essa interceptação.',
   Voar:'Ignora a interceptação de Defensores em colunas livres. Se houver criatura à frente, ataca essa criatura.',
   Mergulhar:'Esta criatura só pode ser atacada por criaturas com Mergulhar. Ela ainda pode receber dano de efeitos.',
-  Pulo:'No fim da rodada, devolva esta criatura e suas cartas anexadas à mão do proprietário, sem enviá-las ao descarte.'
+  Pulo:'Após o ataque, devolva esta criatura e suas cartas anexadas à mão do proprietário, sem enviá-las ao descarte.'
  });
 })();
 
