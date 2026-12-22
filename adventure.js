@@ -915,9 +915,9 @@ abandonRun=function(){if(!RUN?.adventure)return oldAbandon();if(G?.over)return;i
 
 // Vigília • endless expedition. Persist the visible frontier and the open event together.
 const rooms=[
- {id:'bench',title:'Barata',bed:'Colchão de palha',cost:2,hp:5},
- {id:'bed',title:'Média',bed:'Cama junto ao fogo',cost:5,hp:12},
- {id:'suite',title:'Cara',bed:'Quarto com banho quente',cost:9,hp:22}
+ {id:'bench',title:'Barata',bed:'Colchão de palha',cost:3,hp:5},
+ {id:'bed',title:'Média',bed:'Cama junto ao fogo',cost:6,hp:12},
+ {id:'suite',title:'Cara',bed:'Quarto com banho quente',cost:10,hp:22}
 ];
 const roomHeal=(s,r)=>Math.max(0,Math.min(r.hp,s.kingMax-s.kingHp));
 const trailTypes={inn:'Taverna',bag:'Mochila',altar:'Sacrifício',camp:'Fogueira',shop:'Comércio',fight:'Batalha',boss:'Chefe',grave:'A cova'};
