@@ -142,3 +142,8 @@ Nova expansão Nimbélia — Reino das Nuvens: Rainha sem habilidade e sete cria
 ## Beta 3.4.10
 
 Nira, Pequena Errante evolui para Nira, Guardiã do Desfiladeiro. Caçada Noturna é Magia e Condutor das Dunas é Ferramenta: ambos têm efeito pendente e não podem ser ativados até sua definição; foram retirados do deck da IA de Nimbélia, substituídos por Cavaleiro Lebre e Energia Terrestre. Nerissa, Druida das Marés mantém seu elemento Mares. Patrulheiros Élficos e Espinho, Guarda Élfico passam a Arcana, inclusive o custo elemental dos golpes. Energias dos três decks élficos ajustadas. IDs, artes, raridades, vida e dano das criaturas preservados.
+
+
+## Beta 3.4.11
+
+Três cartas de Nimbélia — Reino das Nuvens: Vila das Dunas (Local raro), Orbes Extraviados (Item comum) e Reprimenda da Capataz (Magia comum). Artes originais em WebP e cache offline atualizado. Efeitos pendentes: não podem ser ativadas e não integram o deck de batalha da IA até definição das mecânicas. Disponíveis no cadastro da expansão.

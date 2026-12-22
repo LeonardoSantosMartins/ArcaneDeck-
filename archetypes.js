@@ -374,6 +374,9 @@ expCard('nuvens_batedora','Caçada Noturna','spell','Efeito de Magia em definiç
 expCr('nuvens_protetora','Nira, Guardiã do Desfiladeiro','terra',8,2,[M('Golpe de Proteção',3,'terra,inc')],{prev:'nuvens_rato',classifications:['Fera','Pessoa Animal','Guerreiro'],rar:'raro',expansionKey:'nuvens'});
 expCr('nuvens_rato','Nira, Pequena Errante','inc',4,1,[M('Pancada Rápida',1,'inc')],{classifications:['Fera','Pessoa Animal'],rar:'comum',expansionKey:'nuvens'});
 expCr('nuvens_raposa','Vigia Raposa','ar',6,1,[M('Flecha Certeira',3,'ar,inc')],{classifications:['Fera','Pessoa Animal','Guerreiro'],rar:'raro',expansionKey:'nuvens'});
+expCard('nuvens_vila','Vila das Dunas','scenario','Efeito de Local em definição.',{pendingEffect:true,rar:'raro',expansionKey:'nuvens'});
+expCard('nuvens_orbes','Orbes Extraviados','item','Efeito de Item em definição.',{pendingEffect:true,rar:'comum',expansionKey:'nuvens'});
+expCard('nuvens_reprimenda','Reprimenda da Capataz','spell','Efeito de Magia em definição.',{pendingEffect:true,rar:'comum',expansionKey:'nuvens'});
 // Artes 18 e 19 pertencem às expansões reais já existentes.
 expCr('elfo_aprendiz','Aprendiz de Silvavento','arcana',5,1,[M('Disco Arcano',2,'arcana')],{classifications:['Elfo','Mágica'],rar:'comum',expansionKey:'elfos'});
 expCr('mares_feiticeira','Nerissa, Druida das Marés','mares',7,2,[M('Onda Mágica',4,'mares,mares')],{classifications:['Mágica'],rar:'raro',expansionKey:'mares'});
