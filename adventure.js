@@ -276,9 +276,11 @@ function narrate(){
  const lines=[];
  for(const el of main.querySelectorAll('[data-narrate]')){
   const who=el.dataset.person;
-  if(who)lines.push({el,phrase:who+', '+el.dataset.role+', diz.',intro:true});
+  if(who&&!/^Sou\s/i.test(el.innerText.trim()))lines.push({el,phrase:who+', '+el.dataset.role+', diz.',intro:true});
   const text=el.innerText.trim().replace(/\s+/g,' ');
-  for(const phrase of text.match(/.{1,165}(?:\s|$)/gu)||[])lines.push({el,phrase});
+  for(const sentence of text.split(/(?<=[.!?…])\s+/u)){
+   for(const phrase of sentence.match(/.{1,165}(?:\s|$)/gu)||[])lines.push({el,phrase});
+  }
  }
  function profile(el){
   const br=engine.getVoices().filter(v=>/^pt[-_]BR/i.test(v.lang));
@@ -914,6 +916,12 @@ const oldAbandon=abandonRun;
 abandonRun=function(){if(!RUN?.adventure)return oldAbandon();if(G?.over)return;if(confirm('Pausar aventura? A batalha será reiniciada ao retornar, com o mesmo inimigo e deck.'))menu();};
 
 // Vigília • endless expedition. Persist the visible frontier and the open event together.
+// A voz da Mestre varia sem consumir o sorteio de cartas, caminhos ou combates.
+function verse(s,lines,salt=0){
+ const last=s.trail.log.at(-1)?.k||'';
+ const seed=(s.seed^Math.imul(s.trail.depth+1,2654435761)^Math.imul(salt+last.length,2246822519))>>>0;
+ return pick({rng:seed},lines);
+}
 const rooms=[
  {id:'bench',title:'Barata',bed:'Colchão de palha',cost:3,hp:5},
  {id:'bed',title:'Média',bed:'Cama junto ao fogo',cost:6,hp:12},
@@ -1000,40 +1008,70 @@ function trailDuel(s,e,boss=false,grave=false){
  const el=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];
  if(boss&&el)pending.aura={element:el,attack:1+Math.min(3,Math.floor(t.bosses/2))};
  const theme=(p.faction||'')+' '+p.name+' '+p.enemy;
- e.line=grave?'A pá quebra um selo. “Sou o Caveirinho! Eu vigiava esta passagem. Agora você vai ter de me enfrentar!”':
- boss?'Os caminhos se fecham. '+p.enemy+' finca o estandarte na estrada. Para continuar, você precisa derrubar esse Rei.':
+ if(grave)e.person='Caveirinho · guardião da passagem';
+ e.line=grave?'O selo se parte. A mão agarra a pá e uma voz ecoa lá de baixo. “Ei! Sou o Caveirinho, guardião desta passagem. Levei cem anos pra fechar isso! Agora se defenda!”':
+ boss?verse(s,[
+  'A coroa se abre como uma mandíbula. Do outro lado está '+p.enemy+'. “Quer passar? Então mostre o que seu Rei vale.”',
+  'O seu grimório pesa como pedra. É a magia de '+p.enemy+'. Vença o duelo para quebrar o encanto e abrir a estrada.'
+ ]):
  /lobo|matilha|alcateia/i.test(theme)?'A lua desaparece. Um uivo responde ao outro e a alcateia cerca seu Rei. '+p.enemy+' dá o sinal de ataque.':
  /mares|marés|cost|pescador/i.test(theme)?'Uma rede se fecha sobre a trilha costeira. '+p.enemy+' salta do cais e desafia seu Rei.':
  /submundo|catacumba|rubra/i.test(theme)?'O chão cede. Das catacumbas surge '+p.enemy+', com um exército de ossos.':
  /elfo|flor|floresta|raiz/i.test(theme)?'As folhas param de se mover. '+p.enemy+' emerge das árvores e fecha a trilha.':
- 'Uma sombra atravessa a ponte. É '+p.enemy+'. Antes que você possa recuar, o desafio já foi lançado.';
+ verse(s,['Uma carta corta o ar e se crava a seus pés. '+p.enemy+' já fez o desafio. É a sua vez de abrir o grimório.','A sua sombra puxa você pela manga. Tarde demais. '+p.enemy+' já cercou a trilha e exige um duelo.']);
 }
 function openTrailNode(s,k){
  const t=s.trail,e=t.event={k,open:[],bought:[],line:''};
  if(k==='bag'){
   const ids=trailPool(s).filter(id=>basicCreature(CARDS[id])&&!CARDS[id].reactionOnly);
   e.options=[];while(ids.length&&e.options.length<2){const id=selectRarityReward(ids,()=>rng(s));e.options.push(id);ids.splice(ids.indexOf(id),1)}
-  e.line=e.options.length===2?'Dois viajantes pedem abrigo no seu grimório. Só há lugar para um. Vire as cartas e escute o que cada um sabe fazer.':e.options.length?'Um viajante espera por você. Vire a carta para conhecê-lo.':'A trilha está vazia. Seu grimório já guarda todos esses viajantes.';
+  e.line=e.options.length===2?verse(s,[
+   'Dois viajantes deixam suas cartas na sua mochila. Vire as duas. Há lugar para um só no grimório. Quem vem conosco?',
+   'Sua mochila se mexeu. Duas cartas querem sair! Vire cada uma para conhecer os viajantes e escolha quem vai com você.'
+  ]):e.options.length?'Uma carta bate as pontas dentro da mochila. Vire-a para ver quem quer viajar com você.':'Você reconhece cada rosto na estrada. Todos já têm lugar no seu grimório.';
  }else if(k==='altar'){
   trailAltar(s,e);
-  e.line=e.gift?'Uma carta paira sobre o altar. A luz azul pede uma criatura do mesmo estágio e de força semelhante. Quem sair do seu deck não voltará.':'As pedras ficam escuras. Nenhuma criatura do seu deck tem uma troca equivalente aqui.';
+  e.line=e.gift?verse(s,[
+   'O altar oferece '+name(e.gift)+'. Para aceitar, deixe uma das criaturas abaixo na luz azul. Ela não voltará.',
+   'Uma voz sai da pedra. “Uma vida por outra.” Escolha quem vai entregar em troca de '+name(e.gift)+', ou siga sem fazer o sacrifício.'
+  ]):'A pedra toca as páginas do grimório e escurece. Nenhuma das suas criaturas serve para esta troca.';
  }else if(k==='camp'){
   e.options=trailOfferable(s);
   const group=pick(s,[
-   ['Lina','curandeira','Uma curandeira enfaixa os feridos à luz das brasas.','Sou Lina. Deixe uma carta para proteger a enfermaria. Talvez eu consiga algo em troca.'],
-   ['Bento','barqueiro','Três famílias secam a roupa ao redor da fogueira.','Sou Bento. Preciso de uma carta para a travessia. A corrente pode levar tudo.'],
-   ['Nara','batedora','Um grupo vigia a mata. Há sulcos de garras nos troncos.','Sou Nara. Uma carta pode nos ajudar a passar a noite. Não posso prometer o que vai sobrar.']
+   ['Lina','curandeira','Uma mulher costura um ferimento com um fio de luz. A cada ponto, a chama encolhe.','Sou Lina, a curandeira. Se me deixar uma carta, posso manter a luz acesa. Mas talvez a magia a consuma.'],
+   ['Bento','barqueiro','Um barco está amarrado a um pinheiro. Lá embaixo, o rio corre morro acima.','Sou Bento, o barqueiro. Preciso de uma carta pra guiar o barco. Só não prometo que o rio vai devolver.'],
+   ['Nara','batedora','Uma mulher faz sinal de silêncio. Do outro lado da fogueira, alguma coisa imita a sua respiração.','Sou Nara, a batedora. Pode deixar uma carta de guarda? Se aquilo voltar, talvez a gente perca a carta.']
   ]);
   e.line=group[2];e.person=group[0]+' · '+group[1];e.speech=group[3];
  }else if(k==='inn'){
   e.person='Mara · taverneira';
-  e.line='Na Taverna da Lanterna, Mara tranca a porta contra a noite.';
-  e.speech='Sou Mara, a taverneira. Aqui seu Rei pode dormir em segurança. Qual quarto você quer?';
+  e.line=verse(s,['Uma lanterna flutua até a porta da taverna. Lá dentro, a chuva soa bem distante.','A porta se abre sozinha. Cheira a pão quente e lenha de macieira.']);
+  e.speech=s.kingHp===s.kingMax?'Sou Mara, a taverneira. Seu Rei está com a saúde em dia. Guarde o ouro pra volta!':verse(s,[
+   'Sou Mara, a taverneira. Aqui até pesadelo fica do lado de fora. Onde seu Rei vai dormir?',
+   'Sou Mara. Cuido desta taverna. Deixe a vigília comigo e escolha uma cama pro seu Rei.'
+  ],2);
  }else if(k==='shop'){
   e.stock=[0,1,2].map(i=>trailStock(s,i));
-  e.line='Uma mercadora abre a mala. “Sou Íris. Cada vez que levar uma carta, vou colocar outra no lugar.”';
- }else if(k==='grave')e.line='Uma mão de esqueleto acena entre as raízes. O corpo está soterrado. Há uma pá e um selo do Submundo junto à cova.';
+  e.person='Íris · mercadora';
+  e.line=e.stock.every(Boolean)?verse(s,['Uma mala se abre e três cartas deslizam até você.','Três cartas dançam sobre uma mesa. A mercadora estala os dedos e elas pousam.']):'Uma mercadora confere o fundo de uma mala que parece não ter fim.';
+  e.speech='Sou Íris, a mercadora. Toque numa carta pra ver de perto. Comprou uma, eu viro outra.';
+ }else if(k==='grave')e.line=verse(s,[
+  'Toc, toc. Uma mão de osso bate na sua bota. O resto do esqueleto está enterrado sob um selo do Submundo. Há uma pá por perto. Vai cavar?',
+  'O vento para, mas a terra continua se mexendo. Cinco dedos de osso apontam para uma pá. Para tirar o esqueleto dali, você terá de quebrar o selo.'
+ ]);
  else trailDuel(s,e,k==='boss');
+ // Quem já cruzou a trilha reconhece o viajante.
+ if(e.person&&t.log.some(x=>x.person===e.person)){
+  const who=e.person.split(' · ')[0];
+  const welcome={
+   Lina:'Ainda bem que voltou! Pode deixar uma carta comigo? Desta vez a luz está tão fraca que pode consumir a carta inteira.',
+   Bento:'Olha quem voltou ao cais! Tem uma carta pra guiar meu barco? O rio anda com fome.',
+   Nara:'Você de novo! Escute. Aquilo voltou. Pode arriscar uma carta pra nos proteger?',
+   Mara:s.kingHp===s.kingMax?'Boa viagem, meu bem. Seu Rei está forte. Guarde o ouro!':s.kingHp*3<=s.kingMax?'Pelos astros, mal reconheci seu Rei! Escolha uma cama. Hoje eu fico de guarda.':'Deixei uma luz acesa pra vocês. Qual cama seu Rei prefere hoje?',
+   Íris:s.gold?'Você chegou bem na hora. Quer ver o que a mala trouxe desta vez?':'Nem uma moeda? Pois olhe à vontade. Por enquanto, a vista é de graça.'
+  };
+  if(welcome[who])e.speech=welcome[who];
+ }
 }
 function trailFinish(s,line,gift){
  const t=s.trail,e=t.event,row=t.rows.shift();
@@ -1050,17 +1088,30 @@ function campRoll(s){
 function trailCamp(s,e,id){
  const note=removeTrailCard(s,id),tier=campRoll(s);
  const gift=tier<0?null:pick(s,trailPool(s,tier,id));
- let line='Você deixa '+name(id)+' com o grupo. ';
- if(gift){reward(s,gift);line+='Ao amanhecer, entregam a você a carta '+name(gift)+'.'}
- else line+='Ao amanhecer, só restam cinzas. Sua carta se foi.';
- if(rng(s)<.32){const n=1+dice(s,4);s.gold+=n;line+=' Você encontra '+n+' em ouro.'}
+ const who=e.person?.split(' · ')[0];
+ const dawn={Lina:'O último ponto se fecha. Pela primeira vez, os feridos dormem em paz.',Bento:'Do outro lado do rio, uma lanterna pisca três vezes. O barco chegou.',Nara:'Perto do amanhecer, a respiração na mata enfim se cala.'};
+ let line='Você deixa a carta '+name(id)+' com '+(who||'o grupo')+'. '+(dawn[who]||'A noite passa devagar.')+' ';
+ if(gift){reward(s,gift);line+='Quando abre o grimório, encontra uma carta no lugar da sua. É '+name(gift)+'.'}
+ else line+='Da sua carta, sobrou só um punhado de cinzas.';
+ if(rng(s)<.32){const n=1+dice(s,4);s.gold+=n;line+=' No bolso, você encontra '+n+(n===1?' moeda de ouro.':' moedas de ouro.')}
  if(rng(s)<.4&&s.kingHp<s.kingMax){const n=Math.min(s.kingMax-s.kingHp,2+dice(s,5));s.kingHp+=n;line+=' Seu Rei recupera '+n+' de vida.'}
  trailFinish(s,line+note,gift);
 }
 function trailDescribe(id){
  const c=CARDS[id],m=c.moves?.[0];
- if(id==='c8')return 'A Raposa do Mato fareja o topo do deck. Entre as três primeiras cartas, ela pode encontrar uma Fera Básica para você.';
- return name(id)+'. '+(c.ab?.d?c.ab.n+'. '+c.ab.d+' ':'')+(m?(m.description||m.n+' causa '+m.d+' de dano.'):(c.d||''))+' '+(c.titles||[]).join(', ');
+ const tales={
+  c1:'A Raposa Lunar desaparece na névoa. Quando a cauda volta a brilhar, o Salto de Névoa já acertou o alvo por 2 de dano.',
+  c3:'O Lobo Jovem ainda tropeça nas próprias patas. Mas basta uma Energia qualquer para a Mordida Curta causar 1 de dano.',
+  c5:'O Lobo Cinzento arranha por 2 de dano. Com duas Energias, ele ganha impulso e a Investida de Caça causa 4.',
+  c8:'Olhe o focinho da Raposa do Mato. Uma vez por rodada, ela fareja as três primeiras cartas do deck e pode trazer uma Fera Básica para a sua mão.',
+  c9:'O Cão Guardião dorme com uma orelha em pé. Uma vez por rodada, ele reduz em 1 o dano que outra Fera sua receberia.',
+  saci:'Não pisque. O Saci ataca e já está de volta na sua mão, levando tudo o que estava anexado a ele.'
+ };
+ if(tales[id])return tales[id];
+ const gifts=c.titles||[];
+ const hint=gifts.includes('Defensor')?'Pode correr para proteger seu Rei. ':gifts.includes('Voar')?'Passa por cima dos Defensores que tentam interceptar o ataque. ':'';
+ const move=m?.description||(m?.d>0?'Com '+m.n+', causa '+m.d+' de dano.':'');
+ return ('A tinta ganha vida. É '+name(id)+'! '+hint+(c.ab?.d||'')+' '+(move||c.d||'')).trim();
 }
 
 function trailAction(a,token){
@@ -1077,22 +1128,30 @@ function trailAction(a,token){
   openTrailNode(s,k);return worldCommit(s);
  }
  if(e.k==='inn'){
-  if(a==='leave')trailFinish(s,'Você agradece a Mara e segue viagem sem gastar ouro.');
+  if(a==='leave')trailFinish(s,'Mara acena da porta. “Se a noite apertar, siga a lanterna.” Você guarda o ouro e volta à estrada.');
   else if(a==='rest'){
    const room=rooms.find(r=>r.id===token);
    if(!room||s.gold<room.cost)return;
    const hp=roomHeal(s,room);if(!hp)return;
    s.gold-=room.cost;s.kingHp+=hp;
-   trailFinish(s,'Você paga '+room.cost+' moedas e passa a noite em segurança. Ao amanhecer, seu Rei recuperou '+hp+' de vida e está com '+s.kingHp+' de '+s.kingMax+'.');
+   const rest={bench:'A palha estala sob o cobertor. Em poucos minutos, seu Rei já está roncando.',bed:'As brasas contam histórias baixinho até seu Rei adormecer.',suite:'A água quente leva a poeira da estrada. Seu Rei dorme até o sol aquecer a janela.'};
+   trailFinish(s,rest[room.id]+' Por '+room.cost+' moedas, seu Rei recuperou '+hp+' de vida. Agora tem '+s.kingHp+' de '+s.kingMax+'.');
   }else return;
  }else if(a==='leave'&&['shop','altar','camp','grave','bag'].includes(e.k)){
   if(e.k==='bag'&&e.options.length)return;
-  trailFinish(s,e.k==='shop'&&e.bought.length?'Íris fecha a mala. Você guarda '+e.bought.map(name).join(', ')+'.':e.k==='grave'?'Você deixa a pá no chão. As batidas se perdem na distância.':'Você segue adiante sem entregar carta alguma.');
+  const goodbye={
+   shop:e.bought.length?'Íris fecha a mala. Você guarda suas compras no grimório. '+e.bought.map(name).join(', ')+'.':'“Só olhando? Também gosto.” Íris sorri e fecha a mala.',
+   grave:'Você deixa a pá onde estava. Por um bom trecho, ainda ouve os dedos batendo na terra.',
+   camp:'Você se despede. A última brasa some entre as árvores. Suas cartas continuam com você.',
+   altar:'Você fecha o grimório. A pedra esfria e a trilha volta a aparecer.',
+   bag:'Você aperta as alças da mochila e volta à estrada.'
+  };
+  trailFinish(s,goodbye[e.k]);
  }else if(a==='flip'&&e.k==='bag'&&e.options.includes(token)){
   if(!e.open.includes(token))e.open.push(token);
   e.line=trailDescribe(token);
  }else if(a==='take'&&e.k==='bag'&&e.open.includes(token)){
-  reward(s,token);trailFinish(s,name(token)+' entra no grimório. Você fecha a mochila e retoma a trilha.',token);
+  reward(s,token);trailFinish(s,verse(s,['Uma página se abre sozinha. O nome de '+name(token)+' aparece em tinta dourada. Agora vocês viajam juntos.','Você guarda a carta de '+name(token)+' no grimório. Um segundo par de passos acompanha os seus.']),token);
  }else if(a==='select'&&['camp','altar'].includes(e.k)&&(e.k==='camp'?trailOfferable(s):e.options)?.includes(token)&&s.deck[token]){
   e.selected=token;
  }else if(a==='give'&&token===e.selected&&s.deck[token]){
@@ -1106,12 +1165,14 @@ function trailAction(a,token){
   const i=e.stock.findIndex(x=>x&&x.id===token);if(i<0)return;
   const x=e.stock[i];if(s.gold<x.cost||owned(s,token)>=4)return;
   s.gold-=x.cost;reward(s,token);e.bought.push(token);e.stock[i]=trailStock(s,i,token);
-  e.line='Íris entrega '+name(token)+' a você. '+(e.stock[i]?'Ela vira outra carta sobre a mesa.':'Aquela pilha acabou.');
+  e.line='Você guarda '+name(token)+'. '+(e.stock[i]?'Uma nova carta toma o lugar dela.':'A última carta da pilha é sua.');
+  e.speech=e.stock[i]?verse(s,['Espere, essa aqui quase escapou!','Mais uma espiadinha?','Veja só o que saiu da mala.'],e.bought.length):'Dessa pilha não sobrou nem poeira.';
  }else if(a==='dig'&&e.k==='grave'){
   if(rng(s)<.4)trailDuel(s,e,false,true);
   else{
-   const full=owned(s,'caveirinho')>=4;const note=reward(s,'caveirinho');
-   trailFinish(s,'Você cava até o amanhecer. “Sou o Caveirinho. Posso me esconder do sol no seu grimório?” '+(full?note:'Ele salta para uma página em branco.'),full?null:'caveirinho');
+   const full=owned(s,'caveirinho')>=4;reward(s,'caveirinho');
+   e.person='Caveirinho · guardião da passagem';
+   trailFinish(s,'Ao nascer do sol, você solta o último osso. “Sou o Caveirinho, guardião daqui. Ai, que claridade!” '+(full?'Seu grimório já tem quatro cópias. Ele deixa '+value('caveirinho')+' de ouro e corre para a sombra.':'“Cabe mais um aí?” Ele mergulha numa página em branco do seu grimório.'),full?null:'caveirinho');
   }
  }else return;
  worldCommit(s);
@@ -1119,14 +1180,14 @@ function trailAction(a,token){
 function finishTrailBattle(s,win,p,notes){
  const t=s.trail,e=t.event;
  if(!win){
-  s.phase='lost';s.report={title:'Fim da jornada',text:'Seu Rei caiu diante de '+p.enemy+'. A estrada desaparece na névoa.',notes:[]};return;
+  s.phase='lost';s.report={title:'Fim da jornada',text:'Seu Rei cai diante de '+p.enemy+'. A última página se fecha. Por hoje, vou guardar a sua história.',notes:[]};return;
  }
  const boss=e.k==='boss',gold=boss?8+dice(s,6)+t.bosses:1+dice(s,3);
  s.gold+=gold;
  const royal=boss&&newStoryKings.includes(p.king)&&!D.royalEarned?.[p.king]&&!s.royalRewards?.includes(p.king)?p.king:null;
  if(royal)(s.royalRewards??=[]).push(royal);
- const line=e.k==='grave'?'Caveirinho recua e volta a guardar a passagem. Você parte sem ele.':'Você derrota '+p.enemy+'. A estrada se abre novamente.';
- trailFinish(s,line+' Você recolhe '+gold+' em ouro.'+(royal?' O Rei '+name(royal)+' agora está na coleção.':''),royal);
+ const line=e.k==='grave'?'“Tá bom, tá bom! Pode passar.” Caveirinho recolhe os ossos e volta ao posto. Você parte sem ele.':boss?'A coroa de '+p.enemy+' se parte. Do outro lado da passagem, uma estrada nova se desenha no mapa.':verse(s,['Você vence o duelo contra '+p.enemy+'. Só agora os pássaros voltam a cantar.','A última carta de '+p.enemy+' cai no chão. A vitória é sua.']);
+ trailFinish(s,line+' Você recolhe '+gold+(gold===1?' moeda de ouro.':' moedas de ouro.')+(royal?' O Rei '+name(royal)+' agora está na coleção.':''),royal);
  s.report.notes=notes;
 }
 const trailBtn=(a,label,id='',disabled=false)=>actionButton('t-'+a,label,id,disabled);
@@ -1137,7 +1198,7 @@ function trailFrame(s,line,html,speech='',sidebar=''){
 }
 function trailLog(s){
  const t=s.trail;
- trailFrame(s,'O grimório se abre nas últimas lembranças da viagem.', '<section class="vLog">'+trailBtn('close','Voltar à jornada')+'<h2>'+esc(ORIGINS[s.origin]?.title||'Jornada')+'</h2><p>'+esc(s.world?.campaign?.truth||'Proteja seu Rei e derrote os chefes que guardam a estrada.')+'</p><p>Chefes vencidos · '+t.bosses+'</p>'+t.log.slice().reverse().map(x=>'<p><b>'+x.n+' · '+trailTypes[x.k]+'</b> '+esc(x.person||'')+'<br>'+esc(x.line)+'</p>').join('')+(s.phase==='map'?actionButton('abandonAdventure','Recomeçar história'):'')+'</section>');
+ trailFrame(s,'Passe o dedo pela tinta. Cada linha guarda um pedaço do caminho que você fez.', '<section class="vLog">'+trailBtn('close','Voltar à jornada')+'<h2>'+esc(ORIGINS[s.origin]?.title||'Jornada')+'</h2><p>'+esc(s.world?.campaign?.truth||'Proteja seu Rei e derrote os chefes que guardam a estrada.')+'</p><p>Chefes vencidos · '+t.bosses+'</p>'+t.log.slice().reverse().map(x=>'<p><b>'+x.n+' · '+trailTypes[x.k]+'</b> '+esc(x.person||'')+'<br>'+esc(x.line)+'</p>').join('')+(s.phase==='map'?actionButton('abandonAdventure','Recomeçar história'):'')+'</section>');
 }
 const marks={
  inn:'M2 11L12 3L22 11M5 9V21H19V9M9 21V14H15V21M12 8V11M10.5 9.5H13.5',
@@ -1149,6 +1210,32 @@ const marks={
  boss:'M2 5L7 11L12 3L17 11L22 5L19 18H5ZM6 22H18',
  grave:'M4 11Q4 2 12 2Q20 2 20 11L17 15V21H7V15ZM8 10H10M14 10H16M12 17V21'
 };
+function trailDirections(s,paths,forced){
+ const t=s.trail,last=t.log.at(-1)?.k;
+ if(forced)return paths[0]==='boss'?verse(s,[
+  'Uma coroa de ferro fecha a estrada como um portão. O dono dela espera por você. É hora de desafiar o chefe.',
+  'Até os corvos se calam. Vê a coroa na névoa? Só passaremos se o seu Rei vencer esse duelo.'
+ ]):verse(s,[
+  'Pare. Está ouvindo? São passos dos dois lados da trilha. Proteja seu Rei, teremos de lutar.',
+  'A trilha se fecha atrás de você. Alguém acaba de tirar a primeira carta. Abra o grimório, não há como fugir.'
+ ]);
+ const signs={
+  inn:['brilha a lanterna da taverna','há uma taverna de janelas acesas'],
+  camp:['há gente junto à fogueira','alguém atiça as brasas'],
+  shop:['uma mercadora espalha suas cartas','uma mercadora abre a mala'],
+  grave:['uma mão acena sob a terra','dedos de osso batem nas raízes'],
+  bag:['dois viajantes pedem passagem','dois viajantes esperam companhia'],
+  altar:['um altar pulsa em azul','uma carta flutua sobre o altar'],
+  fight:['um inimigo monta guarda','alguém espera por um duelo']
+ };
+ const clues=paths.map((k,j)=>verse(s,signs[k]||['a trilha continua'],j+1));
+ const start=!t.depth?verse(s,['Chegue mais perto.','A mata acordou.','Olhe além da névoa.']):
+  ({boss:'Além do portão, o mapa se estende.',fight:'A poeira baixa.',shop:'A banca fica para trás.',grave:'A terra se aquieta.',altar:'A luz azul se apaga.',camp:'A fumaça fica para trás.',inn:'A lanterna ainda brilha ao longe.',bag:'A mochila balança no seu ombro.'})[last]||'';
+ const guide=paths.length===1?'Adiante, '+clues[0]+'.':
+  'À esquerda, '+clues[0]+'. '+(paths.length===3?'No centro, '+clues[1]+'. ':'')+'À direita, '+clues.at(-1)+'.';
+ const ask=paths.length>1?verse(s,['Por onde vamos?','Qual trilha você escolhe?','O que chama sua atenção?'],5):'';
+ return [start,guide,ask].filter(Boolean).join(' ');
+}
 function trailMap(s){
  const t=s.trail,rows=t.rows,cols=i=>rows[i].kinds.map((_,j)=>180+(j-(rows[i].kinds.length-1)/2)*108);
  let paths='',nodes='',trees='';
@@ -1164,10 +1251,7 @@ function trailMap(s){
  const archive=t.archive||[],offset=t.depth-t.log.length-archive.length;
  const past=archive.map((k,i)=>({k,n:offset+i+1})).concat(t.log).reverse().map(x=>'<li><svg viewBox="0 0 24 24"><path d="'+marks[x.k]+'"/></svg>'+x.n+' · '+trailTypes[x.k]+'</li>').join('');
  const pathsNow=rows[0].kinds,forced=pathsNow.length===1&&['fight','boss'].includes(pathsNow[0]);
- const signs={inn:'brilha a lanterna de uma taverna',bag:'dois viajantes acenam',grave:'uma mão se agita na terra',fight:'um inimigo espreita',shop:'uma mercadora abre a banca',altar:'o altar exige uma carta',camp:'há gente junto ao fogo'};
- const where=pathsNow.length===3?['À esquerda','No centro','À direita']:pathsNow.length===2?['À esquerda','À direita']:['À frente'];
- const line=forced?(pathsNow[0]==='boss'?'O senhor desta estrada bloqueia a passagem. Prepare seu deck. Você terá de derrotá-lo.':'Você ouve passos atrás de si. A saída está cercada. Prepare seu deck. Só a vitória abre caminho.'):
-   (t.depth===0?'Proteja seu Rei. ':'')+pathsNow.map((k,j)=>where[j]+', '+signs[k]+'.').join(' ')+(pathsNow.length>1?' Por onde vai?':'');
+ const line=trailDirections(s,pathsNow,forced);
  trailFrame(s,line,'<div class="vRoute" tabindex="0" role="region" aria-label="Mapa e caminho percorrido"><section class="vMap" aria-label="Mapa da jornada"><svg viewBox="0 0 360 370" aria-hidden="true"><defs><g id="fir"><path d="M0 0L-6 12H-3L-9 20H-1V24H1V20H9L3 12H6Z"/></g></defs><g opacity=".48">'+trees+'</g><g stroke="#502710" fill="none" stroke-width="2.4" stroke-dasharray="5 5">'+paths+'</g><circle cx="180" cy="338" r="8"/><text x="180" y="360" text-anchor="middle" font-size="12">Você</text></svg>'+nodes+'</section>'+(past?'<ol class="vPast" aria-label="Caminho percorrido">'+past+'</ol>':'')+'</div><small class="vGuide">'+(forced?'Combate obrigatório · Prepare seu deck':pathsNow.length===1?'Siga pela casa iluminada':'Escolha uma das casas iluminadas')+'</small>');
  const view=root.querySelector('.vRoute');
  focusRoute(view);
@@ -1199,7 +1283,7 @@ function shopView(s,e,leave){
     (short?'Preço':'Comprar')+' <b>◈ '+x.cost+'</b></button></div>';
  }).join('');
  const purchases=e.bought.length?'<section class="vPurchases" aria-label="Suas compras"><span>Compras <b>'+e.bought.length+'</b></span><div>'+e.bought.slice().reverse().map(inspectTile).join('')+'</div></section>':'<span class="vShopTip">Toque na carta para ampliar</span>';
- trailFrame(s,e.line,'<section class="vOffers" aria-label="Cartas à venda">'+offers+'</section>','',purchases+leave);
+ trailFrame(s,e.line,'<section class="vOffers" aria-label="Cartas à venda">'+offers+'</section>',e.speech?'<blockquote data-narrate data-person="Íris" data-role="mercadora" data-gender="f">'+esc(e.speech)+'</blockquote>':'',purchases+leave);
 }
 function trailDraw(s){
  const previousList=root.querySelector('.campList'),previousTop=previousList?.scrollTop;
