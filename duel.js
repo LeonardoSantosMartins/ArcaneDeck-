@@ -88,7 +88,8 @@ function createReferee(players, publish, finishMatch) {
       revision++;schedule();return true;
     }
     if(!asking&&a.kind==='drop'){
-      if(G.followUp||UI.alfa||UI.sc||a.index>=G.p[0].hand.length||!fieldSlots.includes(a.dest))return false;
+      const id=G.p[0].hand[a.index],card=CARDS[id];
+      if(G.followUp||UI.alfa||UI.sc||!card||a.cardId!==id||(!fieldSlots.includes(a.dest)&&!(a.dest==='sc'&&card.type==='scenario')))return false;
       revision++;
       playFromHand(a.index,a.dest);
       schedule();return true;
