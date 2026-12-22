@@ -1,9 +1,10 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-3.3.1',net=$('#net'),panel=net.firstElementChild;
+const version='beta-3.4.0',net=$('#net'),panel=net.firstElementChild;
 const key='arcane.beta.nickname', token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
 let nick='',deferred,loading=false,ranked=false;
+let queueSlot=0,queueTimer,queueSession=0;
 try{nick=localStorage.getItem(key)||''}catch{}
 const profileKey='arcane.beta.profile',historyKey='arcane.beta.opponents';
 const uuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -22,9 +23,12 @@ function readSeason(){
   }catch{}
   return rankCache;
 }
-function seasonLine(){
-  const points=readSeason().points;
-  return rankName(points)+' · '+points+' pts';
+function seasonBar(){
+  const points=readSeason().points,level=rankName(points);
+  const index=seasonRanks.findIndex(([name])=>name===level);
+  const next=seasonRanks[index+1],min=seasonRanks[index][1];
+  const percent=next?Math.floor((points-min)*100/(next[1]-min)):100;
+  return '<div class="seasonBar"><b>'+level+'</b><progress max="100" value="'+percent+'" aria-label="Progresso do ranque '+level+'" aria-valuetext="'+percent+'%"></progress><small>'+(next?'Próximo ranque · '+next[0]:'Ranque máximo')+'</small></div>';
 }
 function recordRank(){
   if(!ranked||!uuidPattern.test(match||'')||![0,1].includes(result?.winner))return '';
@@ -38,11 +42,10 @@ function recordRank(){
     try{localStorage.setItem(seasonKey,JSON.stringify(rankCache));}
     catch{return 'Não foi possível salvar o resultado ranqueado neste navegador.';}
   }
-  const updated=readSeason(),delta=updated.results[match];
-  return 'Temporada 1 · '+seasonLine()+' ('+(delta>=0?'+':'')+delta+' pts)';
+  return '';
 }
-const roomId=()=> (ranked?'arcane-ranked-s1-':'arcane-private-')+code;
-const roomTitle=()=>ranked?'Ranqueada privada · Temporada 1':'Casual Privado';
+const roomId=()=> ranked?'arcane-queue-'+version+'-s1-'+queueSlot:'arcane-private-'+code;
+const roomTitle=()=>ranked?'Ranqueada · Temporada 1':'Casual Privado';
 function readHistory(){
   try{const h=JSON.parse(localStorage.getItem(historyKey)||'{}');if(h&&typeof h==='object'&&!Array.isArray(h))historyCache=h}catch{}
   return historyCache;
@@ -81,12 +84,16 @@ function display(title,html,actions={}){
   }
 }
 function menu(){
-  display('Online','<div class="modes"><button id="ranked">Ranqueada privada · Temporada 1<small>'+escDeck(seasonLine())+'</small></button><button disabled>Casual · Em breve<small>Encontre adversários automaticamente.</small></button><button id="private">Casual Privado<small>Convide um amigo para jogar por código.</small></button><button id="history">Histórico de adversários<small>Vitórias e derrotas contra cada jogador.</small></button></div>'+button('exit','Voltar'),{
+  display('Online','<div class="modes"><button id="ranked">Ranqueada · Temporada 1<small>'+escDeck(rankName(readSeason().points))+'</small></button><button disabled>Casual · Em breve<small>Encontre adversários automaticamente.</small></button><button id="private">Casual Privado<small>Convide um amigo para jogar por código.</small></button><button id="history">Histórico de adversários<small>Vitórias e derrotas contra cada jogador.</small></button></div>'+button('exit','Voltar'),{
     ranked:()=>{ranked=true;form()},private:()=>{ranked=false;form()},history,exit:leave});
 }
 function form(){
-  const season=ranked?'<p><b>'+escDeck(seasonLine())+'</b></p><p>Vitória +25 pts · Derrota −15 pts. A classificação é salva neste navegador.</p><small>'+seasonRanks.map(([name,min])=>name+' '+min+'+').join(' · ')+'</small>':'';
-  display(roomTitle(),season+'<label>Apelido <input id="nick" maxlength="22" autocomplete="nickname" value="'+escDeck(nick)+'"></label>'+button('create','Criar sala')+'<hr><label>Código <input id="code" maxlength="6" placeholder="ABC482" autocapitalize="characters"></label>'+button('join','Entrar na sala')+'<p id="error" role="status"></p><small>Sala por convite. O anfitrião processa a batalha. Algumas redes podem bloquear a conexão.</small>'+button('back','Voltar'),{create:()=>connect(true),join:()=>connect(false),back:menu});
+  const nameInput='<label>Apelido <input id="nick" maxlength="22" autocomplete="nickname" value="'+escDeck(nick)+'"></label>';
+  if(ranked){
+    display(roomTitle(),seasonBar()+nameInput+button('findRank','Entrar na partida')+'<p id="error" role="status"></p><small>Busca automática. Use o deck do Modo História com cartas conquistadas e Energias Básicas.</small>'+button('back','Voltar'),{findRank:startRankSearch,back:menu});
+    return;
+  }
+  display(roomTitle(),nameInput+button('create','Criar sala')+'<hr><label>Código <input id="code" maxlength="6" placeholder="ABC482" autocapitalize="characters"></label>'+button('join','Entrar na sala')+'<p id="error" role="status"></p><small>Sala por convite. O anfitrião processa a batalha.</small>'+button('back','Voltar'),{create:()=>connect(true),join:()=>connect(false),back:menu});
 }
 $('#online').onclick=menu;
 let boardTimer;
@@ -97,7 +104,7 @@ function clearBattle(){
 }
 function leave(){
   send({t:'leave'});
-  clearTimeout(timeout);
+  clearTimeout(timeout);clearTimeout(queueTimer);queueSession++;
   const old=peer;
   phase=peer=conn=secret=roster=null;
   clearBattle();net.hidden=true;
@@ -116,6 +123,85 @@ function send(m){
 function progress(msg){
   display(roomTitle(),'<p class="pulse">'+msg+'</p>'+button('cancelNet','Cancelar'),{cancelNet:leave});
 }
+function readNickname(){
+  const fail=msg=>{$('#error').textContent=msg;return false;};
+  nick=$('#nick').value.trim();
+  if(!/^[\p{L}\p{N} ._-]{1,22}$/u.test(nick))return fail('Use um apelido válido de até 22 caracteres.');
+  if(!navigator.onLine)return fail('Sem internet. Confira a conexão e tente novamente.');
+  try{localStorage.setItem(key,nick)}catch{}
+  return true;
+}
+async function loadPeer(){
+  if(window.Peer)return;
+  await new Promise((ok,no)=>{
+    const script=document.createElement('script');script.src='./peerjs.min.js';script.onload=ok;script.onerror=no;document.head.append(script);
+  });
+}
+// The signaling service grants each queue slot to only one host at a time.
+async function startRankSearch(){
+  if(!readNickname())return;
+  deck=window.ArcaneAdventure?.rankedDeck();
+  if(!deck){$('#error').textContent='Monte um deck válido no Modo História com as cópias conquistadas que você ainda possui e Energias Básicas.';return;}
+  const session=++queueSession;
+  phase='searching';nonce=received=0;queueSlot=0;
+  progress('Buscando adversário…');
+  timeout=setTimeout(()=>{if(session===queueSession)error('A busca demorou demais. Tente novamente.');},90000);
+  try{await loadPeer();if(session===queueSession)claimRankSlot(session);}
+  catch{if(session===queueSession)error('Não foi possível conectar ao serviço de salas.');}
+}
+function claimRankSlot(session){
+  if(session!==queueSession)return;
+  phase='searching';
+  if(queueSlot>=32){queueSlot=0;queueTimer=setTimeout(()=>claimRankSlot(session),2200);return;}
+  host=true;seat=0;
+  const current=peer=new Peer(roomId(),{secure:true});
+  current.on('open',()=>{
+    if(peer!==current||session!==queueSession)return;
+    phase='waiting';progress('Buscando adversário…');
+  });
+  current.on('connection',c=>{
+    if(peer!==current||session!==queueSession)return c.close();
+    c.on('open',()=>{
+      if(peer!==current||session!==queueSession)return c.close();
+      const m=c.metadata;
+      if(m?.version!==version||!m.ranked||typeof m.token!=='string'||!m.token||m.token.length>64)return c.close();
+      if(phase!=='waiting'&&!(phase==='paused'&&secret===m.token))return reject(c,'Sala ocupada.');
+      secret=m.token;
+      if(phase==='waiting'){phase='lobby';roster=[info(),null];}
+      bind(c);send({t:'welcome',version,ranked:true});sync();
+    });
+  });
+  current.on('error',e=>{
+    if(peer!==current||session!==queueSession||conn?.open||phase==='paused')return;
+    peer=null;current.destroy();
+    if(e.type==='unavailable-id')joinRankSlot(session);
+    else error('Falha no serviço de salas. Tente novamente.');
+  });
+  current.on('disconnected',()=>{if(peer===current&&!current.destroyed)queueTimer=setTimeout(()=>{if(peer===current&&current.disconnected)current.reconnect()},1800)});
+}
+function joinRankSlot(session){
+  host=false;seat=1;
+  const current=peer=new Peer('arcane-guest-'+crypto.randomUUID(),{secure:true});
+  function next(){
+    if(peer!==current||session!==queueSession||phase!=='searching')return;
+    clearTimeout(queueTimer);peer=null;current.destroy();queueSlot++;
+    claimRankSlot(session);
+  }
+  current.on('open',()=>{
+    if(peer!==current||session!==queueSession)return;
+    const c=current.connect(roomId(),{reliable:true,metadata:{version,token,ranked:true}});
+    c.on('data',m=>{
+      if(peer!==current||session!==queueSession||phase!=='searching')return;
+      if(m?.t==='error')return next();
+      if(m?.t!=='welcome'||m.version!==version||m.ranked!==true)return;
+      clearTimeout(queueTimer);
+      phase='lobby';bind(c);send({t:'deck',d:info()});
+    });
+    c.on('close',next);c.on('error',next);
+  });
+  current.on('error',next);
+  queueTimer=setTimeout(next,5500);
+}
 async function connect(create){
   const fail=m=>$('#error').textContent=m;
   nick=$('#nick').value.trim();
@@ -130,9 +216,7 @@ async function connect(create){
   phase='connecting';progress('Conectando ao serviço de salas…');
   timeout=setTimeout(()=>error('Tempo de conexão esgotado. Confira sua internet e tente outra rede.'),30000);
   try{
-    if(!window.Peer)await new Promise((ok,no)=>{
-      const script=document.createElement('script');script.src='./peerjs.min.js';script.onload=ok;script.onerror=no;document.head.append(script);
-    });
+    await loadPeer();
     if(phase!=='connecting')return;
     const p=peer=new Peer(host?roomId():'arcane-guest-'+crypto.randomUUID(),{secure:true});
     p.on('open',()=>{
@@ -219,7 +303,8 @@ function receive(m){
     if(m.t==='sync')return sync();
     if(phase==='lobby'){
       if(m.t==='deck'&&valid(m.d)){
-        roster[1]={...m.d,points:rankedPoints(m.d.points),ready:false};roster[0].ready=false;
+        roster[1]={...m.d,points:rankedPoints(m.d.points),ready:ranked};roster[0].ready=ranked;
+        if(ranked){sync();return begin();}
       }else if(m.t==='ready'&&roster[1])roster[1].ready=m.ready===true;
       else if(m.t==='deck')return error('Deck inválido. Confira o deck do modo Aventura.');
       else return;
@@ -229,7 +314,7 @@ function receive(m){
       received=m.id;
       if(!engine?.act(1,m))engine?.schedule();
     }
-    if(phase==='end'&&['again','lobby'].includes(m.t))vote(1,m.t);
+    if(!ranked&&phase==='end'&&['again','lobby'].includes(m.t))vote(1,m.t);
     return;
   }
   switch(m.t){
@@ -257,7 +342,11 @@ function sync(){
 }
 function lobby(){
   const me=roster[seat],choices=rogueDecks();
-  display('Sala '+code+(ranked?' · Temporada 1':' · Conectados'),'<div class="duo">'+roster.map((d,i)=>'<div><small>'+(i?'Convidado':'Anfitrião')+'</small><b>'+escDeck(d.name)+'</b><br>'+escDeck(CARDS[d.king].name)+'<br>'+escDeck(d.title)+'<br>'+(ranked?'<small>'+rankName(d.points)+' · '+rankedPoints(d.points)+' pts</small><br>':'')+(i!==seat?'<small>'+score(d.profile)+'</small>':'')+(d.ready?'✓ Pronto':'Preparando…')+'</div>').join('')+'</div><label>Deck de Aventura <select id="selectDeck">'+choices.map((d,i)=>'<option value="'+i+'" '+(d.id===deck?.id?'selected':'')+'>'+escDeck(d.name)+'</option>').join('')+'</select></label>'+button('ready',me.ready?'Cancelar pronto':'Pronto')+(host?button('start','Iniciar partida',!roster.every(x=>x.ready)):'')+button('exit','Sair da sala'),{
+  if(ranked){
+    display(roomTitle(),seasonBar()+'<p>Adversário encontrado · '+escDeck(roster[1-seat].name)+'</p><p>Preparando a partida…</p>'+button('exit','Cancelar'),{exit:leave});
+    return;
+  }
+  display('Sala '+code+(ranked?' · Temporada 1':' · Conectados'),'<div class="duo">'+roster.map((d,i)=>'<div><small>'+(i?'Convidado':'Anfitrião')+'</small><b>'+escDeck(d.name)+'</b><br>'+escDeck(CARDS[d.king].name)+'<br>'+escDeck(d.title)+'<br>'+(i!==seat?'<small>'+score(d.profile)+'</small>':'')+(d.ready?'✓ Pronto':'Preparando…')+'</div>').join('')+'</div><label>Deck de Aventura <select id="selectDeck">'+choices.map((d,i)=>'<option value="'+i+'" '+(d.id===deck?.id?'selected':'')+'>'+escDeck(d.name)+'</option>').join('')+'</select></label>'+button('ready',me.ready?'Cancelar pronto':'Pronto')+(host?button('start','Iniciar partida',!roster.every(x=>x.ready)):'')+button('exit','Sair da sala'),{
     ready:()=>{if(!eligible(deck)||!valid(info()))return toast('Escolha um deck de Aventura válido de 40 a 60 cartas da sua coleção.');
       if(host){me.ready=!me.ready;sync()}else send({t:'ready',ready:!me.ready});},
     start:begin,exit:leave});
@@ -314,8 +403,8 @@ function summary(){
   Stage.reset();
   if(presentedMatch!==match){presentedMatch=match;const won=result.winner===seat;Studio.finale(won,roster[seat].king,roster[seat].name);sfx(won?"win":"loss");}
   const w=roster[result.winner],sec=result.seconds;
-  display(result.winner===seat?'Vitória':'Derrota','<p>'+escDeck(w.name)+' venceu com '+escDeck(CARDS[w.king].name)+' · '+Math.floor(sec/60)+'m '+sec%60+'s</p><p>'+escDeck(result.why)+'</p><p>Contra '+escDeck(roster[1-seat].name)+' · '+score(roster[1-seat].profile)+'</p>'+(rankResult?'<p>'+escDeck(rankResult)+'</p>':'')+button('again',ready[seat]?'Aguardando…':ready[1-seat]?'Aceitar revanche':'Revanche',ready[seat])+button('return','Retornar ao lobby')+button('exit','Menu principal'),{
-    again:()=>host?vote(0,'again'):send({t:'again'}),return:()=>host?vote(0,'lobby'):send({t:'lobby'}),exit:leave});
+  display(result.winner===seat?'Vitória':'Derrota','<p>'+escDeck(w.name)+' venceu com '+escDeck(CARDS[w.king].name)+' · '+Math.floor(sec/60)+'m '+sec%60+'s</p><p>'+escDeck(result.why)+'</p><p>Contra '+escDeck(roster[1-seat].name)+' · '+score(roster[1-seat].profile)+'</p>'+(ranked?seasonBar():'')+(rankResult?'<p>'+escDeck(rankResult)+'</p>':'')+(ranked?button('nextRank','Buscar outra partida'):button('again',ready[seat]?'Aguardando…':ready[1-seat]?'Aceitar revanche':'Revanche',ready[seat])+button('return','Retornar ao lobby'))+button('exit','Menu principal'),{
+    nextRank:()=>{leave();form();},again:()=>host?vote(0,'again'):send({t:'again'}),return:()=>host?vote(0,'lobby'):send({t:'lobby'}),exit:leave});
 }
 let introMatch;
 function paint(v){
@@ -451,7 +540,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
       try{
         await reg.update();
         if(reg.waiting)offer();
-        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 3.3.1 · Versão atual';
+        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 3.4.0 · Versão atual';
       }catch{notice.textContent='Não foi possível verificar. Confira sua conexão.'}
     };
     document.addEventListener('visibilitychange',()=>{

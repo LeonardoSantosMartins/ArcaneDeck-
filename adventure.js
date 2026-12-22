@@ -212,6 +212,13 @@ function makeState(d,seed){
  for(const [id,n] of Object.entries(d.cards))if(!isBasicEnergy(id))s.inventory[id]=Math.min(4,n);
  return s;
 }
+window.ArcaneAdventure.rankedDeck=()=>{
+ const s=load();
+ if(!s||s.phase==='lost')return null;
+ const earned=recoveryLedger(s);
+ if(deckErrors(s).length||Object.keys(s.deck).some(id=>!isBasicEnergy(id)&&s.deck[id]>Math.min(earned[id]||0,s.inventory[id]||0)))return null;
+ return {id:'story-ranked',name:'Grimório do Modo História',king:s.king,cards:{...s.deck}};
+};
 function reward(s,id){
  if(!CARDS[id]||CARDS[id].type==='king'||isBasicEnergy(id))return '';
  const earned=recoveryLedger(s);earned[id]=(earned[id]||0)+1;

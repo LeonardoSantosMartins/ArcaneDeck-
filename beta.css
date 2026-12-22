@@ -76,3 +76,7 @@
  html.mobileDevice #menu .menuPanel #kingSwitch{min-height:64px}
  html.mobileDevice #menu .menuPanel #kingSwitch small{font-size:10px}
 }
+
+#net .seasonBar{display:grid;gap:6px;margin:12px auto;width:min(100%,350px);text-align:left}
+#net .seasonBar progress{width:100%;height:14px;accent-color:#e2b864}
+#net .seasonBar small{margin:0}

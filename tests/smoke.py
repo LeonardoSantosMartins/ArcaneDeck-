@@ -17,10 +17,10 @@ def client(browser, mobile=False):
     page.goto(URL)
     return page
 
-def room(page, nick, code=None, ranked=False):
+def room(page, nick, code=None):
     page.click("#playModes")
     page.click("#online")
-    page.click("#ranked" if ranked else "#private")
+    page.click("#private")
     page.fill("#nick", nick)
     if code:
         page.fill("#code", code)
@@ -75,7 +75,7 @@ with sync_playwright() as pw:
     p.close()
     if os.getenv("ARCANE_WEBRTC") == "1":
         a, b = client(browser), client(browser, True)
-        room(b, "Bia", room(a, "Leo", ranked=True), ranked=True)
+        room(b, "Bia", room(a, "Leo"))
         b.click("#ready")
         a.click("#ready")
         a.click("#start")
