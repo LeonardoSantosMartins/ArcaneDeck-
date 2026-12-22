@@ -1786,7 +1786,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 3.0.1 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 3.0.2 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -2157,7 +2157,7 @@ EL.forEach(
       type: 'energy',
       e,
       rar: 'comum',
-      d: 'Anexe a uma criatura (1 por turno). Incolor serve como coringa.',
+      d: 'Anexe a uma criatura (1 por turno). Qualquer Energia paga um custo Incolor.',
     }),
 );
 
@@ -2872,8 +2872,9 @@ function energyMissing(en,cost,owner){
  if(cost.includes('dif'))return Math.max(0,cost.length-new Set(en.filter(e=>isBasicEnergy('e_'+e))).size);
  // Fúria da Floresta exige seis unidades Floresta reais; Incolor não substitui esse custo.
  if(cost.length===6&&cost.every(e=>e==='floresta'))return Math.max(0,6-en.filter(e=>e==='floresta').reduce((n,e)=>n+energyWeight(e,owner),0));
+ // Reserve os elementos exigidos primeiro. Qualquer unidade restante paga Incolor.
  const pool=en.flatMap(e=>Array(energyWeight(e,owner)).fill(e==='tripla'?'generic':e));let miss=0;
- for(const r of cost.filter(x=>x!=='inc')){let k=pool.indexOf(r);if(k<0)k=pool.indexOf('inc');if(k<0)miss++;else pool.splice(k,1);}
+ for(const r of cost.filter(x=>x!=='inc')){const k=pool.indexOf(r);if(k<0)miss++;else pool.splice(k,1);}
  return miss+Math.max(0,cost.filter(x=>x==='inc').length-pool.length);
 }
 function canPay(cr,cost){return energyMissing(cr.en,cost,cr.owner)===0;}
@@ -4237,7 +4238,7 @@ function normalizeDecks(data){
   const legacy=data.deck?.cards&&CARDS[data.deck.king]?.type==='king'?data.deck:{king:'k1',cards:{}};
   data.rogueDecks=clean(data.rogueDecks);data.trainingDecks=clean(data.trainingDecks);
   if(!data.rogueDecks.length)data.rogueDecks.push(freshDeck('Selvagem',legacy.king,legacy.cards));
-  if(!data.trainingDecks.length)data.trainingDecks.push(freshDeck('Treino Livre','k1',{c3:4,c5:4,c6:4,c8:4,c9:4,i2:2,m1:2,e_inc:16}));
+  if(!data.trainingDecks.length)data.trainingDecks.push(freshDeck('Treino Livre','k1',{c3:4,c5:4,c6:4,c8:4,c9:4,i2:2,m1:2,e_inc:12,e_terra:4}));
   for(const [l,k] of [[data.rogueDecks,'activeRogueDeck'],[data.trainingDecks,'activeTrainingDeck']])if(!l.some(d=>d.id===data[k]))data[k]=l[0].id;
   data.deck=data.rogueDecks.find(d=>d.id===data.activeRogueDeck);return data;
 }
@@ -5141,7 +5142,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 3.0.1</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 3.0.2</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -5154,7 +5155,7 @@ function rules() {
  <p><b>Convocação especial:</b> realizada por um efeito de carta ou habilidade que convoca uma criatura, como Ressurgimento Lunar, Uivo do Alfa e Herança Dracônica. É uma convocação extra e não consome a convocação normal do turno. Respeite as condições do efeito e os espaços livres.</p>
  <p><b>Exemplo:</b> escolha entre convocar uma Básica ou evoluir uma criatura em campo. Qualquer uma dessas ações usa sua única convocação normal. Ainda pode realizar uma convocação especial ou por Ritual, caso cumpra os requisitos.</p>
  <h3>4. Energias, ataques e movimento</h3>
- <p>As Energias anexadas permanecem após o ataque. Energia Incolor pode substituir outros elementos, exceto em ataques que exigem Energias específicas. Energia da Floresta é a Energia verde. A Rajada Prismática exige Chamas, Arcana, Mares, Terra e Ar; Fúria da Floresta exige Energias da Floresta.</p>
+ <p>As Energias anexadas permanecem após o ataque. A Energia Incolor só paga custos Incolores. Qualquer Energia pode pagar um custo Incolor. Energia da Floresta é a Energia verde. A Rajada Prismática exige Chamas, Arcana, Mares, Terra e Ar; Fúria da Floresta exige Energias da Floresta.</p>
  <p>Ao passar o turno, suas criaturas atacam da esquerda para a direita. Cada uma usa o golpe disponível de maior dano, salvo se você marcar outro na carta. Sem energia suficiente ou sob Gelo, ela não ataca. A criatura da frente bloqueia o Rei. Sem oponente na coluna, o Defensor mais próximo se desloca para interceptar, mesmo várias vezes. Voar evita essa interceptação. Se ninguém bloquear, o golpe atinge o Rei. Golpes com alcance próprio seguem o texto da carta.</p>
  <p>Para mover uma criatura, selecione a origem e uma coluna vazia. Descarte energias anexadas à criatura movida conforme seu recuo. O Homem Boto só pode se mover uma vez por rodada. A interceptação do Defensor é gratuita.</p>
  <h3>5. Tipos de cartas e condições</h3>
@@ -5322,7 +5323,7 @@ function aiAttack(a, { energy, discard = 0, bonus = 0, extra = false } = {}) {
   return best;
 }
 
-// Quantas cartas de energia ainda faltam, considerando o coringa Incolor.
+// Unidades de Energia que ainda faltam para o golpe.
 function missingEnergy(en,cost,owner=1){return energyMissing(en,cost,owner);}
 function aiEnergy(drink = false) {
   const p = G.p[1];
@@ -5453,7 +5454,7 @@ function aiSupport(id) {
   }
   if (id === 'm3') {
     const useful = discEn(me)
-      .sort((x, y) => Number(y.id === 'e_inc') - Number(x.id === 'e_inc'))
+      .sort((x, y) => Number(x.id === 'e_inc') - Number(y.id === 'e_inc'))
       .slice(0, 3);
     if (useful.length && (useful.length > 1 || !now || a?.c.id === 'cuca'))
       return play(
@@ -5591,7 +5592,7 @@ const PACKS = {
  for(const [id,description] of Object.entries(abilities))if(CARDS[id]?.ab)CARDS[id].ab.d=description;
  for(const [id,element] of Object.entries(channels))CARDS[id].ab.d='Uma vez por rodada, anexe uma Energia '+ENN[element]+' do seu deck a um Dragão no seu campo. Embaralhe seu deck.';
  for(const {id} of PLANT_CHAIN)if(CARDS[id].plantGrowth)CARDS[id].ab.d='Quando uma criatura adversária for destruída, você pode pegar uma Planta Viva do seu deck ou descarte e adicioná-la à sua mão. Se pegar do deck, embaralhe-o.';
- for(const c of Object.values(CARDS))if(isBasicEnergy(c))c.d='Anexe esta Energia a uma criatura sua. Você pode anexar 1 Energia da mão por rodada, exceto por efeitos de cartas.'+(c.e==='inc'?' Energia Incolor pode substituir outros elementos, exceto quando o ataque exigir Energias específicas.':'');
+ for(const c of Object.values(CARDS))if(isBasicEnergy(c))c.d='Anexe esta Energia a uma criatura sua. Você pode anexar 1 Energia da mão por rodada, exceto por efeitos de cartas.'+(c.e==='inc'?' A Energia Incolor só paga custos Incolores. Qualquer Energia pode pagar um custo Incolor.':'');
  CARDS.planta_colosso.moves[0].description='Cause 2 de dano para cada Energia da Floresta anexada às suas criaturas no campo. Considere os efeitos que multiplicam o valor dessas Energias.';
  CARDS.cuca.moves[0].description='Cause 1 de dano para cada carta na sua mão.';
  CARDS.serpente_venenosa.moves[0].description='Envenene a criatura atingida por este ataque, se ela permanecer em campo.';
