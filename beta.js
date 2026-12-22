@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-3.7.0',net=$('#net'),panel=net.firstElementChild;
+const version='beta-3.8.0',net=$('#net'),panel=net.firstElementChild;
 const key='arcane.beta.nickname';let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
 let nick='',deferred,loading=false,ranked=false;
@@ -104,7 +104,7 @@ function eligible(d){
 }
 function rogueDecks(){return D.rogueDecks.filter(eligible)}
 function snapshot(d){return d?{id:d.id,name:d.name,king:d.king,cards:{...d.cards}}:null}
-function rankedAdventureDeck(){const d=activeDeck('rogue');return eligible(d)?snapshot(d):null;}
+function rankedRogueDeck(){const d=activeDeck('rogue');return eligible(d)?snapshot(d):null;}
 
 const button=(id,label,disabled=false)=>'<button id="'+id+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
 function display(title,html,actions={}){
@@ -128,7 +128,7 @@ function form(){
   if(ranked){
     const active=activeDeck('rogue');
     const deckName=escDeck(active?.name||'Nenhum deck ativo');
-    display(roomTitle(),'<div class="rankForm">'+seasonBar()+'<div class="rankPresence'+(presenceCount>0?' hasPlayers':'')+'"><span class="presenceDot" aria-hidden="true"></span><span data-online-count role="status">'+presenceLabel()+'</span></div><div class="rankFields"><label class="rankField" for="nick"><span>Apelido</span><input id="nick" maxlength="22" autocomplete="nickname" value="'+escDeck(nick)+'"></label><div class="rankField rankDeck"><span>Deck de Aventura</span><strong title="'+deckName+'">'+deckName+'</strong></div></div><p id="error" role="status"></p><div class="rankActions">'+button('findRank','Entrar na partida')+button('back','Voltar')+'</div></div>',{findRank:startRankSearch,back:menu});
+    display(roomTitle(),'<div class="rankForm">'+seasonBar()+'<div class="rankPresence'+(presenceCount>0?' hasPlayers':'')+'"><span class="presenceDot" aria-hidden="true"></span><span data-online-count role="status">'+presenceLabel()+'</span></div><div class="rankFields"><label class="rankField" for="nick"><span>Apelido</span><input id="nick" maxlength="22" autocomplete="nickname" value="'+escDeck(nick)+'"></label><div class="rankField rankDeck"><span>Deck do Rogue</span><strong title="'+deckName+'">'+deckName+'</strong></div></div><p id="error" role="status"></p><div class="rankActions">'+button('findRank','Entrar na partida')+button('back','Voltar')+'</div></div>',{findRank:startRankSearch,back:menu});
     return;
   }
   display(roomTitle(),nameInput+button('create','Criar sala')+'<hr><label>Código <input id="code" maxlength="6" placeholder="ABC482" autocapitalize="characters"></label>'+button('join','Entrar na sala')+'<p id="error" role="status"></p><small>Sala por convite. O anfitrião processa a batalha.</small>'+button('back','Voltar'),{create:()=>connect(true),join:()=>connect(false),back:menu});
@@ -216,8 +216,8 @@ function retryRank(session,advance=false,delay=1200){
 }
 async function startRankSearch(){
   if(!readNickname())return;
-  deck=rankedAdventureDeck();
-  if(!deck){$('#error').textContent='Ative um deck válido de 40 a 60 cartas em Aventura · Meus decks, com seu Rei e cartas disponíveis na coleção.';return;}
+  deck=rankedRogueDeck();
+  if(!deck){$('#error').textContent='Ative um deck válido de 40 a 60 cartas em Rogue · Meus decks, com seu Rei e cartas disponíveis na coleção.';return;}
   const session=++queueSession;
   rankSearching=true;rankDirectory=!!window.ArcanePresence;rankAssigned=null;rankStarted=Date.now();rankStatus='';phase='searching';nonce=received=0;queueSlot=0;presence?.refresh();
   progress('Buscando adversário…');
@@ -306,12 +306,12 @@ async function connect(create){
   const fail=m=>$('#error').textContent=m;
   nick=$('#nick').value.trim();
   if(!/^[\p{L}\p{N} ._-]{1,22}$/u.test(nick))return fail('Use letras, números, espaços, ponto, hífen ou _ no apelido.');
-  if(!navigator.onLine)return fail('Sem internet. Os modos Livre e Aventura continuam disponíveis.');
+  if(!navigator.onLine)return fail('Sem internet. Os modos Livre e Rogue continuam disponíveis.');
   code=create?Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join(''):$('#code').value.trim().toUpperCase();
   if(!/^[A-Z2-9]{6}$/.test(code))return fail('Código inválido. Confira os seis caracteres.');
   try{localStorage.setItem(key,nick)}catch{}
   const choices=rogueDecks(),active=activeDeck('rogue');
-  if(!choices.length)return fail('Monte um deck de Aventura válido de 40 a 60 cartas com seu Rei e cartas desbloqueados.');
+  if(!choices.length)return fail('Monte um deck do Rogue válido de 40 a 60 cartas com seu Rei e cartas desbloqueados.');
   host=create;seat=host?0:1;deck=snapshot(choices.find(d=>d.id===active?.id)||choices[0]);nonce=received=0;
   phase='connecting';progress('Conectando ao serviço de salas…');
   timeout=setTimeout(()=>error('Tempo de conexão esgotado. Confira sua internet e tente outra rede.'),30000);
@@ -511,7 +511,7 @@ function receive(m){
         roster[1]={...m.d,finishes:CardFinishes.safeMap(m.d.finishes),points:rankedPoints(m.d.points),ready:ranked};roster[0].ready=ranked;
         if(ranked){finishRankSearch();sync();return begin();}
       }else if(m.t==='ready'&&roster[1])roster[1].ready=m.ready===true;
-      else if(m.t==='deck')return rankSearching?retryRank(queueSession):error('Deck inválido. Confira o deck do modo Aventura.');
+      else if(m.t==='deck')return rankSearching?retryRank(queueSession):error('Deck inválido. Confira o deck do modo Rogue.');
       else return;
       return sync();
     }
@@ -551,12 +551,12 @@ function lobby(){
     display(roomTitle(),seasonBar()+'<p>Adversário encontrado · '+escDeck(roster[1-seat].name)+'</p><p>Preparando a partida…</p>'+button('exit','Cancelar'),{exit:leave});
     return;
   }
-  display('Sala '+code+(ranked?' · Temporada 1':' · Conectados'),'<div class="duo">'+roster.map((d,i)=>'<div><small>'+(i?'Convidado':'Anfitrião')+'</small><b>'+escDeck(d.name)+'</b><br>'+escDeck(CARDS[d.king].name)+'<br>'+escDeck(d.title)+'<br>'+(i!==seat?'<small>'+score(d.profile)+'</small>':'')+(d.ready?'✓ Pronto':'Preparando…')+'</div>').join('')+'</div><label>Deck de Aventura <select id="selectDeck">'+choices.map((d,i)=>'<option value="'+i+'" '+(d.id===deck?.id?'selected':'')+'>'+escDeck(d.name)+'</option>').join('')+'</select></label>'+button('ready',me.ready?'Cancelar pronto':'Pronto')+(host?button('start','Iniciar partida',!roster.every(x=>x.ready)):'')+button('exit','Sair da sala'),{
-    ready:()=>{if(!eligible(deck)||!valid(info()))return toast('Escolha um deck de Aventura válido de 40 a 60 cartas da sua coleção.');
+  display('Sala '+code+(ranked?' · Temporada 1':' · Conectados'),'<div class="duo">'+roster.map((d,i)=>'<div><small>'+(i?'Convidado':'Anfitrião')+'</small><b>'+escDeck(d.name)+'</b><br>'+escDeck(CARDS[d.king].name)+'<br>'+escDeck(d.title)+'<br>'+(i!==seat?'<small>'+score(d.profile)+'</small>':'')+(d.ready?'✓ Pronto':'Preparando…')+'</div>').join('')+'</div><label>Deck do Rogue <select id="selectDeck">'+choices.map((d,i)=>'<option value="'+i+'" '+(d.id===deck?.id?'selected':'')+'>'+escDeck(d.name)+'</option>').join('')+'</select></label>'+button('ready',me.ready?'Cancelar pronto':'Pronto')+(host?button('start','Iniciar partida',!roster.every(x=>x.ready)):'')+button('exit','Sair da sala'),{
+    ready:()=>{if(!eligible(deck)||!valid(info()))return toast('Escolha um deck do Rogue válido de 40 a 60 cartas da sua coleção.');
       if(host){me.ready=!me.ready;sync()}else send({t:'ready',ready:!me.ready});},
     start:begin,exit:leave});
   $('#selectDeck').onchange=e=>{
-    const selected=choices[+e.target.value];if(!eligible(selected))return toast('Deck de Aventura indisponível.');
+    const selected=choices[+e.target.value];if(!eligible(selected))return toast('Deck do Rogue indisponível.');
     deck=snapshot(selected);
     if(host){roster[0]=info();roster[1].ready=false;sync()}else send({t:'deck',d:info()});
   };
@@ -701,7 +701,7 @@ install.onclick=async()=>{
   display('Instalar Arcane Deck','<p>No iPhone, abra no Safari, toque em Compartilhar e escolha Adicionar à Tela de Início.</p><p>No Android ou computador, procure Instalar aplicativo no menu do Chrome ou Edge. Aguarde o primeiro carregamento completo.</p><p>O progresso fica neste navegador e pode ser separado no aplicativo. Mantenha os dados originais.</p>'+button('done','Voltar'),{done:()=>net.hidden=true});
 };
 document.addEventListener('click',e=>{
-  if(e.target.closest('#free,#adventureMode,#start')&&window.arcaneMobile.enabled&&document.fullscreenEnabled&&!document.fullscreenElement)
+  if(e.target.closest('#free,#start')&&window.arcaneMobile.enabled&&document.fullscreenEnabled&&!document.fullscreenElement)
     document.documentElement.requestFullscreen().catch(()=>{});
 },true);
 document.addEventListener('fullscreenchange',()=>{
@@ -740,7 +740,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
       try{
         await reg.update();
         if(reg.waiting)offer();
-        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 3.7.0 · Versão atual';
+        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 3.8.0 · Versão atual';
       }catch{notice.textContent='Não foi possível verificar. Confira sua conexão.'}
     };
     document.addEventListener('visibilitychange',()=>{

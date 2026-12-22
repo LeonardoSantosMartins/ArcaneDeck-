@@ -1772,6 +1772,11 @@ html.mobileDevice #menu .forestCaption h2{font-size:clamp(17px,3.2vw,34px)}
 
 #audioSettings{width:min(420px,90vw);max-height:85vh;overflow:auto;padding:20px;border:1px solid #bfa264;border-radius:10px;background:#21172f;color:#f5e9d0;box-shadow:0 14px 70px #000b}#audioSettings::backdrop{background:#080511aa}#audioSettings h2{margin:0 0 8px;color:#e8c67d}#audioSettings p{font-size:13px;color:#c8bad8}#audioSettings label{display:block;margin:15px 0;font-size:14px}#audioSettings output{float:right;font-variant-numeric:tabular-nums;color:#e8c67d}#audioSettings input[type=range]{display:block;width:100%;accent-color:#c5a05f;margin:10px 0}#audioSettings .audioMute{display:flex;align-items:center;gap:8px}#audioSettings .audioButtons{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}#menu .saves{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#menu .saves button[data-audio-open]{color:#e8c67d}#game aside [data-audio-open]{font-size:11px;padding:6px}
 
+@media (orientation:portrait){
+  #menu.on{overflow:auto}
+  #menu.on .menuPanel:not([hidden]){max-height:95dvh;overflow:auto}
+}
+
 /* Mapa de exploração horizontal: o caminho cresce sem mostrar os eventos futuros. */
 #map{justify-content:flex-start;gap:8px}
 #mapTop{max-width:1400px;flex-shrink:0}
@@ -1849,7 +1854,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
       </div>
       <div class="menuPanel" id="modes" hidden>
         <p class="sub">Arcane Deck</p><h2>Jogar</h2>
-        <button class="primary" id="adventureMode">Modo História</button>
+        <button class="primary" id="start" onclick="startRun()">Modo Rogue</button>
         <button id="free" onclick="freeBattle()">Modo Livre</button>
         <button id="online">Online</button>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
@@ -1862,19 +1867,19 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 3.7.0 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 3.8.0 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
         <h2>Meu progresso</h2>
         <p id="stats"></p>
-        <button id="kingSwitch" onclick="openDeckManager('rogue')" title="Gerenciar deck ativo da campanha">
+        <button id="kingSwitch" onclick="openDeckManager('rogue')" title="Gerenciar deck inicial do Rogue">
           <span id="activeKingArt"></span
           ><span
             ><small>Rei equipado</small><strong id="activeKing"></strong><em id="kingAbility"></em></span
           ><span aria-hidden="true">›</span>
         </button>
-        <small>A coleção, os decks e o progresso da Aventura ficam salvos neste navegador. Apagar progresso reinicia também a história.</small>
+        <small>A coleção, os decks e o progresso do Rogue ficam salvos neste navegador. Apagar progresso também apaga a run atual.</small>
         <button id="erase" onclick="resetSave()">Apagar progresso</button>
         <button data-page="preferences">‹ Voltar</button>
       </div>
@@ -1934,7 +1939,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
           <select id="finishView" aria-label="Visualizar variantes" onchange="showCol(1)"><option value="equipped">Variantes: Equipadas</option><option value="normal">Normal</option><option value="shiny">Brilhante</option><option value="full">Full Art</option></select>
         </div>
         <span id="dcount"></span><button id="deckIcon" onclick="chooseDeckIcon()">Ícone do deck</button><button id="clearDeck" onclick="clearDeck()">Esvaziar deck</button>
-        <button id="cancelStoryDeck" hidden onclick="storyEdit?.finish(false)">Cancelar</button><button id="back" onclick="edBack()">Voltar</button>
+        <button id="back" onclick="edBack()">Voltar</button>
       </div>
       <div id="ed">
         <div id="dpane">
@@ -2440,7 +2445,7 @@ const ARCANE_AUDIO=(()=>{
    try{if(!ctx||prefs.muted||ctx.state!=='running'||document.hidden||!prefs[channel]||!recipes[name])return;const now=ctx.currentTime;if(now-(last[name]??-10)<(name==='click'?.045:.07))return;last[name]=now;recipes[name](channel==='ui'?uiBus:fxBus,now+.012+Math.max(0,delay));}catch{}
  }
  function syncUI(){const d=document.getElementById('audioSettings');if(!d)return;for(const k of ['music','fx','ui']){d.querySelector('[data-vol="'+k+'"]').value=Math.round(prefs[k]*100);d.querySelector('[data-out="'+k+'"]').textContent=Math.round(prefs[k]*100)+'%';}d.querySelector('[data-audio-mute]').checked=prefs.muted;document.querySelectorAll('[data-audio-open]').forEach(b=>{b.textContent=prefs.muted?'Som: desligado':'Configurações de som';});}
- function open(){unlock();syncUI();const d=document.getElementById('audioSettings');if(d&&!d.open){d.showModal();window.ArcaneAdventure?.soundSettingsOpened?.();}}
+ function open(){unlock();syncUI();const d=document.getElementById('audioSettings');if(d&&!d.open){d.showModal();}}
  function init(){
   document.addEventListener('pointerdown',unlock,{capture:true,passive:true});
   document.addEventListener('keydown',unlock,true);
@@ -2569,35 +2574,22 @@ const SAVE = {
         data.purchase.loot.length !== 3)
     )
       throw Error('Compra incompatível.');
-    if (
-      data.loss &&
-      (data.run ||
-        !validLoot(data.loss.loot) ||
-        !Number.isSafeInteger(data.loss.gold) ||
-        data.loss.gold < 0)
-    )
-      throw Error('Resultado incompatível.');
+    delete data.loss;
     if (
       data.purchase?.adjusted &&
       (!Array.isArray(data.purchase.adjusted) ||
         !data.purchase.adjusted.every((id) => Object.hasOwn(CARDS, id)))
     )
       throw Error('Conversões incompatíveis.');
-    if (data.loss?.picks) {
-      const picks = data.loss.picks;
-      if (
-        !Array.isArray(picks) ||
-        picks.length > 3 ||
-        picks.some((i) => !Number.isInteger(i) || data.loss.loot[i]?.converted !== false)
-      )
-        throw Error('Seleção de cartas inválida.');
-    }
     if (data.run) {
       const r = data.run;
       validate(r.deck);
       // As versões anteriores já tinham creditado as ofertas aceitas na coleção.
       r.gold ??= 0;
       r.loot ??= [];
+      if(r.bossPrizes!==undefined&&(!Array.isArray(r.bossPrizes)||r.bossPrizes.length>3||
+        r.bossPrizes.some(id=>!Object.hasOwn(CARDS,id)||CARDS[id].type==='king'||isBasicEnergy(id))||
+        r.phase!=='map')) throw Error('Prêmio do chefe inválido.');
       if (!validLoot(r.loot) || !Number.isSafeInteger(r.gold) || r.gold < 0)
         throw Error('Recompensas incompatíveis.');
       if (Array.isArray(r.map))
@@ -2608,7 +2600,7 @@ const SAVE = {
       if (r.receipt) {
         const { t, ids, gain } = r.receipt;
         if (
-          !(['card','item','beast','encantos','arcane','heal'].includes(t)||Object.hasOwn(PACKS,t)) ||
+          !(['card','item','beast','encantos','arcane','heal','chest'].includes(t)||Object.hasOwn(PACKS,t)) ||
           !Array.isArray(ids) ||
           !ids.every((id) => Object.hasOwn(CARDS, id)) ||
           !Number.isInteger(gain) ||
@@ -2687,8 +2679,7 @@ let G = null,
 const FXQ = [],
   NEW = new Set(),
   ANIMQ = [];
-let storyEdit=null;
-const deckObj = () => storyEdit || (EDR ? {king:RUN.king,cards:RUN.deck} : (deckList(EDM).find(d=>d.id===EDID)||activeDeck(EDM)));
+const deckObj = () => EDR ? {king:RUN.king,cards:RUN.deck} : (deckList(EDM).find(d=>d.id===EDID)||activeDeck(EDM));
 const $ = (s) => document.querySelector(s),
   sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let uid = 1;
@@ -2751,7 +2742,7 @@ const chip = (e) => ['floresta','tripla','dif'].includes(e)?`<span class="chip n
 function show(id) {
   window.Stage?.reset();
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id == id));
-  window.storyOrientation?.();if(id!=='adventure')window.ArcaneAdventure?.silence?.();if(id==='menu') startMenuSlideshow(); else stopMenuSlideshow();
+  window.arcaneOrientation?.();if(id==='menu') startMenuSlideshow(); else stopMenuSlideshow();
 }
 function menuPage(id){
   for(const panel of document.querySelectorAll('#menu .menuPanel')){
@@ -2775,11 +2766,12 @@ function toMenu() {
   $('#stats').textContent =
     `Cartas: ${Object.keys(D.col).filter((id) => !isBasicEnergy(id) && D.col[id] > 0).length} · Deck: ${dsize(D.deck.cards)}`;
   $('#collection').textContent = 'Meus decks';
+  $('#start').textContent = D.run ? 'Continuar Rogue' : 'Modo Rogue';
   show('menu');
 
 }
 function resetSave() {
-  if (!confirm('Apagar todo o progresso deste perfil, incluindo coleção, decks e Modo Aventura (história, escolhas, cartas e moedas)? Esta ação é irreversível.') || prompt('Digite APAGAR para confirmar.')!=='APAGAR') return;
+  if (!confirm('Apagar todo o progresso deste perfil, incluindo coleção, decks e Modo Rogue (run, cartas e moedas)? Esta ação é irreversível.') || prompt('Digite APAGAR para confirmar.')!=='APAGAR') return;
   const fresh=normalizeDecks(SAVE.def());
   SAVE.blocked=false;
   if(!SAVE.store(fresh))return;
@@ -2788,14 +2780,13 @@ function resetSave() {
     localStorage.removeItem('arcane_adventure_v1');localStorage.removeItem('arcane_adventure_v2');
     localStorage.removeItem(SAVE.previous);
     localStorage.removeItem(SAVE.legacy);
-    window.ArcaneAdventure?.clearMemory();
   } catch(e) {
     toMenu();
     toast('Coleção reiniciada, mas não foi possível apagar todos os outros saves. Tente novamente.');
     return;
   }
   toMenu();
-  toast('Progresso apagado, incluindo o Modo Aventura.');
+  toast('Progresso apagado, incluindo o Modo Rogue.');
 }
 // ---------- decks
 function energies() {
@@ -3838,7 +3829,7 @@ function ownFinish(id,pi=0){
  return CardFinishes.preferred(D,id);
 }
 function canEquipFinish(id){
- return !!(CARDS[id]&&(isBasicEnergy(CARDS[id])||D.col[id]||storyEdit?.inventory?.[id]||storyEdit?.king===id));
+ return !!(CARDS[id]&&(isBasicEnergy(CARDS[id])||D.col[id]));
 }
 function collectionFinish(id){
  return canEquipFinish(id)?CardFinishes.preferred(D,id):'normal';
@@ -4344,7 +4335,7 @@ document.addEventListener('drop', (e) => {
 // ---------- coleção
 const TORD = ['king', 'creature', 'spell', 'item', 'tool', 'scenario', 'trap', 'energy'],
   dsize = (c) => Object.values(c).reduce((a, b) => a + b, 0);
-const owned = (id) => newStoryKings.includes(id)&&!storyEdit?Number(!!D.col[id]):storyEdit ? (isBasicEnergy(id)?Infinity:storyEdit.inventory[id]||0) :
+const owned = (id) => newStoryKings.includes(id)?Number(!!D.col[id]):
   (!EDR && EDM==='training') || isBasicEnergy(id)
     ? Infinity
     : CARDS[id].type == 'king'
@@ -4396,8 +4387,8 @@ function renderEnemies(index=0,filter='Todos',free=false){
 
 function renderDeckManager(){
   const mode=EDM,training=mode==='training',list=deckList(mode),active=activeDeck(mode),wrap=$('#deckManager');
-  wrap.innerHTML=`<div class="dmHead"><div><h2>${training?'Modo Expandido · Treino':'Aventura · Meus decks'}</h2><p>${training?'Todas as cartas desbloqueadas · sem recompensas':'Prepare seu deck inicial com as cartas da coleção.'}</p></div><button data-dm="menu">Menu</button></div>
-  <div class="dmActions"><button data-dm="rogue" aria-pressed="${!training}">Aventura</button><button data-dm="training" aria-pressed="${training}">Livre · Expandido</button></div>
+  wrap.innerHTML=`<div class="dmHead"><div><h2>${training?'Modo Expandido · Treino':'Rogue · Meus decks'}</h2><p>${training?'Todas as cartas desbloqueadas · sem recompensas':'Prepare seu deck inicial com as cartas da coleção.'}</p></div><button data-dm="menu">Menu</button></div>
+  <div class="dmActions"><button data-dm="rogue" aria-pressed="${!training}">Rogue</button><button data-dm="training" aria-pressed="${training}">Livre · Expandido</button></div>
   <div class="dmNote">Deck ativo: <b>${escDeck(active.name)}</b> · ${list.length} deck(s) · Clique na arte para ativar ou em ⋯ para editar. Volte ao menu principal para jogar.</div>
   <div class="dmGrid">${list.map((d,i)=>`<article class="dmTile ${d===active?'active':''}"><button class="dmCover" data-dm="select" data-i="${i}" title="${escDeck(d.name)}" aria-pressed="${d===active}" aria-label="Ativar ${escDeck(d.name)}">${deckIconArt(d.icon)}<span class="dmTitle"><strong>${escDeck(d.name)}</strong><small>${dsize(d.cards)}/60 cartas · ${deckIssues(d.cards,training).length?'Incompleto':'Pronto'}</small></span></button>${d===active?'<span class="dmActiveFlag">✓ ATIVO</span>':''}<button class="dmOptions" data-dm="options" data-i="${i}" title="Opções do deck" aria-label="Opções de ${escDeck(d.name)}">⋯</button></article>`).join('')}<button class="dmNew" data-dm="new"><span aria-hidden="true">+</span>Criar deck</button></div>`;
   function dispatch(a,d){
@@ -4415,7 +4406,7 @@ function renderDeckManager(){
     if(a==='icon'){EDID=d.id;return chooseDeckIcon();}
     if(a==='rename')return deckNameDialog(d);
     if(a==='select'){D[activeField(mode)]=d.id;if(!training)D.deck=d;SAVE.store(D);return renderDeckManager();}
-    if(a==='delete'){if(!confirm('Excluir o deck "'+d.name+'"? A coleção e a aventura atual serão preservadas.'))return;list.splice(list.indexOf(d),1);if(!list.length)list.push(freshDeck(training?'Treino Livre':'Novo deck'));if(!list.some(x=>x.id===D[activeField(mode)]))D[activeField(mode)]=list[0].id;if(!training)D.deck=activeDeck(mode);SAVE.store(D);renderDeckManager();}
+    if(a==='delete'){if(!confirm('Excluir o deck "'+d.name+'"? A coleção e a run atual serão preservadas.'))return;list.splice(list.indexOf(d),1);if(!list.length)list.push(freshDeck(training?'Treino Livre':'Novo deck'));if(!list.some(x=>x.id===D[activeField(mode)]))D[activeField(mode)]=list[0].id;if(!training)D.deck=activeDeck(mode);SAVE.store(D);renderDeckManager();}
   }
   wrap.onclick=e=>{const button=e.target.closest('[data-dm]');if(button)dispatch(button.dataset.dm,list[+button.dataset.i]);};
 }
@@ -4497,7 +4488,7 @@ function menuKing() {
   $('#setStatus').textContent =
     dsize(D.deck.cards) < 40
       ? 'Monte um deck de 40 a 60 cartas para começar.'
-      : 'Escolha seu destino no Modo História.';
+      : 'Escolha uma rota no Modo Rogue.';
 }
 function showCol(f) {
   if (!f) {
@@ -4554,11 +4545,11 @@ function edRender() {
     n = dsize(d.cards);
   $('#clearDeck').disabled = !n; $('#deckIcon').hidden=EDR;
   $('#collectionTitle').innerHTML =
-    `${storyEdit?'Cartas da jornada':EDR ? 'Inventário da Run' : EDM==='training'?'Todas as cartas · Expandido':'Coleção de Aventura'} <small>${!EDR&&EDM==='training'?'Cópias ilimitadas · sem recompensas':'Disponíveis / total · Esquerdo: adicionar/remover · Direito: inspecionar'}</small>`;
+    `${EDR ? 'Inventário da Run' : EDM==='training'?'Todas as cartas · Expandido':'Coleção do Rogue'} <small>${!EDR&&EDM==='training'?'Cópias ilimitadas · sem recompensas':'Disponíveis / total · Esquerdo: adicionar/remover · Direito: inspecionar'}</small>`;
   $('#dcount').innerHTML =
-    `${storyEdit?'Deck da história':EDR ? 'Deck da Run' : escDeck(d.name)}: <b style="color:${n < 40 || n > 60 ? '#f66' : '#7f7'}">${n}</b>/60 <small>(mín. 40)</small>`;
+    `${EDR ? 'Deck da Run' : escDeck(d.name)}: <b style="color:${n < 40 || n > 60 ? '#f66' : '#7f7'}">${n}</b>/60 <small>(mín. 40)</small>`;
   $('#kslot').innerHTML =
-    `<div class="ci" data-ed="king" data-id="${d.king}" title="Botão direito: inspecionar o Rei">${cardHTML(CARDS[d.king],null,undefined,collectionFinish(d.king))}${finishEditorButton(d.king,collectionFinish(d.king))}</div><div><b>Carta de Rei</b><br><small>Fica fora do deck.<br>${storyEdit?'Fixo durante a jornada.':EDR ? 'Fixo durante esta Run.' : 'Clique num Rei da coleção para trocar.'}</small></div>`;
+    `<div class="ci" data-ed="king" data-id="${d.king}" title="Botão direito: inspecionar o Rei">${cardHTML(CARDS[d.king],null,undefined,collectionFinish(d.king))}${finishEditorButton(d.king,collectionFinish(d.king))}</div><div><b>Carta de Rei</b><br><small>Fica fora do deck.<br>${EDR ? 'Fixo durante esta Run.' : 'Clique num Rei da coleção para trocar.'}</small></div>`;
   const srt=(a,b)=>cardOrder(a,b,sortMode,cardSortReverse);
   $('#dgrid').innerHTML =
     Object.keys(d.cards)
@@ -4573,7 +4564,6 @@ function edRender() {
   $('#grid').innerHTML = Object.keys(CARDS)
     .filter((id) => {
       const c = CARDS[id];
-      if(storyEdit&&(!owned(id)||c.type==='king'))return false;
       if (onlyAvailable && (!available(id, d) || (c.type === 'king' ? EDR : n >= 60))) return false;
       const terms = [
         c.name,
@@ -4604,7 +4594,7 @@ function edAdd(id) {
   const c = CARDS[id],
     d = deckObj();
   if (!c) return;
-  if (!owned(id)) return toast('Carta indisponível na coleção inicial. Experimente o Modo Livre ou encontre cartas durante a Aventura.');
+  if (!owned(id)) return toast('Carta indisponível na coleção inicial. Experimente o Modo Livre ou encontre cartas durante a Rogue.');
   if (c.type == 'king') {
     if (EDR) return toast('O Rei não pode ser trocado durante a Run.');
     d.king = id;
@@ -4613,14 +4603,14 @@ function edAdd(id) {
     if (!available(id, d)) return toast('Você não tem mais cópias desta carta.');
     d.cards[id] = (d.cards[id] || 0) + 1;
   }
-  if(!storyEdit)SAVE.store(D);
+  SAVE.store(D);
   edRender();
 }
 function edRem(id) {
   const d = deckObj();
   if (!d.cards[id]) return;
   if (--d.cards[id] <= 0) delete d.cards[id];
-  if(!storyEdit)SAVE.store(D);
+  SAVE.store(D);
   edRender();
 }
 document.addEventListener('click', (e) => {
@@ -4804,11 +4794,10 @@ document.addEventListener('keydown', (e) => {
 
 function edBack() {
   $('#pop').style.display = 'none';
-  if(storyEdit)return storyEdit.finish(true);
   if (EDR) {
     if (!validDeck(RUN.deck,false,RUN)) return;
     EDR = false;
-    if(!storyEdit)SAVE.store(D);
+    SAVE.store(D);
     if (RUN.receipt) showReceipt();
     else if (RUN.phase === 'battle') battle();
     else showMap();
@@ -5289,7 +5278,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 3.7.0</small><h2>Manual de regras</h2><p>Acabamentos colecionáveis: Normal 90%, Brilhante 9%, Full Art 1% por carta conquistada na História. Acabamentos são desbloqueios cosméticos permanentes; não dão cópias extras nem alteram regras. Escolha o acabamento na inspeção da sua carta. Os inimigos usam acabamentos mais raros conforme a dificuldade do deck, sem alterar atributos nem as chances de obtenção do jogador.</p><p>Baú raro: 5% por etapa elegível da jornada infinita (exceto primeira casa, chefes e emboscadas obrigatórias). Abra gratuitamente para receber três cartas diferentes de uma mesma expansão, escolhida ao acaso. Reis e energias básicas não entram no sorteio.</p><p>Narrativa: encontros procedurais inspirados nas expansões. Ajude para receber uma carta, aceite um desafio temático para ganhar uma carta e ouro se vencer, ou continue sem enfrentar o perigo.</p>
+    `<small>Arcane Deck · Beta 3.8.0</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -5312,9 +5301,10 @@ function rules() {
  <h3>7. Ritual do Boitatá</h3>
  <p>Com Chamado da Selva, Boitatá e 3 Javalis na mão, use a Magia de Ritual. Descarte os 3 Javalis e convoque Boitatá em um espaço livre, reservando também espaço no Banco para a Magia. Você pode sacrificar 0, 5, 10 ou 15 HP do Rei, deixando pelo menos 1 HP. O bônus do Sopro aplica-se às suas criaturas com exatamente Fera e Mágica enquanto Boitatá estiver em campo e não estiver congelado.</p>
  <h3>8. Coleção e modos de jogo</h3>
- <p>Na Aventura, escolha um deck inicial com as cartas e Reis disponíveis na coleção. A coleção não tem limite de cópias das cartas não-Rei. Cada deck admite até 4 cópias por carta, exceto Energias Básicas. No Modo Livre, use o deck ativo do Expandido e escolha o deck adversário no Bestiário. Essas partidas não dão recompensas. No Casual Privado online, escolha um deck válido da coleção de Aventura; as partidas não alteram a história e o histórico por adversário fica salvo no navegador.</p>
- <h3>9. Exploração e recompensas da Aventura</h3>
- <p>Escolha uma motivação e explore o mundo. Obtenha cartas em acontecimentos, batalhas, baús e comerciantes. O inventário da Aventura é independente da coleção inicial. Cópias acima de quatro são convertidas em moedas: comum 1, rara 3, super rara 7 e ultra rara 15. A vida do Rei persiste entre batalhas e a derrota encerra a jornada. Edite o deck no mapa, antes de entrar em um encontro. Às vezes, um imprevisto na estrada pede que você role um D20.</p>
+ <p>No Rogue, escolha um deck inicial com as cartas e Reis disponíveis na coleção. A coleção não tem limite de cópias das cartas não-Rei. Cada deck admite até 4 cópias por carta, exceto Energias Básicas. No Modo Livre, use o deck ativo do Expandido e escolha o deck adversário no Bestiário. Essas partidas não dão recompensas. No Casual Privado online, escolha um deck válido da coleção do Rogue; as partidas não alteram a run e o histórico por adversário fica salvo no navegador.</p>
+ <h3>9. Modo Rogue</h3>
+ <p>Escolha uma rota e enfrente o adversário da região. As rotas podem oferecer cura, cartas, itens ou um baú raro com três cartas de uma expansão. O HP do Rei persiste entre duelos. Edite o deck entre batalhas para usar o que encontrou.</p>
+ <p>Após vencer um Chefe ou Master, você pode encerrar a run e guardar suas recompensas. Se perder, as cartas, moedas e alterações no deck desta run são descartadas. Uma nova run começa no acampamento, com o deck inicial e vida cheia.</p>
  </div>
  <button id="closeRules">Voltar</button>`,
     cancel,
@@ -5790,6 +5780,47 @@ function acquire(id, run = null) {
   if (run) run.loot.push(item);
   return item;
 }
+function gainRogueCard(id){
+  acquire(id,RUN);
+  CardFinishes.grant(RUN,id,CardFinishes.roll(Math.random()));
+}
+function rogueChest(){
+  const groups=Object.keys(royalExpansions).map(key=>Object.values(CARDS).filter(
+    c=>c.expansionKey===key&&c.type!=='king'&&!isBasicEnergy(c),
+  )).filter(group=>group.length>=3);
+  const pool=groups[Math.floor(Math.random()*groups.length)].map(c=>c.id);
+  const ids=[];
+  for(let i=0;i<3;i++){
+    const id=selectRarityReward(pool);
+    ids.push(id);
+    pool.splice(pool.indexOf(id),1);
+  }
+  return ids;
+}
+function rogueBossPrizes(profile){
+  const cards=shuf(Object.keys(profile.cards).filter(id=>CARDS[id]?.type!=='king'&&!isBasicEnergy(id)));
+  const rare=cards.filter(id=>['raro','super raro'].includes(CARDS[id].rar));
+  const common=cards.filter(id=>!['raro','super raro','ultra raro'].includes(CARDS[id].rar));
+  const ultra=Math.random()<.08 ? cards.find(id=>CARDS[id].rar==='ultra raro') : null;
+  return shuf([...(ultra?[ultra]:[]),...rare,...common].slice(0,3));
+}
+function showBossPrize(){
+  const run=RUN,ids=run.bossPrizes;
+  modal.dataset.v='';
+  modal.classList.add('on');
+  modal.innerHTML=`<section class="rewardSummary"><h1>Chefe derrotado</h1><p>Escolha uma carta do deck adversário.</p>
+    <div class="received">${ids.map((id,i)=>`<div>${rewardTile({id},i,'')}<button data-boss-prize="${id}">Escolher</button></div>`).join('')}</div>
+    <button onclick="toMenu()">Menu</button></section>`;
+  for(const button of modal.querySelectorAll('[data-boss-prize]')){
+    button.onclick=()=>{
+      if(RUN!==run||run.bossPrizes!==ids||inspector.open)return;
+      gainRogueCard(button.dataset.bossPrize);
+      delete run.bossPrizes;
+      save();
+      showMap();
+    };
+  }
+}
 function cardCountLabel(run) {
   const n = run.loot.filter((x) => !x.converted).length;
   return n === 1 ? '1 carta' : n + ' cartas';
@@ -5842,7 +5873,6 @@ function contents(key) {
 function buyPack(key) {
   if (
     !Object.hasOwn(PACKS, key) ||
-    D.loss ||
     D.purchase ||
     SAVE.blocked ||
     !$('#shop').classList.contains('on') ||
@@ -5895,54 +5925,12 @@ function showPurchase() {
     openShop();
   };
 }
-function showLoss() {
-  const loss = D.loss;
-  const picks = new Set(loss.picks || []);
-  modal.classList.add('on');
+function showRogueLoss(run) {
   modal.dataset.v = '';
-  modal.innerHTML = `<section class="rewardSummary lootPanel">
- <h1>Derrota</h1><p>${loss.loot.some((x) => !x.converted) ? 'Escolha até 3 cartas para guardar. As demais serão descartadas.' : 'Nenhuma carta disponível para guardar.'} <br>Ouro perdido na Run · ${coin(loss.gold)}  &nbsp; Cartas · ${loss.loot.length}</p>
- <div class="received">${loss.loot.map((x, i) => `<div>${rewardTile(x, i, '')}${x.converted ? '' : `<button class="keep" data-keep="${i}" aria-pressed="false">Selecionar</button>`}</div>`).join('')}</div>
- <button id="finishLoss"></button></section>`;
-  const buttons = modal.querySelectorAll('[data-keep]');
-  function update() {
-    for (const b of buttons) {
-      const on = picks.has(+b.dataset.keep);
-      b.setAttribute('aria-pressed', on);
-      b.textContent = on ? '✓ Guardar' : 'Selecionar';
-      b.disabled = !on && picks.size >= 3;
-    }
-    $('#finishLoss').textContent = picks.size
-      ? `Confirmar seleção (${picks.size}/3)`
-      : 'Encerrar sem guardar cartas';
-  }
-  for (const b of buttons)
-    b.onclick = () => {
-      const i = +b.dataset.keep;
-      if (picks.has(i)) picks.delete(i);
-      else if (picks.size < 3) picks.add(i);
-      if (D.loss === loss) {
-        loss.picks = [...picks];
-        save();
-      }
-      update();
-    };
-  $('#finishLoss').onclick = () => {
-    if (!D.loss || D.loss !== loss || inspector.open) return;
-    if (!picks.size && buttons.length && !confirm('Descartar todas as cartas desta Run?')) return;
-    for (const i of picks) acquire(loss.loot[i].id);
-    delete D.loss;
-    save();
-    closeChoice();
-    toMenu();
-    if (picks.size)
-      toast(
-        picks.size === 1
-          ? 'Uma carta guardada na coleção.'
-          : picks.size + ' cartas guardadas na coleção.',
-      );
-  };
-  update();
+  modal.classList.add('on');
+  modal.innerHTML = `<section class="rewardSummary"><h1>Fim da run</h1><p>${run.lvl} vitórias · ${cardCountLabel(run)} e ${coin(run.gold)} perdidas</p>
+    <div><button class="primary" id="retryRogue">Nova run</button><button onclick="toMenu()">Menu</button></div></section>`;
+  $('#retryRogue').onclick = () => { toMenu(); startRun(); };
 }
 
 </script>
@@ -5960,6 +5948,8 @@ const NODES = {
   encantos:['🌿',PACKS.wild.name,'Recibo da expansão anterior.'],
   arcane: ['✨', 'Pacote Arcano', 'Recibo da versão anterior.'],
   heal: ['🔥', 'Fogueira da Alcateia', 'Seu Rei recupera 10 de vida.'],
+  fight: ['⚔', 'Batalha', 'Vença para receber ouro extra.'],
+  chest: ['▣', 'Baú raro', 'Receba três cartas da mesma expansão.'],
   start: ['🏕', 'Início', ''],
   boss: ['💀', 'Boss', ''],
   god: ['👑', 'Master obrigatório', 'Enfrente um Master para avançar.'],
@@ -6025,8 +6015,9 @@ function extendEndless(run){
   if(stage>run.lvl+1)return;
   const opponent=endlessOpponent(stage,run.enemyRoute.at(-1));
   const count=2+Math.floor(Math.random()*2);
-  const types=shuf(['card','item','beast',...Object.keys(PACKS)]).slice(0,count);
-  if(stage%DIVINE_INTERVAL===DIVINE_INTERVAL-1)types[0]='heal';
+  const types=shuf(['fight','card','item','beast']).slice(0,count);
+  if(opponent.role==='Boss')types[0]='heal';
+  else if(stage>1&&opponent.role!=='Master'&&Math.random()<.05)types[0]='chest';
   else if(stage>1&&Math.random()<.25)types[0]='heal';
   const row=opponent.role==='Master'?[{t:'god',x:50,to:[]}]:types.map((t,i)=>({t,x:(i+1)*100/(count+1),to:[]}));
   const prev=run.map.at(-1);
@@ -6041,23 +6032,19 @@ function extendEndless(run){
 function validEndlessRun(r){
   if(!Number.isSafeInteger(r.lvl)||r.lvl<0||!Array.isArray(r.map)||r.map.length!==r.lvl+2||!Array.isArray(r.enemyRoute)||r.enemyRoute.length!==r.map.length-1||!Array.isArray(r.path)||r.path.length!==r.lvl+(r.phase==='map'?1:2))return false;
   if(!r.path.every((p,i)=>Array.isArray(p)&&p[0]===i&&Number.isInteger(p[1])&&r.map[i]?.[p[1]]&&(i===0?p[1]===0:r.map[i-1]?.[r.path[i-1][1]]?.to?.includes(p[1]))))return false;
-  return r.map.every((row,l)=>Array.isArray(row)&&row.length>=1&&row.length<=3&&row.every(n=>n&&Number.isFinite(n.x)&&Object.hasOwn(NODES,n.t)&&Array.isArray(n.to)&&n.to.every(j=>Number.isInteger(j)&&j>=0&&j<(r.map[l+1]?.length||0))&&(l===r.map.length-1?n.to.length===0:n.to.length>0))&&(l===0?row.length===1&&row[0].t==='start':((l%DIVINE_INTERVAL===0)?row.length===1&&row[0].t==='god'&&enemyById(r.enemyRoute[l-1])?.role==='Master':row.every(n=>['card','item','beast','heal'].includes(n.t)||Object.hasOwn(PACKS,n.t))&&['Buxinha','Elite','Boss'].includes(enemyById(r.enemyRoute[l-1])?.role))));
+  return r.map.every((row,l)=>Array.isArray(row)&&row.length>=1&&row.length<=3&&row.every(n=>n&&Number.isFinite(n.x)&&Object.hasOwn(NODES,n.t)&&Array.isArray(n.to)&&n.to.every(j=>Number.isInteger(j)&&j>=0&&j<(r.map[l+1]?.length||0))&&(l===r.map.length-1?n.to.length===0:n.to.length>0))&&(l===0?row.length===1&&row[0].t==='start':((l%DIVINE_INTERVAL===0)?row.length===1&&row[0].t==='god'&&enemyById(r.enemyRoute[l-1])?.role==='Master':row.every(n=>['card','item','beast','heal','fight','chest'].includes(n.t)||Object.hasOwn(PACKS,n.t))&&['Buxinha','Elite','Boss'].includes(enemyById(r.enemyRoute[l-1])?.role))));
 }
-function canExtract(run){return run?.endless===true&&run.phase==='map'&&run.lvl>0&&['Boss','Master'].includes(enemyById(run.enemyRoute[run.lvl-1])?.role);}
+function canExtract(run){return run?.endless===true&&run.phase==='map'&&!run.bossPrizes?.length&&run.lvl>0&&['Boss','Master'].includes(enemyById(run.enemyRoute[run.lvl-1])?.role);}
 function finishEndlessRun(){
   if(!canExtract(RUN)||D.run!==RUN||SAVE.blocked)return;
   if(!confirm('Encerrar a exploração e guardar todas as cartas e moedas conquistadas?'))return;
   const before=structuredClone(D),run=RUN;
   D.wins++;D.gold+=run.gold;
   for(const x of run.loot)if(!x.converted)acquire(x.id);
+  CardFinishes.merge(D,run.cardFinishes);
   D.best=Math.max(D.best,run.lvl);D.run=null;
   if(!save()){D=before;RUN=D.run;return;}
   sfx('gold');toMenu();toast('Exploração concluída! Recompensas guardadas.');
-}
-function divineIntro(){
-  const p=enemyProfile(RUN.lvl,true),m=$('#modal');if(!p||p.role!=='Master')return battle();
-  m.dataset.v='';m.classList.add('on');
-  m.innerHTML=`<section class="decision"><small>Desafio Master · Região ${RUN.lvl+1}</small><h1 class="boss">${p.enemy}</h1><p>${enemyStars(p.rank)} · ${p.name} · ${enemyHP(p,RUN.kingMax)} HP</p><p>Encontro obrigatório. Vença este Master para continuar a exploração ou resgatar suas recompensas.</p><div><button onclick="battle()">Enfrentar Master</button><button onclick="editRunDeck()">Editar deck</button><button onclick="toMenu()">Menu</button></div></section>`;
 }
 
 // ---------- controle da run
@@ -6071,14 +6058,19 @@ function freeBattle(){
 function startFreeBattle(enemyId){
   if(!$('#enemyCatalog').classList.contains('on')||!enemyById(enemyId))return;
   const d=activeDeck('training');
-  if(newStoryKings.includes(d.king)&&!D.col[d.king])return toast('Desbloqueie este Rei durante a história.');
+  if(newStoryKings.includes(d.king)&&!D.col[d.king])return toast('Desbloqueie este Rei no Modo Rogue.');
   if(!validDeck(d.cards,true))return toast('Deck ativo do Expandido inválido. Edite em Meus decks para ter de 40 a 60 cartas.');
   const k=CARDS[d.king];
   RUN={free:true,freeEnemy:enemyId,king:k.id,kingHp:k.hp,kingMax:k.hp,deck:{...d.cards},lvl:0};
   battle();
 }
-function startRun(){if(!$('#menu').classList.contains('on'))return;const d=activeDeck('rogue');D.deck=d;if(!D.col[d.king])return toast('Desbloqueie este Rei no pacote correspondente.');if(!validDeck(d.cards))return toast('Deck ativo Rogue inválido. Confira o deck em Meus decks.');
+function startRun(){
+  if(!$('#menu').classList.contains('on')||SAVE.blocked)return;
   if(D.run)return resumeRun();
+  const d=activeDeck('rogue');
+  if(!D.col[d.king])return toast('Desbloqueie este Rei na coleção.');
+  if(!validDeck(d.cards))return;
+  D.deck=d;
   const k = CARDS[D.deck.king].hp;
   RUN = D.run = {
     v: 3,
@@ -6098,7 +6090,7 @@ function startRun(){if(!$('#menu').classList.contains('on'))return;const d=activ
   };
   extendEndless(RUN);
   D.runs++;
-  save();
+  if(!save()){D.runs--;D.run=RUN=null;return;}
   showMap();
 }
 function resumeRun() {
@@ -6109,7 +6101,6 @@ function resumeRun() {
   if (p === 'battle' && RUN.receipt) return showReceipt();
   if (p == 'event' && RUN.offer) showEvent();
   else if (p == 'map') showMap();
-  else if(RUN.endless&&enemyProfile(RUN.lvl,true)?.role==='Master')divineIntro();
   else if(!RUN.endless&&RUN.lvl===3&&!RUN.enemyRoute[3])bossIntro();
   else battle();
 }
@@ -6120,7 +6111,7 @@ function abandonRun(){
 }
 const cur = () => RUN.path[RUN.path.length - 1],
   availNodes = () =>
-    RUN.phase == 'map' ? RUN.map[cur()[0]][cur()[1]].to.map((j) => [cur()[0] + 1, j]) : [];
+    RUN.phase == 'map' && !RUN.bossPrizes?.length ? RUN.map[cur()[0]][cur()[1]].to.map((j) => [cur()[0] + 1, j]) : [];
 // O mapa completo continua salvo na Run. A interface revela apenas as regiões alcançadas.
 function mapReveal(run){
   const current=run.path.at(-1)[0];
@@ -6163,6 +6154,7 @@ function showMap() {
   bindMapDrag(view);
   const focus=()=>{if(!view.isConnected)return;const target=box.querySelector('.nd.av')||box.querySelector('.nd.cur');if(target){const x=target.offsetLeft;view.scrollLeft=Math.max(0,x-view.clientWidth*.63);}};
   requestAnimationFrame(focus);
+  if(RUN.bossPrizes?.length)showBossPrize();
 }
 function bindMapDrag(view){
  let drag=null,skip=false;
@@ -6176,10 +6168,26 @@ function bindMapDrag(view){
 }
 function scrollRunMap(dir){const v=$('#mapViewport');if(v)v.scrollBy({left:dir*Math.max(170,v.clientWidth*.65),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
 function pickNode(l, j) {
-  if (RUN.phase != 'map' || !availNodes().some((a) => a[0] == l && a[1] == j)) return;
+  if (RUN?.phase != 'map' || !availNodes().some((a) => a[0] == l && a[1] == j)) return;
   const n = RUN.map[l][j];
   RUN.path.push([l, j]);
-  if(n.t==='god'&&RUN.endless){RUN.phase='battle';save();return divineIntro();}
+  if(['god','fight','heal','chest'].includes(n.t)) {
+    RUN.phase='battle';
+    if(n.t==='heal'){
+      const gain=Math.min(10,RUN.kingMax-RUN.kingHp);
+      RUN.kingHp+=gain;
+      if(gain)sfx('heal');
+      toast(gain ? `Fogueira · +${gain} HP` : 'Fogueira · Vida cheia');
+    }
+    if(n.t==='chest'){
+      const ids=rogueChest();
+      const start=RUN.loot.length;
+      ids.forEach(id=>gainRogueCard(id));
+      sfx('pack');
+      RUN.receipt={t:'chest',ids,gain:0,start};
+    }
+    return battle();
+  }
   if (n.t == 'boss') {
     RUN.phase = 'battle';
     save();
@@ -6207,8 +6215,10 @@ function showEvent() {
   if (o.ids) {
     m.innerHTML = `<h1>${N[0]} ${N[1]}</h1><p>Escolha uma carta para o inventário desta Run.</p><div class="row" id="rw" ${big}></div>`;
     o.ids.forEach((id) => {
-      const d = document.createElement('div');
+      const d = document.createElement('button');
+      d.type = 'button';
       d.className = 'pickc';
+      d.setAttribute('aria-label','Escolher '+CARDS[id].name);
       d.innerHTML = cardHTML(CARDS[id]);
       d.onclick = () => claim(id);
       $('#rw').appendChild(d);
@@ -6237,6 +6247,12 @@ function claim(id) {
   else return;
   RUN.offer = null;
   RUN.phase = 'battle';
+  if(RUN.endless&&offer.ids){
+    gainRogueCard(ids[0]);
+    sfx('item');
+    toast('Carta recebida · '+CARDS[ids[0]].name);
+    return battle();
+  }
   RUN.receipt = { t, ids, gain, start: RUN.loot.length };
   ids.forEach((id) => acquire(id, RUN));
   RUN.kingHp += gain;
@@ -6255,13 +6271,13 @@ function showReceipt() {
     start === undefined
       ? ids.map((id) => ({ id, converted: false }))
       : RUN.loot.slice(start, start + ids.length);
-  if(Stage.sealed(receipt,t,entries,showReceipt))return;
+  if(t!=='chest'&&Stage.sealed(receipt,t,entries,showReceipt))return;
   const m = $('#modal');
   $('#pop').style.display = 'none';
   m.dataset.v = '';
   m.classList.add('on');
   m.innerHTML = `<section class="rewardSummary">
- <small>${ids.length === 3 ? 'Pacote aberto' : 'Recompensa recebida'}</small>
+ <small>${t==='chest' ? 'Baú aberto' : ids.length === 3 ? 'Pacote aberto' : 'Recompensa recebida'}</small>
  <h2>${NODES[t][1]}</h2>
  ${
    t === 'heal'
@@ -6284,9 +6300,10 @@ function bossIntro(){
 }
 // ---------- batalha
 function battle() {
+  if(!RUN)return;
   if(!RUN.free){ensureEnemyRoute(RUN);if(!RUN.endless&&RUN.lvl===3&&!RUN.enemyRoute[3])return bossIntro();}
-  if (RUN.receipt) return showReceipt();
-  if (!RUN.free && !validDeck(RUN.deck,false,RUN)) return editRunDeck();
+  if (RUN.receipt) { save(); return showReceipt(); }
+  if (!RUN.free && !validDeck(RUN.deck,false,RUN)) { save(); return editRunDeck(); }
   UI = {};
   busy = false;
   FXQ.length = ANIMQ.length = 0;
@@ -6344,7 +6361,7 @@ function endGame(w, why) {
   G.pending.length = 0;
   G.p.forEach((p) => crs(p).forEach((s) => stopBreath(get(p, s))));
   const win = w === 0,
-    earned = !r.free && win ? (G.boss ? (G.profile?.role==='Master'?300:200) : 10 + 20 * (r.endless?Math.min(r.lvl,5):r.lvl)) : 0;
+    earned = !r.free && win ? (G.boss ? (G.profile?.role==='Master'?300:200) : 10 + 20 * (r.endless?Math.min(r.lvl,5):r.lvl) + (r.map?.[r.lvl+1]?.[cur()[1]]?.t==='fight'?5:0)) : 0;
   Stage.reset();
   window.Studio?.finale(win,G.p[0].king);
   sfx(win?'win':'loss','fx',.35);if(earned)sfx('gold','fx',1.6);
@@ -6354,14 +6371,20 @@ function endGame(w, why) {
       r.gold = (r.gold || 0) + earned;
       r.kingHp = G.p[0].hp;
       r.lvl++;
-      if(r.endless){r.phase='map';extendEndless(r);}
+      if(r.endless){
+        r.phase='map';
+        if(G.boss){
+          r.bossPrizes=rogueBossPrizes(G.profile);
+          if(newStoryKings.includes(G.profile.king)&&!D.col[G.profile.king]&&!pendingCount(r,G.profile.king))gainRogueCard(G.profile.king);
+        }
+        extendEndless(r);
+      }
       else if (r.lvl === 4) {
         r.endless=true;r.phase='map';
         for(const n of r.map[4])n.t='card';
         extendEndless(r);
       } else r.phase = 'map';
     } else {
-      D.loss = { loot: r.loot || [], gold: r.gold || 0 };
       D.run = null;
     }
     D.best = Math.max(D.best, r.lvl);
@@ -6377,8 +6400,8 @@ function endGame(w, why) {
       m.innerHTML = `<h1>${win ? 'Vitória!' : 'Derrota'}</h1><p>${why}</p><p>Partida livre · Treino sem recompensas</p><div><button onclick="toMenu()">Voltar ao menu principal</button></div>`;
       return;
     }
-    if (!win) return showLoss();
-    if(r.endless){m.innerHTML=`<section class="rewardSummary"><h1>${G.profile?.role==='Master'?'Master derrotado!':'Vitória!'}</h1><p>${why}</p><p>Região ${r.lvl} concluída · ${CARDS[r.king].name} ${r.kingHp}/${r.kingMax} HP</p><h2>${coin('+'+earned)}</h2><p>Ouro da Run · ${coin(r.gold)} · ${cardCountLabel(r)}</p><p>${canExtract(r)?'Você pode resgatar tudo agora ou continuar arriscando suas recompensas.':'Continue até derrotar um Boss ou Master para liberar o resgate de todas as recompensas.'}</p><div>${canExtract(r)?`<button class="extractRun" onclick="finishEndlessRun()">Resgatar e encerrar</button>`:''}<button onclick="showMap()">Continuar exploração</button><button onclick="toMenu()">Menu</button></div></section>`;return;}
+    if (!win) return showRogueLoss(r);
+    if(r.endless){showMap();if(!r.bossPrizes?.length)toast('Vitória · '+CARDS[r.king].name+' '+r.kingHp+'/'+r.kingMax+' HP');return;}
     if (r.lvl === 4) {
       m.innerHTML = `<section class="rewardSummary lootPanel"><h1>Vitória!</h1><h2>Run completa</h2>
       <p>${G.profile?.enemy||G.p[1].name} foi derrotado. Bônus do chefe ${coin('+' + earned)}</p>
@@ -6422,7 +6445,7 @@ if (window !== top && location.search==='?referee') {
   };
   document.documentElement.classList.toggle('mobileDevice', enabled);
   function orientation() {
-    const block = enabled && portrait.matches && !document.querySelector('#menu.on,#adventure.on,#col.storyEditor.on');
+    const block = enabled && portrait.matches && !document.querySelector('#menu.on,#map.on,#col.on,#deckManager.on,#enemyCatalog.on');
     if (block === paused) return;
     paused = block;
     if (block) {
@@ -6435,7 +6458,7 @@ if (window !== top && location.search==='?referee') {
     }
   }
   notice.addEventListener('cancel', e => e.preventDefault());
-  window.storyOrientation=orientation;portrait.addEventListener('change', orientation);
+  window.arcaneOrientation=orientation;portrait.addEventListener('change', orientation);
   window.addEventListener('resize', orientation);
   orientation();
 
@@ -6596,6 +6619,6 @@ if (window !== top && location.search==='?referee') {
 
 </script>
   <section hidden id="net"><article></article></section>
-    <script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js"></script><script src="./beta.js"></script><script src="./story-data.js"></script><script src="./adventure.js"></script>
-  <link rel="stylesheet" href="./story.css"></body>
+    <script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js"></script><script src="./beta.js"></script>
+</body>
 </html>
