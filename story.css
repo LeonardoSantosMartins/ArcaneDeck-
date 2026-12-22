@@ -457,3 +457,7 @@ html.mobileDevice #adventure:is(.routeView,.sceneView) .ad-head{padding-top:6px}
 #adventure.expedition .vMap button.vFour[data-a]{width:22.5%;font-size:clamp(9px,2.6vw,12px);overflow-wrap:anywhere}
 #adventure.sceneView .vReveal.vSpoils{--cw:min(29cqw,160px,max(65px,calc((100cqh - 145px)/1.4)));gap:6px}
 #adventure.sceneView .vSpoils strong{overflow-wrap:anywhere;font-size:12px}
+
+#adventure .campRow .vCopies{display:block;margin-top:4px;color:#e0c5a3;font:400 13px/1.2 system-ui,sans-serif}
+
+#adventure .vQuick .vDie{display:grid;place-items:center;width:clamp(58px,20dvh,116px);aspect-ratio:1;background:#5c2819;border:2px solid #efb65f;border-radius:24%;font:700 clamp(24px,8dvh,47px) Georgia;color:#ffe2a3}
