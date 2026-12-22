@@ -1786,7 +1786,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 3.1.1 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 3.1.2 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -4238,7 +4238,7 @@ const owned = (id) => newStoryKings.includes(id)&&!storyEdit?Number(!!D.col[id])
       : (D.col[id] || 0) + (EDR ? pendingCount(RUN, id) : 0);
 function available(id, d = deckObj()) {
   if (CARDS[id].type === 'king') return d.king===id||!owned(id)?0:1;
-  if (isBasicEnergy(id) || (!EDR && EDM==='training')) return Infinity;
+  if (isBasicEnergy(id)) return Infinity;
   return Math.max(0, Math.min(4, owned(id)) - (d.cards[id] || 0));
 }
 const deckList = mode=>mode==='training'?D.trainingDecks:D.rogueDecks;
@@ -5167,7 +5167,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 3.1.1</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 3.1.2</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -5190,7 +5190,7 @@ function rules() {
  <h3>7. Ritual do Boitatá</h3>
  <p>Com Chamado da Selva, Boitatá e 3 Javalis na mão, use a Magia de Ritual. Descarte os 3 Javalis e convoque Boitatá em um espaço livre, reservando também espaço no Banco para a Magia. Você pode sacrificar 0, 5, 10 ou 15 HP do Rei, deixando pelo menos 1 HP. O bônus do Sopro aplica-se às suas criaturas com exatamente Fera e Mágica enquanto Boitatá estiver em campo e não estiver congelado.</p>
  <h3>8. Coleção e modos de jogo</h3>
- <p>Na Aventura, escolha um deck inicial com as cartas e Reis disponíveis na coleção. São permitidas até 4 cópias de cada carta, exceto Energias Básicas. No Modo Livre, use a coleção de treino e enfrente uma IA com uma cópia do seu deck, sem recompensas. No Casual Privado online, escolha um deck válido da coleção de Aventura; as partidas não alteram a história e o histórico por adversário fica salvo no navegador.</p>
+ <p>Na Aventura, escolha um deck inicial com as cartas e Reis disponíveis na coleção. A coleção não tem limite de cópias das cartas não-Rei. Cada deck admite até 4 cópias por carta, exceto Energias Básicas. No Modo Livre, use a coleção de treino e enfrente uma IA com uma cópia do seu deck, sem recompensas. No Casual Privado online, escolha um deck válido da coleção de Aventura; as partidas não alteram a história e o histórico por adversário fica salvo no navegador.</p>
  <h3>9. Exploração e recompensas da Aventura</h3>
  <p>Escolha uma motivação e explore o mundo. Obtenha cartas em acontecimentos, batalhas, baús e comerciantes. O inventário da Aventura é independente da coleção inicial. Cópias acima de quatro são convertidas em moedas: comum 1, rara 3, super rara 7 e ultra rara 15. A vida do Rei persiste entre batalhas e a derrota encerra a jornada.</p>
  </div>
@@ -5639,7 +5639,7 @@ function rollPack(key, random = Math.random) {
     return groups.flat()[0];
   });
 }
-function deckIssues(cards,training=false,run=null){const n=dsize(cards),issues=[];if(n<40||n>60)issues.push('Monte um deck de 40 a 60 cartas. Você tem '+n+'.');for(const [id,qty] of Object.entries(cards)){const c=CARDS[id];if(!c||c.type==='king'||!Number.isSafeInteger(qty)||qty<=0){issues.push('Carta ou quantidade inválida.');continue;}if(!training&&!isBasicEnergy(c)&&qty>Math.min(4,(D.col[id]||0)+(run?pendingCount(run,id):0)))issues.push(c.name+' excede as cópias disponíveis na coleção.');}return issues;}
+function deckIssues(cards,training=false,run=null){const n=dsize(cards),issues=[];if(n<40||n>60)issues.push('Monte um deck de 40 a 60 cartas. Você tem '+n+'.');for(const [id,qty] of Object.entries(cards)){const c=CARDS[id];if(!c||c.type==='king'||!Number.isSafeInteger(qty)||qty<=0){issues.push('Carta ou quantidade inválida.');continue;}if(!isBasicEnergy(c)&&qty>Math.min(4,training?Infinity:(D.col[id]||0)+(run?pendingCount(run,id):0)))issues.push(c.name+' excede as cópias disponíveis na coleção.');}return issues;}
 function validDeck(cards,training=false,run=null){const issues=deckIssues(cards,training,run);if(issues.length){toast(issues[0]);return false;}return true;}
 function pendingCount(run, id) {
   return run?.loot?.filter((x) => !x.converted && x.id === id).length || 0;
@@ -5647,7 +5647,7 @@ function pendingCount(run, id) {
 // Um lançamento por cópia. O saldo de cada destino acompanha a carta inclusive no mesmo pacote.
 function acquire(id, run = null) {
   if(!run&&newStoryKings.includes(id))(D.royalEarned??={})[id]=true;
-  const converted = (D.col[id] || 0) + pendingCount(run, id) >= copyLimit(id);
+  const converted = CARDS[id].type==='king' && (D.col[id] || 0) + pendingCount(run, id) >= 1;
   const item = { id, converted };
   if (converted) (run || D).gold += exchange(id);
   else if (!run) D.col[id] = (D.col[id] || 0) + 1;
@@ -5692,7 +5692,7 @@ function openShop() {
    })
    .join('')}</div>
  <div class="odds">${TIERS.map((name, i) => `<span class="tier t${i}">${ODDS[i]}% ${name}</span>`).join('')}</div>
- <p>Chances por carta. A partir da quinta cópia, você recebe ${coin(5)} por excedente.</p>
+ <p>Chances por carta. O estoque de cartas comuns não tem limite de cópias.</p>
  ${D.run?.gold ? `<p>O ouro da Run (${D.run.gold}) fica reservado até a vitória.</p>` : ''}</div>`;
   if (D.purchase) showPurchase();
 }
@@ -5722,7 +5722,7 @@ function buyPack(key) {
   const adjusted = [];
   if (D.run)
     for (const { id } of loot) {
-      if ((D.col[id] || 0) + pendingCount(D.run, id) <= copyLimit(id)) continue;
+      if (CARDS[id].type!=='king'||(D.col[id] || 0) + pendingCount(D.run, id) <= 1) continue;
       const extra = D.run.loot.findLast((item) => item.id === id && !item.converted);
       if (extra) {
         extra.converted = true;
