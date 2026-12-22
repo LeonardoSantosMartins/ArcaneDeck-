@@ -137,3 +137,8 @@ Abandono de partida online: pausa de até 60 segundos com contagem regressiva, r
 ## Beta 3.4.9
 
 Nova expansão Nimbélia — Reino das Nuvens: Rainha sem habilidade e sete criaturas básicas com um golpe simples cada. Aprendiz de Silvavento pertence a Aelthar e Feiticeira das Marés a Maressa. As dez artes originais são armazenadas em ilustracoes/ e incluídas no cache offline. Novas criaturas disponíveis no Livre · Expandido e em recompensas de chefes da Aventura; Nimbélia segue o desbloqueio de Reis pela história. Sem habilidades, títulos ou efeitos individuais novos.
+
+
+## Beta 3.4.10
+
+Nira, Pequena Errante evolui para Nira, Guardiã do Desfiladeiro. Caçada Noturna é Magia e Condutor das Dunas é Ferramenta: ambos têm efeito pendente e não podem ser ativados até sua definição; foram retirados do deck da IA de Nimbélia, substituídos por Cavaleiro Lebre e Energia Terrestre. Nerissa, Druida das Marés mantém seu elemento Mares. Patrulheiros Élficos e Espinho, Guarda Élfico passam a Arcana, inclusive o custo elemental dos golpes. Energias dos três decks élficos ajustadas. IDs, artes, raridades, vida e dano das criaturas preservados.

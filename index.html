@@ -1862,7 +1862,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 3.4.9 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 3.4.10 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -3337,6 +3337,7 @@ const isSupportCard=c=>c?.type==='spell'||c?.type==='item';
 function playFromHand(k,s){
  const match=G,p=G?.p[0],id=p?.hand[k],c=CARDS[id];
  if(!p||G.over||G.cur!==0||busy||G.followUp||p.support)return;
+ if(c?.pendingEffect)return toast('O efeito desta carta ainda está em definição.');
  if(openingSummonBlocked(c))return toast(openingSummonMessage);
  if(!isSupportCard(c))return go(pk=>play(0,k,s,pk));
  if(!SIDE.includes(s)||raw(p,s))return toast('Coloque a carta em um espaço livre do Banco.');
@@ -3397,6 +3398,7 @@ function play(i, k, s, pick) {
     c = CARDS[id];
   if (G.over || G.cur != i) return no('Não é seu turno.');
   if (!c || c.type==='king'|| !Number.isInteger(k) || G.followUp || p.elfAttackChain) return no('Jogada indisponível.');
+  if(c.pendingEffect)return no('O efeito desta carta ainda está em definição.');
   if(openingSummonBlocked(c))return no(openingSummonMessage);
   let r, tsl;
   if (s !== undefined && !SIDE.includes(s)) s = undefined;
@@ -5254,7 +5256,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 3.4.9</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 3.4.10</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
