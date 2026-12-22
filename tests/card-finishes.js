@@ -18,3 +18,21 @@ assert(!locked.includes('data-equip-finish'));
 assert(f.controls(d,'wolf','full',true).includes('data-equip-finish'));
 assert(!f.controls(d,'wolf','full',false).includes('data-equip-finish'));
 assert.equal(f.preferred(d,'wolf'),'normal');
+
+const ids=Array.from({length:12},(_,i)=>'unit'+i);
+for(const id of ids)global.CARDS[id]={type:'creature'};
+global.CARDS.crown={type:'king'};
+const enemy={id:'test-enemy',king:'crown',icon:'unit0',cards:{...Object.fromEntries(ids.map(id=>[id,2])),e_inc:20}};
+const original=JSON.stringify(enemy.cards);
+for(const [rank,shiny,full] of [[0,1,0],[1,2,0],[2,2,1],[3,3,2],[4,4,3],[5,5,4]]){
+ const map=f.enemyFinishes(enemy,rank);
+ assert.equal(ids.filter(id=>map[id]==='shiny').length,shiny);
+ assert.equal(ids.filter(id=>map[id]==='full').length,full);
+ assert.equal(map.crown,rank>=4?'full':rank===3?'shiny':undefined);
+ assert.equal(map.e_inc,undefined);
+ assert.deepEqual(map,f.enemyFinishes(enemy,rank));
+ assert.equal(map.unit0,rank>=2?'full':'shiny');
+}
+assert.equal(JSON.stringify(enemy.cards),original);
+assert.deepEqual(f.enemyFinishes(enemy,5,{unit2:1,e_inc:40}),{unit2:'full',crown:'full'});
+console.log('Enemy finishes: OK');

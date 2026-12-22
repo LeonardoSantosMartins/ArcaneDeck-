@@ -1268,7 +1268,7 @@ function launch(counterTrap){
  closeChoice();$('#pop').style.display='none';$('#abandon').textContent='Pausar aventura';
  const enemy=Object.entries(s.pending.cards).flatMap(([id,n])=>Array(n).fill(id));const trap=s.pending.ambushTrap;if(trap&&enemy.includes(trap))enemy.splice(enemy.indexOf(trap),1);
  const ownDeck=playerDeck();if(counterTrap)ownDeck.splice(ownDeck.indexOf(counterTrap),1);
- G={level:RUN.lvl,bossAura:s.pending.aura,aiRank:s.pending.rank??p.rank,profile:p,p:[mkP('Você',s.kingHp,ownDeck,s.kingMax,s.king),mkP(p.enemy,hp,enemy,hp,p.king)],pending:[],cur:0,over:false,scen:null,tn:0,boss};
+ G={level:RUN.lvl,bossAura:s.pending.aura,aiRank:s.pending.rank??p.rank,enemyFinishes:CardFinishes.enemyFinishes(p,s.pending.rank??p.rank,s.pending.cards),profile:p,p:[mkP('Você',s.kingHp,ownDeck,s.kingMax,s.king),mkP(p.enemy,hp,enemy,hp,p.king)],pending:[],cur:0,over:false,scen:null,tn:0,boss};
  if(trap)G.p[1].bench[0]={trap};if(counterTrap)G.p[0].bench[0]={trap:counterTrap};
  $('#log').innerHTML='';show('game');log('⚔ Aventura: '+esc(p.enemy));if(trap)log('O inimigo preparou uma armadilha no Banco.');if(boss)sfx('boss');Stage.versus(G.p);startTurn(Math.random()<.5?0:1);
 }

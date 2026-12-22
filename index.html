@@ -1862,7 +1862,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 3.5.1 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 3.5.2 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -3833,6 +3833,7 @@ function gem(e){
 }
 function ownFinish(id,pi=0){
  if(RUN?.online&&RUN.finishes)return RUN.finishes[pi]?.[id]||'normal';
+ if(pi===1)return G?.enemyFinishes?.[id]||'normal';
  if(pi!==0||window.referee)return 'normal';
  return CardFinishes.preferred(D,id);
 }
@@ -4376,19 +4377,21 @@ function openEnemies(){closeChoice();$('#pop').style.display='none';show('enemyC
 function renderEnemies(index=0,filter='Todos',free=false){
   const p=ENEMY_PROFILES[index]||ENEMY_PROFILES[0],wrap=$('#enemyCatalog'),entries=Object.entries(p.cards);
   const count=rows=>rows.reduce((n,[id,q])=>n+q,0);
+  const finishes=CardFinishes.enemyFinishes(p);
+  const finishCount=v=>count(entries.filter(([id])=>finishes[id]===v));
   const title=id=>CARDS[id].name;
-  const tile=(id,q)=>`<button class="ecCard" data-ec-card="${id}" title="Ampliar ${escDeck(title(id))}" aria-label="${escDeck(title(id))}, ${q} cópia(s)">${cardHTML(CARDS[id])}<span class="ecQty">×${q}</span><span class="ecCardName">${escDeck(title(id))}</span></button>`;
+  const tile=(id,q)=>`<button class="ecCard" data-ec-card="${id}" title="Ampliar ${escDeck(title(id))}" aria-label="${escDeck(title(id))}, ${q} cópia(s)">${cardHTML(CARDS[id],null,undefined,finishes[id]||"normal")}<span class="ecQty">×${q}</span><span class="ecCardName">${escDeck(title(id))}${finishes[id]?`<small class="finish-label"> · ${CardFinishes.labels[finishes[id]]}</small>`:""}</span></button>`;
   const groups=[['Criaturas',rows=>rows.filter(([id])=>CARDS[id].type==='creature')],['Magias, itens, ferramentas e locais',rows=>rows.filter(([id])=>!['creature','energy'].includes(CARDS[id].type))],['Energias',rows=>rows.filter(([id])=>CARDS[id].type==='energy')]];
   wrap.innerHTML=`<header class="ecHead"><div><h2>${free?'Modo Livre · Escolha o adversário':'Bestiário · Inimigos'}</h2><p>${free?'Seu deck ativo do Expandido · '+escDeck(activeDeck('training').name):'Conheça os adversários e seus decks completos.'}</p></div><button data-ec-menu>Voltar ao menu</button></header>
   <div class="dmActions">${['Todos',...enemyDeckGroups].map(role=>`<button data-ec-filter="${role}" aria-pressed="${role===filter}">${role} · ${role==='Todos'?ENEMY_PROFILES.length:ENEMY_PROFILES.filter(x=>enemyMatches(x,role)).length}</button>`).join('')}</div><div class="ecList">${ENEMY_PROFILES.map((x,i)=>filter!=='Todos'&&!enemyMatches(x,filter)?'':`<button class="ecEnemy" data-ec-index="${i}" aria-pressed="${x===p}"><span class="ecArt">${deckIconArt(x.icon)}</span><span><strong>${escDeck(x.enemy)}</strong><small>${enemyDeckGroup(x)} · ${escDeck(x.name)}</small><small>${x.role==='Boss'?'Boss · ':''}${x.difficulty} · <span class="enemyStars" aria-label="${x.rank} de 5 estrelas">${enemyStars(x.rank)}</span></small></span></button>`).join('')}</div>
-  <section class="ecSummary"><div class="royalPortrait">${deckIconArt(p.king)}</div><div class="lineage">${p.role==='Master'?'Master · Deus':p.role==='Boss'?'Chefe':p.role==='Elite'?'Elite':'Buxinha'} · ${title(p.king)}</div><h3>${escDeck(p.enemy)} — ${escDeck(p.name)}</h3><p><b>${escDeck(p.faction)}</b> · ${escDeck(p.strategy)}</p><div class="ecMeta"><span>${p.role==='Boss'?'Boss · ':''}${p.difficulty} <b class="enemyStars">${enemyStars(p.rank)}</b> (${p.rank}/5)</span><span>Vida do Rei: ${p.hp===null?(p.role==='Master'?'3×':'2×')+' HP máximo do seu Rei':p.hp+' HP'}</span><span>${count(entries)} cartas + Rei</span><span>${count(entries.filter(([id])=>CARDS[id].type==='energy'))} energias</span></div>${free?'<button class="primary" data-ec-play>Enfrentar '+escDeck(p.enemy)+'</button>':''}</section>
+  <section class="ecSummary"><div class="royalPortrait">${deckIconArt(p.king)}</div><div class="lineage">${p.role==='Master'?'Master · Deus':p.role==='Boss'?'Chefe':p.role==='Elite'?'Elite':'Buxinha'} · ${title(p.king)}</div><h3>${escDeck(p.enemy)} — ${escDeck(p.name)}</h3><p><b>${escDeck(p.faction)}</b> · ${escDeck(p.strategy)}</p><div class="ecMeta"><span>${p.role==='Boss'?'Boss · ':''}${p.difficulty} <b class="enemyStars">${enemyStars(p.rank)}</b> (${p.rank}/5)</span><span>Vida do Rei: ${p.hp===null?(p.role==='Master'?'3×':'2×')+' HP máximo do seu Rei':p.hp+' HP'}</span><span>${count(entries)} cartas + Rei</span><span>${count(entries.filter(([id])=>CARDS[id].type==='energy'))} energias</span><span>${finishCount("shiny")} Brilhantes</span><span>${finishCount("full")} Full Art</span></div>${free?'<button class="primary" data-ec-play>Enfrentar '+escDeck(p.enemy)+'</button>':''}</section>
   <div class="ecGroup"><h3>Rei equipado · fora do deck</h3><div class="ecCards">${tile(p.king,1)}</div></div>
   ${groups.map(([name,select])=>{const rows=select(entries);return rows.length?`<section class="ecGroup"><h3>${name} · ${count(rows)} cartas</h3><div class="ecCards">${rows.map(([id,q])=>tile(id,q)).join('')}</div></section>`:'';}).join('')}
   <p class="ecHelp">Selecione uma carta para ampliar. As listas são as mesmas usadas pela IA. As cartas são embaralhadas a cada combate. No Modo Livre você pode escolher um desses decks para a IA.</p>`;
   const list=wrap.querySelector('.ecList'),selected=list.querySelector('[aria-pressed=true]');
   list.onwheel=e=>{if(!e.deltaX&&e.deltaY&&!e.ctrlKey){const before=list.scrollLeft;list.scrollLeft+=e.deltaY;if(before!==list.scrollLeft)e.preventDefault();}};
   if(selected)list.scrollLeft=selected.offsetLeft-list.offsetLeft-(list.clientWidth-selected.offsetWidth)/2;
-  wrap.onclick=e=>{const b=e.target.closest('[data-ec-index],[data-ec-card],[data-ec-menu],[data-ec-filter],[data-ec-play]');if(!b)return;if(b.hasAttribute('data-ec-menu'))return toMenu();if(free&&b.hasAttribute('data-ec-play'))return startFreeBattle(p.id);if(b.hasAttribute('data-ec-filter')){const f=b.dataset.ecFilter;const i=ENEMY_PROFILES.findIndex(x=>f==='Todos'||enemyMatches(x,f));renderEnemies(Math.max(0,i),f,free);return;}if(b.hasAttribute('data-ec-index')){renderEnemies(+b.dataset.ecIndex,filter,free);wrap.scrollTop=0;return;}if(CARDS[b.dataset.ecCard])inspectCard(b.dataset.ecCard);};
+  wrap.onclick=e=>{const b=e.target.closest('[data-ec-index],[data-ec-card],[data-ec-menu],[data-ec-filter],[data-ec-play]');if(!b)return;if(b.hasAttribute('data-ec-menu'))return toMenu();if(free&&b.hasAttribute('data-ec-play'))return startFreeBattle(p.id);if(b.hasAttribute('data-ec-filter')){const f=b.dataset.ecFilter;const i=ENEMY_PROFILES.findIndex(x=>f==='Todos'||enemyMatches(x,f));renderEnemies(Math.max(0,i),f,free);return;}if(b.hasAttribute('data-ec-index')){renderEnemies(+b.dataset.ecIndex,filter,free);wrap.scrollTop=0;return;}if(CARDS[b.dataset.ecCard])inspectCard(b.dataset.ecCard,undefined,finishes[b.dataset.ecCard]||'normal',true);};
 }
 
 function renderDeckManager(){
@@ -5286,7 +5289,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 3.5.1</small><h2>Manual de regras</h2><p>Acabamentos colecionáveis: Normal 90%, Brilhante 9%, Full Art 1% por carta conquistada na História. Acabamentos são desbloqueios cosméticos permanentes; não dão cópias extras nem alteram regras. Escolha o acabamento na inspeção da sua carta.</p>
+    `<small>Arcane Deck · Beta 3.5.2</small><h2>Manual de regras</h2><p>Acabamentos colecionáveis: Normal 90%, Brilhante 9%, Full Art 1% por carta conquistada na História. Acabamentos são desbloqueios cosméticos permanentes; não dão cópias extras nem alteram regras. Escolha o acabamento na inspeção da sua carta. Os inimigos usam acabamentos mais raros conforme a dificuldade do deck, sem alterar atributos nem as chances de obtenção do jogador.</p>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -5395,13 +5398,13 @@ function displayInspection(html) {
   inspector.querySelector('[data-close]').onclick = () => inspector.close();
   inspector.querySelector('[data-close]').focus({ preventScroll: true });
 }
-function inspectCard(id, back, preview) {
+function inspectCard(id, back, preview, enemyPreview=false) {
   const c = CARDS[id];
   if(!c)return;
   const shown=Object.hasOwn(CardFinishes.labels,preview)?preview:collectionFinish(id), canEquip=canEquipFinish(id);
   displayInspection(`<section class="folio"><div class="printView">${cardHTML(c,null,undefined,shown)}</div>
  <div class="readPanel"><div class="inspectArtwork" aria-hidden="true"></div><header><div class="origin">${cardPackName(id)} · ${rarityTag(id)}</div>
- <h2 id="inspectTitle">${escDeck(c.name)}</h2>${CardFinishes.controls(D,id,shown,canEquip)}</header>
+ <h2 id="inspectTitle">${escDeck(c.name)}</h2>${enemyPreview?'<small class="finish-label">Acabamento do adversário · '+CardFinishes.labels[shown]+'</small>':CardFinishes.controls(D,id,shown,canEquip)}</header>
  <div class="readBody" tabindex="0"><div class="facts">${[TIPO[c.type],FORMA[c.kind],ENN[c.el||c.e],c.hp&&c.hp+' HP',c.royalTitle,c.type==='creature'&&classNames(c),c.type==='creature'&&'Recuo '+c.ret].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')}</div>
  ${c.type === 'creature' ? `<div class="cardFullRules">${c.kind==='ritual'?`<p><b>Convocação por Ritual</b> · Só pode ser convocada pela Magia de Ritual ${escDeck(Object.values(CARDS).find(m=>m.ritualTarget===c.id)?.name||'correspondente')}.</p>`:c.prev?`<p><b>Evolução</b> · Evolui de ${escDeck(CARDS[c.prev].name)}.</p>`:''}${c.moves.map(m=>`<p><b>${escDeck(m.n)} · ${dmgTxt(c,null,null,m)}</b><span class="costLine">${m.cost.map(e=>chip(e)).join('')} ${m.cost.map(e=>ENN[e]).join(' + ')}</span>${m.description||''}</p>`).join('')}${c.ab?`<p><b>${escDeck(c.ab.n)}</b> · ${escDeck(c.ab.d)}</p>`:''}${c.titles.map(t=>`<p><b>${escDeck(t)}</b> · ${escDeck(TITULOS[t])}</p>`).join('')}</div>` : c.royalSkills?.length ? `<div class="cardFullRules">${c.royalSkills.map(a=>`<p><b>${escDeck(a.n)}</b><br>${escDeck(a.d)}</p>`).join('')}</div>` : `<p class="cardFullRules">${escDeck(c.d||'')}${c.type==='scenario'?' Ao jogar este Local, envie o Local anterior ao descarte.':c.type==='trap'?' Coloque esta Armadilha virada para baixo em um espaço livre do Banco.':''}</p>`}
  </div><footer>${back ? '<button data-pile-back>Voltar à pilha</button>' : ''}<button data-art-toggle aria-pressed="false" hidden>Ver arte completa</button><button data-close>Fechar</button></footer></div></section>`);
@@ -5431,13 +5434,14 @@ function viewPile(pi) {
   const showPile = (scroll = 0) => {
     displayInspection(`<h2 id="inspectTitle">${pi ? 'Descarte adversário' : 'Seu descarte'} · ${ids.length}</h2>
    <p>${ids.length ? 'Da mais recente à mais antiga. Selecione para ampliar.' : 'Pilha vazia.'}</p>
-   <div class="pileGrid">${ids.map((id, n) => `<button class="viewCard" aria-label="Ampliar ${CARDS[id].name}" data-index="${n}">${cardHTML(CARDS[id])}</button>`).join('')}</div><button data-close>Fechar</button>`);
+   <div class="pileGrid">${ids.map((id, n) => `<button class="viewCard" aria-label="Ampliar ${CARDS[id].name}" data-index="${n}">${cardHTML(CARDS[id],null,undefined,ownFinish(id,pi))}</button>`).join('')}</div><button data-close>Fechar</button>`);
     const grid = inspector.querySelector('.pileGrid');
     grid.scrollTop = scroll;
     for (const btn of grid.children)
       btn.onclick = () => {
         const y = grid.scrollTop;
-        inspectCard(ids[btn.dataset.index], () => showPile(y));
+        const id=ids[btn.dataset.index];
+        inspectCard(id, () => showPile(y),ownFinish(id,pi),pi===1);
       };
   };
   showPile();
@@ -6298,6 +6302,7 @@ function battle() {
   G = {
     level: RUN.lvl,
     aiRank:profile.rank,
+    enemyFinishes:CardFinishes.enemyFinishes(profile),
     profile,
     p: [
       mkP('Você', RUN.kingHp, playerDeck(), RUN.kingMax, RUN.king),

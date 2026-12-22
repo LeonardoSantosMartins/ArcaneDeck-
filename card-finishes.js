@@ -43,11 +43,32 @@ function safeMap(input){
  for(const [id,v] of Object.entries(input))if(Object.hasOwn(CARDS,id)&&(v==='shiny'||v==='full'))out[id]=v;
  return out;
 }
+// Fixed cosmetic allocation by enemy profile and effective AI rank.
+// Quotas refer to different card IDs, not individual copies. Basic and special
+// energies retain their normal appearance to avoid large stacks of rare finishes.
+const enemyQuotas=[[1,0],[2,0],[2,1],[3,2],[4,3],[5,4]];
+function enemyHash(seed){
+ let h=2166136261;
+ for(let i=0;i<seed.length;i++)h=Math.imul(h^seed.charCodeAt(i),16777619);
+ return h>>>0;
+}
+function enemyFinishes(profile,rank=profile?.rank,cards=profile?.cards){
+ const out={};if(!profile)return out;
+ const n=Math.max(0,Math.min(5,Math.floor(Number(rank)||0)));
+ const [shiny,full]=enemyQuotas[n];
+ const seed=String(profile.id||profile.king||'enemy');
+ const ids=Object.keys(cards||{}).filter(id=>cards[id]>0&&Object.hasOwn(CARDS,id)&&!['energy','king'].includes(CARDS[id].type));
+ ids.sort((a,b)=>Number(b===profile.icon)-Number(a===profile.icon)||enemyHash(seed+':'+a)-enemyHash(seed+':'+b)||(a<b?-1:a>b?1:0));
+ for(const id of ids.slice(0,full))out[id]='full';
+ for(const id of ids.slice(full,full+shiny))out[id]='shiny';
+ if(CARDS[profile.king]?.type==='king'&&n>=3)out[profile.king]=n>=4?'full':'shiny';
+ return out;
+}
 function controls(data,id,preview=preferred(data,id),canEquip=true){
  if(!known(preview))preview='normal';
  const available=canEquip&&unlocked(data,id,preview),selected=available&&preferred(data,id)===preview;
  const status=selected?'Equipada':available?'Desbloqueada':!canEquip?'Carta não disponível na coleção':preview==='shiny'?'Bloqueada · 9% ao conquistar a carta na História':preview==='full'?'Bloqueada · 1% ao conquistar a carta na História':'Bloqueada';
  return '<div class="finish-controls"><small>Variantes colecionáveis · mesmas regras</small>'+Object.keys(labels).map(v=>'<button type="button" data-finish="'+v+'" aria-pressed="'+(preview===v)+'">'+(v!=='normal'&&(!canEquip||!unlocked(data,id,v))?'🔒 ':'')+labels[v]+'</button>').join('')+'<small class="finish-label">'+status+'</small>'+(available&&!selected?'<button type="button" data-equip-finish>Equipar '+labels[preview]+'</button>':'')+'</div>';
 }
-globalThis.CardFinishes={labels,roll,grant,merge,unlocked,preferred,equip,decorate,snapshot,safeMap,controls};
+globalThis.CardFinishes={labels,roll,grant,merge,unlocked,preferred,equip,decorate,snapshot,safeMap,enemyFinishes,controls};
 })();
