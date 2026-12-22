@@ -1,14 +1,48 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-3.2.8',net=$('#net'),panel=net.firstElementChild;
+const version='beta-3.3.0',net=$('#net'),panel=net.firstElementChild;
 const key='arcane.beta.nickname', token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
-let nick='',deferred,loading=false;
+let nick='',deferred,loading=false,ranked=false;
 try{nick=localStorage.getItem(key)||''}catch{}
 const profileKey='arcane.beta.profile',historyKey='arcane.beta.opponents';
 const uuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 let profile=crypto.randomUUID(),historyCache={};
 try{const saved=localStorage.getItem(profileKey);if(uuidPattern.test(saved||''))profile=saved;else localStorage.setItem(profileKey,profile)}catch{}
+const seasonRanks=[['Júnior',0],['Pleno',100],['Sênior',225],['Técnico',375],['Pro',550],['Elite',750],['Master',1000]];
+const seasonKey='arcane.beta.season.1.'+profile;
+const rankedPoints=n=>Number.isSafeInteger(n)&&n>=0?Math.min(999999,n):0;
+const rankName=n=>seasonRanks.findLast(([,min])=>rankedPoints(n)>=min)[0];
+let rankCache={points:0,results:{}};
+function readSeason(){
+  try{
+    const data=JSON.parse(localStorage.getItem(seasonKey)||'null');
+    if(data&&data.results&&typeof data.results==='object'&&!Array.isArray(data.results))
+      rankCache={points:rankedPoints(data.points),results:data.results};
+  }catch{}
+  return rankCache;
+}
+function seasonLine(){
+  const points=readSeason().points;
+  return rankName(points)+' · '+points+' pts';
+}
+function recordRank(){
+  if(!ranked||!uuidPattern.test(match||'')||![0,1].includes(result?.winner))return '';
+  const opponent=roster?.[1-seat]?.profile;
+  if(!uuidPattern.test(opponent||'')||opponent===profile)return 'A partida entre cópias do mesmo perfil não vale pontos.';
+  const current=readSeason();
+  if(!Object.hasOwn(current.results,match)){
+    const next=rankedPoints(Math.max(0,current.points+(result.winner===seat?25:-15)));
+    const delta=next-current.points;
+    rankCache={points:next,results:{...current.results,[match]:delta}};
+    try{localStorage.setItem(seasonKey,JSON.stringify(rankCache));}
+    catch{return 'Não foi possível salvar o resultado ranqueado neste navegador.';}
+  }
+  const updated=readSeason(),delta=updated.results[match];
+  return 'Temporada 1 · '+seasonLine()+' ('+(delta>=0?'+':'')+delta+' pts)';
+}
+const roomId=()=> (ranked?'arcane-ranked-s1-':'arcane-private-')+code;
+const roomTitle=()=>ranked?'Ranqueada privada · Temporada 1':'Casual Privado';
 function readHistory(){
   try{const h=JSON.parse(localStorage.getItem(historyKey)||'{}');if(h&&typeof h==='object'&&!Array.isArray(h))historyCache=h}catch{}
   return historyCache;
@@ -47,10 +81,12 @@ function display(title,html,actions={}){
   }
 }
 function menu(){
-  display('Online','<div class="modes"><button disabled>Ranqueada · Em breve<small>Dispute posições no ranking competitivo.</small></button><button disabled>Casual · Em breve<small>Encontre adversários automaticamente.</small></button><button id="private">Casual Privado<small>Convide um amigo para jogar por código.</small></button><button id="history">Histórico de adversários<small>Vitórias e derrotas contra cada jogador.</small></button></div>'+button('back','Voltar'),{private:form,history,back:leave});
+  display('Online','<div class="modes"><button id="ranked">Ranqueada privada · Temporada 1<small>'+escDeck(seasonLine())+'</small></button><button disabled>Casual · Em breve<small>Encontre adversários automaticamente.</small></button><button id="private">Casual Privado<small>Convide um amigo para jogar por código.</small></button><button id="history">Histórico de adversários<small>Vitórias e derrotas contra cada jogador.</small></button></div>'+button('exit','Voltar'),{
+    ranked:()=>{ranked=true;form()},private:()=>{ranked=false;form()},history,exit:leave});
 }
 function form(){
-  display('Casual Privado','<label>Apelido <input id="nick" maxlength="22" autocomplete="nickname" value="'+escDeck(nick)+'"></label>'+button('create','Criar sala')+'<hr><label>Código <input id="code" maxlength="8" placeholder="ABC482" autocapitalize="characters"></label>'+button('join','Entrar na sala')+'<p id="error"></p><small>Jogue com pessoas de confiança. O anfitrião processa os dois decks. Algumas redes bloqueiam a conexão.</small>'+button('back','Voltar'),{create:()=>connect(true),join:()=>connect(false),back:menu});
+  const season=ranked?'<p><b>'+escDeck(seasonLine())+'</b></p><p>Vitória +25 pts · Derrota −15 pts. A classificação é salva neste navegador.</p><small>'+seasonRanks.map(([name,min])=>name+' '+min+'+').join(' · ')+'</small>':'';
+  display(roomTitle(),season+'<label>Apelido <input id="nick" maxlength="22" autocomplete="nickname" value="'+escDeck(nick)+'"></label>'+button('create','Criar sala')+'<hr><label>Código <input id="code" maxlength="6" placeholder="ABC482" autocapitalize="characters"></label>'+button('join','Entrar na sala')+'<p id="error" role="status"></p><small>Sala por convite. O anfitrião processa a batalha. Algumas redes podem bloquear a conexão.</small>'+button('back','Voltar'),{create:()=>connect(true),join:()=>connect(false),back:menu});
 }
 $('#online').onclick=menu;
 let boardTimer;
@@ -78,7 +114,7 @@ function send(m){
   conn.send(m.t==='state'||m.t==='end'?localPacket(m):m);
 }
 function progress(msg){
-  display('Casual Privado','<p class="pulse">'+msg+'</p>'+button('cancelNet','Cancelar'),{cancelNet:leave});
+  display(roomTitle(),'<p class="pulse">'+msg+'</p>'+button('cancelNet','Cancelar'),{cancelNet:leave});
 }
 async function connect(create){
   const fail=m=>$('#error').textContent=m;
@@ -98,7 +134,7 @@ async function connect(create){
       const script=document.createElement('script');script.src='./peerjs.min.js';script.onload=ok;script.onerror=no;document.head.append(script);
     });
     if(phase!=='connecting')return;
-    const p=peer=new Peer(host?'arcane-private-'+code:'arcane-guest-'+crypto.randomUUID(),{secure:true});
+    const p=peer=new Peer(host?roomId():'arcane-guest-'+crypto.randomUUID(),{secure:true});
     p.on('open',()=>{
       if(peer!==p||phase!=='connecting')return;
       if(host){clearTimeout(timeout);phase='waiting';waiting();}
@@ -109,10 +145,10 @@ async function connect(create){
       c.on('open',()=>{
         const m=c.metadata;
         if(p!==peer)return c.close();
-        if(m?.version!==version)return reject(c,'Versões incompatíveis. Atualizem o jogo.');
+        if(m?.version!==version||m.ranked!==ranked)return reject(c,'Versão ou modo de sala incompatível.');
         if(typeof m.token!=='string'||m.token.length>64||!m.token)return c.close();
         if(conn||secret&&secret!==m.token)return reject(c,'Sala lotada ou reservada para reconexão.');
-        secret=m.token;bind(c);send({t:'welcome',version});
+        secret=m.token;bind(c);send({t:'welcome',version,ranked});
         if(phase==='waiting'){
           phase='lobby';roster=[info(),null];
         }else sync();
@@ -129,11 +165,11 @@ async function connect(create){
 function reject(c,msg){c.send({t:'error',msg});setTimeout(()=>c.close(),400);}
 function join(){
   const p=peer;
-  const c=p.connect('arcane-private-'+code,{reliable:true,metadata:{version,token}});
+  const c=p.connect(roomId(),{reliable:true,metadata:{version,token,ranked}});
   c.on('open',()=>{if(peer===p&&!conn)bind(c);else c.close();});
 }
 function waiting(){
-  display('Sala privada','<strong class="code">'+code+'</strong><p class="pulse">Aguardando adversário…</p>'+button('copy','Copiar código')+(navigator.share?button('share','Compartilhar'):'')+button('cancelNet','Cancelar sala'),{
+  display(roomTitle(),'<strong class="code">'+code+'</strong><p class="pulse">Aguardando adversário…</p>'+button('copy','Copiar código')+(navigator.share?button('share','Compartilhar'):'')+button('cancelNet','Cancelar sala'),{
     copy:async e=>{try{await navigator.clipboard.writeText(code);e.target.textContent='Copiado!'}catch{e.target.textContent='Selecione o código acima'}},
     share:()=>navigator.share({text:'Arcane Deck · Entre na sala '+code,url:location.href}).catch(()=>{}),cancelNet:leave});
 }
@@ -169,7 +205,7 @@ setInterval(()=>{
 window.addEventListener('offline',()=>pause(conn));
 window.addEventListener('online',()=>{if(phase==='paused'&&!host&&peer&&!peer.disconnected)join()});
 function info(){
-  return {profile,name:nick,title:deck.name,king:deck.king,cards:deck.cards,ready:false};
+  return {profile,name:nick,title:deck.name,king:deck.king,cards:deck.cards,points:ranked?readSeason().points:0,ready:false};
 }
 function valid(d){
   return d&&typeof d.profile==='string'&&uuidPattern.test(d.profile)&&typeof d.name==='string'&&/^[\p{L}\p{N} ._-]{1,22}$/u.test(d.name)&&typeof d.title==='string'&&d.title.length<=100&&
@@ -183,7 +219,7 @@ function receive(m){
     if(m.t==='sync')return sync();
     if(phase==='lobby'){
       if(m.t==='deck'&&valid(m.d)){
-        roster[1]={...m.d,ready:false};roster[0].ready=false;
+        roster[1]={...m.d,points:rankedPoints(m.d.points),ready:false};roster[0].ready=false;
       }else if(m.t==='ready'&&roster[1])roster[1].ready=m.ready===true;
       else if(m.t==='deck')return error('Deck inválido. Confira o deck do modo Aventura.');
       else return;
@@ -199,7 +235,7 @@ function receive(m){
   switch(m.t){
     case 'error':return error(String(m.msg).slice(0,100));
     case 'welcome':
-      if(m.version!==version)return error('Versões incompatíveis.');
+      if(m.version!==version||m.ranked!==ranked)return error('Versão ou modo de sala incompatível.');
       if(phase==='connecting'||phase==='lobby'){phase='lobby';send({t:'deck',d:info()})}
       else send({t:'sync'});
       break;
@@ -213,7 +249,7 @@ function receive(m){
 function sync(){
   if(!host||!conn)return;
   if(phase==='lobby'&&roster.every(Boolean)){
-    send({t:'lobby',roster:roster.map(({profile,name,title,king,ready})=>({profile,name,title,king,ready}))});
+    send({t:'lobby',roster:roster.map(({profile,name,title,king,ready,points})=>({profile,name,title,king,ready,points}))});
     lobby();
   }else if(phase==='playing'&&remote){
     send({t:'state',match,view:remote});paint(latest);
@@ -221,7 +257,7 @@ function sync(){
 }
 function lobby(){
   const me=roster[seat],choices=rogueDecks();
-  display('Sala '+code+' · Conectados','<div class="duo">'+roster.map((d,i)=>'<div><small>'+(i?'Convidado':'Anfitrião')+'</small><b>'+escDeck(d.name)+'</b><br>'+escDeck(CARDS[d.king].name)+'<br>'+escDeck(d.title)+'<br>'+(i!==seat?'<small>'+score(d.profile)+'</small>':'')+(d.ready?'✓ Pronto':'Preparando…')+'</div>').join('')+'</div><label>Deck de Aventura <select id="selectDeck">'+choices.map((d,i)=>'<option value="'+i+'" '+(d.id===deck?.id?'selected':'')+'>'+escDeck(d.name)+'</option>').join('')+'</select></label>'+button('ready',me.ready?'Cancelar pronto':'Pronto')+(host?button('start','Iniciar partida',!roster.every(x=>x.ready)):'')+button('exit','Sair da sala'),{
+  display('Sala '+code+(ranked?' · Temporada 1':' · Conectados'),'<div class="duo">'+roster.map((d,i)=>'<div><small>'+(i?'Convidado':'Anfitrião')+'</small><b>'+escDeck(d.name)+'</b><br>'+escDeck(CARDS[d.king].name)+'<br>'+escDeck(d.title)+'<br>'+(ranked?'<small>'+rankName(d.points)+' · '+rankedPoints(d.points)+' pts</small><br>':'')+(i!==seat?'<small>'+score(d.profile)+'</small>':'')+(d.ready?'✓ Pronto':'Preparando…')+'</div>').join('')+'</div><label>Deck de Aventura <select id="selectDeck">'+choices.map((d,i)=>'<option value="'+i+'" '+(d.id===deck?.id?'selected':'')+'>'+escDeck(d.name)+'</option>').join('')+'</select></label>'+button('ready',me.ready?'Cancelar pronto':'Pronto')+(host?button('start','Iniciar partida',!roster.every(x=>x.ready)):'')+button('exit','Sair da sala'),{
     ready:()=>{if(!eligible(deck)||!valid(info()))return toast('Escolha um deck de Aventura válido de 40 a 60 cartas da sua coleção.');
       if(host){me.ready=!me.ready;sync()}else send({t:'ready',ready:!me.ready});},
     start:begin,exit:leave});
@@ -274,10 +310,11 @@ let presentedMatch;
 function summary(){
   closeChoice();
   recordResult();
+  const rankResult=recordRank();
   Stage.reset();
   if(presentedMatch!==match){presentedMatch=match;const won=result.winner===seat;Studio.finale(won,roster[seat].king,roster[seat].name);sfx(won?"win":"loss");}
   const w=roster[result.winner],sec=result.seconds;
-  display(result.winner===seat?'Vitória':'Derrota','<p>'+escDeck(w.name)+' venceu com '+escDeck(CARDS[w.king].name)+' · '+Math.floor(sec/60)+'m '+sec%60+'s</p><p>'+escDeck(result.why)+'</p><p>Contra '+escDeck(roster[1-seat].name)+' · '+score(roster[1-seat].profile)+'</p>'+button('again',ready[seat]?'Aguardando…':ready[1-seat]?'Aceitar revanche':'Revanche',ready[seat])+button('return','Retornar ao lobby')+button('exit','Menu principal'),{
+  display(result.winner===seat?'Vitória':'Derrota','<p>'+escDeck(w.name)+' venceu com '+escDeck(CARDS[w.king].name)+' · '+Math.floor(sec/60)+'m '+sec%60+'s</p><p>'+escDeck(result.why)+'</p><p>Contra '+escDeck(roster[1-seat].name)+' · '+score(roster[1-seat].profile)+'</p>'+(rankResult?'<p>'+escDeck(rankResult)+'</p>':'')+button('again',ready[seat]?'Aguardando…':ready[1-seat]?'Aceitar revanche':'Revanche',ready[seat])+button('return','Retornar ao lobby')+button('exit','Menu principal'),{
     again:()=>host?vote(0,'again'):send({t:'again'}),return:()=>host?vote(0,'lobby'):send({t:'lobby'}),exit:leave});
 }
 let introMatch;
@@ -309,7 +346,7 @@ function paint(v){
     $('#abandon').textContent='Sair da sala';
   }
   const {p,tn,cur,scen,followUp}=data;
-  G={p,tn,cur,scen,followUp,pending:[],over:false};
+  G={p,tn,cur,scen,followUp,resolving:!!data.resolving,pending:[],over:false};
   if(introMatch!==match){introMatch=match;Stage.versus(p);}
   closeChoice();
   UI=data.ui;busy=!v.allowed;
@@ -414,7 +451,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
       try{
         await reg.update();
         if(reg.waiting)offer();
-        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 3.2.8 · Versão atual';
+        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 3.3.0 · Versão atual';
       }catch{notice.textContent='Não foi possível verificar. Confira sua conexão.'}
     };
     document.addEventListener('visibilitychange',()=>{

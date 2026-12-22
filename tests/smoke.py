@@ -17,10 +17,10 @@ def client(browser, mobile=False):
     page.goto(URL)
     return page
 
-def room(page, nick, code=None):
+def room(page, nick, code=None, ranked=False):
     page.click("#playModes")
     page.click("#online")
-    page.click("#private")
+    page.click("#ranked" if ranked else "#private")
     page.fill("#nick", nick)
     if code:
         page.fill("#code", code)
@@ -60,6 +60,7 @@ with sync_playwright() as pw:
     p.set_viewport_size({"width":844,"height":390})
     p.click("#playModes")
     p.click("#free")
+    p.click("[data-ec-play]")
     assert p.evaluate("G.tn>0 && RUN.free")
     p.reload()
     print(p.evaluate(Path("tests/archetypes.js").read_text()))
@@ -74,7 +75,7 @@ with sync_playwright() as pw:
     p.close()
     if os.getenv("ARCANE_WEBRTC") == "1":
         a, b = client(browser), client(browser, True)
-        room(b, "Bia", room(a, "Leo"))
+        room(b, "Bia", room(a, "Leo", ranked=True), ranked=True)
         b.click("#ready")
         a.click("#ready")
         a.click("#start")
