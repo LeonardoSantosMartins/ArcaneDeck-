@@ -1841,11 +1841,11 @@ function trailMap(s){
  mapResize?.observe(view);
 }
 function eventCard(id,caption=''){
- return '<div class="storyTile">'+inspectTile(id)+'<strong>'+esc(name(id))+'<small class="vCopies">'+copiesInGrimoire(s,id)+'</small></strong>'+(caption?'<small>'+esc(caption)+'</small>':'')+'</div>';
+ return '<div class="storyTile">'+inspectTile(id)+'<strong>'+esc(name(id))+'</strong>'+(caption?'<small>'+esc(caption)+'</small>':'')+'</div>';
 }
 function campCards(s,ids,selected){
  return '<div class="campList" tabindex="0" role="region" aria-label="Cartas disponíveis para entregar">'+(ids.length?ids.map(id=>
-  '<div class="campRow'+(id===selected?' vSelected':'')+'">'+inspectTile(id)+'<strong>'+esc(name(id))+'</strong>'+
+  '<div class="campRow'+(id===selected?' vSelected':'')+'">'+inspectTile(id)+'<strong>'+esc(name(id))+'<small class="vCopies">'+esc(copiesInGrimoire(s,id))+'</small></strong>'+
   '<button data-a="t-select" data-id="'+esc(id)+'" aria-pressed="'+(id===selected)+'">'+(id===selected?'Selecionada':'Selecionar')+'</button></div>'
  ).join(''):'<p>Não há cartas disponíveis para entregar.</p>')+'</div>';
 }
