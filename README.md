@@ -121,3 +121,7 @@ Quem inicia a partida não pode evoluir criaturas nem realizar Rituais no primei
 A ranqueada atribui 15–20 pontos por vitória, perde 5–20 por derrota (sem ficar abaixo de zero) e atribui 5–10 por empate, conforme o ranque do jogador e do adversário. Pontos não são mostrados na interface. A escala de ranques é preservada. O registro e a apresentação aceitam resultado de empate; nenhuma nova condição de empate foi introduzida na batalha.
 
 O diretório de presença PeerJS conta outros perfis disponíveis na rede compatível com a versão atual, incluindo quem está no menu ou procurando partida e excluindo perfis ocupados. Um navegador coordena temporariamente o diretório, que não é um servidor autoritativo; após a saída do coordenador, uma nova eleição ocorre. O contador pode ficar temporariamente indisponível. A busca prioriza ranques iguais, depois amplia a distância permitida em um nível a cada cinco segundos, preferindo o inferior em caso de empate de distância. Se o diretório estiver indisponível, retorna à fila geral. O limite total permanece 60 segundos. A pontuação continua salva localmente, sem proteção contra adulteração.
+
+## Beta 3.4.6
+
+Interface ranqueada compacta, com sete brasões vetoriais exclusivos, barra de progresso sem pontos visíveis, contador de disponibilidade e deck de Aventura em tamanho discreto. Layout adaptado à orientação horizontal no celular. Regras de pontuação e busca preservadas.
