@@ -103,3 +103,7 @@ A Ranqueada da Temporada 1 usa busca automática, a barra de progresso e o grim�
 ## Beta 3.4.1
 
 A Ranqueada usa automaticamente o deck ativo salvo em Aventura · Meus decks, validado contra a coleção permanente. Não é necessário manter uma campanha em andamento. Decks do Expandido não são permitidos.
+
+## Beta 3.4.2
+
+A busca ranqueada utiliza o deck ativo de Aventura e tenta novamente em caso de falhas de conexão por até 60 segundos, com opção de cancelamento. O protocolo e o cache foram atualizados.
