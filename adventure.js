@@ -476,7 +476,10 @@ function narrate(replay=false){
  }
  if(!total)return;
  const key=trail?JSON.stringify([state.seed,state.trail.depth,state.phase,...parts.map(p=>p.text)]):'';
- const buttons=trail?[...main.querySelectorAll('button[data-a]:not(:disabled)')].filter(b=>!['inspect','t-log','t-close','t-select','edit','deck'].includes(b.dataset.a)):[];
+ // Browsing and claiming a backpack card stay responsive while narration plays.
+ // The result screen still controls when the next map step can begin.
+ const duringNarration=['inspect','t-log','t-close','t-select','t-flip','t-take','edit','deck'];
+ const buttons=trail?[...main.querySelectorAll('button[data-a]:not(:disabled)')].filter(b=>!duringNarration.includes(b.dataset.a)):[];
  function unlock(){
   for(const b of buttons){delete b.dataset.wait;b.removeAttribute('aria-disabled')}
  }
@@ -1678,10 +1681,10 @@ function trailAction(a,token){
    bag:'Você aperta as alças da mochila e volta à estrada.'
   };
   trailFinish(s,goodbye[e.k]);
- }else if(a==='flip'&&e.k==='bag'&&e.options.includes(token)){
+ }else if(a==='flip'&&e.k==='bag'&&e.options.includes(token)&&CARDS[token]){
   if(!e.open.includes(token))e.open.push(token);
   lastRead="";e.line=trailDescribe(token);
- }else if(a==='take'&&e.k==='bag'&&e.open.includes(token)){
+ }else if(a==='take'&&e.k==='bag'&&e.options.includes(token)&&e.open.includes(token)&&CARDS[token]){
   reward(s,token);trailFinish(s,verse(s,['Uma página se abre sozinha. O nome de '+name(token)+' aparece em tinta dourada. Agora vocês viajam juntos.','Um novo nome surge entre as páginas. É '+name(token)+'. A partir de hoje, vocês dividem a estrada.','Você guarda a carta de '+name(token)+' no grimório. Um segundo par de passos acompanha os seus.']),token);
  }else if(a==='select'&&['camp','altar'].includes(e.k)&&(e.k==='camp'?campOffers(s,e):e.options)?.includes(token)&&s.deck[token]){
   e.selected=token;
@@ -1891,7 +1894,7 @@ function trailDraw(s){
   const ok=canPayPassage(s,e.request);
   html=eventCard(e.request,copiesInGrimoire(s,e.request))+'<div class="vEnemy"><strong>'+esc(e.person)+'</strong>'+trailBtn('pay',ok?'Entregar 1 cópia e passar':'Falta no deck',e.request,!ok)+trailBtn('duel','Desafiar para um duelo')+'</div>';
  }else if(e.k==='bag'){
-  html='<div class="vCards vReveal">'+e.options.map((id,i)=>e.open.includes(id)?'<div>'+eventCard(id)+trailBtn('flip','Ouvir descrição',id)+trailBtn('take','Levar comigo',id)+'</div>':'<button class="vBack" data-a="t-flip" data-id="'+id+'"><span>✧</span>Virar carta '+(i+1)+'</button>').join('')+'</div>'+(!e.options.length?leave:'');
+  html='<div class="vCards vReveal">'+e.options.map((id,i)=>e.open.includes(id)?'<div>'+eventCard(id)+trailBtn('flip','Ouvir descrição',id)+trailBtn('take','Levar comigo',id)+'</div>':'<button class="vBack" data-a="t-flip" data-id="'+esc(id)+'"><span>✧</span>Virar carta '+(i+1)+'</button>').join('')+'</div>'+(!e.options.length?leave:'');
  }else if(e.k==='inn'){
   speech='<blockquote data-narrate data-person="Mara" data-role="taverneira" data-gender="f">'+esc(e.speech)+'</blockquote>';
   const options=rooms.map(r=>{
