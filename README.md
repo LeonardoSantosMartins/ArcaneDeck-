@@ -71,3 +71,8 @@ No evento da mochila do Modo História, você pode virar as cartas e escolher um
 ## Beta 3.2.5
 
 Corrige um erro ao mostrar cartas em encontros, recompensas e batalhas do Modo História. Jornadas já salvas podem ser retomadas.
+
+
+## Beta 3.2.6
+
+A Mestre apresenta a coroa inimiga e criaturas do deck adversário antes do duelo. A Matilha Saqueadora serve ao Rei Lobisomem, e os servos das catacumbas lutam por Vespera.
