@@ -283,6 +283,62 @@ let revealTimer,voiceTimer,lastRead='';
 const voiceKey='arcane_voice_prefs_v1',voiceDefaults={narrator:'',male:'',female:'',rate:.88,pitch:.84};
 const voiceClamp=(x,min,max)=>Math.max(min,Math.min(max,x));
 let voicePrefs={...voiceDefaults},preview=null,previewEpoch=0;
+const voicePacks={'piper:pt_BR-faber-medium':'Faber','piper:pt_BR-edresson-low':'Edresson'};
+let packJob=null;
+// Optional, local synthesis. Run inference in an isolated worker, so canceling
+// or switching scenes also releases its model memory.
+function stopPack(){
+ const job=packJob;packJob=null;if(!job)return;
+ job.stop();
+}
+function playPack(pack,text,pitch,rate,onProgress,onTick,onEnd,onError){
+ stopPack();
+ const model=pack.slice(6);
+ let worker=null,workerURL='',audio=null,audioURL='',timer=null,closed=false;
+ const job={stop(){closed=true;cleanup()}};packJob=job;
+ function cleanup(){
+  clearTimeout(timer);if(worker){worker.terminate();worker=null}
+  if(workerURL){URL.revokeObjectURL(workerURL);workerURL=''}
+  if(audio){audio.pause();audio.onended=audio.onerror=audio.ontimeupdate=null;audio.removeAttribute('src');audio.load();audio=null}
+  if(audioURL){URL.revokeObjectURL(audioURL);audioURL=''}
+ }
+ function finish(error){
+  if(closed||packJob!==job)return;
+  closed=true;packJob=null;cleanup();
+  if(error)onError(error);else onEnd();
+ }
+ try{
+  const script=`self.onmessage=async ({data})=>{try{
+   const tts=await import('https://esm.sh/@diffusionstudio/vits-web@1.0.3?deps=onnxruntime-web@1.18.0');
+   const wav=await tts.predict({text:data.text,voiceId:data.model},p=>self.postMessage({progress:p.total?Math.round(p.loaded*100/p.total):null}));
+   self.postMessage({wav});
+  }catch(e){self.postMessage({error:String(e?.message||e)})}}`;
+  workerURL=URL.createObjectURL(new Blob([script],{type:'text/javascript'}));
+  worker=new Worker(workerURL,{type:'module'});
+  timer=setTimeout(()=>finish('Tempo limite do sintetizador'),120000);
+  worker.onerror=()=>finish('Falha ao carregar o sintetizador');
+  worker.onmessage=({data})=>{
+   if(closed||packJob!==job)return;
+   if(data.error)return finish(data.error);
+   if(Object.hasOwn(data,'progress')){onProgress(data.progress===null?'Carregando pacote…':'Baixando pacote · '+data.progress+'%');return}
+   if(!(data.wav instanceof Blob))return finish('Áudio inválido');
+   worker.terminate();worker=null;clearTimeout(timer);
+   audioURL=URL.createObjectURL(data.wav);audio=new Audio(audioURL);
+   // Playback-rate resampling gives an audible pitch change even on platforms
+   // where SpeechSynthesis ignores pitch. Tempo also changes with this effect.
+   audio.preservesPitch=false;audio.webkitPreservesPitch=false;
+   audio.playbackRate=voiceClamp(rate*(pitch/.84),.5,2);
+   audio.ontimeupdate=()=>{if(audio?.duration>0)onTick(Math.min(1,audio.currentTime/audio.duration))};
+   audio.onended=()=>finish();audio.onerror=()=>finish('Falha ao reproduzir áudio');
+   onProgress('Reproduzindo voz neural…');
+   timer=setTimeout(()=>finish('Tempo limite de reprodução'),Math.max(20000,text.length*350));
+   audio.play().catch(e=>finish(e.message||'Reprodução bloqueada'));
+  };
+  onProgress('Carregando voz neural (primeiro uso ≈ 63 MB + motor)…');
+  worker.postMessage({model,text});
+ }catch(e){finish(e.message||'Pacote indisponível')}
+ return job;
+}
 try{
  const saved=JSON.parse(localStorage.getItem(voiceKey)||'{}')||{};
  for(const k of ['narrator','male','female'])if(typeof saved[k]==='string')voicePrefs[k]=saved[k];
@@ -303,7 +359,7 @@ function voiceProfile(el){
   const tone=actor?[...actor].reduce((sum,c)=>sum+c.charCodeAt(0),0)%5:0;
   const role=!actor?'narrator':male?'male':'female';
   const voice=(engine?.getVoices()||[]).find(v=>v.voiceURI===voicePrefs[role])||auto;
-  return {voice,pitch:voiceClamp(voicePrefs.pitch+(!actor?0:male?-.04+tone*.035:.22+tone*.04),.5,1.5),rate:voiceClamp(voicePrefs.rate+(actor?.03+tone*.025:0),.5,1.5)};
+  return {voice,pack:Object.hasOwn(voicePacks,voicePrefs[role])?voicePrefs[role]:null,pitch:voiceClamp(voicePrefs.pitch+(!actor?0:male?-.04+tone*.035:.22+tone*.04),.5,1.5),rate:voiceClamp(voicePrefs.rate+(actor?.03+tone*.025:0),.5,1.5)};
  }
 function initVoiceSettings(){
  const dialog=document.getElementById('audioSettings');
@@ -323,11 +379,11 @@ function initVoiceSettings(){
  panel.innerHTML='<div class="voiceRows">'+[['narrator','Mestre da Mesa'],['male','Personagens masculinos'],['female','Personagens femininos']].map(([k,label])=>
   '<div class="voiceRow"><label for="voice-'+k+'">'+label+'</label><select id="voice-'+k+'" data-voice-role="'+k+'"></select><button type="button" data-voice-test="'+k+'" aria-label="Ouvir '+label+'">▶ Ouvir</button></div>').join('')+'</div>'+
   '<div class="voiceSliders"><label>Velocidade <output data-voice-out="rate"></output><input type="range" data-voice-number="rate" min="0.5" max="1.5" step="0.01"></label><label>Tonalidade <output data-voice-out="pitch"></output><input type="range" data-voice-number="pitch" min="0.5" max="1.5" step="0.01"></label></div>'+
-  '<div class="voiceActions"><label class="audioMute"><input type="checkbox" data-voice-enabled> Ativar narração</label><button type="button" data-voice-reset>Restaurar padrão</button></div><p class="voiceStatus" role="status"></p>';
+  '<div class="voiceActions"><label class="audioMute"><input type="checkbox" data-voice-enabled> Ativar narração</label><button type="button" data-voice-reset>Restaurar padrão</button></div><p class="voiceStatus" role="status"></p><small>Pacotes opcionais: <a href="https://huggingface.co/rhasspy/piper-voices/blob/4ddc3e5fe132918785d98c0c8c7d6ca295c0034c/pt/pt_BR/faber/medium/MODEL_CARD" target="_blank" rel="noopener">Faber (CC0)</a> · <a href="https://huggingface.co/rhasspy/piper-voices/blob/3c9919bec280ce2a6f31a9de5d09108c336ddac1/pt/pt_BR/edresson/low/MODEL_CARD" target="_blank" rel="noopener">Edresson (CC BY 4.0)</a> · <a href="https://github.com/diffusionstudio/vits-web" target="_blank" rel="noopener">VITS Web (MIT)</a>. A tonalidade neural também altera o ritmo.</small>';
  dialog.append(tabs,sound,panel,footer);
  const engine=window.speechSynthesis,status=panel.querySelector('.voiceStatus');
  function stopPreview(){
-  previewEpoch++;if(preview){preview=null;engine?.cancel()}
+  previewEpoch++;stopPack();if(preview){preview=null;engine?.cancel()}
  }
  function syncNumbers(){
   for(const k of ['rate','pitch']){
@@ -342,12 +398,17 @@ function initVoiceSettings(){
   for(const select of panel.querySelectorAll('[data-voice-role]')){
    const k=select.dataset.voiceRole;
    select.replaceChildren(new Option('Automática',''));
-   for(const v of voices)select.append(new Option(v.name+' · '+v.lang,v.voiceURI));
-   if(voicePrefs[k]&&!voices.some(v=>v.voiceURI===voicePrefs[k]))select.append(new Option('Voz salva (indisponível)',voicePrefs[k]));
+   const native=document.createElement('optgroup');native.label='Vozes do dispositivo';
+   for(const v of voices)native.append(new Option(v.name+' · '+v.lang,v.voiceURI));
+   if(voices.length)select.append(native);
+   const neural=document.createElement('optgroup');neural.label='Pacotes Piper · experimental · ≈63 MB';
+   for(const [id,label] of Object.entries(voicePacks))neural.append(new Option(label+' · pt-BR',id));
+   select.append(neural);
+   if(voicePrefs[k]&&!Object.hasOwn(voicePacks,voicePrefs[k])&&!voices.some(v=>v.voiceURI===voicePrefs[k]))select.append(new Option('Voz salva (indisponível)',voicePrefs[k]));
    select.value=voicePrefs[k];
   }
   status.textContent=!engine?'Narração indisponível neste navegador.':!voices.length?'Nenhuma voz carregada. Verifique a síntese de voz do dispositivo.':pt.length?pt.length+' voz(es) em português disponíveis.':'Nenhuma voz em português; mostrando outros idiomas.';
-  for(const b of panel.querySelectorAll('[data-voice-test]'))b.disabled=!engine||!window.SpeechSynthesisUtterance;
+  for(const b of panel.querySelectorAll('[data-voice-test]'))b.disabled=false;
  }
  function tab(which){
   stopPreview();sound.hidden=which!=='effects';panel.hidden=which!=='voice';
@@ -367,11 +428,13 @@ function initVoiceSettings(){
  panel.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-voice-reset')){stopPreview();voicePrefs={...voiceDefaults};saveVoicePrefs();refreshVoices();syncNumbers();return}
-  const role=b.dataset.voiceTest;if(!role||!engine||!window.SpeechSynthesisUtterance)return;
+  const role=b.dataset.voiceTest;if(!role)return;
   stopPreview();
   if(soundMuted()){status.textContent='Desative “Silenciar tudo” na aba Som para testar a voz.';return}
   const samples={narrator:'Toda carta guarda uma história. Qual caminho você vai escolher?',male:'Viajante, prepare seu grimório. A estrada esconde muitos perigos.',female:'Bem-vindo à minha taverna. Descanse antes de seguir viagem.'};
-  const {voice,pitch,rate}=voiceProfile({dataset:role==='narrator'?{}:{person:role==='male'?'Bento':'Mara',gender:role==='male'?'m':'f'}});
+  const {voice,pack,pitch,rate}=voiceProfile({dataset:role==='narrator'?{}:{person:role==='male'?'Bento':'Mara',gender:role==='male'?'m':'f'}});
+  if(pack){const epoch=previewEpoch;playPack(pack,samples[role],pitch,rate,msg=>{if(epoch===previewEpoch)status.textContent=msg},()=>{},()=>{if(epoch===previewEpoch)status.textContent='Demonstração concluída.'},()=>{if(epoch===previewEpoch)status.textContent='Pacote indisponível neste navegador. Teste outra voz.'});return}
+  if(!engine||!window.SpeechSynthesisUtterance){status.textContent='Voz do dispositivo indisponível.';return}
   const u=preview=new SpeechSynthesisUtterance(samples[role]),epoch=previewEpoch;
   if(voice)u.voice=voice;u.lang=voice?.lang||'pt-BR';u.pitch=pitch;u.rate=rate;
   u.onend=()=>{if(epoch===previewEpoch&&preview===u){preview=null;status.textContent='Demonstração concluída.'}};
@@ -387,7 +450,7 @@ function initVoiceSettings(){
 
 function silence(){
  clearInterval(revealTimer);clearTimeout(voiceTimer);
- voiceEpoch++;root.querySelectorAll('.speaking').forEach(el=>el.classList.remove('speaking'));
+ voiceEpoch++;stopPack();root.querySelectorAll('.speaking').forEach(el=>el.classList.remove('speaking'));
  if(utter){window.speechSynthesis?.cancel();utter=null}
 }
 window.ArcaneAdventure.silence=silence;
@@ -476,7 +539,7 @@ function narrate(replay=false){
   engine?.cancel();
  }
  if(!reading||soundMuted())return timed();
- if(!engine||!window.SpeechSynthesisUtterance)return failed();
+ if((!engine||!window.SpeechSynthesisUtterance)&&!['narrator','male','female'].some(k=>Object.hasOwn(voicePacks,voicePrefs[k])))return failed();
 
  function speak(){
   if(epoch!==voiceEpoch||!reading)return;
@@ -485,7 +548,7 @@ function narrate(replay=false){
   if(!lines.length)return done();
   const {el,phrase,intro,start,end}=lines.shift();
   el.classList.add('speaking');
-  const {voice,pitch,rate}=voiceProfile(intro?{dataset:{}}:el);
+  const {voice,pack,pitch,rate}=voiceProfile(intro?{dataset:{}}:el);
   function play(v){
    const u=utter=new SpeechSynthesisUtterance(phrase);
    const current=()=>epoch===voiceEpoch&&utter===u;
@@ -507,7 +570,17 @@ function narrate(replay=false){
    voiceTimer=setTimeout(()=>{if(current())failed()},5000);
    try{engine.speak(u)}catch{failed()}
   }
-  play(voice);
+  if(pack){
+   const current=()=>epoch===voiceEpoch&&reading;
+   const note=root.querySelector('.voiceNote');
+   playPack(pack,phrase,pitch,rate,msg=>{if(current()&&note)note.textContent=msg},fraction=>{if(current()&&!intro)reveal(Math.round(start+(end-start)*fraction))},()=>{
+    if(!current())return;if(note)note.textContent='';if(!intro)reveal(end);speak();
+   },()=>{
+    if(!current())return;
+    if(note)note.textContent='Pacote neural indisponível. Usando voz do dispositivo.';
+    if(engine&&window.SpeechSynthesisUtterance)play(voice);else failed();
+   });
+  }else if(engine&&window.SpeechSynthesisUtterance)play(voice);else failed();
  }
  try{speak()}catch{failed()}
 }
