@@ -1,10 +1,10 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-3.4.2',net=$('#net'),panel=net.firstElementChild;
+const version='beta-3.4.3',net=$('#net'),panel=net.firstElementChild;
 const key='arcane.beta.nickname', token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
 let nick='',deferred,loading=false,ranked=false;
-let queueSlot=0,queueTimer,queueSession=0,rankSearching=false;
+let queueSlot=0,queueTimer,queueSession=0,rankSearching=false,rankStatus='';
 try{nick=localStorage.getItem(key)||''}catch{}
 const profileKey='arcane.beta.profile',historyKey='arcane.beta.opponents';
 const uuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -44,7 +44,9 @@ function recordRank(){
   }
   return '';
 }
-const roomId=()=> ranked?'arcane-queue-'+version+'-s1-'+queueSlot:'arcane-private-'+code;
+// PeerJS IDs forbid dots; keep the full dotted version for the protocol handshake.
+const queueVersion=version.replace(/\./g,'-');
+const roomId=()=> ranked?'arcane-queue-'+queueVersion+'-s1-'+queueSlot:'arcane-private-'+code;
 const roomTitle=()=>ranked?'Ranqueada · Temporada 1':'Casual Privado';
 function readHistory(){
   try{const h=JSON.parse(localStorage.getItem(historyKey)||'{}');if(h&&typeof h==='object'&&!Array.isArray(h))historyCache=h}catch{}
@@ -151,7 +153,7 @@ function retryRank(session,advance=false,delay=1200){
   peer=conn=secret=roster=null;phase='searching';
   oldConn?.close();oldPeer?.destroy();
   if(advance)queueSlot=(queueSlot+1)%32;
-  progress('Buscando adversário…');
+  progress('Buscando adversário…'+(rankStatus?' · '+rankStatus:''));
   queueTimer=setTimeout(()=>tryRankSlot(session),delay);
 }
 async function startRankSearch(){
@@ -159,10 +161,10 @@ async function startRankSearch(){
   deck=rankedAdventureDeck();
   if(!deck){$('#error').textContent='Ative um deck válido de 40 a 60 cartas em Aventura · Meus decks, com seu Rei e cartas disponíveis na coleção.';return;}
   const session=++queueSession;
-  rankSearching=true;phase='searching';nonce=received=0;queueSlot=0;
+  rankSearching=true;rankStatus='';phase='searching';nonce=received=0;queueSlot=0;
   progress('Buscando adversário…');
   timeout=setTimeout(()=>{
-    if(rankPending(session))error('Nenhum adversário ou conexão disponível em 60 segundos. Tente novamente.');
+    if(rankPending(session))error('Nenhum adversário ou conexão disponível em 60 segundos. '+(rankStatus?rankStatus+'. ':'')+'Tente novamente.');
   },rankSearchMs);
   tryRankSlot(session);
 }
@@ -171,7 +173,7 @@ async function tryRankSlot(session){
   try{
     await loadPeer();
     if(rankPending(session))claimRankSlot(session);
-  }catch{retryRank(session);}
+  }catch{rankStatus='Serviço de salas indisponível';retryRank(session);}
 }
 // The signaling service grants each queue slot to only one host at a time.
 function claimRankSlot(session){
@@ -183,7 +185,7 @@ function claimRankSlot(session){
   current.on('open',()=>{
     if(!pending())return;
     clearTimeout(queueTimer);
-    phase='waiting';progress('Buscando adversário…');
+    rankStatus='Sala registrada; aguardando adversário';phase='waiting';progress('Buscando adversário… · '+rankStatus);
   });
   current.on('connection',c=>{
     if(peer!==current||session!==queueSession)return c.close();
@@ -201,9 +203,10 @@ function claimRankSlot(session){
   current.on('error',e=>{
     if(!pending())return;
     if(e.type==='unavailable-id'&&!conn){
+      rankStatus='Sala encontrada; negociando conexão';progress('Buscando adversário… · '+rankStatus);
       clearTimeout(queueTimer);peer=null;current.destroy();
       try{joinRankSlot(session);}catch{retryRank(session);}
-    }else retryRank(session);
+    }else {rankStatus='Sinalização: '+String(e.type||'falha').slice(0,40);retryRank(session);}
   });
   current.on('disconnected',()=>{
     if(pending())return retryRank(session);
@@ -231,8 +234,8 @@ function joinRankSlot(session){
       c.on('close',next);c.on('error',next);
     }catch{next();}
   });
-  current.on('error',next);current.on('disconnected',next);
-  queueTimer=setTimeout(next,7000);
+  current.on('error',e=>{if(pending()){rankStatus='Conexão: '+String(e.type||'falha').slice(0,40);next();}});current.on('disconnected',next);
+  queueTimer=setTimeout(()=>{if(pending()){rankStatus='Negociação de conexão expirou';next();}},12000);
 }
 async function connect(create){
   const fail=m=>$('#error').textContent=m;
@@ -573,7 +576,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
       try{
         await reg.update();
         if(reg.waiting)offer();
-        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 3.4.2 · Versão atual';
+        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 3.4.3 · Versão atual';
       }catch{notice.textContent='Não foi possível verificar. Confira sua conexão.'}
     };
     document.addEventListener('visibilitychange',()=>{
