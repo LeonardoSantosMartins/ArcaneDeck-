@@ -123,7 +123,7 @@ const name=id=>CARDS[id]?.name||id;
 function deckErrors(s,cards=s.deck){
  const n=dsize(cards), errors=[];if(n<40||n>60)errors.push('O deck precisa de 40 a 60 cartas ('+n+').');
  if(!Object.keys(cards).some(id=>CARDS[id]&&basicCreature(CARDS[id])&&!CARDS[id]?.reactionOnly&&cards[id]>0))errors.push('Inclua uma criatura Básica.');
- for(const [id,q] of Object.entries(cards))if(!CARDS[id]||CARDS[id].type==='king'||!Number.isInteger(q)||q<1||q>Math.min(60,owned(s,id)))errors.push('Quantidade inválida: '+name(id));
+ for(const [id,q] of Object.entries(cards))if(!CARDS[id]||CARDS[id].type==='king'||!Number.isInteger(q)||q<1||q>Math.min(isBasicEnergy(id)?60:4,owned(s,id)))errors.push('Quantidade inválida: '+name(id));
  return errors;
 }
 function syncRoyalRewards(s){
@@ -214,9 +214,6 @@ function makeState(d,seed){
 }
 function reward(s,id){
  if(!CARDS[id]||CARDS[id].type==='king'||isBasicEnergy(id))return '';
- if(owned(s,id)>=4){
- const amount=value(id);s.gold+=amount;return 'Limite de cópias · +'+amount+' moedas';
- }
  const earned=recoveryLedger(s);earned[id]=(earned[id]||0)+1;
  s.inventory[id]=(s.inventory[id]||0)+1;s.rewards.push({id,converted:false});s.lastGift=id;return 'Carta recebida · '+name(id);
 }
@@ -439,7 +436,7 @@ function startScreen(){
  state=load();draft=null;
  if(state){syncRoyalRewards(state);return draw();}
  const decks=deckList('rogue').filter(d=>D.col[d.king]&&deckErrors({deck:d.cards,inventory:Object.fromEntries(Object.entries(D.col).map(([id,n])=>[id,Math.min(4,n)]))}).length===0);
- set(header(false)+'<main class="ad-page"><div class="ad-intro"><div class="ad-kicker">Nova jornada</div><h2>O caminho das cartas</h2><p>Escolha seu Rei e seu deck. A Mestre vai mostrar os primeiros caminhos. As cartas conquistadas podem ser recuperadas em parte após uma derrota.</p><p class="ad-muted">A morte encerra a jornada, mas você poderá guardar de 30% a 50% das cartas conquistadas que ainda possuir. Seu Rei não poderá ser substituído durante a jornada.</p>'+(storageError?'<p class="ad-error">'+esc(storageError)+'</p>':'')+'</div><div class="ad-decks">'+decks.map(d=>'<div class="ad-deck">'+cardHTML(CARDS[d.king])+'<h3>'+esc(d.name)+'</h3><p>'+dsize(d.cards)+' cartas</p><button data-a="start" data-id="'+esc(d.id)+'" '+(storageError?'disabled':'')+'>Escolher deck</button></div>').join('')+'</div>'+(!decks.length?'<p>Monte um deck de Aventura válido (40 a 60 cartas) em Meus decks antes de iniciar.</p>':'')+'</main>');
+ set(header(false)+'<main class="ad-page"><div class="ad-intro"><div class="ad-kicker">Nova jornada</div><h2>O caminho das cartas</h2><p>Escolha seu Rei e seu deck. A Mestre vai mostrar os primeiros caminhos. As cartas conquistadas podem ser recuperadas em parte após uma derrota.</p><p class="ad-muted">A morte encerra a jornada, mas a Mestre sorteia de 30% a 50% das cartas conquistadas que ainda possuir para sua coleção. Seu Rei não poderá ser substituído durante a jornada.</p>'+(storageError?'<p class="ad-error">'+esc(storageError)+'</p>':'')+'</div><div class="ad-decks">'+decks.map(d=>'<div class="ad-deck">'+cardHTML(CARDS[d.king])+'<h3>'+esc(d.name)+'</h3><p>'+dsize(d.cards)+' cartas</p><button data-a="start" data-id="'+esc(d.id)+'" '+(storageError?'disabled':'')+'>Escolher deck</button></div>').join('')+'</div>'+(!decks.length?'<p>Monte um deck de Aventura válido (40 a 60 cartas) em Meus decks antes de iniciar.</p>':'')+'</main>');
 }
 function point(i){return [60+i*105,[195,120,215,145,220,110][i%6]];}
 const icons={start:'♜',event:'✦',battle:'⚔',boss:'☠',camp:'🔥',merchant:'◈',chest:'▣'};
@@ -709,7 +706,7 @@ function travelAction(token){
  if(hp){s.kingHp+=hp;notes.push((hp>0?'+':'')+hp+' de vida')}
  if(fx.gold){s.gold+=fx.gold;notes.push((fx.gold>0?'+':'')+fx.gold+' moedas')}
  if(fx.ally&&!allies(s).includes(fx.ally)){b.allies=[...allies(s),fx.ally];notes.push('Novo aliado · '+fx.ally)}
- const gained=s.kingHp>0&&fx.gift&&owned(s,fx.gift)<4;
+ const gained=s.kingHp>0&&fx.gift;
  if(s.kingHp&&fx.gift)notes.push(reward(s,fx.gift));
  const time=fx.time||(r.id==='cart'?'Dia':r.id==='14'?'Manhã':r.time==='Dia'?'Entardecer':r.time==='Entardecer'?'Noite':'Dia');
  if(time==='Amanhecer'||time==='Manhã'||time==='Dia'&&['Noite','Madrugada'].includes(r.time))s.world.day++;
@@ -839,7 +836,7 @@ function qualifies(card,req){
 }
 function swap(s,id,item){
  const n=s.book.active;
- if(!s.deck[id]||!qualifies(CARDS[id],stops[n][6])||id===item||owned(s,item)>=4||value(id)<value(item))return;
+ if(!s.deck[id]||!qualifies(CARDS[id],stops[n][6])||id===item||(s.deck[item]||0)>=4||value(id)<value(item))return;
  const next=clone(s);
  forgetRecoveryCard(next,id);
  for(const pile of [next.deck,next.inventory])if(!--pile[id])delete pile[id];
@@ -852,8 +849,8 @@ function deal(s,n,k){
  const life=Math.max(1-s.kingHp,Math.min(s.kingMax-s.kingHp,hp+(hp<0&&crew.length?1:0)));
  const pool=prizes[n][k];
  const rollState={rng:(s.rng^Math.imul(n+1,2654435761)^Math.imul(k+1,1597334677))>>>0};
- const id=rng(rollState)<.55?selectRarityReward(pool,()=>rng(rollState)):null,full=!!id&&owned(s,id)>=4,delta=coins+(full?value(id):0);
- const messages=[life?'♥ '+(life>0?'+':'')+life:'',delta?'◈ '+(delta>0?'+':'')+delta:'',bond>0?'Aliado · '+friend:exit?'Perde aliado · '+exit:'',!id?'':full?'4 cópias · bônus de '+value(id)+' moedas incluído':'Ganha '+name(id)];
+ const id=rng(rollState)<.55?selectRarityReward(pool,()=>rng(rollState)):null,full=false,delta=coins;
+ const messages=[life?'♥ '+(life>0?'+':'')+life:'',delta?'◈ '+(delta>0?'+':'')+delta:'',bond>0?'Aliado · '+friend:exit?'Perde aliado · '+exit:'',!id?'':'Ganha '+name(id)];
  return {id,life,delta,bond,exit,friend,full,ok:s.gold+delta>=0&&s.kingHp+life>0,summary:messages.filter(Boolean).join('  ·  ')};
 }
 
@@ -872,10 +869,10 @@ function scene(s){
  const mark=[1,6,11].includes(n)?v.trace:n===13?v.name+' — '+v.motive:n===14?personal(s):'';
  let options=a.choices.map((c,k)=>actionButton('commit',c.label,n+':'+k,!deal(s,n,k).ok)).join('');
  if(r[8]&&!b.wins[n])options+=actionButton('challenge','Duelo · '+enemyById(r[8]).enemy,String(n),false,'Derrota encerra a jornada.');
- if(merchants[n]&&r[6]&&!b.barter[n]&&owned(s,'vig_'+r[7])<4){
+ if(merchants[n]&&r[6]&&!b.barter[n]){
   r[4]+=' '+merchants[n].replace('{carta}',name('vig_'+r[7]));
   if(validOffers(s).length)options+=actionButton('shop','Trocar '+r[6]+' por '+name('vig_'+r[7]),String(n));
-  if(owned(s,'vig_'+r[7])<4&&s.gold>=price('vig_'+r[7]))options+=actionButton('store','Comprar '+name('vig_'+r[7])+' · '+price('vig_'+r[7])+' moedas',String(n));
+  if(s.gold>=price('vig_'+r[7]))options+=actionButton('store','Comprar '+name('vig_'+r[7])+' · '+price('vig_'+r[7])+' moedas',String(n));
  }
  if(n===4&&s.deck.antidoto&&!b.treated){
   r[4]+=' Tem um Antídoto? Se você me der o frasco, posso tratar as raízes.';
@@ -926,7 +923,7 @@ function encounter(cmd,token){
  }
  if(!merchants[n]||!r[6]||b.barter[n])return;
  if(cmd==='store'||cmd==='pay'){
-  const cost=price(item);if(s.gold<cost||owned(s,item)>=4)return;
+  const cost=price(item);if(s.gold<cost)return;
   if(cmd==='store')return showOffer(s,'Comprar carta','Você gasta '+cost+' moedas e encerra o comércio deste encontro.',visual(item,cost+' moedas'),actionButton('pay','Confirmar compra',key)+back);
   s.gold-=cost;b.barter[n]='buy';(b.barterCost??={})[n]=cost;const note=reward(s,item);worldReport(s,'Compra concluída','A carta está disponível para equipar.',[note,'−'+cost+' moedas']);s.report.gift=item;return worldCommit(s);
  }
@@ -990,55 +987,49 @@ function battleView(){
   }
   const percent=[30,40,50][Math.floor(rng(s)*3)];
   const token=globalThis.crypto?.randomUUID?.()||[s.seed,s.rng,Date.now()].join('-');
-  s.recovery={token,percent,cards,limit:Math.ceil(cards.length*percent/100),selected:[]};
+  const limit=Math.ceil(cards.length*percent/100);
+  s.recovery={token,percent,cards,limit,selected:shuffle(s,cards.map((_,i)=>i)).slice(0,limit),automatic:true};
  }
  function recoveryReceipt(s){
   const receipt=D.adventureRecoveryReceipt;
   return s.recovery&&receipt?.token===s.recovery.token?receipt:null;
  }
- function recoveryView(s){
-  if(!s.recovery){const copy=clone(s);if(!persist(copy))return report();s=state;}
-  const r=s.recovery,receipt=recoveryReceipt(s),pageSize=4,pages=Math.max(1,Math.ceil(r.cards.length/pageSize));
-  deathPage=Math.max(0,Math.min(deathPage,pages-1));
-  const message=s.report?.text||'Seu Rei caiu. A jornada terminou.';
-  let body='';
-  if(receipt){
-   body='<div class="deathEmpty"><h2>Cartas recuperadas!</h2><p>'+receipt.saved+' adicionadas à coleção'+(receipt.converted?' · '+receipt.converted+' excedentes convertidas em '+receipt.gold+' moedas':'')+'.</p><p>O próximo deck pode usar suas novas cartas.</p></div><footer class="deathFooter">'+actionButton('restart','Nova jornada')+actionButton('menu','Voltar ao menu')+'</footer>';
-  }else{
-   const tiles=r.cards.slice(deathPage*pageSize,(deathPage+1)*pageSize).map((id,i)=>{
-    const index=deathPage*pageSize+i,selected=r.selected.includes(index);
-    return '<div class="deathTile'+(selected?' chosen':'')+'">'+inspectTile(id)+'<strong>'+esc(name(id))+'</strong><button data-a="recover-toggle" data-id="'+index+'" aria-pressed="'+selected+'" '+(!selected&&r.selected.length>=r.limit?'disabled':'')+'>'+(selected?'✓ Selecionada':'Selecionar')+'</button></div>';
-   }).join('');
-   body='<div class="deathCount"><b>'+r.cards.length+' conquistadas</b><b>'+r.percent+'% · Guarde '+r.limit+'</b><b aria-live="polite">'+r.selected.length+'/'+r.limit+' selecionadas</b></div>'+
-   (r.cards.length?'<div class="deathGrid">'+tiles+'</div>':'<div class="deathEmpty"><p>Nenhuma carta conquistada ficou disponível para recuperação.</p></div>')+
-   '<footer class="deathFooter"><div class="deathPages">'+actionButton('recover-page','‹ Anterior',String(deathPage-1),deathPage===0)+'<span>Página '+(deathPage+1)+'/'+pages+'</span>'+actionButton('recover-page','Próxima ›',String(deathPage+1),deathPage>=pages-1)+'</div>'+actionButton('recover-claim',r.limit?'Guardar '+r.limit+' cartas':'Encerrar jornada','',r.selected.length!==r.limit)+'</footer>';
+
+ function creditRecovery(s){
+  if(recoveryReceipt(s))return true;
+  const r=s.recovery,before=D;D=clone(D);
+  for(const i of r.selected){
+   const id=r.cards[i];if(CARDS[id]&&CARDS[id].type!=='king'&&!isBasicEnergy(id))D.col[id]=(D.col[id]||0)+1;
   }
-  set(header(false)+'<main class="deathRecovery"><div class="deathTitle"><div class="ad-kicker">Fim da jornada</div><h2>O Rei caiu</h2><p>'+esc(message)+'</p></div>'+body+'</main>');
+  D.adventureRecoveryReceipt={token:r.token,saved:r.selected.length};
+  if(!SAVE.store(D)){D=before;return false;}
+  return true;
+ }
+ function recoveryView(s){
+  if(!s.recovery||(!s.recovery.automatic&&!recoveryReceipt(s))){
+   const copy=clone(s);
+   if(!copy.recovery)prepareRecovery(copy);
+   else {const r=copy.recovery;r.selected=shuffle(copy,r.cards.map((_,i)=>i)).slice(0,r.limit);r.automatic=true;}
+   if(!persist(copy))return report();s=state;
+  }
+  const r=s.recovery;
+  const saved=creditRecovery(s),receipt=recoveryReceipt(s);
+  const ids=r.selected.map(i=>r.cards[i]),pageSize=4,pages=Math.max(1,Math.ceil(ids.length/pageSize));
+  deathPage=Math.max(0,Math.min(deathPage,pages-1));
+  const tiles=ids.slice(deathPage*pageSize,(deathPage+1)*pageSize).map(id=>
+   '<div class="deathTile chosen">'+inspectTile(id)+'<strong>'+esc(name(id))+'</strong><small>✓ Recuperada</small></div>').join('');
+  const body='<div class="deathCount"><b>'+r.cards.length+' conquistadas</b><b>'+r.percent+'% sorteados</b><b>'+r.limit+' recuperadas</b></div>'+
+   (ids.length?'<div class="deathGrid">'+tiles+'</div>':'<div class="deathEmpty"><p>Nenhuma carta conquistada ficou disponível para recuperação.</p></div>')+
+   '<footer class="deathFooter"><div class="deathPages">'+actionButton('recover-page','‹ Anterior',String(deathPage-1),deathPage===0)+'<span>Página '+(deathPage+1)+'/'+pages+'</span>'+actionButton('recover-page','Próxima ›',String(deathPage+1),deathPage>=pages-1)+'</div>'+
+   (saved?actionButton('restart','Nova jornada')+actionButton('menu','Menu'):actionButton('recover-retry','Tentar salvar novamente'))+'</footer>';
+  set(header(false)+'<main class="deathRecovery"><div class="deathTitle"><div class="ad-kicker">Fim da jornada</div><h2>O Rei caiu</h2><p>'+esc(s.report?.text||'A jornada terminou.')+'</p><p>'+(receipt?'A Mestre sorteou suas cartas. Elas já estão na coleção.':'O sorteio foi salvo, mas não foi possível atualizar a coleção. Recarregue para tentar novamente.')+'</p></div>'+body+'</main>');
  }
  function recoveryAction(action,token){
-  if(state?.phase!=='lost'||!state.recovery||recoveryReceipt(state))return;
-  const s=clone(state),r=s.recovery;
-  if(action==='page'){
-   const page=Number(token);if(!Number.isInteger(page)||page<0||page>=Math.max(1,Math.ceil(r.cards.length/4)))return;
-   deathPage=page;return recoveryView(state);
-  }
-  if(action==='toggle'){
-   const i=Number(token);if(!Number.isInteger(i)||i<0||i>=r.cards.length)return;
-   if(r.selected.includes(i))r.selected=r.selected.filter(x=>x!==i);
-   else if(r.selected.length<r.limit)r.selected.push(i);else return;
-   if(persist(s))recoveryView(state);return;
-  }
-  if(action!=='claim'||r.selected.length!==r.limit||new Set(r.selected).size!==r.limit||r.selected.some(i=>!Number.isInteger(i)||!CARDS[r.cards[i]]))return;
-  // Commit the receipt and collection in the same save. Reopening the defeat
-  // screen cannot duplicate the cards, even if the adventure save is stale.
-  const before=D;D=clone(D);
-  const receipt={token:r.token,saved:0,converted:0,gold:0};
-  const oldGold=D.gold;
-  for(const i of r.selected){const result=acquire(r.cards[i]);if(result.converted)receipt.converted++;else receipt.saved++;}
-  receipt.gold=D.gold-oldGold;
-  D.adventureRecoveryReceipt=receipt;
-  if(!SAVE.store(D)){D=before;return;}
-  recoveryView(state);
+  if(state?.phase!=='lost'||!state.recovery)return;
+  if(action==='retry')return recoveryView(state);
+  if(action!=='page')return;
+  const page=Number(token);if(!Number.isInteger(page)||page<0||page>=Math.max(1,Math.ceil(state.recovery.selected.length/4)))return;
+  deathPage=page;return recoveryView(state);
  }
 
  function report(){
@@ -1153,7 +1144,7 @@ function beginTrail(s){
  s.phase='map';s.report=null;extendTrail(s);worldCommit(s);
 }
 function trailPool(s,rank,except){
- return Object.keys(CARDS).filter(id=>{const c=CARDS[id];return id!==except&&c.type!=='king'&&!isBasicEnergy(id)&&owned(s,id)<4&&(rank==null||c.rar===ranks[rank])});
+ return Object.keys(CARDS).filter(id=>{const c=CARDS[id];return id!==except&&c.type!=='king'&&!isBasicEnergy(id)&&(rank==null||c.rar===ranks[rank])});
 }
 function trailStock(s,i,old){
  const ids=trailPool(s,i,old);
@@ -1169,7 +1160,7 @@ function peers(a,b){
 }
 function trailAltar(s,e){
  const deck=Object.keys(s.deck).filter(id=>s.deck[id]>0&&CARDS[id].type==='creature');
- const pairs=trailPool(s).map(id=>({id,options:deck.filter(a=>peers(a,id))})).filter(p=>p.options.length);
+ const pairs=trailPool(s).filter(id=>(s.deck[id]||0)<4).map(id=>({id,options:deck.filter(a=>peers(a,id))})).filter(p=>p.options.length);
  if(!pairs.length)return;
  const pair=pick(s,pairs);e.gift=pair.id;e.options=shuffle(s,pair.options).slice(0,5);
 }
@@ -1370,11 +1361,11 @@ function trailAction(a,token){
  if(a==='close')return draw();
  if(s.phase==='result'&&s.report.prizes?.length){
   if(a!=='prize'||!s.report.prizes.includes(token))return;
-  const full=owned(s,token)>=4;
+  const full=false;
   reward(s,token);
   delete s.report.prizes;
-  const line=full?'Você já tem quatro cópias de '+name(token)+'. Recebe '+value(token)+' de ouro.':verse(s,['Você guarda '+name(token)+' no grimório.','Uma página dourada acolhe a carta '+name(token)+'.','A carta '+name(token)+' agora é sua.']);
-  s.report.text=line;s.report.gift=full?null:token;
+  const line=verse(s,['Você guarda '+name(token)+' no grimório.','Uma página dourada acolhe a carta '+name(token)+'.','A carta '+name(token)+' agora é sua.']);
+  s.report.text=line;s.report.gift=token;
   t.log.at(-1).line+=' '+line;
   return worldCommit(s);
  }
@@ -1425,23 +1416,23 @@ function trailAction(a,token){
   e.selected=token;
  }else if(a==='give'&&token===e.selected&&s.deck[token]){
   if(e.k==='camp'&&trailOfferable(s).includes(token))trailCamp(s,e,token);
-  else if(e.k==='altar'&&peers(token,e.gift)&&owned(s,e.gift)<4){
+  else if(e.k==='altar'&&peers(token,e.gift)&&(s.deck[e.gift]||0)<4){
    removeTrailCard(s,token,e.gift);reward(s,e.gift);
    if(deckErrors(s).length)return toast('Esta troca deixaria seu deck inválido.');
    trailFinish(s,verse(s,['A luz azul consome '+name(token)+'. No lugar, '+name(e.gift)+' entra no seu deck.','A pedra aceita '+name(token)+'. Seu deck recebe '+name(e.gift)+'.','A carta '+name(token)+' se desfaz em faíscas. Elas se juntam no seu deck e formam '+name(e.gift)+'.']),e.gift);
   }else return;
  }else if(a==='buy'&&e.k==='shop'){
   const i=e.stock.findIndex(x=>x&&x.id===token);if(i<0)return;
-  const x=e.stock[i];if(s.gold<x.cost||owned(s,token)>=4)return;
+  const x=e.stock[i];if(s.gold<x.cost)return;
   s.gold-=x.cost;reward(s,token);e.bought.push(token);e.stock[i]=trailStock(s,i,token);
   e.line=verse(s,['Você guarda '+name(token)+'. ','Íris entrega a carta '+name(token)+'. ','A carta '+name(token)+' desliza até o seu grimório. '],e.bought.length+4)+(e.stock[i]?'Uma nova carta toma o lugar dela.':'A última carta da pilha é sua.');
   e.speech=e.stock[i]?verse(s,['Espere, essa aqui quase escapou!','Mais uma espiadinha?','Veja só o que saiu da mala.'],e.bought.length):'Dessa pilha não sobrou nem poeira.';
  }else if(a==='dig'&&e.k==='grave'){
   if(rng(s)<.4)trailDuel(s,e,false,true);
   else{
-   const full=owned(s,'caveirinho')>=4;reward(s,'caveirinho');
+   reward(s,'caveirinho');
    e.person='Caveirinho · guardião da passagem';
-   trailFinish(s,verse(s,['Ao nascer do sol, você solta o último osso. “Sou o Caveirinho, guardião daqui. Ai, que claridade!” ','“Sou o Caveirinho. Guardo essa passagem. Obrigado pela mão!” Ele se esconde do sol atrás da sua bota. ','Ao amanhecer, um esqueleto pula da cova. “Sou o Caveirinho, guardião daqui. Você me salvou!” '],4)+(full?'Seu grimório já tem quatro cópias. Ele deixa '+value('caveirinho')+' de ouro e corre para a sombra.':'“Cabe mais um aí?” Ele mergulha numa página em branco do seu grimório.'),full?null:'caveirinho');
+   trailFinish(s,verse(s,['Ao nascer do sol, você solta o último osso. “Sou o Caveirinho, guardião daqui. Ai, que claridade!” ','“Sou o Caveirinho. Guardo essa passagem. Obrigado pela mão!” Ele se esconde do sol atrás da sua bota. ','Ao amanhecer, um esqueleto pula da cova. “Sou o Caveirinho, guardião daqui. Você me salvou!” '],4)+'“Cabe mais um aí?” Ele mergulha numa página em branco do seu grimório.','caveirinho');
   }
  }else return;
  worldCommit(s);
@@ -1453,7 +1444,7 @@ function bossSpoils(s,cards){
  const rare=id=>[ranks[1],ranks[2]].includes(CARDS[id].rar);
  function take(list){
   if(!list.length)return;
-  const fresh=list.filter(id=>owned(s,id)<4);
+  const fresh=list;
   const id=pick(s,fresh.length?fresh:list);
   prize.push(id);pool.splice(pool.indexOf(id),1);
  }
@@ -1593,7 +1584,7 @@ function trailDraw(s){
  const previousList=root.querySelector('.campList'),previousTop=previousList?.scrollTop;
  const t=s.trail,e=t.event,r=s.report,leave=trailBtn('leave','Seguir viagem');
  if(s.phase==='result'&&r.prizes?.length){
-  const cards=r.prizes.map(id=>'<div>'+eventCard(id,CARDS[id].rar)+trailBtn('prize',owned(s,id)>=4?'Trocar por '+value(id)+' ouro':'Escolher',id)+'</div>').join('');
+  const cards=r.prizes.map(id=>'<div>'+eventCard(id,CARDS[id].rar)+trailBtn('prize','Escolher',id)+'</div>').join('');
   return trailFrame(s,r.text,'<section class="vTable"><div class="vCards vReveal vSpoils">'+cards+'</div></section>');
  }
  if(s.phase==='result'||s.phase==='lost')return trailFrame(s,r.text,'<section class="vTable">'+(r.gift?eventCard(r.gift,'Recebida'):'')+(s.phase==='lost'?actionButton('restart','Nova jornada'):trailBtn('continue','Voltar ao mapa'))+'</section>');
@@ -1652,7 +1643,7 @@ function click(e){
  if(['arc','store','pay','shop','offer','purchase','remedy','useRemedy','challenge','commit','review','finishOld'].includes(a))return encounter(a,id);
  if(a==='voice'){root.querySelector('.voiceNote').textContent='';reading=!reading;try{localStorage.setItem('arcane_voice',reading?'on':'off')}catch{}voiceLabel();narrate(true);return}if(a==='menu')return menu();if(a==='start'){const d=deckList('rogue').find(x=>x.id===id);if(!d||state||storageError)return;const seed=(globalThis.crypto?.getRandomValues(new Uint32Array(1))[0]??Date.now())>>>0;const s=makeState(d,seed);if(!deckErrors(s).length){s.gold=3;return beginTrail(s)}return;}
  if(a==='worldBack')return draw();
- if(a==='restart'||a==='abandonAdventure'){if(a==='restart'&&state?.phase==='lost'&&!recoveryReceipt(state))return toast('Confirme as cartas recuperadas antes de recomeçar.');if(a==='restart'?!['won','lost'].includes(state?.phase):state?.phase!=='map')return;if(!confirm(a==='restart'?'Começar outra aventura? O registro atual será substituído.':'Abandonar a aventura atual? Você perderá somente o progresso e os recursos deste modo.'))return;try{localStorage.removeItem(OLD);localStorage.removeItem(KEY);state=null;deathPage=0;startScreen();}catch(e){toast('Não foi possível remover o save.');}return;}
+ if(a==='restart'||a==='abandonAdventure'){if(a==='restart'&&state?.phase==='lost'&&!recoveryReceipt(state))return toast('Salve as cartas recuperadas antes de recomeçar.');if(a==='restart'?!['won','lost'].includes(state?.phase):state?.phase!=='map')return;if(!confirm(a==='restart'?'Começar outra aventura? O registro atual será substituído.':'Abandonar a aventura atual? Você perderá somente o progresso e os recursos deste modo.'))return;try{localStorage.removeItem(OLD);localStorage.removeItem(KEY);state=null;deathPage=0;startScreen();}catch(e){toast('Não foi possível remover o save.');}return;}
  if(a==='advance')return advance(+id);if(a==='choice')return finishChoice(+id);if(a==='special')return specialAction(id);if(a==='buy')return specialAction('buy',id);if(a==='next')return next();if(a==='battle')return launch();if(a==='counterTrap')return launch(id);if(a==='inventory')return inventory();if(a==='inspect')return inspectCard(id);
 }
 root.addEventListener('click',click);btn.addEventListener('click',startScreen);
