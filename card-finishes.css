@@ -27,3 +27,12 @@
 .finish-controls button[aria-pressed="true"]{outline:2px solid #e4bf75}
 .finish-controls small{flex-basis:100%}
 .finish-label{color:#edcf97;font-size:.85em}
+
+/* Editor: explicit preview and equip are separate operations. */
+#col .finish-hint{padding:4px 12px;font-size:12px;color:#e8d5ab;line-height:1.2}
+#col .finish-editor-button{display:block;width:var(--cw);max-width:100%;margin:8px 0 0;padding:4px 2px;min-height:26px;font-size:clamp(10px,1vw,13px);white-space:normal;line-height:1.05;color:#ffe8bc;background:#261a36;border:1px solid #977855;border-radius:5px}
+#grid .bdg,#dgrid .bdg{bottom:auto;top:calc(var(--ch) - 12px)}
+#grid .finish-preview.lock .card{filter:none}
+#col .finish-preview{cursor:pointer}
+#inspect .finish-controls{margin:.35rem 0}
+@media(max-height:480px){#col .finish-hint{padding:2px 8px;font-size:10px}#col .finish-editor-button{margin-top:5px;min-height:22px;padding:3px 2px}}

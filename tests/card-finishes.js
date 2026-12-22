@@ -11,3 +11,10 @@ const other={};assert.equal(f.merge(other,d.cardFinishes),true);assert.equal(f.m
 assert.deepEqual(f.safeMap({wolf:'full',unknown:'shiny',e_inc:'bad'}),{wolf:'full'});
 assert.equal(f.decorate('<div class="card t-creature">','full'),'<div class="card finish-full t-creature">');
 console.log('Card finishes: OK');
+
+const locked=f.controls({},'wolf','full',true);
+assert(locked.includes('data-finish="normal"')&&locked.includes('data-finish="shiny"')&&locked.includes('data-finish="full"'));
+assert(!locked.includes('data-equip-finish'));
+assert(f.controls(d,'wolf','full',true).includes('data-equip-finish'));
+assert(!f.controls(d,'wolf','full',false).includes('data-equip-finish'));
+assert.equal(f.preferred(d,'wolf'),'normal');

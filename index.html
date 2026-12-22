@@ -1862,7 +1862,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 3.5.0 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 3.5.1 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -1931,6 +1931,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
           </select>
           <button id="fsortDir" type="button" aria-label="Inverter ordenação" title="Inverter ordenação" onclick="invertCardOrder()">A–Z ↓</button>
           <select id="fpack" aria-label="Filtrar por expansão" onchange="showCol(1)"><option value="">Todas as expansões</option></select>
+          <select id="finishView" aria-label="Visualizar variantes" onchange="showCol(1)"><option value="equipped">Variantes: Equipadas</option><option value="normal">Normal</option><option value="shiny">Brilhante</option><option value="full">Full Art</option></select>
         </div>
         <span id="dcount"></span><button id="deckIcon" onclick="chooseDeckIcon()">Ícone do deck</button><button id="clearDeck" onclick="clearDeck()">Esvaziar deck</button>
         <button id="cancelStoryDeck" hidden onclick="storyEdit?.finish(false)">Cancelar</button><button id="back" onclick="edBack()">Voltar</button>
@@ -1945,7 +1946,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
             <span id="collectionTitle">Coleção</span>
             <label class="availableFilter"><input type="checkbox" id="onlyAvailable" onchange="showCol(1)">Só cartas disponíveis</label>
           </div>
-          <div id="grid"></div>
+          <div id="finishHint" class="finish-hint" role="status"></div><div id="grid"></div>
         </div>
       </div>
     </div>
@@ -3835,8 +3836,20 @@ function ownFinish(id,pi=0){
  if(pi!==0||window.referee)return 'normal';
  return CardFinishes.preferred(D,id);
 }
+function canEquipFinish(id){
+ return !!(CARDS[id]&&(isBasicEnergy(CARDS[id])||D.col[id]||storyEdit?.inventory?.[id]||storyEdit?.king===id));
+}
 function collectionFinish(id){
- return (isBasicEnergy(CARDS[id])||D.col[id]||storyEdit?.inventory?.[id]||storyEdit?.king===id)?CardFinishes.preferred(D,id):'normal';
+ return canEquipFinish(id)?CardFinishes.preferred(D,id):'normal';
+}
+function editorFinish(id){
+ const mode=$('#finishView').value;
+ return mode==='equipped'?collectionFinish(id):mode;
+}
+function finishEditorButton(id,finish){
+ const name=CardFinishes.labels[finish];
+ const locked=finish!=='normal'&&(!canEquipFinish(id)||!CardFinishes.unlocked(D,id,finish));
+ return '<button type="button" draggable="false" class="finish-editor-button" data-ed-finish="'+finish+'" title="Consultar variantes">'+(locked?'🔒 ':'')+name+' · Variantes</button>';
 }
 function cardHTML(c,cr,pi,finish='normal'){
  return CardFinishes.decorate(cardHTMLBase(c,cr,pi),finish);
@@ -4542,17 +4555,18 @@ function edRender() {
   $('#dcount').innerHTML =
     `${storyEdit?'Deck da história':EDR ? 'Deck da Run' : escDeck(d.name)}: <b style="color:${n < 40 || n > 60 ? '#f66' : '#7f7'}">${n}</b>/60 <small>(mín. 40)</small>`;
   $('#kslot').innerHTML =
-    `<div class="ci" data-ed="king" data-id="${d.king}" title="Botão direito: inspecionar o Rei">${cardHTML(CARDS[d.king],null,undefined,collectionFinish(d.king))}</div><div><b>Carta de Rei</b><br><small>Fica fora do deck.<br>${storyEdit?'Fixo durante a jornada.':EDR ? 'Fixo durante esta Run.' : 'Clique num Rei da coleção para trocar.'}</small></div>`;
+    `<div class="ci" data-ed="king" data-id="${d.king}" title="Botão direito: inspecionar o Rei">${cardHTML(CARDS[d.king],null,undefined,collectionFinish(d.king))}${finishEditorButton(d.king,collectionFinish(d.king))}</div><div><b>Carta de Rei</b><br><small>Fica fora do deck.<br>${storyEdit?'Fixo durante a jornada.':EDR ? 'Fixo durante esta Run.' : 'Clique num Rei da coleção para trocar.'}</small></div>`;
   const srt=(a,b)=>cardOrder(a,b,sortMode,cardSortReverse);
   $('#dgrid').innerHTML =
     Object.keys(d.cards)
       .sort(srt)
       .map(
         (id) =>
-          `<div class="ci" draggable="true" data-ed="deck" data-id="${id}" title="Botão esquerdo: remover · Botão direito: inspecionar">${cardHTML(CARDS[id],null,undefined,collectionFinish(id))}<span class="bdg">×${d.cards[id]}</span></div>`,
+          `<div class="ci" draggable="true" data-ed="deck" data-id="${id}" title="Botão esquerdo: remover · Botão direito: inspecionar">${cardHTML(CARDS[id],null,undefined,collectionFinish(id))}<span class="bdg">×${d.cards[id]}</span>${finishEditorButton(id,collectionFinish(id))}</div>`,
       )
       .join('') || '<p>Deck vazio. Clique ou arraste cartas da coleção.</p>';
-  const onlyAvailable = $('#onlyAvailable').checked;
+  const onlyAvailable = $('#onlyAvailable').checked, finishMode=$('#finishView').value;
+  $('#finishHint').textContent=finishMode==='equipped'?'Clique em Variantes abaixo da carta para comparar as três versões.':'Prévia '+CardFinishes.labels[finishMode]+' · versões bloqueadas também são exibidas. Clique na carta para inspecionar e equipar se disponível.';
   $('#grid').innerHTML = Object.keys(CARDS)
     .filter((id) => {
       const c = CARDS[id];
@@ -4576,7 +4590,8 @@ function edRender() {
       const c = CARDS[id],
         o = owned(id),
         av = available(id, d);
-      return `<div class="ci ${av <= 0 ? 'lock' : ''}" draggable="${av > 0}" data-ed="col" data-id="${id}" title="${c.name} · Botão esquerdo: ${av ? 'adicionar' : 'inspecionar'} · Botão direito: inspecionar${o > 4 && Number.isFinite(o) ? ' · Máximo de 4 no deck' : ''}">${cardHTML(c,null,undefined,collectionFinish(id))}<span class="bdg">${isBasicEnergy(c) ? '∞' : c.type == 'king' ? (d.king == id ? 'equipado' : o?'Rei':'Bloqueado') : !o ? 'Bloqueada' : o===Infinity?'∞':av + '/' + o}</span></div>`;
+      const finish=editorFinish(id);
+      return `<div class="ci ${av <= 0 ? 'lock' : ''} ${finishMode!=='equipped'?'finish-preview':''}" draggable="${av > 0 && finishMode==='equipped'}" data-ed="col" data-id="${id}" title="${c.name} · Botão esquerdo: ${av ? 'adicionar' : 'inspecionar'} · Botão direito: inspecionar${o > 4 && Number.isFinite(o) ? ' · Máximo de 4 no deck' : ''}">${cardHTML(c,null,undefined,finish)}<span class="bdg">${isBasicEnergy(c) ? '∞' : c.type == 'king' ? (d.king == id ? 'equipado' : o?'Rei':'Bloqueado') : !o ? 'Bloqueada' : o===Infinity?'∞':av + '/' + o}</span>${finishEditorButton(id,finish)}</div>`;
     })
     .join('') || (onlyAvailable && n >= 60
       ? '<p class="emptyCards">Deck cheio. Retire uma carta para adicionar outra.</p>'
@@ -4608,6 +4623,9 @@ function edRem(id) {
 document.addEventListener('click', (e) => {
   const c = e.target.closest('[data-ed]');
   if (e.button !== 0 || !c || !$('#col').classList.contains('on')) return;
+  const finishButton=e.target.closest('[data-ed-finish]');
+  if(finishButton){inspectCard(c.dataset.id,undefined,finishButton.dataset.edFinish);return;}
+  if(c.dataset.ed==='col'&&$('#finishView').value!=='equipped'){inspectCard(c.dataset.id,undefined,editorFinish(c.dataset.id));return;}
   if (c.dataset.ed === 'col' && !available(c.dataset.id)) inspectCard(c.dataset.id);
   else if (c.dataset.ed == 'col') edAdd(c.dataset.id);
   else if (c.dataset.ed == 'deck') edRem(c.dataset.id);
@@ -4617,7 +4635,7 @@ document.addEventListener('contextmenu', e => {
   if(!card||!$('#col').classList.contains('on')||!CARDS[card.dataset.id])return;
   e.preventDefault();
   if(e.pointerType==='touch'||$('#inspect').open)return;
-  inspectCard(card.dataset.id);
+  inspectCard(card.dataset.id,undefined,card.dataset.ed==='col'?editorFinish(card.dataset.id):collectionFinish(card.dataset.id));
 });
 document.addEventListener('dragstart', (e) => {
   const c = e.target.closest && e.target.closest('[data-ed]');
@@ -5268,7 +5286,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 3.5.0</small><h2>Manual de regras</h2><p>Acabamentos colecionáveis: Normal 90%, Brilhante 9%, Full Art 1% por carta conquistada na História. Acabamentos são desbloqueios cosméticos permanentes; não dão cópias extras nem alteram regras. Escolha o acabamento na inspeção da sua carta.</p>
+    `<small>Arcane Deck · Beta 3.5.1</small><h2>Manual de regras</h2><p>Acabamentos colecionáveis: Normal 90%, Brilhante 9%, Full Art 1% por carta conquistada na História. Acabamentos são desbloqueios cosméticos permanentes; não dão cópias extras nem alteram regras. Escolha o acabamento na inspeção da sua carta.</p>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -5377,12 +5395,13 @@ function displayInspection(html) {
   inspector.querySelector('[data-close]').onclick = () => inspector.close();
   inspector.querySelector('[data-close]').focus({ preventScroll: true });
 }
-function inspectCard(id, back) {
+function inspectCard(id, back, preview) {
   const c = CARDS[id];
   if(!c)return;
-  displayInspection(`<section class="folio"><div class="printView">${cardHTML(c,null,undefined,collectionFinish(id))}</div>
+  const shown=Object.hasOwn(CardFinishes.labels,preview)?preview:collectionFinish(id), canEquip=canEquipFinish(id);
+  displayInspection(`<section class="folio"><div class="printView">${cardHTML(c,null,undefined,shown)}</div>
  <div class="readPanel"><div class="inspectArtwork" aria-hidden="true"></div><header><div class="origin">${cardPackName(id)} · ${rarityTag(id)}</div>
- <h2 id="inspectTitle">${escDeck(c.name)}</h2>${(D.col[id]||storyEdit?.inventory?.[id]||storyEdit?.king===id||isBasicEnergy(c))?CardFinishes.controls(D,id):""}</header>
+ <h2 id="inspectTitle">${escDeck(c.name)}</h2>${CardFinishes.controls(D,id,shown,canEquip)}</header>
  <div class="readBody" tabindex="0"><div class="facts">${[TIPO[c.type],FORMA[c.kind],ENN[c.el||c.e],c.hp&&c.hp+' HP',c.royalTitle,c.type==='creature'&&classNames(c),c.type==='creature'&&'Recuo '+c.ret].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')}</div>
  ${c.type === 'creature' ? `<div class="cardFullRules">${c.kind==='ritual'?`<p><b>Convocação por Ritual</b> · Só pode ser convocada pela Magia de Ritual ${escDeck(Object.values(CARDS).find(m=>m.ritualTarget===c.id)?.name||'correspondente')}.</p>`:c.prev?`<p><b>Evolução</b> · Evolui de ${escDeck(CARDS[c.prev].name)}.</p>`:''}${c.moves.map(m=>`<p><b>${escDeck(m.n)} · ${dmgTxt(c,null,null,m)}</b><span class="costLine">${m.cost.map(e=>chip(e)).join('')} ${m.cost.map(e=>ENN[e]).join(' + ')}</span>${m.description||''}</p>`).join('')}${c.ab?`<p><b>${escDeck(c.ab.n)}</b> · ${escDeck(c.ab.d)}</p>`:''}${c.titles.map(t=>`<p><b>${escDeck(t)}</b> · ${escDeck(TITULOS[t])}</p>`).join('')}</div>` : c.royalSkills?.length ? `<div class="cardFullRules">${c.royalSkills.map(a=>`<p><b>${escDeck(a.n)}</b><br>${escDeck(a.d)}</p>`).join('')}</div>` : `<p class="cardFullRules">${escDeck(c.d||'')}${c.type==='scenario'?' Ao jogar este Local, envie o Local anterior ao descarte.':c.type==='trap'?' Coloque esta Armadilha virada para baixo em um espaço livre do Banco.':''}</p>`}
  </div><footer>${back ? '<button data-pile-back>Voltar à pilha</button>' : ''}<button data-art-toggle aria-pressed="false" hidden>Ver arte completa</button><button data-close>Fechar</button></footer></div></section>`);
@@ -5393,13 +5412,16 @@ function inspectCard(id, back) {
     canvas.style.backgroundImage=background;folio.classList.add('hasArtwork');toggle.hidden=false;
     toggle.onclick=()=>{const expanded=folio.classList.toggle('fullArtwork');toggle.setAttribute('aria-pressed',String(expanded));toggle.textContent=expanded?'Voltar aos detalhes':'Ver arte completa';};
   }
-  for(const btn of inspector.querySelectorAll('[data-finish]'))btn.onclick=()=>{
+  for(const btn of inspector.querySelectorAll('[data-finish]'))btn.onclick=()=>inspectCard(id,back,btn.dataset.finish);
+  const equipBtn=inspector.querySelector('[data-equip-finish]');
+  if(equipBtn)equipBtn.onclick=()=>{
+    if(!canEquipFinish(id))return;
     const old=D.cardFinishSelected?{...D.cardFinishSelected}:undefined;
-    if(!CardFinishes.equip(D,id,btn.dataset.finish))return;
+    if(!CardFinishes.equip(D,id,shown))return;
     if(!SAVE.store(D)){if(old)D.cardFinishSelected=old;else delete D.cardFinishSelected;return;}
     if($('#col').classList.contains('on'))edRender();
     if($('#game').classList.contains('on')&&G&&!RUN?.online)render();
-    inspectCard(id,back);
+    inspectCard(id,back,shown);
   };
   if (back) inspector.querySelector('[data-pile-back]').onclick = back;
 }
