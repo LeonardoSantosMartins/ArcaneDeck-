@@ -194,8 +194,8 @@ async function startPresence(){
   }catch{updatePresence(null);}
 }
 startPresence();setInterval(()=>{if(!presence)startPresence();else presence.refresh();},4000);
-window.addEventListener('pagehide',()=>{if(activeMatch()){saveJournal(true);try{send({t:'away',match});}catch{}}presence?.stop();presence=null;});
-window.addEventListener('pageshow',startPresence);
+window.addEventListener('pagehide',()=>{if(activeMatch()){if(phase==='playing')startPause(seat,true);saveJournal(true);try{send({t:'away',match,closing:true});}catch{}}presence?.stop();presence=null;});
+window.addEventListener('pageshow',()=>{startPresence();if(phase==='paused'&&pauseSeat===seat&&voluntaryPause)returnMatch();});
 document.addEventListener('visibilitychange',()=>presence?.refresh());
 // Ranked searches share one 60-second deadline across all attempts.
 const rankSearchMs=60000;
@@ -257,7 +257,7 @@ function claimRankSlot(session){
       if(peer!==current||session!==queueSession)return c.close();
       const m=c.metadata;
       if(m?.version!==version||!m.ranked||typeof m.token!=='string'||!m.token||m.token.length>64)return c.close();
-      if(phase!=='waiting'&&!(phase==='paused'&&secret===m.token))return reject(c,'Sala ocupada.');
+      if(conn?.open||phase!=='waiting'&&!(phase==='paused'&&secret===m.token))return reject(c,'Sala ocupada.');
       secret=m.token;
       clearTimeout(queueTimer);
       if(phase==='waiting'){phase='lobby';roster=[info(),null];}
@@ -394,8 +394,8 @@ function pauseText(){
  const el=$('#reconnectSeconds');if(el)el.textContent=String(Math.max(0,Math.ceil((pauseUntil-Date.now())/1000)));
 }
 function showPause(){
- const own=pauseSeat===seat;
- display('Partida pausada','<p>'+(own?'Você está ausente. Retorne para continuar a partida.':'Aguardando o retorno do adversário.')+'</p><strong class="code"><span id="reconnectSeconds">60</span>s</strong><p>Ao terminar o tempo, quem abandonou perde a partida.</p>'+
+ const own=pauseSeat===seat,unrestorable=own&&host&&!engine&&!frame;
+ display('Partida pausada','<p>'+(unrestorable?'A sessão do anfitrião foi fechada e não pode ser recuperada nesta versão.':own?'Você está ausente. Retorne para continuar a partida.':'Aguardando o retorno do adversário.')+'</p><strong class="code"><span id="reconnectSeconds">60</span>s</strong><p>Ao terminar o tempo, quem abandonou perde a partida.</p>'+
   (own&&voluntaryPause?button('returnMatch','Retornar à partida'):!host?button('rejoin','Reconectar'):''),
   {returnMatch:returnMatch,rejoin:reconnectPaused});
  pauseText();
@@ -444,7 +444,7 @@ function returnMatch(){
  send({t:'return',match});resumePaused();if(host)sync();else send({t:'sync'});
 }
 function reconnectPaused(){
- if(phase!=='paused'||previous!=='playing'||!navigator.onLine||conn?.open)return;
+ if(phase!=='paused'||previous!=='playing'||!navigator.onLine||conn?.open||Date.now()>=pauseUntil)return;
  if(peer?.disconnected&&!peer.destroyed){try{peer.reconnect();}catch{}return;}
  if(host)return;
  if(!peer||peer.destroyed){
@@ -464,6 +464,7 @@ function pause(c,local=false){
   return;
  }
  const old=conn;conn=null;reconnectAttempt=null;old?.close();
+ if(phase==='paused')voluntaryPause=false;
  startPause(local?seat:null,false);
  reconnectPaused();
 }
@@ -499,8 +500,8 @@ function valid(d){
     Object.keys(d.cards).every(id=>Object.hasOwn(CARDS,id)&&(isBasicEnergy(CARDS[id])||d.cards[id]<=4))&&!deckIssues(d.cards,true).length;
 }
 function receive(m){
-  if(m.t==='away'&&m.match===match&&activeMatch())return startPause(1-seat,true);
-  if(m.t==='return'&&m.match===match&&phase==='paused'&&pauseSeat===1-seat&&voluntaryPause){resumePaused();if(host)sync();else send({t:'sync'});return;}
+  if(m.t==='away'&&m.match===match&&activeMatch())return startPause(1-seat,!m.closing);
+  if(m.t==='return'&&m.match===match&&phase==='paused'&&pauseSeat===1-seat){resumePaused();if(host)sync();else send({t:'sync'});return;}
   if(m.t==='leave'){if(phase==='end')return;if(activeMatch())return startPause(1-seat,true);return rankSearching?retryRank(queueSession,!host):error('O adversário saiu da sala.');}
   if(m.t==='ping')return;
   if(host){
