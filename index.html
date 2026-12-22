@@ -1859,7 +1859,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 3.2.7 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 3.2.8 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -2831,7 +2831,7 @@ function ensureEnemyRoute(run){if(!run||run.free||run.endless===true)return;
  if(!Array.isArray(run.enemyRoute)||run.enemyRoute.length!==4||!run.enemyRoute.slice(0,3).every(id=>enemyById(id))||(run.enemyRoute[3]!==null&&!['Boss','Master'].includes(enemyById(run.enemyRoute[3])?.role))){run.enemyRoute=['patrulha','presas','brejo','fenrir'];run.finalOptions=['fenrir','deus_uivar'];}
  if(!Array.isArray(run.finalOptions)||!run.finalOptions.length||!run.finalOptions.every(id=>['Boss','Master'].includes(enemyById(id)?.role)))run.finalOptions=['fenrir','deus_uivar'];
 }
-function enemyProfile(l,boss,run=RUN){if(run?.endless===true)return enemyById(run.enemyRoute[l]);if(run&&!run.free){ensureEnemyRoute(run);return enemyById(run.enemyRoute[boss?3:Math.min(2,Math.max(0,l))])||enemyById(run.finalOptions[0]);}return enemyById(boss?'fenrir':'patrulha');}
+function enemyProfile(l,boss,run=RUN){if(run?.free)return enemyById(run.freeEnemy);if(run?.endless===true)return enemyById(run.enemyRoute[l]);if(run&&!run.free){ensureEnemyRoute(run);return enemyById(run.enemyRoute[boss?3:Math.min(2,Math.max(0,l))])||enemyById(run.finalOptions[0]);}return enemyById(boss?'fenrir':'patrulha');}
 function enemyDeck(l,boss,run=RUN){return Object.entries(enemyProfile(l,boss,run).cards).flatMap(([id,n])=>Array(n).fill(id));}
 const enemyStars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 function enemyHP(p,kingMax){return p.hp??kingMax*(p.role==='Master'?3:2);}
@@ -4335,22 +4335,22 @@ function openDeckManager(mode='rogue'){EDR=false;EDM=mode==='training'?'training
 function deckIconArt(id){const c=CARDS[id]||CARDS.k1;return c.type==='energy'?(energyFiles[c.e]?`<div class="artw" style="background-image:url('${arcaneAsset('assets/referencias/Cartas de energia/'+energyFiles[c.e]+' Card.png')}')"></div>`:`<div class="artw newEnergy ${c.e}">${gem(c.e)}</div>`):artHTML({...c,titles:[]});}
 
 function openEnemies(){closeChoice();$('#pop').style.display='none';show('enemyCatalog');renderEnemies(0);}
-function renderEnemies(index=0,filter='Todos'){
+function renderEnemies(index=0,filter='Todos',free=false){
   const p=ENEMY_PROFILES[index]||ENEMY_PROFILES[0],wrap=$('#enemyCatalog'),entries=Object.entries(p.cards);
   const count=rows=>rows.reduce((n,[id,q])=>n+q,0);
   const title=id=>CARDS[id].name;
   const tile=(id,q)=>`<button class="ecCard" data-ec-card="${id}" title="Ampliar ${escDeck(title(id))}" aria-label="${escDeck(title(id))}, ${q} cópia(s)">${cardHTML(CARDS[id])}<span class="ecQty">×${q}</span><span class="ecCardName">${escDeck(title(id))}</span></button>`;
   const groups=[['Criaturas',rows=>rows.filter(([id])=>CARDS[id].type==='creature')],['Magias, itens, ferramentas e locais',rows=>rows.filter(([id])=>!['creature','energy'].includes(CARDS[id].type))],['Energias',rows=>rows.filter(([id])=>CARDS[id].type==='energy')]];
-  wrap.innerHTML=`<header class="ecHead"><div><h2>Bestiário · Inimigos</h2><p>Conheça os adversários e seus decks completos.</p></div><button data-ec-menu>Voltar ao menu</button></header>
+  wrap.innerHTML=`<header class="ecHead"><div><h2>${free?'Modo Livre · Escolha o adversário':'Bestiário · Inimigos'}</h2><p>${free?'Seu deck ativo do Expandido · '+escDeck(activeDeck('training').name):'Conheça os adversários e seus decks completos.'}</p></div><button data-ec-menu>Voltar ao menu</button></header>
   <div class="dmActions">${['Todos',...enemyDeckGroups].map(role=>`<button data-ec-filter="${role}" aria-pressed="${role===filter}">${role} · ${role==='Todos'?ENEMY_PROFILES.length:ENEMY_PROFILES.filter(x=>enemyMatches(x,role)).length}</button>`).join('')}</div><div class="ecList">${ENEMY_PROFILES.map((x,i)=>filter!=='Todos'&&!enemyMatches(x,filter)?'':`<button class="ecEnemy" data-ec-index="${i}" aria-pressed="${x===p}"><span class="ecArt">${deckIconArt(x.icon)}</span><span><strong>${escDeck(x.enemy)}</strong><small>${enemyDeckGroup(x)} · ${escDeck(x.name)}</small><small>${x.role==='Boss'?'Boss · ':''}${x.difficulty} · <span class="enemyStars" aria-label="${x.rank} de 5 estrelas">${enemyStars(x.rank)}</span></small></span></button>`).join('')}</div>
-  <section class="ecSummary"><div class="royalPortrait">${deckIconArt(p.king)}</div><div class="lineage">${p.role==='Master'?'Master · Deus':p.role==='Boss'?'Chefe':p.role==='Elite'?'Elite':'Buxinha'} · ${title(p.king)}</div><h3>${escDeck(p.enemy)} — ${escDeck(p.name)}</h3><p><b>${escDeck(p.faction)}</b> · ${escDeck(p.strategy)}</p><div class="ecMeta"><span>${p.role==='Boss'?'Boss · ':''}${p.difficulty} <b class="enemyStars">${enemyStars(p.rank)}</b> (${p.rank}/5)</span><span>Vida do Rei: ${p.hp===null?(p.role==='Master'?'3×':'2×')+' HP máximo do seu Rei':p.hp+' HP'}</span><span>${count(entries)} cartas + Rei</span><span>${count(entries.filter(([id])=>CARDS[id].type==='energy'))} energias</span></div></section>
+  <section class="ecSummary"><div class="royalPortrait">${deckIconArt(p.king)}</div><div class="lineage">${p.role==='Master'?'Master · Deus':p.role==='Boss'?'Chefe':p.role==='Elite'?'Elite':'Buxinha'} · ${title(p.king)}</div><h3>${escDeck(p.enemy)} — ${escDeck(p.name)}</h3><p><b>${escDeck(p.faction)}</b> · ${escDeck(p.strategy)}</p><div class="ecMeta"><span>${p.role==='Boss'?'Boss · ':''}${p.difficulty} <b class="enemyStars">${enemyStars(p.rank)}</b> (${p.rank}/5)</span><span>Vida do Rei: ${p.hp===null?(p.role==='Master'?'3×':'2×')+' HP máximo do seu Rei':p.hp+' HP'}</span><span>${count(entries)} cartas + Rei</span><span>${count(entries.filter(([id])=>CARDS[id].type==='energy'))} energias</span></div>${free?'<button class="primary" data-ec-play>Enfrentar '+escDeck(p.enemy)+'</button>':''}</section>
   <div class="ecGroup"><h3>Rei equipado · fora do deck</h3><div class="ecCards">${tile(p.king,1)}</div></div>
   ${groups.map(([name,select])=>{const rows=select(entries);return rows.length?`<section class="ecGroup"><h3>${name} · ${count(rows)} cartas</h3><div class="ecCards">${rows.map(([id,q])=>tile(id,q)).join('')}</div></section>`:'';}).join('')}
-  <p class="ecHelp">Selecione uma carta para ampliar. As listas são as mesmas usadas pela IA. As cartas são embaralhadas a cada combate. No Modo Livre a IA continua usando uma cópia do deck de treino ativo.</p>`;
+  <p class="ecHelp">Selecione uma carta para ampliar. As listas são as mesmas usadas pela IA. As cartas são embaralhadas a cada combate. No Modo Livre você pode escolher um desses decks para a IA.</p>`;
   const list=wrap.querySelector('.ecList'),selected=list.querySelector('[aria-pressed=true]');
   list.onwheel=e=>{if(!e.deltaX&&e.deltaY&&!e.ctrlKey){const before=list.scrollLeft;list.scrollLeft+=e.deltaY;if(before!==list.scrollLeft)e.preventDefault();}};
   if(selected)list.scrollLeft=selected.offsetLeft-list.offsetLeft-(list.clientWidth-selected.offsetWidth)/2;
-  wrap.onclick=e=>{const b=e.target.closest('[data-ec-index],[data-ec-card],[data-ec-menu],[data-ec-filter]');if(!b)return;if(b.hasAttribute('data-ec-menu'))return toMenu();if(b.hasAttribute('data-ec-filter')){const f=b.dataset.ecFilter;const i=ENEMY_PROFILES.findIndex(x=>f==='Todos'||enemyMatches(x,f));renderEnemies(Math.max(0,i),f);return;}if(b.hasAttribute('data-ec-index')){renderEnemies(+b.dataset.ecIndex,filter);wrap.scrollTop=0;return;}if(CARDS[b.dataset.ecCard])inspectCard(b.dataset.ecCard);};
+  wrap.onclick=e=>{const b=e.target.closest('[data-ec-index],[data-ec-card],[data-ec-menu],[data-ec-filter],[data-ec-play]');if(!b)return;if(b.hasAttribute('data-ec-menu'))return toMenu();if(free&&b.hasAttribute('data-ec-play'))return startFreeBattle(p.id);if(b.hasAttribute('data-ec-filter')){const f=b.dataset.ecFilter;const i=ENEMY_PROFILES.findIndex(x=>f==='Todos'||enemyMatches(x,f));renderEnemies(Math.max(0,i),f,free);return;}if(b.hasAttribute('data-ec-index')){renderEnemies(+b.dataset.ecIndex,filter,free);wrap.scrollTop=0;return;}if(CARDS[b.dataset.ecCard])inspectCard(b.dataset.ecCard);};
 }
 
 function renderDeckManager(){
@@ -5242,7 +5242,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 3.2.7</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 3.2.8</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -5265,7 +5265,7 @@ function rules() {
  <h3>7. Ritual do Boitatá</h3>
  <p>Com Chamado da Selva, Boitatá e 3 Javalis na mão, use a Magia de Ritual. Descarte os 3 Javalis e convoque Boitatá em um espaço livre, reservando também espaço no Banco para a Magia. Você pode sacrificar 0, 5, 10 ou 15 HP do Rei, deixando pelo menos 1 HP. O bônus do Sopro aplica-se às suas criaturas com exatamente Fera e Mágica enquanto Boitatá estiver em campo e não estiver congelado.</p>
  <h3>8. Coleção e modos de jogo</h3>
- <p>Na Aventura, escolha um deck inicial com as cartas e Reis disponíveis na coleção. A coleção não tem limite de cópias das cartas não-Rei. Cada deck admite até 4 cópias por carta, exceto Energias Básicas. No Modo Livre, use a coleção de treino e enfrente uma IA com uma cópia do seu deck, sem recompensas. No Casual Privado online, escolha um deck válido da coleção de Aventura; as partidas não alteram a história e o histórico por adversário fica salvo no navegador.</p>
+ <p>Na Aventura, escolha um deck inicial com as cartas e Reis disponíveis na coleção. A coleção não tem limite de cópias das cartas não-Rei. Cada deck admite até 4 cópias por carta, exceto Energias Básicas. No Modo Livre, use o deck ativo do Expandido e escolha o deck adversário no Bestiário. Essas partidas não dão recompensas. No Casual Privado online, escolha um deck válido da coleção de Aventura; as partidas não alteram a história e o histórico por adversário fica salvo no navegador.</p>
  <h3>9. Exploração e recompensas da Aventura</h3>
  <p>Escolha uma motivação e explore o mundo. Obtenha cartas em acontecimentos, batalhas, baús e comerciantes. O inventário da Aventura é independente da coleção inicial. Cópias acima de quatro são convertidas em moedas: comum 1, rara 3, super rara 7 e ultra rara 15. A vida do Rei persiste entre batalhas e a derrota encerra a jornada. Edite o deck no mapa, antes de entrar em um encontro. Às vezes, um imprevisto na estrada pede que você role um D20.</p>
  </div>
@@ -5914,7 +5914,7 @@ const POOL = (t) =>
         arcane: ['spell', 'item', 'trap', 'tool', 'scenario'].includes(c.type),
       })[t],
   );
-const save=()=>SAVE.store(D),encLabel=()=>RUN?.online?'Casual Privado':RUN?.free?'Partida livre':G?.profile?`${G.profile.enemy} · ${G.profile.name} · ${enemyStars(G.profile.rank)}`:'Batalha';
+const save=()=>SAVE.store(D),encLabel=()=>RUN?.online?'Casual Privado':RUN?.free?'Partida livre · '+(G?.profile?.enemy||''):G?.profile?`${G.profile.enemy} · ${G.profile.name} · ${enemyStars(G.profile.rank)}`:'Batalha';
 // ---------- geração do mapa
 function genMap() {
   const L = [[{ t: 'start', x: 50 }]],
@@ -6001,7 +6001,22 @@ function divineIntro(){
 }
 
 // ---------- controle da run
-function freeBattle(){if(!$('#menu').classList.contains('on'))return;const d=activeDeck('training');if(newStoryKings.includes(d.king)&&!D.col[d.king])return toast('Desbloqueie este Rei durante a história.');if(!validDeck(d.cards,true))return toast('Deck ativo do Modo Livre inválido. Edite em Meus decks: 40 a 60 cartas.');const k=CARDS[d.king];RUN={free:true,king:k.id,kingHp:k.hp,kingMax:k.hp,deck:{...d.cards},lvl:0};battle();}
+function freeBattle(){
+  if(!$('#menu').classList.contains('on'))return;
+  closeChoice();
+  $('#pop').style.display='none';
+  show('enemyCatalog');
+  renderEnemies(0,'Todos',true);
+}
+function startFreeBattle(enemyId){
+  if(!$('#enemyCatalog').classList.contains('on')||!enemyById(enemyId))return;
+  const d=activeDeck('training');
+  if(newStoryKings.includes(d.king)&&!D.col[d.king])return toast('Desbloqueie este Rei durante a história.');
+  if(!validDeck(d.cards,true))return toast('Deck ativo do Expandido inválido. Edite em Meus decks para ter de 40 a 60 cartas.');
+  const k=CARDS[d.king];
+  RUN={free:true,freeEnemy:enemyId,king:k.id,kingHp:k.hp,kingMax:k.hp,deck:{...d.cards},lvl:0};
+  battle();
+}
 function startRun(){if(!$('#menu').classList.contains('on'))return;const d=activeDeck('rogue');D.deck=d;if(!D.col[d.king])return toast('Desbloqueie este Rei no pacote correspondente.');if(!validDeck(d.cards))return toast('Deck ativo Rogue inválido. Confira o deck em Meus decks.');
   if(D.run)return resumeRun();
   const k = CARDS[D.deck.king].hp;
@@ -6221,16 +6236,16 @@ function battle() {
   $('#modal').classList.remove('on');
   RUN.phase = 'battle';
   if (!RUN.free) save();
-  const profile=enemyProfile(RUN.lvl,!RUN.endless&&RUN.lvl>=3), boss=RUN.endless?['Boss','Master'].includes(profile.role):RUN.lvl>=3,
-    nm = RUN.free ? 'Adversário' : profile.enemy,
-    hp = RUN.free ? RUN.kingMax : enemyHP(profile,RUN.kingMax);
+  const profile=enemyProfile(RUN.lvl,!RUN.endless&&RUN.lvl>=3), boss=(RUN.free||RUN.endless)?['Boss','Master'].includes(profile.role):RUN.lvl>=3,
+    nm = profile.enemy,
+    hp = enemyHP(profile,RUN.kingMax);
   G = {
     level: RUN.lvl,
-    aiRank: RUN.free?3:profile.rank,
-    profile:RUN.free?null:profile,
+    aiRank:profile.rank,
+    profile,
     p: [
       mkP('Você', RUN.kingHp, playerDeck(), RUN.kingMax, RUN.king),
-      mkP(nm, hp, RUN.free ? playerDeck() : enemyDeck(RUN.lvl, boss), hp, RUN.free ? RUN.king : enemyProfile(RUN.lvl, boss).king),
+      mkP(nm,hp,enemyDeck(RUN.lvl,boss),hp,profile.king),
     ],
     pending: [],
     cur: 0,
@@ -6246,7 +6261,7 @@ function battle() {
   if(boss&&!RUN.free)sfx(profile.role==='Master'?'god':'boss');
   log(
     RUN.free
-      ? 'Partida livre • A IA usa uma cópia do seu deck.'
+      ? '⚔ Partida livre contra '+profile.enemy+' · '+profile.name
       : boss
         ? `💀 ${RUN.endless?profile.role+' · Região '+(RUN.lvl+1):'Batalha final'}: ${profile.enemy} (${hp} HP)`
         : `⚔ Batalha ${G.level+1}${RUN.endless?'':'/3'}: ${nm}`,
