@@ -115,3 +115,9 @@ Corrige IDs das salas ranqueadas: o PeerJS não aceita pontos. O protocolo conti
 ## Beta 3.4.4
 
 Quem inicia a partida não pode evoluir criaturas nem realizar Rituais no primeiro turno. O segundo jogador pode fazer ambas as ações em seu primeiro turno, respeitando os demais requisitos. A regra vale em todos os modos de batalha.
+
+## Beta 3.4.5
+
+A ranqueada atribui 15–20 pontos por vitória, perde 5–20 por derrota (sem ficar abaixo de zero) e atribui 5–10 por empate, conforme o ranque do jogador e do adversário. Pontos não são mostrados na interface. A escala de ranques é preservada. O registro e a apresentação aceitam resultado de empate; nenhuma nova condição de empate foi introduzida na batalha.
+
+O diretório de presença PeerJS conta outros perfis disponíveis na rede compatível com a versão atual, incluindo quem está no menu ou procurando partida e excluindo perfis ocupados. Um navegador coordena temporariamente o diretório, que não é um servidor autoritativo; após a saída do coordenador, uma nova eleição ocorre. O contador pode ficar temporariamente indisponível. A busca prioriza ranques iguais, depois amplia a distância permitida em um nível a cada cinco segundos, preferindo o inferior em caso de empate de distância. Se o diretório estiver indisponível, retorna à fila geral. O limite total permanece 60 segundos. A pontuação continua salva localmente, sem proteção contra adulteração.
