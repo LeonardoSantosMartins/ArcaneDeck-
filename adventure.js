@@ -87,7 +87,6 @@ const style=document.createElement('style');style.textContent=`
 #adventure.screen.on.deathView{display:flex!important;flex-direction:column;height:100dvh;overflow:hidden!important;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 html.mobileDevice #adventure.screen.on.deathView{height:100%;padding:0}
 #adventure.deathView .ad-head{flex:0 0 auto;padding:4px 8px;position:static;flex-wrap:nowrap}
-#adventure.deathView .voiceNote{display:none}
 #adventure .deathRecovery{display:flex;flex-direction:column;flex:1 1 0;min-height:0;min-width:0;width:min(100%,900px);margin:0 auto;padding:5px 10px 8px;gap:5px;overflow:hidden;text-align:center}
 #adventure .deathTitle{flex:0 0 auto}
 #adventure .deathTitle h2{font-size:clamp(18px,4.8dvh,32px)}
@@ -276,8 +275,8 @@ const stock=s=>['antidoto','c8','i2','raiz_prisao','peixes'].filter(id=>CARDS[id
 function next(){if(state?.phase!=='result')return;const s=clone(state);s.phase='map';s.report=null;if(persist(s))draw();}
 function menu(){draft=null;toMenu();menuPage('modes');}
 
-let reading=false,utter=null,voiceEpoch=0;
-try{reading=localStorage.getItem('arcane_voice')!=='off';window.speechSynthesis?.getVoices()}catch{}
+let utter=null,voiceEpoch=0;
+try{localStorage.removeItem('arcane_voice');window.speechSynthesis?.getVoices()}catch{}
 let revealTimer,voiceTimer,lastRead='';
 
 const voiceKey='arcane_voice_prefs_v1',voiceDefaults={narrator:'',male:'',female:'',rate:.88,pitch:.84};
@@ -379,7 +378,7 @@ function initVoiceSettings(){
  panel.innerHTML='<div class="voiceRows">'+[['narrator','Mestre da Mesa'],['male','Personagens masculinos'],['female','Personagens femininos']].map(([k,label])=>
   '<div class="voiceRow"><label for="voice-'+k+'">'+label+'</label><select id="voice-'+k+'" data-voice-role="'+k+'"></select><button type="button" data-voice-test="'+k+'" aria-label="Ouvir '+label+'">▶ Ouvir</button></div>').join('')+'</div>'+
   '<div class="voiceSliders"><label>Velocidade <output data-voice-out="rate"></output><input type="range" data-voice-number="rate" min="0.5" max="1.5" step="0.01"></label><label>Tonalidade <output data-voice-out="pitch"></output><input type="range" data-voice-number="pitch" min="0.5" max="1.5" step="0.01"></label></div>'+
-  '<div class="voiceActions"><label class="audioMute"><input type="checkbox" data-voice-enabled> Ativar narração</label><button type="button" data-voice-reset>Restaurar padrão</button></div><p class="voiceStatus" role="status"></p><small>Pacotes opcionais: <a href="https://huggingface.co/rhasspy/piper-voices/blob/4ddc3e5fe132918785d98c0c8c7d6ca295c0034c/pt/pt_BR/faber/medium/MODEL_CARD" target="_blank" rel="noopener">Faber (CC0)</a> · <a href="https://huggingface.co/rhasspy/piper-voices/blob/3c9919bec280ce2a6f31a9de5d09108c336ddac1/pt/pt_BR/edresson/low/MODEL_CARD" target="_blank" rel="noopener">Edresson (CC BY 4.0)</a> · <a href="https://github.com/diffusionstudio/vits-web" target="_blank" rel="noopener">VITS Web (MIT)</a>. A tonalidade neural também altera o ritmo.</small>';
+  '<div class="voiceActions"><small>Narração automática</small><button type="button" data-voice-reset>Restaurar padrão</button></div><p class="voiceStatus" role="status"></p><small>Pacotes opcionais: <a href="https://huggingface.co/rhasspy/piper-voices/blob/4ddc3e5fe132918785d98c0c8c7d6ca295c0034c/pt/pt_BR/faber/medium/MODEL_CARD" target="_blank" rel="noopener">Faber (CC0)</a> · <a href="https://huggingface.co/rhasspy/piper-voices/blob/3c9919bec280ce2a6f31a9de5d09108c336ddac1/pt/pt_BR/edresson/low/MODEL_CARD" target="_blank" rel="noopener">Edresson (CC BY 4.0)</a> · <a href="https://github.com/diffusionstudio/vits-web" target="_blank" rel="noopener">VITS Web (MIT)</a>. A tonalidade neural também altera o ritmo.</small>';
  dialog.append(tabs,sound,panel,footer);
  const engine=window.speechSynthesis,status=panel.querySelector('.voiceStatus');
  function stopPreview(){
@@ -390,7 +389,6 @@ function initVoiceSettings(){
    panel.querySelector('[data-voice-number="'+k+'"]').value=voicePrefs[k];
    panel.querySelector('[data-voice-out="'+k+'"]').textContent=voicePrefs[k].toFixed(2)+(k==='rate'?'x':'');
   }
-  panel.querySelector('[data-voice-enabled]').checked=reading;
  }
  function refreshVoices(){
   const all=engine?.getVoices()||[],pt=all.filter(v=>/^pt/i.test(v.lang));
@@ -423,7 +421,6 @@ function initVoiceSettings(){
  panel.addEventListener('change',e=>{
   const k=e.target.dataset.voiceRole;
   if(['narrator','male','female'].includes(k)){stopPreview();voicePrefs[k]=e.target.value;saveVoicePrefs()}
-  if(e.target.hasAttribute('data-voice-enabled')){reading=e.target.checked;try{localStorage.setItem('arcane_voice',reading?'on':'off')}catch{}voiceLabel();syncNumbers()}
  });
  panel.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -455,16 +452,12 @@ function silence(){
 }
 window.ArcaneAdventure.silence=silence;
 initVoiceSettings();
-function voiceLabel(){
- const b=root.querySelector('[data-a=voice]');
- if(b){b.textContent=reading?'🔊 Voz ligada':'🔈 Ouvir';b.setAttribute('aria-pressed',String(reading))}
-}
 function narrate(replay=false){
  silence();
  if(document.hidden||!root.classList.contains('on')||document.getElementById('audioSettings')?.open)return;
  const engine=window.speechSynthesis,epoch=voiceEpoch,main=root.querySelector('main');
  if(!main)return;
- const trail=main.classList.contains('vigil'),lines=[],parts=[];
+ const trail=main.classList.contains('vigil'),lines=[],parts=[],failedPacks=new Set();
  let total=0;
  for(const el of main.querySelectorAll('[data-narrate]')){
   const text=el.dataset.storyText??=el.innerText.trim().replace(/\s+/g,' ');
@@ -533,16 +526,14 @@ function narrate(replay=false){
  }
  function failed(){
   if(epoch!==voiceEpoch)return;
-  utter=null;reading=false;voiceLabel();timed();
-  const note=root.querySelector('.voiceNote');
-  if(note)note.textContent='Voz indisponível. A história continua em texto.';
+  utter=null;timed();
   engine?.cancel();
  }
- if(!reading||soundMuted())return timed();
+ if(soundMuted())return timed();
  if((!engine||!window.SpeechSynthesisUtterance)&&!['narrator','male','female'].some(k=>Object.hasOwn(voicePacks,voicePrefs[k])))return failed();
 
  function speak(){
-  if(epoch!==voiceEpoch||!reading)return;
+  if(epoch!==voiceEpoch)return;
   clearInterval(revealTimer);clearTimeout(voiceTimer);
   root.querySelector('.speaking')?.classList.remove('speaking');
   if(!lines.length)return done();
@@ -570,14 +561,12 @@ function narrate(replay=false){
    voiceTimer=setTimeout(()=>{if(current())failed()},5000);
    try{engine.speak(u)}catch{failed()}
   }
-  if(pack){
-   const current=()=>epoch===voiceEpoch&&reading;
-   const note=root.querySelector('.voiceNote');
-   playPack(pack,phrase,pitch,rate,msg=>{if(current()&&note)note.textContent=msg},fraction=>{if(current()&&!intro)reveal(Math.round(start+(end-start)*fraction))},()=>{
-    if(!current())return;if(note)note.textContent='';if(!intro)reveal(end);speak();
+  if(pack&&!failedPacks.has(pack)){
+   const current=()=>epoch===voiceEpoch;
+   playPack(pack,phrase,pitch,rate,()=>{},fraction=>{if(current()&&!intro)reveal(Math.round(start+(end-start)*fraction))},()=>{
+    if(!current())return;if(!intro)reveal(end);speak();
    },()=>{
-    if(!current())return;
-    if(note)note.textContent='Pacote neural indisponível. Usando voz do dispositivo.';
+    if(!current())return;failedPacks.add(pack);
     if(engine&&window.SpeechSynthesisUtterance)play(voice);else failed();
    });
   }else if(engine&&window.SpeechSynthesisUtterance)play(voice);else failed();
@@ -587,8 +576,8 @@ function narrate(replay=false){
 document.addEventListener('visibilitychange',()=>document.hidden?silence():narrate());
 function header(actions=true){
  const s=state;
- return '<header class="ad-head"><button data-a="menu">‹ Menu</button><button data-a="voice" aria-label="Leitura em voz alta da Mestre">🔈 Ouvir</button><button data-a="sound" aria-label="Configurações de som">⚙ Som</button>'+
- (s&&actions?'<button data-a="inventory">Editar deck · '+dsize(s.deck)+'</button>':'<strong>História</strong>')+'</header><div class="voiceNote" role="status"></div>';
+ return '<header class="ad-head"><button data-a="menu">‹ Menu</button><button data-a="sound" aria-label="Configurações de som">⚙ Som</button>'+
+ (s&&actions?'<button data-a="inventory">Editar deck · '+dsize(s.deck)+'</button>':'<strong>História</strong>')+'</header>';
 }
 const mapResize=typeof ResizeObserver==='undefined'?null:new ResizeObserver(entries=>{
  for(const {target} of entries)if(target.isConnected&&target.clientHeight)focusRoute(target);
@@ -599,7 +588,7 @@ function focusRoute(view){
  view.scrollTop=Math.max(0,Math.min(map.offsetHeight-view.clientHeight,
    map.offsetHeight*242/370-view.clientHeight/2));
 }
-function set(html,scene=false){mapResize?.disconnect();root.classList.toggle('deathView',html.includes('class="deathRecovery"'));root.classList.toggle('sceneView',scene);root.classList.toggle('routeView',html.includes('class="vRoute"'));root.classList.toggle('expedition',!!state?.trail);root.innerHTML=state?.phase==='map'&&!state.trail?html.replace('<main',actionButton('migrate','Entrar na jornada infinita')+'<main'):html;root.scrollTop=0;show('adventure');voiceLabel();narrate()}
+function set(html,scene=false){mapResize?.disconnect();root.classList.toggle('deathView',html.includes('class="deathRecovery"'));root.classList.toggle('sceneView',scene);root.classList.toggle('routeView',html.includes('class="vRoute"'));root.classList.toggle('expedition',!!state?.trail);root.innerHTML=state?.phase==='map'&&!state.trail?html.replace('<main',actionButton('migrate','Entrar na jornada infinita')+'<main'):html;root.scrollTop=0;show('adventure');narrate()}
 
 function startScreen(){
  state=load();draft=null;
@@ -1811,7 +1800,7 @@ function click(e){
  if(a==='journal'&&state?.book)return journal(state);
  if(['arc','store','pay','shop','offer','purchase','remedy','useRemedy','challenge','commit','review','finishOld'].includes(a))return encounter(a,id);
  if(a==='sound'){ARCANE_AUDIO.open();return}
- if(a==='voice'){root.querySelector('.voiceNote').textContent='';reading=!reading;try{localStorage.setItem('arcane_voice',reading?'on':'off')}catch{}voiceLabel();narrate(true);return}if(a==='menu')return menu();if(a==='start'){const d=deckList('rogue').find(x=>x.id===id);if(!d||state||storageError)return;const seed=(globalThis.crypto?.getRandomValues(new Uint32Array(1))[0]??Date.now())>>>0;const s=makeState(d,seed);if(!deckErrors(s).length){s.gold=3;return beginTrail(s)}return;}
+ if(a==='menu')return menu();if(a==='start'){const d=deckList('rogue').find(x=>x.id===id);if(!d||state||storageError)return;const seed=(globalThis.crypto?.getRandomValues(new Uint32Array(1))[0]??Date.now())>>>0;const s=makeState(d,seed);if(!deckErrors(s).length){s.gold=3;return beginTrail(s)}return;}
  if(a==='worldBack')return draw();
  if(a==='restart'||a==='abandonAdventure'){if(a==='restart'&&state?.phase==='lost'&&!recoveryReceipt(state))return toast('Salve as cartas recuperadas antes de recomeçar.');if(a==='restart'?!['won','lost'].includes(state?.phase):state?.phase!=='map')return;if(!confirm(a==='restart'?'Começar outra aventura? O registro atual será substituído.':'Abandonar a aventura atual? Você perderá somente o progresso e os recursos deste modo.'))return;try{localStorage.removeItem(OLD);localStorage.removeItem(KEY);state=null;deathPage=0;startScreen();}catch(e){toast('Não foi possível remover o save.');}return;}
  if(a==='advance')return advance(+id);if(a==='choice')return finishChoice(+id);if(a==='special')return specialAction(id);if(a==='buy')return specialAction('buy',id);if(a==='next')return next();if(a==='battle')return launch();if(a==='counterTrap')return launch(id);if(a==='inventory')return inventory();if(a==='inspect')return inspectCard(id);
