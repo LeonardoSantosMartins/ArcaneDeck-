@@ -1426,17 +1426,41 @@ const bossReasons={
  master_flora:'quer que a floresta recupere a estrada tomada pelos homens',
  master_presas:'busca uma gota de sangue real para desfazer a maldição do seu povo',
  master_dragoes:'quer devolver os dragões às estrelas e precisa da magia do seu Rei',
- boss_cacadores:'viu a recompensa pela coroa do seu Rei e veio buscá-la',
+ boss_cacadores:'conduz uma alcateia que quer tomar suas provisões e levar uma criatura como presa',
  boss_submundo:'quer gravar o nome do seu Rei no livro dos mortos e prendê-lo nas catacumbas',
  boss_elfos:'recebeu ordens de fechar a fronteira até encontrar quem roubou o vento',
  boss_rosas:'protege os botões que guardam a próxima primavera. Um passo em falso pode condenar o vale',
  boss_mares:'quer a sua carta de navegação para levar a frota de volta aos recifes'
 };
-function trailDuel(s,e,boss=false,grave=false){
+const crownMotives={
+ k1:['Focinhos farejam sua bolsa. As feras querem tomar suas provisões.','A matilha se abaixa entre as raízes. Está de olho nas criaturas que viajam com você.','Um rosnado corta a neblina. A alcateia cercou a estrada em busca de comida.'],
+ vig_0:['Uma luz rubra acende nos túmulos. Os servos protegem a entrada das catacumbas.','O sino dos mortos toca. A patrulha do Submundo exige que você deixe a passagem.','A terra fica fria. Alguém cruzou o selo, e os servos vieram investigar.'],
+ vig_20:['Pétalas cobrem a trilha. A corte está protegendo o jardim.','Galhos se fecham sobre a estrada. A guarda defende as mudas.','As flores se recolhem. A patrulha procura quem feriu o jardim.'],
+ vig_19:['A maré sobe por baixo do cais. A patrulha fecha a passagem para os recifes.','Uma boia acende no escuro. A frota guarda a entrada do porto.','A água cobre suas pegadas. A guarda quer saber quem entrou na enseada.'],
+ elf_king:['Uma flecha crava no chão. A patrulha fecha a fronteira de Silvavento.','O vento para de repente. Alguém atravessou o caminho dos elfos sem licença.','As folhas mudam de direção. Uma sentinela nota sua chegada.'],
+ sylvara:['Raízes viram a terra. O bosque protege o que ainda cresce ali.','A trilha toca o coração da mata. Suas criaturas defendem a nascente.','O verde cobre as últimas pegadas. O bosque cerca quem chega perto.'],
+ aureon:['As escamas na estrada ainda estão quentes. Você se aproximou de um ninho.','Pedras rolam pela encosta. Os dragões defendem a entrada da montanha.','Uma sombra passa sobre você. Você entrou no território dos dragões.'],
+ nagara:['A areia se abre sob seus pés. O caminho passa sobre um ninho de serpentes.','As pedras chiam. As serpentes cercaram a água que sustenta o covil.','Um rastro sinuoso corta o chão. As serpentes defendem seu abrigo.'],
+ caipora:['A mata apaga suas pegadas. Os guardiões vigiam quem entra.','As tochas se apagam. A selva protege as feras que vivem aqui.','O caminho dobra sozinho. Os guardiões afastam intrusos da nascente.']
+};
+function crownName(id){
+ return id==='vig_0'?'Vespera, Rainha do Submundo':name(id);
+}
+function duelStory(s,p,{boss=false,graveLine='',passage=false}={}){
+ const enemy=s.pending.storyEnemy||p.enemy;
+ const allegiance=enemy===name(p.king)?enemy+' veio enfrentar você em pessoa.':enemy+' luta sob a coroa de '+crownName(p.king)+'.';
+ const motive=graveLine||(passage?enemy+' aceita o desafio e fecha a passagem.':boss&&bossReasons[p.id]?enemy+' '+bossReasons[p.id]+'.':
+  verse(s,crownMotives[p.king]||['Uma presença guarda esta passagem.','Alguém já esperava na trilha.','O clarão de um grimório corta a névoa.'],4));
+ const cards=Object.entries(s.pending.cards).filter(([id,count])=>count>0&&CARDS[id]?.type==='creature')
+  .sort(([a,x],[b,y])=>(b===p.icon)-(a===p.icon)||y-x).slice(0,2).map(([id])=>name(id));
+ return motive+' '+allegiance+(cards.length?' Entre as cartas do adversário, você reconhece '+cards.join(' e ')+'.':'');
+}
+
+function trailDuel(s,e,boss=false,grave=false,profileId=null){
  const t=s.trail;
  const rank=Math.min(3,Math.floor(t.depth/5));
  const pool=ENEMY_PROFILES.filter(p=>p.cards&&CARDS[p.king]&&(boss?p.role==='Boss'||(t.bosses>=2&&p.role==='Master'):p.rank===rank&&!['Boss','Master'].includes(p.role)));
- const p=grave?enemyById('submundo_capanga'):pick(s,pool.length?pool:ENEMY_PROFILES.filter(x=>x.role===(boss?'Boss':'Buxinha')));
+ const p=enemyById(profileId||(grave?'submundo_capanga':''))||pick(s,pool.length?pool:ENEMY_PROFILES.filter(x=>x.role===(boss?'Boss':'Buxinha')));
  prepareBattle(s,p.id,boss);
  const pending=s.pending;
  pending.hp=boss?Math.max(s.kingMax*2,60)+t.bosses*8:Math.max(p.hp||16,16+Math.floor(t.depth*.9));
@@ -1446,19 +1470,9 @@ function trailDuel(s,e,boss=false,grave=false){
  const counts={};for(const [id,n] of creatures){const el=CARDS[id].el;counts[el]=(counts[el]||0)+n}
  const el=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];
  if(boss&&el)pending.aura={element:el,attack:1+Math.min(3,Math.floor(t.bosses/2))};
- const theme=(p.faction||'')+' '+p.name+' '+p.enemy;
  if(grave)e.person='Caveirinho · guardião da passagem';
- e.line=grave?verse(s,['O selo se parte. A mão agarra a pá e uma voz ecoa lá de baixo. “Ei! Sou o Caveirinho, guardião desta passagem. Levei cem anos pra fechar isso! Agora se defenda!”','“Sou o Caveirinho! Guardo esse selo há cem anos e você me quebra ele?” O esqueleto puxa a pá e parte pra cima de você.','Você solta a última raiz. “Sou o Caveirinho, guardião daqui. Quem mexe no selo tem que me vencer!”'],4):
- boss?p.enemy+' '+(bossReasons[p.id]||'prometeu guardar a estrada até encontrar alguém capaz de defender o vale')+'. '+verse(s,[
-  'A passagem está selada. Vença o duelo para abri-la.',
-  'Seu grimório se abre sozinho. É hora de lutar.',
-  'A coroa brilha na névoa. Defenda seu Rei!'
- ]):
- /lobo|matilha|alcateia/i.test(theme)?verse(s,['A lua desaparece. Um uivo responde ao outro e a alcateia cerca seu Rei. '+p.enemy+' dá o sinal de ataque.','A neve guarda pegadas de lobos. '+p.enemy+' solta a matilha.','Olhos amarelos cercam a trilha. '+p.enemy+' chama os lobos para o ataque.'],4):
- /mares|marés|cost|pescador/i.test(theme)?verse(s,['Uma rede se fecha sobre a trilha costeira. '+p.enemy+' salta do cais e desafia seu Rei.','O mar sobe pela estrada. Entre as ondas, '+p.enemy+' desafia você.','Um anzol fisga seu mapa. Na outra ponta da linha, '+p.enemy+' espera um duelo.'],4):
- /submundo|catacumba|rubra/i.test(theme)?verse(s,['O chão cede. Das catacumbas surge '+p.enemy+', com um exército de ossos.','As pedras viram lápides. '+p.enemy+' ergue um exército de ossos.','Um sino toca debaixo da terra. '+p.enemy+' saiu das catacumbas para atacar.'],4):
- /elfo|flor|floresta|raiz/i.test(theme)?verse(s,['As folhas param de se mover. '+p.enemy+' emerge das árvores e fecha a trilha.','As raízes fecham a clareira. '+p.enemy+' prepara o ataque.','Galhos se curvam diante de '+p.enemy+'. A floresta quer um duelo.'],4):
- verse(s,['Uma carta corta o ar e se crava a seus pés. '+p.enemy+' já fez o desafio. É a sua vez de abrir o grimório.','Você ouve seu nome no vento. É '+p.enemy+', de grimório aberto. Prepare-se!','A sua sombra puxa você pela manga. Tarde demais. '+p.enemy+' já cercou a trilha e exige um duelo.']);
+ const graveLine=grave?verse(s,['O selo se parte. A mão agarra a pá e uma voz ecoa lá de baixo. “Ei! Sou o Caveirinho, guardião desta passagem. Levei cem anos pra fechar isso! Agora se defenda!”','“Sou o Caveirinho! Guardo esse selo há cem anos e você me quebra ele?” O esqueleto puxa a pá e parte pra cima de você.','Você solta a última raiz. “Sou o Caveirinho, guardião daqui. Quem mexe no selo tem que me vencer!”'],4):'';
+ e.line=duelStory(s,p,{boss,graveLine});
 }
 const crossings=[
  {person:'Dário · garimpeiro',gender:'m',items:{i2:'Preciso de fôlego pra cavar.',antidoto:'Tem veneno na poeira da mina.',farejar_ferramentas:'Perdi minha picareta no escuro.',reserva_energetica:'Minha broca ficou sem força.'},
@@ -1657,9 +1671,11 @@ function trailAction(a,token){
    const note=removeTrailCard(s,token);
    trailFinish(s,'Você entrega a carta '+name(token)+'. '+verse(s,c.thanks,7)+note);
   }else if(a==='duel'){
-   trailDuel(s,e);
+   const opponent={ 'Dário':'patrulha', Rosa:'bandido_batedor', Silas:'flores_morador' };
+   const who=e.person.split(' · ')[0];
+   trailDuel(s,e,false,false,opponent[who]);
    s.pending.storyEnemy=e.person.split(' · ')[0];
-   e.line=verse(s,['Você abre o grimório. '+s.pending.storyEnemy+' aceita o desafio.','A primeira carta de '+s.pending.storyEnemy+' já está no ar. Vença para passar!','“Então vamos resolver isso nas cartas.” '+s.pending.storyEnemy+' bloqueia a passagem.']);
+   e.line=duelStory(s,enemyById(s.pending.id),{passage:true});
   }else return;
  }else if(e.k==='inn'){
   if(a==='leave')trailFinish(s,verse(s,['Mara acena da porta. “Se a noite apertar, siga a lanterna.” Você guarda o ouro e volta à estrada.','“Boa estrada!” Mara fecha a porta. Você segue sem gastar ouro.','Você segue sem dormir. A lanterna de Mara ilumina os primeiros passos.'],4));
@@ -1887,7 +1903,7 @@ function trailDraw(s){
  let html='',speech='';
  if(s.phase==='battle'){
   const p=adventureOpponent(s),a=s.pending.aura,err=deckErrors(s);
-  html=eventCard(CARDS[p.icon]?p.icon:p.king,'')+'<div class="vEnemy"><strong>'+esc(p.enemy)+' · ♥ '+s.pending.hp+'</strong>'+(a?'<p>Criaturas inimigas de '+elements[a.element]+' recebem +'+a.attack+' de ataque.</p>':'')+esc(err[0]||'')+actionButton('battle','Enfrentar', '',!!err.length)+'</div>';
+  html=eventCard(CARDS[p.icon]?p.icon:p.king,'')+'<div class="vEnemy"><strong>'+esc(p.enemy)+' · ♥ '+s.pending.hp+'</strong><small>Coroa adversária · '+esc(crownName(p.king))+'</small>'+(a?'<p>Criaturas inimigas de '+elements[a.element]+' recebem +'+a.attack+' de ataque.</p>':'')+esc(err[0]||'')+actionButton('battle','Enfrentar', '',!!err.length)+'</div>';
  }else if(e.k==='pass'){
   const [who,role]=e.person.split(' · '),c=crossings.find(c=>c.person===e.person);
   speech='<blockquote data-narrate data-person="'+esc(who)+'" data-role="'+esc(role)+'" data-gender="'+c.gender+'">'+esc(e.speech)+'</blockquote>';
