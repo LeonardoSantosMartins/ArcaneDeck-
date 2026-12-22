@@ -434,3 +434,21 @@ html.mobileDevice #adventure:is(.routeView,.sceneView) .ad-head{padding-top:6px}
  #adventure .vCamp .vTradeTop .vFire{width:75px}
  #adventure .campRow{padding:5px 8px}
 }
+
+#adventure.sceneView .vInn{gap:clamp(5px,1.5dvh,14px);padding:3px}
+#adventure .vInn h2{font-size:clamp(18px,5dvh,28px);color:#ffdc94}
+#adventure.sceneView .vInn button[data-a=t-rest]{
+ width:min(100%,455px);display:grid;grid-template-columns:minmax(0,1fr) auto 65px;
+ text-align:left;align-items:center;gap:8px;min-height:48px;padding:9px 12px;
+ background:linear-gradient(110deg,#462613,#23150c);border-color:#be8c53
+}
+#adventure .vInn strong{font:600 18px Georgia,serif}
+#adventure .vInn small{display:block;color:#e5c3a2;font:12px/1.2 system-ui}
+#adventure .vInn .innHeal{color:#ffada1}
+#adventure .vInn .innPrice{text-align:right;color:#ffda78}
+#adventure.sceneView .vInn button:disabled{opacity:1;filter:saturate(.42);border-color:#68503b;background:#201713;color:#d5c6b0}
+@media(max-height:365px){
+ #adventure.sceneView .vInn button[data-a=t-rest]{min-height:39px;padding:4px 8px}
+ #adventure .vInn strong{font-size:15px}
+ #adventure.sceneView .vInn{gap:4px}
+}

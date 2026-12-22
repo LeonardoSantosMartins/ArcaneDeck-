@@ -914,7 +914,13 @@ const oldAbandon=abandonRun;
 abandonRun=function(){if(!RUN?.adventure)return oldAbandon();if(G?.over)return;if(confirm('Pausar aventura? A batalha será reiniciada ao retornar, com o mesmo inimigo e deck.'))menu();};
 
 // Vigília • endless expedition. Persist the visible frontier and the open event together.
-const trailTypes={bag:'Mochila',altar:'Sacrifício',camp:'Fogueira',shop:'Comércio',fight:'Batalha',boss:'Chefe',grave:'A cova'};
+const rooms=[
+ {id:'bench',title:'Barata',bed:'Colchão de palha',cost:2,hp:5},
+ {id:'bed',title:'Média',bed:'Cama junto ao fogo',cost:5,hp:12},
+ {id:'suite',title:'Cara',bed:'Quarto com banho quente',cost:9,hp:22}
+];
+const roomHeal=(s,r)=>Math.max(0,Math.min(r.hp,s.kingMax-s.kingHp));
+const trailTypes={inn:'Taverna',bag:'Mochila',altar:'Sacrifício',camp:'Fogueira',shop:'Comércio',fight:'Batalha',boss:'Chefe',grave:'A cova'};
 const ranks=['comum','raro','super raro','ultra raro'];
 const elements={ar:'Ar',chama:'Chamas',terra:'Terra',arcana:'Arcana',mares:'Mares',floresta:'Floresta',inc:'Incolor'};
 function dice(s,n){return Math.floor(rng(s)*n)}
@@ -927,10 +933,12 @@ function extendTrail(s){
   else if(n===t.ambushAt||(t.ambushAt==null&&n<t.bossAt-1)){t.ambushAt=n;kinds=['fight']}
   else if(n===1)kinds=shuffle(s,['bag','grave','fight']);
   else {
-   const pool=['fight','camp','altar','bag','shop'];
+   const pool=['fight','camp','altar','bag','shop','inn'];
    if(n%5===3)pool.push('grave');
    const first=pick(s,['fight','fight','camp','bag','altar','shop']);
    kinds=[first,...shuffle(s,pool.filter(x=>x!==first)).slice(0,dice(s,3))];
+   // A última bifurcação antes do chefe sempre oferece pouso.
+   if(n===t.bossAt-1&&!kinds.includes('inn'))kinds=shuffle(s,[...kinds.slice(0,2),'inn']);
   }
   t.rows.push({n,kinds});
  }
@@ -1017,6 +1025,10 @@ function openTrailNode(s,k){
    ['Nara','batedora','Um grupo vigia a mata. Há sulcos de garras nos troncos.','Sou Nara. Uma carta pode nos ajudar a passar a noite. Não posso prometer o que vai sobrar.']
   ]);
   e.line=group[2];e.person=group[0]+' · '+group[1];e.speech=group[3];
+ }else if(k==='inn'){
+  e.person='Mara · taverneira';
+  e.line='Na Taverna da Lanterna, Mara tranca a porta contra a noite.';
+  e.speech='Sou Mara, a taverneira. Aqui seu Rei pode dormir em segurança. Qual quarto você quer?';
  }else if(k==='shop'){
   e.stock=[0,1,2].map(i=>trailStock(s,i));
   e.line='Uma mercadora abre a mala. “Sou Íris. Cada vez que levar uma carta, vou colocar outra no lugar.”';
@@ -1064,7 +1076,16 @@ function trailAction(a,token){
   if(!k)return;
   openTrailNode(s,k);return worldCommit(s);
  }
- if(a==='leave'&&['shop','altar','camp','grave','bag'].includes(e.k)){
+ if(e.k==='inn'){
+  if(a==='leave')trailFinish(s,'Você agradece a Mara e segue viagem sem gastar ouro.');
+  else if(a==='rest'){
+   const room=rooms.find(r=>r.id===token);
+   if(!room||s.gold<room.cost)return;
+   const hp=roomHeal(s,room);if(!hp)return;
+   s.gold-=room.cost;s.kingHp+=hp;
+   trailFinish(s,'Você paga '+room.cost+' moedas e passa a noite em segurança. Ao amanhecer, seu Rei recuperou '+hp+' de vida e está com '+s.kingHp+' de '+s.kingMax+'.');
+  }else return;
+ }else if(a==='leave'&&['shop','altar','camp','grave','bag'].includes(e.k)){
   if(e.k==='bag'&&e.options.length)return;
   trailFinish(s,e.k==='shop'&&e.bought.length?'Íris fecha a mala. Você guarda '+e.bought.map(name).join(', ')+'.':e.k==='grave'?'Você deixa a pá no chão. As batidas se perdem na distância.':'Você segue adiante sem entregar carta alguma.');
  }else if(a==='flip'&&e.k==='bag'&&e.options.includes(token)){
@@ -1119,6 +1140,7 @@ function trailLog(s){
  trailFrame(s,'O grimório se abre nas últimas lembranças da viagem.', '<section class="vLog">'+trailBtn('close','Voltar à jornada')+'<h2>'+esc(ORIGINS[s.origin]?.title||'Jornada')+'</h2><p>'+esc(s.world?.campaign?.truth||'Proteja seu Rei e derrote os chefes que guardam a estrada.')+'</p><p>Chefes vencidos · '+t.bosses+'</p>'+t.log.slice().reverse().map(x=>'<p><b>'+x.n+' · '+trailTypes[x.k]+'</b> '+esc(x.person||'')+'<br>'+esc(x.line)+'</p>').join('')+(s.phase==='map'?actionButton('abandonAdventure','Recomeçar história'):'')+'</section>');
 }
 const marks={
+ inn:'M2 11L12 3L22 11M5 9V21H19V9M9 21V14H15V21M12 8V11M10.5 9.5H13.5',
  bag:'M8 10V7Q8 2 12 2Q16 2 16 7V10M5 9Q12 6 19 9L21 21H3ZM7 14H17M12 14V17',
  altar:'M3 17L12 3L21 17ZM12 10V22M6 21H18',
  camp:'M11 2C12 9 5 9 6 15C6 20 11 20 12 17C17 21 23 13 15 8L14 11ZM3 19L21 23M21 19L3 23',
@@ -1142,7 +1164,7 @@ function trailMap(s){
  const archive=t.archive||[],offset=t.depth-t.log.length-archive.length;
  const past=archive.map((k,i)=>({k,n:offset+i+1})).concat(t.log).reverse().map(x=>'<li><svg viewBox="0 0 24 24"><path d="'+marks[x.k]+'"/></svg>'+x.n+' · '+trailTypes[x.k]+'</li>').join('');
  const pathsNow=rows[0].kinds,forced=pathsNow.length===1&&['fight','boss'].includes(pathsNow[0]);
- const signs={bag:'dois viajantes acenam',grave:'uma mão se agita na terra',fight:'um inimigo espreita',shop:'uma mercadora abre a banca',altar:'o altar exige uma carta',camp:'há gente junto ao fogo'};
+ const signs={inn:'brilha a lanterna de uma taverna',bag:'dois viajantes acenam',grave:'uma mão se agita na terra',fight:'um inimigo espreita',shop:'uma mercadora abre a banca',altar:'o altar exige uma carta',camp:'há gente junto ao fogo'};
  const where=pathsNow.length===3?['À esquerda','No centro','À direita']:pathsNow.length===2?['À esquerda','À direita']:['À frente'];
  const line=forced?(pathsNow[0]==='boss'?'O senhor desta estrada bloqueia a passagem. Prepare seu deck. Você terá de derrotá-lo.':'Você ouve passos atrás de si. A saída está cercada. Prepare seu deck. Só a vitória abre caminho.'):
    (t.depth===0?'Proteja seu Rei. ':'')+pathsNow.map((k,j)=>where[j]+', '+signs[k]+'.').join(' ')+(pathsNow.length>1?' Por onde vai?':'');
@@ -1190,6 +1212,13 @@ function trailDraw(s){
   html=eventCard(CARDS[p.icon]?p.icon:p.king,'')+'<div class="vEnemy"><strong>'+esc(p.enemy)+' · ♥ '+s.pending.hp+'</strong>'+(a?'<p>Criaturas inimigas de '+elements[a.element]+' recebem +'+a.attack+' de ataque.</p>':'')+esc(err[0]||'')+actionButton('battle','Enfrentar', '',!!err.length)+'</div>';
  }else if(e.k==='bag'){
   html='<div class="vCards vReveal">'+e.options.map((id,i)=>e.open.includes(id)?'<div>'+eventCard(id)+trailBtn('flip','Ouvir descrição',id)+trailBtn('take','Levar comigo',id)+'</div>':'<button class="vBack" data-a="t-flip" data-id="'+id+'"><span>✧</span>Virar carta '+(i+1)+'</button>').join('')+'</div>'+(!e.options.length?leave:'');
+ }else if(e.k==='inn'){
+  speech='<blockquote data-narrate data-person="Mara" data-role="taverneira" data-gender="f">'+esc(e.speech)+'</blockquote>';
+  const options=rooms.map(r=>{
+   const heal=roomHeal(s,r),short=Math.max(0,r.cost-s.gold);
+   return '<button data-a="t-rest" data-id="'+r.id+'" '+(!heal||short?'disabled':'')+'><span><strong>'+r.title+'</strong><small>'+r.bed+'</small></span><span class="innHeal">'+(heal?'♥ +'+heal:'Vida cheia')+'</span><span class="innPrice">◈ '+r.cost+(short&&heal?'<small>Falta '+short+'</small>':'')+'</span></button>';
+  }).join('');
+  return trailFrame(s,e.line,'<section class="vTable vInn" aria-label="Hospedagem"><h2>Taverna da Lanterna</h2>'+options+leave+'</section>',speech);
  }else if(e.k==='shop'){
   return shopView(s,e,leave);
  }else if(e.k==='grave')html=trailBtn('dig','Pegar a pá e ajudar')+leave;
