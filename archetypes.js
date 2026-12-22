@@ -223,7 +223,21 @@ async function inheritEnergy(match,i,u){
  }
 }
 
-function enemyMatches(p,key){return key==='Todos'||p.faction===key||(key==='Boss'?p.role==='Boss':p.difficulty===key)}
+const enemyDeckGroups=['Saqueadores','Vigilantes','Monstros','Guardas','Mistérios','Elite','Reis'];
+const enemyGroupById={
+ patrulha:'Saqueadores',bandido_batedor:'Saqueadores',cacador:'Saqueadores',boss_cacadores:'Saqueadores',
+ elfos_batedor:'Vigilantes',normal_lua:'Vigilantes',
+ raposa:'Monstros',presas:'Monstros',brejo:'Monstros',submundo_capanga:'Monstros',fenrir:'Monstros',
+ flores_morador:'Guardas',flores_guarda:'Guardas',mares_guarda:'Guardas',boss_elfos:'Guardas',boss_mares:'Guardas',
+ viajante:'Mistérios',pescador:'Mistérios',submundo_acolito:'Mistérios',boss_submundo:'Mistérios',curupira:'Mistérios',
+ elite_elfos:'Reis',elite_rosas:'Reis',elite_maressa:'Reis'
+};
+function enemyDeckGroup(p){
+ return enemyGroupById[p.id]||(p.role==='Master'?'Reis':p.rank>=2?'Elite':'Mistérios');
+}
+function enemyMatches(p,key){
+ return key==='Todos'||enemyDeckGroup(p)===key;
+}
 function tuneOpponents(){
  const builds={
   flora:['sylvara','planta_colosso','Evolui o Broto, protege o Bosque e energiza o Colosso.',{

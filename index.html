@@ -1859,7 +1859,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 3.2.2 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 3.2.3 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -1963,7 +1963,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
 const CLASSES = ['Fera', 'Mágica', 'Guerreiro', 'Dragão','Serpente','Planta Viva','Pessoa Animal','Submundo','Elfo'];
 const FORMA = { basic: 'Básica', evolution: 'Evolução', ritual: 'Ritual' };
 const TITULOS = {
-  Defensor: 'Protege o Rei em colunas vazias. Com a fileira cheia, troca de lugar com a aliada atacada. Voar ignora a interceptação.',
+  Defensor: 'Move-se para a coluna vazia atacada e protege o Rei. Voar ignora a interceptação.',
   Voar: 'Ignora a interceptação de Defensores. Uma criatura à frente ainda bloqueia o Rei.',
   Mergulhar:
     'Só pode receber ataques de criaturas com Mergulhar. Magias e outras habilidades continuam válidas.',
@@ -2066,7 +2066,7 @@ cr('c9', 'Cão Guardião', 'terra', 8, 2, [M('Cabeçada', 2, 'terra')], {
     n: 'Proteção do Bando',
     d: '1x por turno, quando outra Fera sua receber dano, reduza esse dano em 1.',
   },
-  d: 'Defensor: protege o Rei e, com a fileira cheia, troca de lugar com a aliada atacada.',
+  d: 'Defensor: move-se para a coluna vazia atacada e protege o Rei.',
 });
 const O = (id, name, type, art, rar, d, x = {}) => (CARDS[id] = { id, name, type, art, rar, d, ...x });
 O(
@@ -3004,9 +3004,7 @@ function dmg(pi, s, n,source=G.cur) {
 // Five columns share indices across the two seats. Resolve live positions, not cached targets.
 function laneOf(p,unit){return SIDE.find(s=>unit&&get(p,s)===unit)}
 function interceptor(d,lane,a){
-  if(!SIDE.includes(lane)||hasTitle(a,'Voar'))return null;
-  const ally=get(d,lane);
-  if(ally&&(hasTitle(ally,'Defensor')||freeSlot(d)))return null;
+  if(!SIDE.includes(lane)||hasTitle(a,'Voar')||raw(d,lane))return null;
   const distance=s=>Math.abs(+s[1]- +lane[1]);
   return crs(d).filter(s=>hasTitle(get(d,s),'Defensor')).sort((x,y)=>distance(x)-distance(y))[0];
 }
@@ -3019,13 +3017,11 @@ function targets(i,a,lane=laneOf(G.p[i],a)){
 function intercept(i,lane,a){
   const d=G.p[1-i],from=interceptor(d,lane,a);
   if(!from)return;
-  const guard=get(d,from),other=raw(d,lane);
+  const guard=get(d,from);
   const bounds=s=>rectOf('[data-p="'+(1-i)+'"][data-s="'+s+'"]');
-  // A hidden trap keeps its identity and stays face down in the vacated position.
-  put(d,from,other||null);put(d,lane,guard);
+  put(d,from,null);put(d,lane,guard);
   ANIMQ.push({t:'move',pi:1-i,s:lane,from:bounds(from)});
-  if(other)ANIMQ.push({t:'move',pi:1-i,s:from,from:bounds(lane)});
-  log('🛡 '+guard.c.name+(other?.c?' troca de lugar com '+other.c.name+' e protege':' protege')+' a coluna '+(+lane[1]+1)+'.');sfx('move');render();
+  log('🛡 '+guard.c.name+' protege a coluna '+(+lane[1]+1)+'.');sfx('move');render();
   return true;
 }
 function readyMove(i,a){
@@ -4340,7 +4336,7 @@ function renderEnemies(index=0,filter='Todos'){
   const tile=(id,q)=>`<button class="ecCard" data-ec-card="${id}" title="Ampliar ${escDeck(title(id))}" aria-label="${escDeck(title(id))}, ${q} cópia(s)">${cardHTML(CARDS[id])}<span class="ecQty">×${q}</span><span class="ecCardName">${escDeck(title(id))}</span></button>`;
   const groups=[['Criaturas',rows=>rows.filter(([id])=>CARDS[id].type==='creature')],['Magias, itens, ferramentas e locais',rows=>rows.filter(([id])=>!['creature','energy'].includes(CARDS[id].type))],['Energias',rows=>rows.filter(([id])=>CARDS[id].type==='energy')]];
   wrap.innerHTML=`<header class="ecHead"><div><h2>Bestiário · Inimigos</h2><p>Conheça os adversários e seus decks completos.</p></div><button data-ec-menu>Voltar ao menu</button></header>
-  <div class="dmActions">${['Todos',...levels,'Boss',...new Set(ENEMY_PROFILES.map(x=>x.faction))].map(role=>`<button data-ec-filter="${role}" aria-pressed="${role===filter}">${role} · ${role==='Todos'?ENEMY_PROFILES.length:ENEMY_PROFILES.filter(x=>enemyMatches(x,role)).length}</button>`).join('')}</div><div class="ecList">${ENEMY_PROFILES.map((x,i)=>filter!=='Todos'&&!enemyMatches(x,filter)?'':`<button class="ecEnemy" data-ec-index="${i}" aria-pressed="${x===p}"><span class="ecArt">${deckIconArt(x.icon)}</span><span><strong>${escDeck(x.enemy)}</strong><small>${escDeck(x.faction)} · ${escDeck(x.name)}</small><small>${x.role==='Boss'?'Boss · ':''}${x.difficulty} · <span class="enemyStars" aria-label="${x.rank} de 5 estrelas">${enemyStars(x.rank)}</span></small></span></button>`).join('')}</div>
+  <div class="dmActions">${['Todos',...enemyDeckGroups].map(role=>`<button data-ec-filter="${role}" aria-pressed="${role===filter}">${role} · ${role==='Todos'?ENEMY_PROFILES.length:ENEMY_PROFILES.filter(x=>enemyMatches(x,role)).length}</button>`).join('')}</div><div class="ecList">${ENEMY_PROFILES.map((x,i)=>filter!=='Todos'&&!enemyMatches(x,filter)?'':`<button class="ecEnemy" data-ec-index="${i}" aria-pressed="${x===p}"><span class="ecArt">${deckIconArt(x.icon)}</span><span><strong>${escDeck(x.enemy)}</strong><small>${enemyDeckGroup(x)} · ${escDeck(x.name)}</small><small>${x.role==='Boss'?'Boss · ':''}${x.difficulty} · <span class="enemyStars" aria-label="${x.rank} de 5 estrelas">${enemyStars(x.rank)}</span></small></span></button>`).join('')}</div>
   <section class="ecSummary"><div class="royalPortrait">${deckIconArt(p.king)}</div><div class="lineage">${p.role==='Master'?'Master · Deus':p.role==='Boss'?'Chefe':p.role==='Elite'?'Elite':'Buxinha'} · ${title(p.king)}</div><h3>${escDeck(p.enemy)} — ${escDeck(p.name)}</h3><p><b>${escDeck(p.faction)}</b> · ${escDeck(p.strategy)}</p><div class="ecMeta"><span>${p.role==='Boss'?'Boss · ':''}${p.difficulty} <b class="enemyStars">${enemyStars(p.rank)}</b> (${p.rank}/5)</span><span>Vida do Rei: ${p.hp===null?(p.role==='Master'?'3×':'2×')+' HP máximo do seu Rei':p.hp+' HP'}</span><span>${count(entries)} cartas + Rei</span><span>${count(entries.filter(([id])=>CARDS[id].type==='energy'))} energias</span></div></section>
   <div class="ecGroup"><h3>Rei equipado · fora do deck</h3><div class="ecCards">${tile(p.king,1)}</div></div>
   ${groups.map(([name,select])=>{const rows=select(entries);return rows.length?`<section class="ecGroup"><h3>${name} · ${count(rows)} cartas</h3><div class="ecCards">${rows.map(([id,q])=>tile(id,q)).join('')}</div></section>`:'';}).join('')}
@@ -5240,7 +5236,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 3.2.2</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 3.2.3</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -5254,7 +5250,7 @@ function rules() {
  <p><b>Exemplo:</b> escolha entre convocar uma Básica ou evoluir uma criatura em campo. Qualquer uma dessas ações usa sua única convocação normal. Ainda pode realizar uma convocação especial ou por Ritual, caso cumpra os requisitos.</p>
  <h3>4. Energias, ataques e movimento</h3>
  <p>As Energias anexadas permanecem após o ataque. A Energia Incolor só paga custos Incolores. Qualquer Energia pode pagar um custo Incolor. Energia da Floresta é a Energia verde. A Rajada Prismática exige Chamas, Arcana, Mares, Terra e Ar; Fúria da Floresta exige Energias da Floresta.</p>
- <p>Ao passar o turno, suas criaturas atacam da esquerda para a direita. Cada uma usa o golpe disponível de maior dano, salvo se você marcar outro na carta. Sem energia suficiente ou sob Gelo, ela não ataca. A criatura da frente bloqueia o Rei. O Defensor mais próximo protege uma coluna sem criatura. Se não houver espaço livre na fileira defensora, ele também troca de lugar com a aliada atacada. Se a criatura atacada já for Defensora, ela permanece na própria coluna. A proteção pode ocorrer várias vezes. Voar evita essa interceptação. Se ninguém bloquear, o golpe atinge o Rei. Golpes com alcance próprio seguem o texto da carta.</p>
+ <p>Ao passar o turno, suas criaturas atacam da esquerda para a direita. Cada uma usa o golpe disponível de maior dano, salvo se você marcar outro na carta. Sem energia suficiente ou sob Gelo, ela não ataca. A criatura da frente bloqueia o Rei. O Defensor mais próximo se move para proteger o Rei quando o golpe vem por um espaço vazio. Se o espaço estiver ocupado, ele permanece na própria coluna. A proteção pode ocorrer várias vezes. Voar evita essa interceptação. Se ninguém bloquear, o golpe atinge o Rei. Golpes com alcance próprio seguem o texto da carta.</p>
  <p>Para mover uma criatura, selecione a origem e uma coluna vazia. Descarte energias anexadas à criatura movida conforme seu recuo. O Homem Boto só pode se mover uma vez por rodada. A interceptação do Defensor é gratuita.</p>
  <h3>5. Tipos de cartas e condições</h3>
  <p>Uma criatura possui uma forma (Básica, Evolução ou Ritual), um elemento e classificações, como Fera, Mágica, Planta Viva, Dragão e Serpente. Quando um efeito pedir uma carta da mão, as cartas disponíveis ficam destacadas em verde; as escolhidas em uma janela de seleção ficam douradas. Coloque Magias e Itens em um espaço livre do Banco, virados para cima. Eles ocupam esse espaço enquanto o efeito é resolvido e vão ao descarte após a resolução. Se cancelar antes de confirmar, a carta retorna à mão. Posicione Armadilhas viradas para baixo em um espaço livre no Banco; ative-as quando sua condição for atendida. Ferramentas são equipadas a criaturas. Um novo Local substitui o anterior.</p>
@@ -5697,7 +5693,7 @@ const PACKS = {
  CARDS.serpente_venenosa.moves[0].description='Envenene a criatura atingida por este ataque, se ela permanecer em campo.';
  CARDS.dragao_prisma.moves[0].description='Este ataque exige uma Energia de cada elemento: Chamas, Arcana, Mares, Terra e Ar.';
  Object.assign(TITULOS,{
-  Defensor:'Protege o Rei em colunas vazias. Com a fileira cheia, troca de lugar com a aliada atacada. Voar ignora a interceptação.',
+  Defensor:'Move-se para a coluna vazia atacada e protege o Rei. Voar ignora a interceptação.',
   Voar:'Ignora a interceptação de Defensores. Se houver criatura à frente, ataca essa criatura.',
   Mergulhar:'Esta criatura só pode ser atacada por criaturas com Mergulhar. Ela ainda pode receber dano de efeitos.',
   Pulo:'Após o ataque, devolva esta criatura e suas cartas anexadas à mão do proprietário, sem enviá-las ao descarte.'
