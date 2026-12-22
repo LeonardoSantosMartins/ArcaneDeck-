@@ -111,3 +111,7 @@ A busca ranqueada utiliza o deck ativo de Aventura e tenta novamente em caso de 
 ## Beta 3.4.3
 
 Corrige IDs das salas ranqueadas: o PeerJS não aceita pontos. O protocolo continua usando a versão completa. A busca mostra o estágio da conexão e preserva o limite total de 60 segundos.
+
+## Beta 3.4.4
+
+Quem inicia a partida não pode evoluir criaturas nem realizar Rituais no primeiro turno. O segundo jogador pode fazer ambas as ações em seu primeiro turno, respeitando os demais requisitos. A regra vale em todos os modos de batalha.
