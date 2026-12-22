@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-3.3.0',net=$('#net'),panel=net.firstElementChild;
+const version='beta-3.3.1',net=$('#net'),panel=net.firstElementChild;
 const key='arcane.beta.nickname', token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
 let nick='',deferred,loading=false,ranked=false;
@@ -342,7 +342,7 @@ function paint(v){
     }
   }
   if(!RUN?.online){
-    RUN={free:true,online:true,lvl:0};show('game');$('#log').textContent='';
+    RUN={free:true,online:true,ranked,lvl:0};show('game');$('#log').textContent='';
     $('#abandon').textContent='Sair da sala';
   }
   const {p,tn,cur,scen,followUp}=data;
@@ -451,7 +451,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
       try{
         await reg.update();
         if(reg.waiting)offer();
-        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 3.3.0 · Versão atual';
+        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 3.3.1 · Versão atual';
       }catch{notice.textContent='Não foi possível verificar. Confira sua conexão.'}
     };
     document.addEventListener('visibilitychange',()=>{
