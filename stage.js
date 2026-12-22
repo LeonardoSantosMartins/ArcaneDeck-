@@ -167,21 +167,21 @@ window.Stage=(()=>{
    Object.assign(b.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
   }
  }
- function energyTargets(slots,pick){
+ function energyTargets(slots,pick,summon=false){
   if(!Array.isArray(slots)||!slots.length||slots.some(s=>!fieldSlots.includes(s)))return;
   clearPreview();clearTargets();
   const m=find('#modal');
   find('#pop').style.display='none';
-  m.replaceChildren();m.classList.add('on','targetingEnergy');m.dataset.v='';
+  m.replaceChildren();m.dataset.targetKind=summon?'summon':'energy';m.classList.add('on','targetingEnergy');m.dataset.v='';
   for(const [index,s] of slots.entries()){
    const b=document.createElement('button');
    b.dataset.energySlot=s;
-   b.setAttribute('aria-label','Anexar energia · '+(get(G.p[0],s)?.c.name||s)+' · '+('Coluna '+(+s[1]+1)));
+   b.setAttribute('aria-label',summon?'Convocar na coluna '+(+s[1]+1):'Anexar energia · '+(get(G.p[0],s)?.c.name||s)+' · '+('Coluna '+(+s[1]+1)));
    b.onclick=()=>pick(index);m.append(b);
   }
   const bar=document.createElement('div');
   bar.className='pickEnergyBar';
-  bar.textContent='Escolha quem recebe a energia';
+  bar.textContent=summon?'Escolha onde convocar':'Escolha quem recebe a energia';
   const cancel=document.createElement('button');
   cancel.textContent='Cancelar';cancel.onclick=()=>pick(slots.length);
   bar.append(cancel);m.append(bar);

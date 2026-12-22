@@ -31,6 +31,7 @@ function createReferee(players, publish, finishMatch) {
     const root=$('#modal');
     const buttons=[...root.querySelectorAll(modalControls)];
     return {
+      summon:root.dataset.targetKind==='summon',
       energySlots:root.classList.contains("targetingEnergy")?buttons.slice(0,-1).map(b=>b.dataset.energySlot):undefined,
       destinations:[...root.querySelectorAll('#destination option')].map(o=>({label:o.textContent,selected:o.selected})),
       title:[...root.querySelectorAll('small,h2,h3,p')].filter(x=>!x.closest('.card')).map(x=>x.textContent).join(' · '),

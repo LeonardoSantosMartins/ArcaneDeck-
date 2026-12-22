@@ -194,7 +194,7 @@ function lunarKing(i,pick,mode='search'){
  }
  if(mode!=='summon'||p.lunarSummon)return no('Convocação Lunar indisponível.');
  const slots=fieldSlots.filter(s=>!raw(p,s)),creatures=expZone(p,'hand',c=>isUnderworld(c)&&basicCreature(c)&&!c.reactionOnly),energy=expZone(p,'hand',c=>c.id==='e_arcana');
- const groups=[expGroup('Descarte uma Energia Arcana',energy),expGroup('Escolha uma criatura Básica do Submundo',creatures),expGroup('Escolha um espaço livre',slots.map(s=>({id:creatures[0]?.id||'vig_9',ref:s,tag:'Coluna '+(+s[1]+1)})))];if(groups.some(g=>!g.list.length))return no('Requer Energia Arcana, criatura Básica do Submundo e espaço livre.');if(i===0&&pick===undefined)return {multi:{title:'Convocação Lunar',groups}};
+ const groups=[expGroup('Descarte uma Energia Arcana',energy),expGroup('Escolha uma criatura Básica do Submundo',creatures),{...expGroup('Escolha um espaço livre',slots.map(ref=>({ref}))),summonSlot:true}];if(groups.some(g=>!g.list.length))return no('Requer Energia Arcana, criatura Básica do Submundo e espaço livre.');if(i===0&&pick===undefined)return {multi:{title:'Convocação Lunar',groups}};
  const picks=pick??expAuto(groups);if(!expChoicesValid(groups,picks))return no('Escolha inválida.');const [[e],[k],[s]]=picks,id=p.hand[k],cost=p.hand[e];for(const n of [e,k].sort((a,b)=>b-a))p.hand.splice(n,1);p.disc.push(cost);const u=mkCr(CARDS[id],i);put(p,s,u);NEW.add(u.uid);selvaEntry(i,u);p.lunarSummon=true;ANIMQ.push({t:'play',pi:i,s,id,type:'creature'});sfx('summon');log('Convocação Lunar • '+p.name+' convoca '+u.c.name+'.');return ok;
 }
 const copyLimit=id=>CARDS[id].type==='king'?1:4;

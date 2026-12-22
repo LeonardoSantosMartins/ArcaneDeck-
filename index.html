@@ -1786,7 +1786,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 3.0.4 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 3.0.5 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -2018,9 +2018,9 @@ O(
     pickNo: 'Sem Fera Básica no Descarte.',
     fx: (i, _, pk) => {
       const p = G.p[i],
-        s = freeSlot(p),
-        k = pk !== undefined ? pk : p.disc.findIndex(isB);
-      if (!s) return 'Sem espaço livre.';
+        s = i===0 ? pk?.to : freeSlot(p),
+        k = i===0 ? pk?.ref : pk ?? p.disc.findIndex(isB);
+      if (!SIDE.includes(s)||raw(p,s)) return 'Sem espaço livre.';
       if (!Number.isInteger(k) || !isB(p.disc[k])) return 'Sem Fera Básica no Descarte.';
       const c = CARDS[p.disc.splice(k, 1)[0]];
       const n = mkCr(c);
@@ -3177,6 +3177,7 @@ function expansionChoice(o,finish,onCancel){
  const match=G,chosen=[],groups=o.groups;let stage=0;const cancel=()=>{closeChoice();if(onCancel)onCancel();else if(G===match)render();};
  function page(){if(G!==match||G.over)return cancel();if(stage===groups.length){closeChoice();return finish(chosen);}
   const base=groups[stage],g=base.countFrom==null?base:{...base,min:chosen[base.countFrom].length,max:chosen[base.countFrom].length},selected=new Set();
+  if(g.summonSlot)return chooseSummonSlot(g.list.map(x=>x.ref),ref=>{chosen.push([ref]);stage++;page()},cancel);
   if(g.fieldEnergy)return chooseFieldEnergy(g.list,ref=>{chosen.push([ref]);stage++;page()},cancel);
   const fromHand=g.list.some(x=>x.tag==='Mão');
   const dr=()=>{openChoice(`<small>${o.title} · ${stage+1}/${groups.length}</small><h2>${g.label}</h2><p>Selecione ${g.min===g.max?g.min:'até '+g.max} · ${selected.size}</p><div class="row pick expPick">${g.list.map((x,i)=>`<button class="cardChoice ${fromHand&&x.ok!==false?'handEligible':''}" data-exp-pick="${i}" aria-pressed="${selected.has(i)}" ${x.ok===false?'disabled':''}>${cardHTML(CARDS[x.id])}<span>${x.tag||''}</span></button>`).join('')}</div><div><button id="cancelExp">Cancelar</button><button id="nextExp" ${selected.size<g.min||selected.size>g.max?'disabled':''}>${stage+1===groups.length?'Confirmar':'Próxima escolha'}</button></div>`,cancel);
@@ -3221,7 +3222,7 @@ async function resolveLily(){
   if(G!==match||G.over)return;
   if(ref===null||!options().some(x=>x.ref===ref))continue;
   const id=p.deck[ref],slots=available();if(!slots.length)continue;
-  const slot=i===1&&!window.referee?slots[0]:await onlineChoice(i,()=>optionalSelvaChoice('Renascimento das Águas · Escolha um espaço livre',slots.map(s=>({id,ref:s,tag:'Coluna '+(+s[1]+1)}))));
+  const slot=await reactionSlot(i,slots);
   if(G!==match||G.over)return;
   if(!available().includes(slot)||p.deck[ref]!==id)continue;
   p.deck.splice(ref,1);shuf(p.deck);const unit=mkCr(CARDS[id],i);put(p,slot,unit);NEW.add(unit.uid);selvaEntry(i,unit);syncLife();
@@ -3232,7 +3233,7 @@ async function resolveDragon(){
  const match=G;while(G&&G===match&&!G.over&&G.dragonPending?.length){const ev=G.dragonPending.shift(),p=G.p[ev.i];
  const slots=fieldSlots.filter(s=>!raw(p,s)),moves=p.disc.flatMap((id,n)=>(CARDS[id].moves||[]).map((m,j)=>({id,ref:{n,j},tag:m.n+' · '+m.d+' de dano'})));
  if(!slots.length||!moves.length||!p.hand.includes('dragao_renascido'))continue;
- const to=ev.i===1&&!window.referee?slots[0]:await onlineChoice(ev.i,()=>optionalSelvaChoice('Herança Dracônica · Escolha onde convocar',slots.map(s=>({id:'dragao_renascido',ref:s,tag:'Coluna '+(+s[1]+1)}))));
+ const to=await reactionSlot(ev.i,slots);
  if(G!==match||G.over)return;if(to===null)continue;
  const ref=ev.i===1&&!window.referee?moves.slice().sort((a,b)=>{const x=CARDS[a.id].moves[a.ref.j],y=CARDS[b.id].moves[b.ref.j];return (y.d-y.cost.length)-(x.d-x.cost.length);})[0].ref:await onlineChoice(ev.i,()=>optionalSelvaChoice('Herança Dracônica · Escolha o golpe',moves));
  if(G!==match||G.over)return;if(ref===null||raw(p,to)||!p.hand.includes('dragao_renascido'))continue;
@@ -3285,7 +3286,7 @@ function playFromHand(k,s){
    if(r?.multi)return expansionChoice(r.multi,commit,cancel);
    if(r?.ritual)return ritualChoice(r.ritual,commit,cancel);
    if(r?.enpick)return enPick(r.enpick,commit,cancel);
-   if(r?.choose)return chooser(r.choose.title,r.choose.list,commit,cancel);
+   if(r?.choose)return effectChoice(r.choose,commit,cancel);
    finish(r);
  };
  setTimeout(()=>{
@@ -3382,9 +3383,10 @@ function play(i, k, s, pick) {
       };
     }
     if (c.pick && i == 0 && pick === undefined) {
+      if(id==='m1'&&!freeSlot(p))return no('Sem espaço livre para convocar.');
       const l = c.pick(i);
       if (!l.length) return no(c.pickNo);
-      return { ok: false, choose: { title: c.name + ': escolha uma carta', list: l } };
+      return { ok: false, choose: { title: c.name + ': escolha uma carta', list: l, summon:id==='m1' } };
     }
     if (c.ritualTarget) {
       const result = ritual(i, c, s, pick);
@@ -3484,12 +3486,14 @@ function alfa(k, pick) {
     if (!l.length) return toast('Sem Fera Básica no Deck ou Descarte.');
     return chooser('Uivo do Alfa: escolha uma Fera Básica', l, (r) => alfa(k, r));
   }
-  if (!invokeAlpha(0, k, pick)) return toast('Escolha inválida.');
-  res(ok);
+  chooseSummonSlot(summonSlots(p),to=>{
+    if(!invokeAlpha(0,k,pick,to))return toast('Escolha inválida.');
+    res(ok);
+  },()=>res(null));
 }
-function invokeAlpha(i, k, pick) {
-  const p = G.p[i],
-    s = freeSlot(p);
+function invokeAlpha(i, k, pick, to) {
+  const p=G.p[i],s=i===0?to:freeSlot(p);
+  if(!SIDE.includes(s)||raw(p,s))return false;
   if (
     G.cur !== i ||
     G.over ||
@@ -4535,7 +4539,7 @@ function go(fn) {
   if (r?.fox) return showFox(r.fox, (pk) => res(fn(pk)));
   if (r?.ritual) return ritualChoice(r.ritual, (pk) => res(fn(pk)));
   if (r && r.enpick) return enPick(r.enpick, (pk) => res(fn(pk)));
-  if (r && r.choose) return chooser(r.choose.title, r.choose.list, (pk) => res(fn(pk)));
+  if (r && r.choose) return effectChoice(r.choose,pk=>res(fn(pk)));
   res(r);
 }
 function chooser(title, list, cb, onCancel) {
@@ -5001,6 +5005,29 @@ new MutationObserver(() => {
   for (const screen of document.querySelectorAll('.screen'))
     screen.inert = modal.classList.contains('on');
 }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+// Human effect summons share the same field picker, including online reactions.
+function summonSlots(p){return SIDE.filter(s=>!raw(p,s));}
+function chooseSummonSlot(slots,select,cancel){
+  if(!slots.length)return cancel();
+  if(slots.length===1)return select(slots[0]);
+  const match=G;
+  Stage.energyTargets(slots,index=>{
+    if(G!==match||G.over)return;
+    closeChoice();
+    if(!slots[index])return cancel();
+    select(slots[index]);
+  },true);
+}
+function reactionSlot(i,slots){
+  if(slots.length===1||i===1&&!window.referee)return slots[0];
+  return onlineChoice(i,()=>new Promise(resolve=>chooseSummonSlot(slots,resolve,()=>resolve(null))));
+}
+function effectChoice(o,commit,cancel=()=>res(null)){
+  chooser(o.title,o.list,ref=>{
+    if(!o.summon)return commit(ref);
+    chooseSummonSlot(summonSlots(G.p[0]),to=>commit({ref,to}),cancel);
+  },cancel);
+}
 function chooseFieldEnergy(list,select,cancel){
   const choices=list.filter(x=>x.ok!==false&&fieldSlots.includes(x.ref)&&get(G.p[0],x.ref));
   if(!choices.length)return cancel();
@@ -5092,7 +5119,7 @@ function ritualChoice(o, finish, onCancel) {
   openChoice(
     `<small>Magia de Ritual</small><h2>Chamado da Selva</h2>
  <div class="ceremony"><div class="summoned">${cardHTML(CARDS.boitata)}
- <label>Convocar em <select id="destination">${o.slots.map((s) => `<option value="${s}" ${s === o.slot ? 'selected' : ''}>${'Coluna ' + (+s[1] + 1)}</option>`).join('')}</select></label></div>
+ <span>${o.slots.length===1?'Coluna '+(+o.slots[0][1]+1):'Escolha a coluna após confirmar'}</span></div>
  <div class="rites"><h3>1 · Escolha 3 Javalis da mão <b id="tributes">0/3</b></h3>
  <div class="row tribute">${o.boars.map((k, j) => `<button data-tribute="${k}" aria-pressed="false" class="cardChoice handEligible">${cardHTML(CARDS.javali)}<span>Javali ${j + 1}</span></button>`).join('')}</div>
  <h3>2 · Sopro da Cobra de Fogo</h3><p>Sacrifique HP do seu Rei para dar o mesmo bônus de dano às aliadas com Fera <strong>e</strong> Mágica enquanto o Boitatá estiver em campo.</p>
@@ -5126,9 +5153,8 @@ function ritualChoice(o, finish, onCancel) {
     };
   $('#cancelRitual').onclick = cancel;
   $('#invoke').onclick = () => {
-    const to = $('#destination').value;
     closeChoice();
-    finish({ indices: [...indices], hp, to });
+    chooseSummonSlot(o.slots,to=>finish({indices:[...indices],hp,to}),cancel);
   };
   update();
 }
@@ -5139,7 +5165,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 3.0.4</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 3.0.5</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -5149,7 +5175,7 @@ function rules() {
  <p><b>Convocação normal (máximo 1 por turno):</b> convoque uma criatura Básica da sua mão em um espaço livre da sua fileira. Se fizer isso, só poderá convocar outra criatura neste turno por efeito.</p>
  <p><b>Evolução:</b> coloque a criatura de Evolução da mão sobre a criatura indicada na carta, na mesma coluna. Cada Evolução consome uma convocação normal. Energias e Ferramentas permanecem anexadas; o dano recebido é preservado, respeitando o mínimo de 1 HP. Uma Evolução por efeito segue as condições da carta.</p>
  <p><b>Convocação por Ritual:</b> use a Magia de Ritual correspondente e cumpra seus requisitos. Não consome uma convocação normal, mas a Magia utiliza o limite de Magias do turno.</p>
- <p><b>Convocação especial:</b> realizada por um efeito de carta ou habilidade que convoca uma criatura, como Ressurgimento Lunar, Uivo do Alfa e Herança Dracônica. É uma convocação extra e não consome a convocação normal do turno. Respeite as condições do efeito e os espaços livres.</p>
+ <p><b>Convocação especial:</b> realizada por um efeito de carta ou habilidade que convoca uma criatura, como Ressurgimento Lunar, Uivo do Alfa e Herança Dracônica. É uma convocação extra e não consome a convocação normal do turno. Se houver mais de uma coluna livre, toque na coluna destacada onde deseja convocar. Uma única coluna livre é usada automaticamente.</p>
  <p><b>Exemplo:</b> escolha entre convocar uma Básica ou evoluir uma criatura em campo. Qualquer uma dessas ações usa sua única convocação normal. Ainda pode realizar uma convocação especial ou por Ritual, caso cumpra os requisitos.</p>
  <h3>4. Energias, ataques e movimento</h3>
  <p>As Energias anexadas permanecem após o ataque. A Energia Incolor só paga custos Incolores. Qualquer Energia pode pagar um custo Incolor. Energia da Floresta é a Energia verde. A Rajada Prismática exige Chamas, Arcana, Mares, Terra e Ar; Fúria da Floresta exige Energias da Floresta.</p>
