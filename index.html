@@ -1860,7 +1860,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 3.9.1 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 3.9.2 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -3042,6 +3042,7 @@ async function closeBattleTurn(i){
   try{
     for(const a of queue){
       if(!live())return;
+      if(!a.c.moves.length)continue;
       for(let pass=0;pass<2;pass++){
         const source=laneOf(p,a),mi=readyMove(i,a);
         if(!source)break;
@@ -3077,7 +3078,9 @@ async function closeBattleTurn(i){
           if(slot){leaveField(i,slot,'jump');render();}
           break;
         }
-        if(!live()||!fired||pass||!extraReady(i,a)||!targets(i,a).length)break;
+        if(!live()||pass||!laneOf(p,a))break;
+        if(elfExtraAttack(a)&&!frozen(a))continue;
+        if(!fired||!extraReady(i,a)||!targets(i,a).length)break;
         const k=i===1&&!window.referee?aiDiscard(p):await onlineChoice(i,()=>askExtra(a));
         if(!live()||k==null||!ability(i,source,k).ok)break;
       }
@@ -3115,7 +3118,10 @@ function doAttack(i,tg,mi,use,source,lane=source,continuing=false){
     if(t.cancelAttack)stopped=true;
     if(t.condition&&get(p,source)===a)applyCondition(a,t.condition);
   }
-  if(stopped||get(p,source)!==a||G.over||frozen(a)){log('Ataque interrompido pela armadilha.');return {ok:true,stopped:true};}
+  if(stopped||get(p,source)!==a||G.over||frozen(a)){
+    if(!continuing&&hasElfMarch(a))a.attacks++;
+    log('Ataque interrompido pela armadilha.');return {ok:true,stopped:true};
+  }
   if(!continuing){a.attacks++;selvaAttack(i);}
   log(`⚔ ${a.c.name} usa ${m.n}!`);
   ANIMQ.push({t:'atk',pi:i,s:source,tg,id:a.c.id,move:m.n,target:tg==='k'?CARDS[d.king].name:get(d,tg)?.c?.name});
@@ -3602,6 +3608,7 @@ async function weakEnemyTurn(me,step,wait,match){
  const choose=list=>list.length?list[Math.floor(Math.random()*list.length)]:null;
  for(let n=0;n<NORMAL_SUMMON_LIMIT&&canNormalSummon(me);n++){const plays=me.hand.flatMap((id,k)=>{const c=CARDS[id];if(c.kind==='basic'&&!c.reactionOnly&&freeSlot(me))return [{k,s:freeSlot(me)}];if(c.prev&&!openingSummonBlocked(c))return crs(me).filter(s=>get(me,s).c.id===c.prev).map(s=>({k,s}));return [];});const q=choose(plays);if(!q||!play(1,q.k,q.s).ok)break;await step();}
 
+ for(const s of crs(me))if(get(me,s)?.c.id==='vig_10'&&ability(1,s).ok)await step();
  const energy=choose(me.hand.map((id,k)=>({id,k})).filter(x=>CARDS[x.id].type==='energy')),slot=choose(crs(me));if(energy&&slot&&play(1,energy.k,slot).ok)await step();
  if(Math.random()<.45&&benchFree(me)){const q=choose(me.hand.map((id,k)=>({id,k})).filter(x=>['item','spell','scenario','trap','tool'].includes(CARDS[x.id].type)&&!CARDS[x.id].ritualTarget));if(q){const c=CARDS[q.id],s=c.tgt?choose(crs(me)):c.type==='trap'?benchFree(me):undefined;if((!c.tgt||s)&&play(1,q.k,s).ok)await step();}}
 
@@ -4262,7 +4269,7 @@ function pop() {
     const caipora = me.king === 'caipora';
     h =
       infoHTML(CARDS[me.king], { hp: me.hp, max: me.max }) +
-      (me.king==='nimbelia'?'<div class="hint">Sem habilidade por enquanto.</div>':me.king==='vig_19'?'<div class="hint">Correntes Livres · criaturas Mares têm recuo zero.</div>':me.king==='elf_king'?'<div class="hint">Marcha dos Elfos · os Elfos atacam ao passar o turno.</div>':me.king==='vig_20'?'<div class="hint">Jardim das Rosas · habilidade passiva ativa.</div>':me.king==='vig_0'?`<button data-king-exp="search" ${me.alfa?'disabled':''}>★ Vigília Lunar${me.alfa?' · Usada':''}</button><button data-king-exp="summon" ${me.lunarSummon?'disabled':''}>★ Convocação Lunar${me.lunarSummon?' · Usada':''}</button>`:me.alfa
+      (me.king==='nimbelia'?'<div class="hint">Sem habilidade por enquanto.</div>':me.king==='vig_19'?'<div class="hint">Correntes Livres · criaturas Mares têm recuo zero.</div>':me.king==='elf_king'?'<div class="hint">Marcha dos Elfos · cada Elfo seu pode atacar uma vez a mais por turno.</div>':me.king==='vig_20'?'<div class="hint">Jardim das Rosas · habilidade passiva ativa.</div>':me.king==='vig_0'?`<button data-king-exp="search" ${me.alfa?'disabled':''}>★ Vigília Lunar${me.alfa?' · Usada':''}</button><button data-king-exp="summon" ${me.lunarSummon?'disabled':''}>★ Convocação Lunar${me.lunarSummon?' · Usada':''}</button>`:me.alfa
         ? '<div class="hint">Habilidade do Rei já usada.</div>'
         : caipora
           ? `<button data-guardian ${me.deck.some(forestBasic) ? '' : 'disabled'}>Guardiã da Floresta · ${me.deck.some(forestBasic) ? 'Buscar Básica' : 'Sem alvos'}</button>`
@@ -5064,8 +5071,14 @@ function extraAttack(i, a, k) {
   log(`Ataque Extra • ${p.name} descarta ${CARDS[discard].name}.`);
   return ok;
 }
+function hasElfMarch(a){
+  return G.p[a.owner]?.king==='elf_king'&&hasClass(a,'Elfo');
+}
+function elfExtraAttack(a){
+  return hasElfMarch(a)&&a.attacks===1;
+}
 function mayAttack(a) {
-  return !frozen(a)&&(!a.att || (a.c.id === 'cuca' && a.ab && a.attacks === 1));
+  return !frozen(a)&&(!a.att || elfExtraAttack(a) || (a.c.id === 'cuca' && a.ab && a.attacks === 1));
 }
 
 // Sair, evoluir e mover são operações distintas. O proprietário acompanha a instância.
@@ -5299,7 +5312,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 3.9.1</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 3.9.2</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
