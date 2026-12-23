@@ -61,3 +61,6 @@
  .framing-workspace{grid-template-columns:1fr;gap:12px;padding:14px}
  .framing-preview{--cw:min(56vw,32dvh,220px)}
 }
+
+.framing-export{display:block;box-sizing:border-box;width:100%;min-height:7rem;resize:vertical;padding:.5rem;background:#110e1b;color:#f4e9d8;border:1px solid #a98763;border-radius:5px;font:12px/1.4 ui-monospace,monospace}
+.framing-export[hidden]{display:none}

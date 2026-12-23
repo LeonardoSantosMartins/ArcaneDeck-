@@ -35,10 +35,19 @@ function readDrafts(){
   }catch{}
   return {};
 }
-const drafts=readDrafts();
+const drafts=Object.create(null);
+function exportDrafts(){
+  const cards=Object.entries({...readDrafts(),...drafts}).flatMap(([id,value])=>{
+    if(!Object.hasOwn(CARDS,id)||!value||typeof value!=='object'||Array.isArray(value))return [];
+    const framing=normalize(value),original=normalize(presets[id]);
+    if(fields.every(({key})=>framing[key]===original[key]))return [];
+    return [{id,name:CARDS[id].name,framing}];
+  }).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')||a.id.localeCompare(b.id));
+  return {version:1,finish:'full',cards};
+}
 function open(c,back){
   const saved=readDrafts();
-  let current=normalize(saved[c.id]??drafts[c.id]??presets[c.id]);
+  let current=normalize(drafts[c.id]??saved[c.id]??presets[c.id]);
   displayInspection(`<section class="framing-workspace">
   <div class="framing-preview" aria-label="Prévia da carta Full Art">${cardHTML(c,null,undefined,'full')}</div>
   <div class="framing-controls">
@@ -46,15 +55,17 @@ function open(c,back){
     <p>Arraste para mover a arte. Use a roda do mouse, o gesto de pinça ou o controle de zoom.</p>
     ${fields.map(({key,label,min,max,step})=>`<label><span>${label}<output data-framing-value="${key}"></output></span><input data-framing-key="${key}" type="range" min="${min}" max="${max}" step="${step}"></label>`).join('')}
     <div class="framing-actions">
-      <button type="button" data-framing-export>Exportar ajuste</button>
+      <button type="button" data-framing-export>Copiar todos os ajustes</button>
       <button type="button" data-framing-reset>Restaurar padrão</button>
       <button type="button" data-close>Voltar à carta</button>
     </div>
     <p class="framing-status" role="status"></p>
+    <textarea class="framing-export" aria-label="Texto com todos os ajustes de Full Art" readonly hidden></textarea>
   </div>
  </section>`);
   const card=inspector.querySelector('.framing-preview .card');
   const status=inspector.querySelector('.framing-status');
+  const exportText=inspector.querySelector('.framing-export');
   const controls=fields.map(field=>({...field,input:inspector.querySelector('[data-framing-key="'+field.key+'"]'),output:inspector.querySelector('[data-framing-value="'+field.key+'"]')}));
   inspector.querySelector('[data-close]').onclick=back;
   inspector.scrollTop=0;
@@ -69,8 +80,10 @@ function open(c,back){
   }
   function saveDraft(){
     drafts[c.id]=current;
-    try{localStorage.setItem(storageKey,JSON.stringify({...readDrafts(),[c.id]:current}));}
-    catch{status.textContent='Rascunho disponível nesta sessão. Exporte para conservar os valores.';}
+    try{
+      localStorage.setItem(storageKey,JSON.stringify({...readDrafts(),...drafts}));
+      for(const id of Object.keys(drafts))delete drafts[id];
+    }catch{status.textContent='Rascunho disponível nesta sessão. Copie os ajustes para conservar os valores.';}
   }
   function adjust(changes,save=false){
     current=normalize({...current,...changes});
@@ -116,18 +129,23 @@ function open(c,back){
     draw();
     saveDraft();
   };
-  inspector.querySelector('[data-framing-export]').onclick=()=>{
-    saveDraft();
-    const data={version:1,id:c.id,name:c.name,finish:'full',framing:current};
-    const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'}));
-    const link=document.createElement('a');
-    link.href=url;
-    link.download=c.id.replace(/[^a-z0-9_-]/gi,'-')+'-full-art.json';
-    inspector.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),1000);
-    status.textContent='Arquivo '+link.download+' exportado. Envie o JSON para incorporar o ajuste.';
+  inspector.querySelector('[data-framing-export]').onclick=async()=>{
+    const batch=exportDrafts();
+    if(!batch.cards.length){
+      exportText.hidden=true;
+      status.textContent='Ajuste pelo menos uma carta para copiar.';
+      return;
+    }
+    exportText.value=JSON.stringify(batch,null,2);
+    exportText.hidden=false;
+    try{
+      await navigator.clipboard.writeText(exportText.value);
+      status.textContent=batch.cards.length===1?'Ajuste copiado. Cole o texto no chat.':batch.cards.length+' ajustes copiados. Cole o texto no chat.';
+    }catch{
+      exportText.focus();
+      exportText.select();
+      status.textContent='Selecione e copie o texto abaixo para colar no chat.';
+    }
   };
   draw();
 }
