@@ -2,7 +2,7 @@
 const starter={c3:4,c5:4,c6:2,c8:2,c9:2,c2:2,c7:2,m1:2,i1:2,i2:2,a1:2,f1:2,e_inc:8,e_terra:4};
 const crowns={howl:'k1',wild:'caipora',flora:'sylvara',serpentes:'nagara',dragoes:'aureon'};
 const channels={dragao_brasa:'chama',dragao_ventos:'ar',dragao_guardiao:'mares',dragao_montanha:'terra',dragao_arcano:'arcana'};
-const activePowers=[...Object.keys(channels),'serpente_venenosa','serpente_alquimista','vig_12','vig_2','vig_4','vig_18','vig_3','vig_10'];
+const activePowers=[...Object.keys(channels),'serpente_venenosa','serpente_alquimista','vig_12','vig_2','vig_4','vig_18','vig_3','vig_10','elfo_aprendiz'];
 const crystalCost=['chama','arcana','mares','terra','ar'];
 const isLive=c=>hasClass(c,'Planta Viva');
 const isSnake=c=>hasClass(c,'Serpente');
@@ -124,7 +124,9 @@ function channel(i,s,pick){
  if(u.expRound===roundNo()||G.followUp)return no('Habilidade indisponível.');
  if(id==='vig_12')return groveTransfer(i,s,pick);
  if(id==='vig_10')return attachDiscardEnergyToElf(i,u,pick);
- if(['vig_2','vig_4','vig_18','vig_3'].includes(id))return clearingPowers(i,s,pick);
+ if(id==='vig_4')return discardEnergyWithKael(i,s,pick);
+ if(id==='elfo_aprendiz')return summonElfFromDeck(i,u,pick);
+ if(['vig_2','vig_18','vig_3'].includes(id))return clearingPowers(i,s,pick);
  const targets=expUnits(p,x=>swap?x!==u:el?isDragon(x):isSnake(x));
  const groups=[expGroup(swap?'Trocar e envenenar':'Receber energia',targets)];
  if(!swap)groups[0].fieldEnergy=true;
@@ -164,6 +166,58 @@ function attachDiscardEnergyToElf(i,source,pick){
  log(source.c.ab.n+' • '+target.c.name+' recebe '+CARDS[id].name+' do descarte.');
  return ok;
 }
+function discardEnergyWithKael(i,s,pick){
+ const p=G.p[i],u=get(p,s);
+ const energies=expZone(p,'deck',c=>c.type==='energy');
+ if(!energies.length)return no('Sem Energias no deck.');
+ if(i===1&&pick===undefined){
+   if(!expUnits(p,v=>v.c.id==='vig_10'&&v.expRound!==roundNo()&&!frozen(v)).length)
+     return no('Aguarde Lúmira para recuperar as Energias.');
+   energies.sort((a,b)=>Number(b.id==='e_arcana')-Number(a.id==='e_arcana'));
+ }
+ const groups=[expGroup('Escolha de 1 a 3 Energias do deck',energies,1,Math.min(3,energies.length))];
+ if(i===0&&pick===undefined)return {multi:{title:u.c.ab.n,groups}};
+ const picks=pick??expAuto(groups);
+ if(!expChoicesValid(groups,picks))return no('Escolha inválida.');
+ expTake(p,'deck',picks[0],'disc',true);
+ leaveField(i,s,'return');
+ sfx('skillJump');
+ log(u.c.ab.n+' • '+picks[0].length+' Energia(s) do deck foram descartadas. '+u.c.name+' voltou à mão.');
+ return ok;
+}
+function summonElfFromDeck(i,source,pick){
+ const p=G.p[i];
+ const energies=expZone(p,'hand',c=>c.id==='e_arcana');
+ const elves=expZone(p,'deck',c=>c.type==='creature'&&basicCreature(c)&&hasClass(c,'Elfo')&&!c.reactionOnly);
+ const slots=fieldSlots.filter(s=>!raw(p,s));
+ if(energies.length<2||!elves.length||!slots.length)
+   return no('Requer 2 Energias Arcanas na mão, um Elfo Básico no deck e um espaço livre.');
+ if(i===1&&pick===undefined){
+   const priority=id=>id==='vig_10'&&!crs(p).some(s=>get(p,s).c.id===id)?2:id==='vig_23'?1:0;
+   elves.sort((a,b)=>priority(b.id)-priority(a.id));
+ }
+ const groups=[
+   expGroup('Descarte 2 Energias Arcanas da mão',energies,2,2),
+   expGroup('Escolha um Elfo Básico do deck',elves),
+   {...expGroup('Escolha um espaço livre',slots.map(ref=>({ref}))),summonSlot:true}
+ ];
+ if(i===0&&pick===undefined)return {multi:{title:source.c.ab.n,groups}};
+ const picks=pick??expAuto(groups);
+ if(!expChoicesValid(groups,picks))return no('Escolha inválida.');
+ const [cost,[index],[slot]]=picks,id=p.deck[index];
+ expTake(p,'hand',cost,'disc');
+ p.deck.splice(index,1);
+ shuf(p.deck);
+ source.expRound=roundNo();
+ const unit=mkCr(CARDS[id],i);
+ put(p,slot,unit);
+ NEW.add(unit.uid);
+ selvaEntry(i,unit);
+ ANIMQ.push({t:'play',pi:i,s:slot,id,type:'creature'});
+ sfx('summon');
+ log(source.c.ab.n+' • '+p.name+' convocou '+unit.c.name+' do deck.');
+ return ok;
+}
 function clearingPowers(i,s,pick){
  const p=G.p[i],u=get(p,s),id=u?.c.id;
  if(!u||G.over||G.cur!==i||G.followUp||p.elfAttackChain||frozen(u)||u.expRound===roundNo())return no('Habilidade indisponível.');
@@ -176,8 +230,6 @@ function clearingPowers(i,s,pick){
    groups=[expGroup('Descarte uma Energia de Chamas anexada a Solária',u.en.flatMap((e,n)=>e==='chama'?[{id:'e_chama',ref:n,tag:'Energia de Chamas · '+(n+1)}]:[])),expGroup('Escolha uma criatura sua ferida',expUnits(p,v=>v.hp<v.c.hp+(v.lifeAura||0)))];
  }else if(id==='vig_18'){
    groups=[expGroup('Escolha uma criatura Guerreiro do deck',expZone(p,'deck',c=>hasClass(c,'Guerreiro')))];
- }else if(id==='vig_4'){
-   groups=[expGroup('Escolha uma criatura adversária que não seja Planta Viva',expUnits(G.p[1-i],v=>!isLive(v)&&!v.poison))];
  }else return no('Habilidade indisponível.');
  if(groups.some(g=>g.list.length<g.min))return no('Sem cartas ou alvos disponíveis.');
  if(i===0&&pick===undefined)return {multi:{title:u.c.ab.n,groups}};
@@ -197,9 +249,6 @@ function clearingPowers(i,s,pick){
    p.disc.push('e_'+u.en.splice(ref,1)[0]);healSelva(i,picks[1][0],3);sfx('heal');log('Chama Vital • '+p.name+' curou uma criatura.');
  }else if(id==='vig_18'){
    expTake(p,'deck',[ref],'hand',true);ANIMQ.push({t:'draw',pi:i});sfx('skillForest');log('Escolta • '+p.name+' buscou uma criatura Guerreiro.');
- }else{
-   if(!applyCondition(get(G.p[1-i],ref),'poison'))return no('Alvo inválido.');
-   log('Batedores do Vento • '+get(G.p[1-i],ref).c.name+' foi envenenada.');
  }
  u.expRound=roundNo();return ok;
 }
@@ -367,7 +416,7 @@ storySet.forEach(([family,name,el,classes,attack,hp,d],i)=>{
    ...opts,classifications:classes.split('|'),
    ab:{n:'Força da Patrulha',d:'Rajada causa +1 de dano para cada Elfo em campo dos dois lados, incluindo esta criatura.'}
  });
- else expCr(id,name,el,hp,hp>=7?2:1,[M(attack,d,d===1?'inc':el+',inc')],{...opts,classifications:classes.split('|'),...(i===5?{}:i===3?{ab:{act:1,n:'Chama Vital',d:'Uma vez por rodada, descarte uma Energia de Chamas anexada a esta criatura e cure 3 HP de uma criatura sua.'}}:i===2?{ab:{act:1,n:'Seiva Curativa',d:'Uma vez por rodada, descarte uma Energia anexada a esta criatura e cure 2 HP do seu Rei.'}}:i===4?{ab:{act:1,n:'Batedores do Vento',d:'Uma vez por rodada, envenene uma criatura adversária que não seja Planta Viva.'}}:i===18?{ab:{act:1,n:'Escolta',d:'Uma vez por rodada, pegue uma criatura Guerreiro do seu deck, adicione à mão e embaralhe.'}}:i===7?{ab:{n:'Renascimento das Águas',d:'Quando esta criatura for destruída, convoque especialmente uma criatura Básica do seu deck em um espaço livre do seu campo. Embaralhe o deck.'}}:i===12?{titles:['Defensor'],ab:{act:1,n:'Fluxo das Raízes',d:'Uma vez por rodada, mova uma Energia anexada a uma criatura sua para outra criatura Planta Viva sua. Não conta no limite de anexação.'}}:{ab:{n:opts.expansion,d:storyRules[family]}})});
+ else expCr(id,name,el,hp,hp>=7?2:1,[M(attack,d,d===1?'inc':el+',inc')],{...opts,classifications:classes.split('|'),...(i===5?{}:i===3?{ab:{act:1,n:'Chama Vital',d:'Uma vez por rodada, descarte uma Energia de Chamas anexada a esta criatura e cure 3 HP de uma criatura sua.'}}:i===2?{ab:{act:1,n:'Seiva Curativa',d:'Uma vez por rodada, descarte uma Energia anexada a esta criatura e cure 2 HP do seu Rei.'}}:i===4?{ab:{act:1,n:'Trilha do Entardecer',d:'Escolha até 3 Energias do seu deck e descarte-as. Se descartar pelo menos uma, embaralhe o deck e devolva Kael à sua mão. Descarte os anexos dele.'}}:i===18?{ab:{act:1,n:'Escolta',d:'Uma vez por rodada, pegue uma criatura Guerreiro do seu deck, adicione à mão e embaralhe.'}}:i===7?{ab:{n:'Renascimento das Águas',d:'Quando esta criatura for destruída, convoque especialmente uma criatura Básica do seu deck em um espaço livre do seu campo. Embaralhe o deck.'}}:i===12?{titles:['Defensor'],ab:{act:1,n:'Fluxo das Raízes',d:'Uma vez por rodada, mova uma Energia anexada a uma criatura sua para outra criatura Planta Viva sua. Não conta no limite de anexação.'}}:{ab:{n:opts.expansion,d:storyRules[family]}})});
 });
 function storyPower(i,a,others){
  const f=a.c.family;if(f==null||a.c.id==='vig_5')return 0;
@@ -418,7 +467,7 @@ expCard('nuvens_vila','Vila das Dunas','scenario','Efeito de Local em definiçã
 expCard('nuvens_orbes','Orbes Extraviados','item','Efeito de Item em definição.',{pendingEffect:true,rar:'comum',expansionKey:'nuvens'});
 expCard('nuvens_reprimenda','Reprimenda da Capataz','spell','Efeito de Magia em definição.',{pendingEffect:true,rar:'comum',expansionKey:'nuvens'});
 // Artes 18 e 19 pertencem às expansões reais já existentes.
-expCr('elfo_aprendiz','Aprendiz de Silvavento','arcana',5,1,[M('Disco Arcano',2,'arcana')],{classifications:['Elfo','Mágica'],rar:'comum',expansionKey:'elfos'});
+expCr('elfo_aprendiz','Aprendiz de Silvavento','arcana',5,1,[M('Disco Arcano',2,'arcana')],{classifications:['Elfo','Mágica'],rar:'comum',expansionKey:'elfos',ab:{act:1,n:'Chamado de Silvavento',d:'Uma vez por rodada, descarte 2 Energias Arcanas da mão para convocar especialmente um Elfo Básico do seu deck em um espaço livre. Embaralhe o deck.'}});
 expCr('mares_feiticeira','Nerissa, Druida das Marés','mares',7,2,[M('Onda Mágica',4,'mares,mares')],{classifications:['Mágica'],rar:'raro',expansionKey:'mares'});
 const royalExpansions={
  howl:{king:'k1',name:'Rei Lobisomem — Alcateia da Lua'},

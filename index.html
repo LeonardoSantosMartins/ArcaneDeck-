@@ -1860,7 +1860,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 3.9.2 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 3.9.3 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -3608,7 +3608,9 @@ async function weakEnemyTurn(me,step,wait,match){
  const choose=list=>list.length?list[Math.floor(Math.random()*list.length)]:null;
  for(let n=0;n<NORMAL_SUMMON_LIMIT&&canNormalSummon(me);n++){const plays=me.hand.flatMap((id,k)=>{const c=CARDS[id];if(c.kind==='basic'&&!c.reactionOnly&&freeSlot(me))return [{k,s:freeSlot(me)}];if(c.prev&&!openingSummonBlocked(c))return crs(me).filter(s=>get(me,s).c.id===c.prev).map(s=>({k,s}));return [];});const q=choose(plays);if(!q||!play(1,q.k,q.s).ok)break;await step();}
 
- for(const s of crs(me))if(get(me,s)?.c.id==='vig_10'&&ability(1,s).ok)await step();
+ for(const id of ['elfo_aprendiz','vig_4','vig_10']){
+   for(const s of crs(me))if(get(me,s)?.c.id===id&&ability(1,s).ok)await step();
+ }
  const energy=choose(me.hand.map((id,k)=>({id,k})).filter(x=>CARDS[x.id].type==='energy')),slot=choose(crs(me));if(energy&&slot&&play(1,energy.k,slot).ok)await step();
  if(Math.random()<.45&&benchFree(me)){const q=choose(me.hand.map((id,k)=>({id,k})).filter(x=>['item','spell','scenario','trap','tool'].includes(CARDS[x.id].type)&&!CARDS[x.id].ritualTarget));if(q){const c=CARDS[q.id],s=c.tgt?choose(crs(me)):c.type==='trap'?benchFree(me):undefined;if((!c.tgt||s)&&play(1,q.k,s).ok)await step();}}
 
@@ -3735,7 +3737,13 @@ async function runAI() {
       if ((get(me,s).c.id==='c8'&&!get(me,s).ab)||(['iara','boto_cardume'].includes(get(me,s).c.id)&&!selvaUsed(get(me,s)))) {
         if(ability(1,s).ok)await step();
       }
-    for(const s of crs(me))if(activePowers.includes(get(me,s)?.c.id)&&ability(1,s).ok)await step();
+    for(const id of ['elfo_aprendiz','vig_4']){
+      for(const s of crs(me))if(get(me,s)?.c.id===id&&ability(1,s).ok)await step();
+    }
+    for(const s of crs(me)){
+      const id=get(me,s)?.c.id;
+      if(id!=='elfo_aprendiz'&&id!=='vig_4'&&activePowers.includes(id)&&ability(1,s).ok)await step();
+    }
     // A IA também usa o Totem, priorizando criaturas que pode derrotar.
     for (const s of crs(me)) if(get(me,s)?.c.id==='totem' && crs(G.p[0]).length && ability(1,s).ok) await step();
     const attach = async () => {
@@ -5103,6 +5111,11 @@ function leaveField(i, slot, reason,source) {
     log(`Pulo • ${unit.c.name} volta à mão de ${home.name} com seus anexos.`);
     return;
   }
+  if (reason === 'return') {
+    home.hand.push(unit.c.id);
+    home.disc.push(...attachments);
+    return;
+  }
   if (reason === 'evolve') {
     home.disc.push(unit.c.id);
     return;
@@ -5312,7 +5325,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 3.9.2</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 3.9.3</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
