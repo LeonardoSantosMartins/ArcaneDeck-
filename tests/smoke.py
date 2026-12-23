@@ -3,7 +3,6 @@ Set ARCANE_WEBRTC=1 to test a real connection to the public signaling service.
 """
 import json
 import os
-from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 URL = os.getenv("ARCANE_URL", "http://localhost:8090/ArcaneDeck-/")
@@ -18,7 +17,6 @@ def client(browser, mobile=False):
     return page
 
 def room(page, nick, code=None):
-    page.click("#playModes")
     page.click("#online")
     page.click("#private")
     page.fill("#nick", nick)
@@ -33,7 +31,6 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROME") or None)
     p = client(browser, True)
     p.evaluate("navigator.serviceWorker.ready.then(()=>true)")
-    p.evaluate("""()=>{startRun()}""")
     save = json.loads(p.evaluate("localStorage.getItem(SAVE.k)"))
     # PeerJS rejects foreign Object/Array constructors from the game iframe.
     p.add_script_tag(url="./peerjs.min.js")
@@ -52,26 +49,21 @@ with sync_playwright() as pw:
     p.context.set_offline(True)
     p.reload()
     assert save == json.loads(p.evaluate("localStorage.getItem(SAVE.k)"))
-    p.click("#resume")
-    assert p.is_visible("#map")
-    p.evaluate("toMenu()")
     p.set_viewport_size({"width":390,"height":844})
-    p.wait_for_selector("#rotateNotice[open]")
+    p.click('button[onclick="openShop()"]')
+    assert p.locator("[data-buy]").count() == 10
+    assert not p.is_visible("#rotateNotice")
+    p.click("#shop header button")
     p.set_viewport_size({"width":844,"height":390})
-    p.click("#playModes")
-    p.click("#free")
-    p.click("[data-ec-play]")
-    assert p.evaluate("G.tn>0 && RUN.free")
-    p.reload()
-    print(p.evaluate(Path("tests/archetypes.js").read_text()))
-    p.reload()
-    print(p.evaluate(Path("tests/rules.js").read_text()))
-    p.reload()
-    print(p.evaluate(Path("tests/studio.js").read_text()))
-    p.set_viewport_size({"width":1366,"height":768})
-    print(p.evaluate(Path("tests/studio.js").read_text()))
-    p.reload()
-    print(p.evaluate(Path("tests/stage.js").read_text()))
+    p.click("#online")
+    p.click("#ranked")
+    p.fill("#nick", "Teste Bot")
+    p.click("#findRank")
+    p.wait_for_function("RUN?.rankedBot && G?.tn > 0", timeout=42000)
+    gold = p.evaluate("D.gold")
+    p.evaluate("endGame(0, 'Vitória de teste')")
+    p.wait_for_selector("#nextRank")
+    assert p.evaluate("D.gold") == gold + 10
     p.close()
     if os.getenv("ARCANE_WEBRTC") == "1":
         a, b = client(browser), client(browser, True)
@@ -92,7 +84,6 @@ with sync_playwright() as pw:
         b.close()
         a, b = client(browser), client(browser, True)
         for page, nick in ((a, "Leo"), (b, "Bia")):
-            page.click("#playModes")
             page.click("#online")
             page.click("#ranked")
             page.fill("#nick", nick)

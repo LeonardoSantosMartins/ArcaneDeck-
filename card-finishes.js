@@ -67,7 +67,7 @@ function enemyFinishes(profile,rank=profile?.rank,cards=profile?.cards){
 function controls(data,id,preview=preferred(data,id),canEquip=true){
  if(!known(preview))preview='normal';
  const available=canEquip&&unlocked(data,id,preview),selected=available&&preferred(data,id)===preview;
- const status=selected?'Equipada':available?'Desbloqueada':!canEquip?'Carta não disponível na coleção':preview==='shiny'?'Bloqueada · 9% ao conquistar a carta no Rogue':preview==='full'?'Bloqueada · 1% ao conquistar a carta no Rogue':'Bloqueada';
+ const status=selected?'Equipada':available?'Desbloqueada':!canEquip?'Carta não disponível na coleção':preview==='shiny'?'Bloqueada · 9% por carta de um pacote':preview==='full'?'Bloqueada · 1% por carta de um pacote':'Bloqueada';
  return '<div class="finish-controls"><small>Variantes colecionáveis · mesmas regras</small>'+Object.keys(labels).map(v=>'<button type="button" data-finish="'+v+'" aria-pressed="'+(preview===v)+'">'+(v!=='normal'&&(!canEquip||!unlocked(data,id,v))?'🔒 ':'')+labels[v]+'</button>').join('')+'<small class="finish-label">'+status+'</small>'+(available&&!selected?'<button type="button" data-equip-finish>Equipar '+labels[preview]+'</button>':'')+'</div>';
 }
 globalThis.CardFinishes={labels,roll,grant,merge,unlocked,preferred,equip,decorate,snapshot,safeMap,enemyFinishes,controls};

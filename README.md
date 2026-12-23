@@ -2,37 +2,19 @@
 
 [Jogar no navegador](https://leonardosantosmartins.github.io/ArcaneDeck-/)
 
-Em **Jogar → Online → Casual Privado**, crie uma sala e compartilhe o código de seis caracteres. O convidado entra pelo mesmo menu. Cada um escolhe seu deck Livre e marca **Pronto**. O anfitrião inicia a partida. Fechar a aba do anfitrião encerra a sessão.
+## Online e loja · Beta 3.9.0
 
-O canal de dados usa WebRTC com o PeerJS 1.5.5 distribuído com o jogo (licença em peerjs-LICENSE.txt), sinalização pública e a configuração ICE padrão da biblioteca. A disponibilidade do serviço de retransmissão público pode variar. Redes restritivas podem impedir a conexão. Não há servidor TURN próprio. Use apenas com pessoas de confiança. O anfitrião recebe os dois decks, processa as regras e envia ao convidado apenas a perspectiva dele. O modo privado não concede recompensas.
+Use **Jogar online → Ranqueada** com seu deck ativo. Depois de 30 segundos sem um rival humano, a busca inicia um duelo identificado como bot. O sorteio dobra o peso por nível de dificuldade, do Júnior ao Master, e escolhe um deck dentro desse nível. O resultado vale metade da variação ranqueada de um duelo equivalente contra uma pessoa. Consulte os adversários em **Decks dos bots**.
 
-Use **Configurações → Instalar Arcane Deck** em um navegador compatível. No iPhone, use Compartilhar no Safari e Adicionar à Tela de Início. Aguarde o carregamento inicial com internet para o cache dos modos locais. O progresso depende do armazenamento deste navegador, perfil e origem. O aplicativo instalado pode ter armazenamento separado. Não limpe os dados do site se quiser conservar o progresso.
+Em **Jogar online → Casual Privado**, crie uma sala ou entre pelo código de seis caracteres. A sala por convite não tem substituição por bots nem recompensas ranqueadas.
 
-## Modo Rogue · Beta 3.8.1
-
-Entre em **Jogar → Modo Rogue** com o deck ativo. Escolha a próxima rota pelo mapa. Uma rota de batalha, fogueira ou Master leva direto ao duelo. Cartas e itens pedem uma escolha entre as opções apresentadas. Nas regiões comuns, há uma trilha em 60% das vezes e duas em 40%. Ao escolher um lado, siga por ele enquanto as trilhas estiverem separadas. O mapa mostra duas regiões à frente. Emboscadas, Chefes e Masters têm uma passagem obrigatória. Baús raros aparecem em 5% das bifurcações elegíveis e entregam três cartas distintas de uma expansão.
-
-O HP do Rei e as alterações do deck persistem durante a run. Após vencer um Chefe ou Master, você pode encerrar a run e guardar as recompensas ou continuar pelo mapa. A derrota descarta o inventário, o ouro e as alterações desta run. **Nova run** começa no acampamento com vida cheia e o deck inicial.
+A Ranqueada rende moedas. Cada perfil recebe 60 moedas uma vez na atualização. A loja vende pacotes de três cartas, incluindo Vigília Lunar, Silvavento, Corte das Marés, Reino das Flores e Reino das Nuvens. O catálogo mostra as chances e a garantia do primeiro Rei de cada pacote. Use as cartas da coleção para montar decks de 40 a 60 cartas, com até quatro cópias por carta, exceto Energias Básicas.
 
 ## Manutenção
 
 - Antes de publicar mudanças, incremente a versão do cache em sw.js e a versão do protocolo em beta.js. Inclua novos recursos locais no cache.
 - Para testar localmente, sirva o diretório pai por HTTP, abra o jogo em localhost e defina ARCANE_URL com o endereço completo, incluindo a barra final.
 - Com Playwright para Python e Chromium instalados, execute `python tests/smoke.py` na raiz. Para incluir duas sessões com o serviço real de sinalização, defina ARCANE_WEBRTC=1. Os testes usam perfis descartáveis.
-
-## Coleção e decks
-
-Contas novas recebem a Matilha da Lua Cheia pronta para jogar, com 40 cartas e o Rei Lobisomem. Monte decks de 40 a 60 cartas, além do Rei. A escolha da capa mostra só a arte e o nome. Os títulos continuam visíveis no combate.
-
-Na campanha, procure os demais Reis entre as Ultra Raras dos respectivos pacotes. A primeira cópia é garantida em até 20 compras de Lua Cheia, 25 de Bosque Primordial, 30 de Guardiões Selvagens, 40 de Presas Venenosas ou 50 de Ascensão Dracônica. Pacotes da Run podem sortear Reis, mas não alteram a contagem da loja. Uma cópia repetida de Rei rende 50 moedas. Para as demais cartas colecionáveis, cada cópia além da quarta rende 5 moedas. Os decks livres e o Casual Privado dispensam desbloqueios.
-
-## Run e recompensas
-
-A primeira sequência passa por Júnior, Básico, Normal, Avançado, Boss de nível Elite e Master. Depois de Master, uma nova sequência começa em Normal. Use o menu para pausar. A Run continua disponível ao reabrir o jogo.
-
-- Depois de vencer um Boss ou Master, você pode sair com todas as cartas e moedas ou arriscar as recompensas na próxima etapa.
-- Se perder, escolha até três cartas para guardar. O ouro temporário se perde.
-- A edição do deck durante a Run vale apenas para aquela campanha.
 
 ## Batalha
 
@@ -60,9 +42,7 @@ O Sopro é opcional. O sacrifício de 5, 10 ou 15 HP deve deixar pelo menos 1 HP
 
 ## Progresso e saves
 
-A Run mantém o HP entre batalhas. A fogueira cura até 10 HP e o chefe tem o dobro do HP máximo do seu Rei. Recarregar durante uma batalha reinicia essa batalha a partir do HP salvo, conforme a versão original. A oferta ou a recompensa já aceita é preservada. Após receber uma recompensa, use **Continuar** para iniciar o encontro. Se fechar o jogo antes, **Continuar Run** exibe a mesma recompensa, sem concedê-la novamente.
-
-A versão atual grava em `arcane_deck_save_v4`. Na primeira abertura, procura primeiro `arcane_deck_save_v3` e depois `arcane_deck_save`, sem apagar essas chaves. O saldo inicial de saves sem carteira é zero. Coleções antigas com mais de quatro cópias preservam suas quantidades. Se o deck antigo exceder os limites, retire o excesso no editor antes de jogar. Créditos de eventos já recebidos em versões anteriores permanecem na coleção. Uma oferta antiga do Pacote Arcano ainda fechada passa a ser dos Guardiões Selvagens.
+A versão atual grava em `arcane_deck_save_v4`. Na primeira abertura, procura primeiro `arcane_deck_save_v3` e depois `arcane_deck_save`, sem apagar essas chaves. Coleções antigas com mais de quatro cópias preservam suas quantidades. Se o deck antigo exceder os limites, retire o excesso no editor antes de jogar. Créditos de eventos já recebidos em versões anteriores permanecem na coleção. Uma oferta antiga do Pacote Arcano ainda fechada passa a ser dos Guardiões Selvagens.
 
 Um save ilegível bloqueia a gravação automática para preservar o original. Se outra aba modificar o progresso, recarregue a aba desatualizada antes de continuar.
 

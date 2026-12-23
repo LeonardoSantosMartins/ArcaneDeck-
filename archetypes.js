@@ -418,6 +418,19 @@ function rebalanceCollection(){
  for(const [key,p] of Object.entries(PACKS)){const ids=[...new Set(p.tiers.flat())];p.tiers=rarityLevels.map(r=>ids.filter(id=>CARDS[id]?.rar===r));}
 }
 rebalanceCollection();
+const newShopPacks={
+  rubra:['Vigília Lunar',110,4,40],
+  elfos:['Silvavento',100,3,30],
+  mares:['Corte das Marés',100,3,30],
+  rosas:['Reino das Flores',85,2,25],
+  nuvens:['Reino das Nuvens',115,4,40],
+};
+for(const [key,[name,price,stars,guarantee]] of Object.entries(newShopPacks)){
+  crowns[key]=royalExpansions[key].king;
+  const cards=Object.values(CARDS).filter(c=>c.expansionKey===key&&!isBasicEnergy(c)&&!c.pendingEffect);
+  PACKS[key]={name:'Pacote · '+name,price,stars,guarantee,
+    tiers:rarityLevels.map(rarity=>cards.filter(c=>c.rar===rarity).map(c=>c.id))};
+}
 function rarityRewardWeight(id){return ({'comum':70,'raro':23,'super raro':6,'ultra raro':1})[CARDS[id]?.rar]||0;}
 // Roll rarity first, then choose uniformly within that rarity. No artificial guaranteed rare if a pool contains none.
 function selectRarityReward(ids,random=Math.random){
