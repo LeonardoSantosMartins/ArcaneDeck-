@@ -54,6 +54,12 @@ function enemyHash(seed){
 }
 function enemyFinishes(profile,rank=profile?.rank,cards=profile?.cards){
  const out={};if(!profile)return out;
+ // The flagship Master is entirely Full Art, including energy and king.
+ if(profile.allFullArt){
+   for(const [id,n] of Object.entries(cards||{}))if(n>0&&Object.hasOwn(CARDS,id))out[id]='full';
+   if(CARDS[profile.king]?.type==='king')out[profile.king]='full';
+   return out;
+ }
  const n=Math.max(0,Math.min(5,Math.floor(Number(rank)||0)));
  const [shiny,full]=enemyQuotas[n];
  const seed=String(profile.id||profile.king||'enemy');

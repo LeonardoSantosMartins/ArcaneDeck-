@@ -36,3 +36,5 @@ for(const [rank,shiny,full] of [[0,1,0],[1,2,0],[2,2,1],[3,3,2],[4,4,3],[5,5,4]]
 assert.equal(JSON.stringify(enemy.cards),original);
 assert.deepEqual(f.enemyFinishes(enemy,5,{unit2:1,e_inc:40}),{unit2:'full',crown:'full'});
 console.log('Enemy finishes: OK');
+
+assert.deepEqual(f.enemyFinishes({...enemy,allFullArt:true},5,{unit2:1,e_inc:40}),{unit2:'full',e_inc:'full',crown:'full'});

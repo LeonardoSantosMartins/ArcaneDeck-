@@ -663,3 +663,68 @@ function rebuildEnemyFactions(){
  ENEMY_PROFILES.sort((a,b)=>a.rank-b.rank||a.faction.localeCompare(b.faction,'pt-BR')||a.enemy.localeCompare(b.enemy,'pt-BR'));
 }
 rebuildEnemyFactions();
+
+/* Rebalance decks against the registered card definitions. Encounter IDs remain stable. */
+function refreshEnemyDecks(){
+ const cloud=(id,enemy,name,rank,cards)=>ENEMY_PROFILES.push({id,enemy,name,rank,role:rank<2?'Buxinha':'Elite',difficulty:levels[rank],hp:rank<2?20:32,king:'nimbelia',icon:'nuvens_correio',faction:'Reino das Nuvens',strategy:'Criaturas Terrestres, evolução de Nira e apoio de cartas genéricas.',cards});
+ cloud('nuvens_batedor','Batedor das Dunas','Trilha da Caravana',1,{nuvens_correio:4,nuvens_rato:4,nuvens_raposa:3,nuvens_escorpiao:2,nuvens_protetora:2,c2:3,i1:2,i2:2});
+ cloud('elite_nuvens','Guardiã da Caravana','Defesa do Desfiladeiro',3,{nuvens_correio:4,nuvens_rato:4,nuvens_protetora:3,nuvens_escorpiao:4,nuvens_raposa:4,c2:3,i2:4,chamado_criatura:3,troca_estrategica:2});
+ for(const p of ENEMY_PROFILES){
+   const set=x=>Object.assign(p.cards,x),high=p.rank>=4;
+   const drop=(...ids)=>ids.forEach(id=>delete p.cards[id]);
+   if(p.king==='elf_king'){
+     set({elfo_aprendiz:p.rank<2?3:4,vig_23:4,vig_10:p.rank<2?2:3,vig_14:p.rank<2?2:4,vig_15:p.rank<2?0:2});
+     drop('vig_1','vig_22');p.strategy='Elfos Arcanos, Patrulheiros fortalecidos por outros Elfos e ataques extras de Aelthar.';
+   }
+   if(p.king==='vig_19'){set({mares_feiticeira:p.rank<2?2:4,vig_11:4,vig_6:p.rank<2?2:3});p.strategy='Recuo gratuito, aceleração de Energia Mares e atacantes aquáticos.';}
+   if(p.king==='vig_0'){set({caveirinho:4,caveira_guerreira:p.rank<2?2:4,vig_9:p.rank<2?2:4});p.strategy='Criaturas do Submundo, busca de Vespera, convocação lunar e defesa com Caveira Guerreira.';}
+   if(p.king==='vig_20'){set({vig_5:4,vig_13:p.rank<2?3:4,vig_2:3,vig_18:p.rank<2?2:3});if(p.rank>=2)set({vig_12:2,vig_1:2,fotossintese:2});if(p.rank>=3)set({vig_16:2,vig_21:2,vig_3:2});p.strategy='Jardim das Rosas, Plantas Vivas, Cavaleiro Lebre e suporte de Energia.';}
+   if(p.king==='nagara'){set({ovos:4,serpente_venenosa:4,serpente_alquimista:3,coral:3,serpente_guarda:2,gorgona_dunas:high?2:1,mamba:high?3:2,frasco:2,escamas:2});p.strategy='Pacto Venenoso, Serpentes Arcanas, evoluções de Ovos e proteção contra o próprio Veneno.';}
+   if(p.king==='aureon'){set({dragao_arcano:3,dragao_montanha:3,dragao_guardiao:3,dragao_ventos:3,dragao_brasa:3,chamado_dragoes:3,dragao_prisma:high?3:2,dragao_renascido:high?2:1});p.strategy='Forja Dracônica, cinco canais elementais, Dragão Prismático e Herança Dracônica.';}
+   if(p.king==='caipora'&&p.rank>=3){set({javali:4,conhecimento_selva:2,manada:2});if(p.cards.boitata)set({chamado:Math.max(2,p.cards.chamado||0),cinzas:1});p.strategy='Javalis, evoluções da Selva e reciclagem de recursos; Rituais quando disponíveis.';}
+   if(p.king==='sylvara')set({planta_broto:4,flor_renascer:4,raiz_prisao:4,fotossintese:high?3:2});
+   if(p.id==='boss_nuvens')p.cards={nuvens_correio:4,nuvens_rato:4,nuvens_protetora:4,nuvens_escorpiao:4,nuvens_raposa:4,c2:3,i2:4,chamado_criatura:3,troca_estrategica:2};
+   if(p.id==='deus_uivar'){
+     p.cards={c6:4,c7:3,c9:4,c5:4,c8:3,c4:3,c2:2,c1:2,chamado_matilha:2,formacao:2,a1:2,i2:2,f1:1,m1:1};
+     p.strategy='Matilha Divina: máxima sinergia de Feras Básicas, Lobo Ancião, Defensores, aceleração e armadilhas.';
+     p.allFullArt=true;
+   }
+   for(const [id,n] of Object.entries(p.cards)){const c=CARDS[id];if(!c||c.type==='king'||c.pendingEffect||!Number.isInteger(n)||n<=0||c.type==='energy')delete p.cards[id];else p.cards[id]=Math.min(4,n);}
+   const ensure=id=>{const c=CARDS[id];if(c?.prev){p.cards[c.prev]=Math.max(p.cards[c.prev]||0,Math.min(4,p.cards[id]||1));ensure(c.prev);}if(id==='dragao_renascido')p.cards.dragao_prisma=Math.max(2,p.cards.dragao_prisma||0);};
+   for(const id of Object.keys(p.cards))ensure(id);
+   if(p.cards.boitata){p.cards.javali=4;p.cards.chamado=Math.max(2,p.cards.chamado||0);}
+   const target=[40,44,48,52,56,60][p.rank],nonTarget=target-Math.round(target*.43);
+   const sum=()=>Object.values(p.cards).reduce((a,b)=>a+b,0);
+   const attacker=id=>basicCreature(id)&&!CARDS[id].reactionOnly&&CARDS[id].moves.length>0;
+   const basicCount=()=>Object.entries(p.cards).reduce((n,[id,q])=>n+(attacker(id)?q:0),0);
+   const required=id=>Object.keys(p.cards).some(x=>CARDS[x]?.prev===id)||(id==='javali'&&p.cards.boitata)||(id==='chamado'&&p.cards.boitata)||(id==='dragao_prisma'&&p.cards.dragao_renascido);
+   const expansion=CARDS[p.king].expansionKey;
+   const basics=Object.values(CARDS).filter(c=>c.expansionKey===expansion&&attacker(c.id)).sort((a,b)=>a.moves[0].cost.length-b.moves[0].cost.length||a.id.localeCompare(b.id));
+   while(basicCount()<12){const c=basics.find(c=>(p.cards[c.id]||0)<4);if(!c)break;p.cards[c.id]=(p.cards[c.id]||0)+1;}
+   while(sum()>nonTarget){
+     const choices=Object.keys(p.cards).filter(id=>!required(id)&&(!attacker(id)||basicCount()>12)).sort((a,b)=>{
+       const score=id=>{const c=CARDS[id];return (c.expansionKey!==expansion?8:0)+(c.type!=='creature'?5:0)+(c.kind==='evolution'?2:0)+(p.cards[id]>1?2:0)+(id===p.icon?-20:0);};
+       return score(b)-score(a)||p.cards[b]-p.cards[a]||a.localeCompare(b);
+     });
+     if(!choices.length)break;const id=choices[0];if(--p.cards[id]===0)delete p.cards[id];
+   }
+   while(sum()<nonTarget){const c=basics.find(c=>(p.cards[c.id]||0)<4);if(c)p.cards[c.id]=(p.cards[c.id]||0)+1;else{const id=['chamado_criatura','i2','troca_estrategica','m3','antidoto'].find(id=>(p.cards[id]||0)<4);if(!id)break;p.cards[id]=(p.cards[id]||0)+1;}}
+   // Allocate actual required colors, including channels and king abilities.
+   const weights={};const weight=(el,n)=>{if(el!=='inc'&&CARDS['e_'+el]?.type==='energy')weights[el]=(weights[el]||0)+n;};
+   for(const [id,n] of Object.entries(p.cards)){const c=CARDS[id];if(c.type!=='creature')continue;for(const m of c.moves)for(const el of m.cost)weight(el,n/Math.max(1,c.moves.length));if(channels[id])weight(channels[id],n);}
+   if(['elf_king','vig_0','nagara'].includes(p.king))weight('arcana',12);
+   if(['vig_20','sylvara'].includes(p.king))weight('floresta',12);
+   if(p.king==='vig_19')weight('mares',12);
+   if(p.king==='nimbelia')weight('terra',12);
+   if(p.cards.vig_21)weight('chama',p.cards.vig_21*2);
+   if(p.cards.vig_4)weight('arcana',p.cards.vig_4);
+   if(p.king==='aureon')for(const el of crystalCost)weight(el,5);
+   if(!Object.keys(weights).length)weight(p.king==='k1'?'terra':p.king==='caipora'?'mares':'arcana',1);
+   const colors=Object.keys(weights).sort(),quota=target-sum();
+   if(quota<colors.length*2)throw Error('Energias insuficientes: '+p.id);
+   for(const el of colors)p.cards['e_'+el]=2;
+   for(let left=quota-colors.length*2;left>0;left--){const el=colors.slice().sort((a,b)=>weights[b]/(p.cards['e_'+b]+1)-weights[a]/(p.cards['e_'+a]+1)||a.localeCompare(b))[0];p.cards['e_'+el]++;}
+ }
+ ENEMY_PROFILES.sort((a,b)=>a.rank-b.rank||a.faction.localeCompare(b.faction,'pt-BR')||a.enemy.localeCompare(b.enemy,'pt-BR'));
+}
+refreshEnemyDecks();
