@@ -62,19 +62,34 @@ aside{order:-1;width:230px;padding:8px;display:flex;flex-direction:column;gap:6p
 .path{width:230px;padding:18px;border:2px solid #c9a24a;border-radius:12px;background:linear-gradient(#3a2260,#1b1230);cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:.15s}.path:hover{filter:brightness(1.3);transform:translateY(-4px)}
 
 
-/* Passe de Batalha */
-#menu #battlePassPage:not([hidden]){width:min(96%,620px);box-sizing:border-box;padding:12px;gap:10px;align-self:center;background:#140f21df;border:1px solid #ae874f;border-radius:12px}
-#battlePassPage .bpProgress,#battlePassPage .bpRewards{width:100%;display:grid;gap:7px}
+/* Passe de Batalha: trilha horizontal, uma recompensa por nível. */
+#menu:has(#battlePassPage:not([hidden])) .forestCaption{display:none}
+#menu #battlePassPage:not([hidden]){width:min(96%,1200px);max-height:95dvh;box-sizing:border-box;padding:clamp(8px,1.5vh,16px);gap:7px;align-self:center;overflow-y:auto;overflow-x:hidden;background:#140f21ef;border:1px solid #ae874f;border-radius:12px}
+#battlePassPage h2{font:normal clamp(19px,3vh,30px)/1.1 Georgia;color:#ffe9a9;margin:0}
+#battlePassPage .sub{font-size:10px;letter-spacing:.14em}
+#battlePassPage .bpProgress{width:100%;display:grid;grid-template-columns:auto minmax(60px,1fr) auto;align-items:center;gap:8px;font-size:12px}
 #battlePassPage .bpProgress progress{width:100%;accent-color:#e4bc77}
-#battlePassPage .bpHint{font-size:12px;margin:0;color:#e4cfae}
-#battlePassPage .bpReward{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;padding:7px;border:1px solid #6f547b;border-radius:8px;background:#281a39}
-#battlePassPage .bpReward strong,#battlePassPage .bpReward small{display:block;overflow-wrap:anywhere}
+#battlePassPage .bpHint{font-size:11px;margin:0;color:#e4cfae}
+#battlePassPage .bpTrack{width:100%;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:5px}
+#battlePassPage .bpNav{min-width:30px;min-height:36px;padding:4px;font-size:20px}
+#battlePassPage .bpRewards{display:flex;align-items:stretch;gap:9px;width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;padding:4px 2px 9px;box-sizing:border-box;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#b59459 #21162c;overscroll-behavior-x:contain;touch-action:pan-x}
+#battlePassPage .bpReward{--bp-card-w:clamp(55px,21vh,110px);--bp-card-h:calc(var(--bp-card-w) * 1.4);flex:0 0 clamp(112px,17vw,164px);display:grid;grid-template-rows:auto var(--bp-card-h) minmax(30px,auto) auto;gap:5px;align-items:center;justify-items:center;text-align:center;padding:7px;box-sizing:border-box;scroll-snap-align:start;border:1px solid #6f547b;border-radius:8px;background:linear-gradient(#38254b,#20142f)}
+#battlePassPage .bpReward.available{border-color:#e4bc77;box-shadow:inset 0 0 13px #e4bc7722}
+#battlePassPage .bpReward.claimed{border-color:#597a64}
+#battlePassPage .bpReward.locked{border-color:#584862}
+#battlePassPage .bpReward strong{display:block;font-size:12px;line-height:1.2;overflow-wrap:anywhere}
 #battlePassPage .bpReward small{font-size:11px;color:#e4bc77}
-#battlePassPage .bpReward button{font-size:12px;padding:6px;min-height:32px}
+#battlePassPage .bpReward button{font-size:11px;padding:5px;min-height:28px;width:100%}
 #battlePassPage .bpReward button:disabled{opacity:.55;cursor:default}
-#battlePassPage .bpReward .bpArt{display:block;width:48px;height:67px;padding:0;min-height:0;border:0;background:none;box-shadow:none;overflow:hidden}
-#battlePassPage .bpArt .card{--cw:48px;--ch:67px;pointer-events:none}
-#battlePassPage .bpSymbol{text-align:center;color:#e4bc77;font-size:24px}
+#battlePassPage .bpReward .bpArt{display:block;width:var(--bp-card-w);height:var(--bp-card-h);padding:0;min-height:0;border:0;background:none;box-shadow:none;overflow:hidden}
+#battlePassPage .bpArt .card{--cw:var(--bp-card-w);--ch:var(--bp-card-h);pointer-events:none}
+#battlePassPage .bpPack{height:var(--bp-card-h);display:grid;place-items:center}
+#battlePassPage .bpPack .packArt{width:calc(var(--bp-card-h) * .594);min-width:0;height:var(--bp-card-h);margin:0}
+#battlePassPage .bpSymbol{display:grid;place-items:center;color:#e4bc77;font-size:24px}
+#battlePassPage .bpSymbol .coin img{width:clamp(35px,12vh,68px);height:auto}
+#battlePassPage .bpFooter{width:auto;min-height:28px;padding:5px 16px;font-size:12px}
+@media(max-width:480px){#battlePassPage .bpProgress{grid-template-columns:auto 1fr}#battlePassPage .bpProgress small{grid-column:1/-1}#battlePassPage .bpTrack{gap:3px}}
+@media(max-height:480px){#menu #battlePassPage:not([hidden]){gap:4px;max-height:96dvh}#battlePassPage .bpReward{--bp-card-w:clamp(48px,19vh,80px);padding:5px;gap:3px}#battlePassPage .bpHint{font-size:10px}}
 </style>
     <style>
 #map{flex-direction:column;align-items:center;background:linear-gradient(#120c1ce6,#120c1cf2),var(--arc-img-0) center/cover;padding:10px 12px;gap:6px}
@@ -1873,7 +1888,6 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button onclick="openShop()">Loja de pacotes</button>
         <button onclick="BattlePass.open()">Passe de Batalha</button>
         <button id="collection" onclick="openDeckManager('rogue')">Meus decks</button>
-        <div class="menuRow"><button onclick="openEnemies()">Decks dos bots</button><button onclick="rules()">Manual de regras</button></div>
         <button data-page="preferences">Configurações</button>
         <div id="saveWarn" hidden>Gravação indisponível. O save anterior foi preservado.</div>
       </div>
@@ -1882,9 +1896,11 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <h2>Configurações</h2>
         <div class="menuRow"><button data-audio-open>Som</button><button data-fullscreen hidden>Tela cheia</button></div>
         <button data-page="progressPage">Meu progresso</button>
+        <button onclick="openEnemies()">Decks dos adversários</button>
+        <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.0.0 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.0.1 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -4430,7 +4446,7 @@ function renderEnemies(index=0,filter='Todos'){
   const title=id=>CARDS[id].name;
   const tile=(id,q)=>`<button class="ecCard" data-ec-card="${id}" title="Ampliar ${escDeck(title(id))}" aria-label="${escDeck(title(id))}, ${q} cópia(s)">${cardHTML(CARDS[id],null,undefined,finishes[id]||"normal")}<span class="ecQty">×${q}</span><span class="ecCardName">${escDeck(title(id))}${finishes[id]?`<small class="finish-label"> · ${CardFinishes.labels[finishes[id]]}</small>`:""}</span></button>`;
   const groups=[['Criaturas',rows=>rows.filter(([id])=>CARDS[id].type==='creature')],['Magias, itens, ferramentas e locais',rows=>rows.filter(([id])=>!['creature','energy'].includes(CARDS[id].type))],['Energias',rows=>rows.filter(([id])=>CARDS[id].type==='energy')]];
-  wrap.innerHTML=`<header class="ecHead"><div><h2>Decks dos bots</h2><p>Veja os decks que podem aparecer na fila ranqueada.</p></div><button data-ec-menu>Voltar ao menu</button></header>
+  wrap.innerHTML=`<header class="ecHead"><div><h2>Decks dos bots</h2><p>Veja os decks que podem aparecer na fila ranqueada.</p></div><button data-ec-menu>Voltar às configurações</button></header>
   <div class="dmActions">${['Todos',...enemyDeckGroups].map(role=>`<button data-ec-filter="${role}" aria-pressed="${role===filter}">${role} · ${role==='Todos'?ENEMY_PROFILES.length:ENEMY_PROFILES.filter(x=>enemyMatches(x,role)).length}</button>`).join('')}</div><div class="ecList">${ENEMY_PROFILES.map((x,i)=>filter!=='Todos'&&!enemyMatches(x,filter)?'':`<button class="ecEnemy" data-ec-index="${i}" aria-pressed="${x===p}"><span class="ecArt">${deckIconArt(x.icon)}</span><span><strong>${escDeck(x.enemy)}</strong><small>${enemyDeckGroup(x)} · ${escDeck(x.name)}</small><small>${x.role==='Boss'?'Boss · ':''}${x.difficulty} · <span class="enemyStars" aria-label="${x.rank} de 5 estrelas">${enemyStars(x.rank)}</span></small></span></button>`).join('')}</div>
   <section class="ecSummary"><div class="royalPortrait">${deckIconArt(p.king)}</div><div class="lineage">${p.role==='Master'?'Master · Deus':p.role==='Boss'?'Chefe':p.role==='Elite'?'Elite':'Buxinha'} · ${title(p.king)}</div><h3>${escDeck(p.enemy)} — ${escDeck(p.name)}</h3><p><b>${escDeck(p.faction)}</b> · ${escDeck(p.strategy)}</p><div class="ecMeta"><span>${p.role==='Boss'?'Boss · ':''}${p.difficulty} <b class="enemyStars">${enemyStars(p.rank)}</b> (${p.rank}/5)</span><span>Vida do Rei: ${p.hp===null?(p.role==='Master'?'3×':'2×')+' HP máximo do seu Rei':p.hp+' HP'}</span><span>${count(entries)} cartas + Rei</span><span>${count(entries.filter(([id])=>CARDS[id].type==='energy'))} energias</span><span>${finishCount("shiny")} Brilhantes</span><span>${finishCount("full")} Full Art</span></div></section>
   <div class="ecGroup"><h3>Rei equipado · fora do deck</h3><div class="ecCards">${tile(p.king,1)}</div></div>
@@ -4439,7 +4455,7 @@ function renderEnemies(index=0,filter='Todos'){
   const list=wrap.querySelector('.ecList'),selected=list.querySelector('[aria-pressed=true]');
   list.onwheel=e=>{if(!e.deltaX&&e.deltaY&&!e.ctrlKey){const before=list.scrollLeft;list.scrollLeft+=e.deltaY;if(before!==list.scrollLeft)e.preventDefault();}};
   if(selected)list.scrollLeft=selected.offsetLeft-list.offsetLeft-(list.clientWidth-selected.offsetWidth)/2;
-  wrap.onclick=e=>{const b=e.target.closest('[data-ec-index],[data-ec-card],[data-ec-menu],[data-ec-filter]');if(!b)return;if(b.hasAttribute('data-ec-menu'))return toMenu();if(b.hasAttribute('data-ec-filter')){const f=b.dataset.ecFilter;const i=ENEMY_PROFILES.findIndex(x=>f==='Todos'||enemyMatches(x,f));renderEnemies(Math.max(0,i),f);return;}if(b.hasAttribute('data-ec-index')){renderEnemies(+b.dataset.ecIndex,filter);wrap.scrollTop=0;return;}if(CARDS[b.dataset.ecCard])inspectCard(b.dataset.ecCard,undefined,finishes[b.dataset.ecCard]||'normal',true);};
+  wrap.onclick=e=>{const b=e.target.closest('[data-ec-index],[data-ec-card],[data-ec-menu],[data-ec-filter]');if(!b)return;if(b.hasAttribute('data-ec-menu')){toMenu();menuPage('preferences');return;}if(b.hasAttribute('data-ec-filter')){const f=b.dataset.ecFilter;const i=ENEMY_PROFILES.findIndex(x=>f==='Todos'||enemyMatches(x,f));renderEnemies(Math.max(0,i),f);return;}if(b.hasAttribute('data-ec-index')){renderEnemies(+b.dataset.ecIndex,filter);wrap.scrollTop=0;return;}if(CARDS[b.dataset.ecCard])inspectCard(b.dataset.ecCard,undefined,finishes[b.dataset.ecCard]||'normal',true);};
 }
 
 function renderDeckManager(){
@@ -5362,7 +5378,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.0.0</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.0.1</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
