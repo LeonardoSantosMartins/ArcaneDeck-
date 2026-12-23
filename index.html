@@ -1867,7 +1867,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 3.8.1 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 3.8.2 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -4335,12 +4335,14 @@ document.addEventListener('drop', (e) => {
 // ---------- coleção
 const TORD = ['king', 'creature', 'spell', 'item', 'tool', 'scenario', 'trap', 'energy'],
   dsize = (c) => Object.values(c).reduce((a, b) => a + b, 0);
-const owned = (id) => newStoryKings.includes(id)?Number(!!D.col[id]):
-  (!EDR && EDM==='training') || isBasicEnergy(id)
-    ? Infinity
-    : CARDS[id].type == 'king'
-      ? Number(!!D.col[id])
-      : (D.col[id] || 0) + (EDR ? pendingCount(RUN, id) : 0);
+function owned(id) {
+  if(CARDS[id].type==='king'){
+    if(!EDR&&EDM==='training'&&!newStoryKings.includes(id))return Infinity;
+    return Number(!!D.col[id]||(EDR&&pendingCount(RUN,id)>0));
+  }
+  if(isBasicEnergy(id)||(!EDR&&EDM==='training'))return Infinity;
+  return (D.col[id]||0)+(EDR?pendingCount(RUN,id):0);
+}
 function available(id, d = deckObj()) {
   if (CARDS[id].type === 'king') return d.king===id||!owned(id)?0:1;
   if (isBasicEnergy(id)) return Infinity;
@@ -4549,7 +4551,7 @@ function edRender() {
   $('#dcount').innerHTML =
     `${EDR ? 'Deck da Run' : escDeck(d.name)}: <b style="color:${n < 40 || n > 60 ? '#f66' : '#7f7'}">${n}</b>/60 <small>(mín. 40)</small>`;
   $('#kslot').innerHTML =
-    `<div class="ci" data-ed="king" data-id="${d.king}" title="Botão direito: inspecionar o Rei">${cardHTML(CARDS[d.king],null,undefined,collectionFinish(d.king))}${finishEditorButton(d.king,collectionFinish(d.king))}</div><div><b>Carta de Rei</b><br><small>Fica fora do deck.<br>${EDR ? 'Fixo durante esta Run.' : 'Clique num Rei da coleção para trocar.'}</small></div>`;
+    `<div class="ci" data-ed="king" data-id="${d.king}" title="Botão direito: inspecionar o Rei">${cardHTML(CARDS[d.king],null,undefined,collectionFinish(d.king))}${finishEditorButton(d.king,collectionFinish(d.king))}</div><div><b>Carta de Rei</b><br><small>Fica fora do deck.<br>${EDR ? `Vida ${RUN.kingHp}/${RUN.kingMax} · Escolha outro Rei do inventário. O dano sofrido é mantido.` : 'Clique num Rei da coleção para trocar.'}</small></div>`;
   const srt=(a,b)=>cardOrder(a,b,sortMode,cardSortReverse);
   $('#dgrid').innerHTML =
     Object.keys(d.cards)
@@ -4564,7 +4566,7 @@ function edRender() {
   $('#grid').innerHTML = Object.keys(CARDS)
     .filter((id) => {
       const c = CARDS[id];
-      if (onlyAvailable && (!available(id, d) || (c.type === 'king' ? EDR : n >= 60))) return false;
+      if (onlyAvailable && (!available(id, d) || (c.type !== 'king' && n >= 60))) return false;
       const terms = [
         c.name,
         cardPackName(id),
@@ -4584,19 +4586,37 @@ function edRender() {
         o = owned(id),
         av = available(id, d);
       const finish=editorFinish(id);
-      return `<div class="ci ${av <= 0 ? 'lock' : ''} ${finishMode!=='equipped'?'finish-preview':''}" draggable="${av > 0 && finishMode==='equipped'}" data-ed="col" data-id="${id}" title="${c.name} · Botão esquerdo: ${av ? 'adicionar' : 'inspecionar'} · Botão direito: inspecionar${o > 4 && Number.isFinite(o) ? ' · Máximo de 4 no deck' : ''}">${cardHTML(c,null,undefined,finish)}<span class="bdg">${isBasicEnergy(c) ? '∞' : c.type == 'king' ? (d.king == id ? 'equipado' : o?'Rei':'Bloqueado') : !o ? 'Bloqueada' : o===Infinity?'∞':av + '/' + o}</span>${finishEditorButton(id,finish)}</div>`;
+      return `<div class="ci ${av <= 0 ? 'lock' : ''} ${finishMode!=='equipped'?'finish-preview':''}" draggable="${av > 0 && finishMode==='equipped'}" data-ed="col" data-id="${id}" title="${c.name} · Botão esquerdo: ${av ? (c.type==='king'?'equipar':'adicionar') : 'inspecionar'} · Botão direito: inspecionar${o > 4 && Number.isFinite(o) ? ' · Máximo de 4 no deck' : ''}">${cardHTML(c,null,undefined,finish)}<span class="bdg">${isBasicEnergy(c) ? '∞' : c.type == 'king' ? (d.king == id ? 'equipado' : o?'Rei':'Bloqueado') : !o ? 'Bloqueada' : o===Infinity?'∞':av + '/' + o}</span>${finishEditorButton(id,finish)}</div>`;
     })
     .join('') || (onlyAvailable && n >= 60
       ? '<p class="emptyCards">Deck cheio. Retire uma carta para adicionar outra.</p>'
       : '<p class="emptyCards">Nenhuma carta corresponde aos filtros.</p>');
 }
+function equipRunKing(id){
+  if(!RUN||RUN!==D.run||(G&&!G.over)||RUN.king===id)return false;
+  const kingMax=CARDS[id].hp;
+  const damage=Math.max(0,RUN.kingMax-RUN.kingHp);
+  const kingHp=kingMax-damage;
+  if(kingHp<=0){
+    toast('Este Rei cairia com o dano atual. Recupere vida antes de equipá-lo.');
+    return false;
+  }
+  const previous={king:RUN.king,kingHp:RUN.kingHp,kingMax:RUN.kingMax};
+  Object.assign(RUN,{king:id,kingHp,kingMax});
+  if(SAVE.store(D))return true;
+  Object.assign(RUN,previous);
+  return false;
+}
 function edAdd(id) {
   const c = CARDS[id],
     d = deckObj();
   if (!c) return;
-  if (!owned(id)) return toast('Carta indisponível na coleção inicial. Experimente o Modo Livre ou encontre cartas durante a Rogue.');
+  if (!owned(id)) return toast('Carta indisponível na coleção inicial. Experimente o Modo Livre ou encontre cartas durante a run.');
   if (c.type == 'king') {
-    if (EDR) return toast('O Rei não pode ser trocado durante a Run.');
+    if (EDR) {
+      if(equipRunKing(id))edRender();
+      return;
+    }
     d.king = id;
   } else {
     if (dsize(d.cards) >= 60) return toast('Deck cheio: máximo de 60 cartas.');
@@ -4804,7 +4824,7 @@ function edBack() {
   } else openDeckManager(EDM);
 }
 function editRunDeck() {
-  if (!RUN || !['map', 'battle'].includes(RUN.phase)) return;
+  if (!RUN || RUN!==D.run || (G&&!G.over) || !['map', 'battle'].includes(RUN.phase)) return;
   closeChoice();
   EDR = true; EDM='rogue'; EDID=null;
   showCol();
@@ -5278,7 +5298,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 3.8.1</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 3.8.2</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -5303,7 +5323,7 @@ function rules() {
  <h3>8. Coleção e modos de jogo</h3>
  <p>No Rogue, escolha um deck inicial com as cartas e Reis disponíveis na coleção. A coleção não tem limite de cópias das cartas não-Rei. Cada deck admite até 4 cópias por carta, exceto Energias Básicas. No Modo Livre, use o deck ativo do Expandido e escolha o deck adversário no Bestiário. Essas partidas não dão recompensas. No Casual Privado online, escolha um deck válido da coleção do Rogue; as partidas não alteram a run e o histórico por adversário fica salvo no navegador.</p>
  <h3>9. Modo Rogue</h3>
- <p>O mapa revela as duas próximas regiões. Regiões comuns têm uma trilha em 60% das vezes e duas em 40%. Em bifurcações consecutivas, você segue pelo seu lado até as trilhas voltarem a se unir. As rotas podem oferecer cura, cartas, itens ou um baú raro com três cartas de uma expansão. O HP do Rei persiste entre duelos. Edite o deck entre batalhas para usar o que encontrou.</p>
+ <p>O mapa revela as duas próximas regiões. Regiões comuns têm uma trilha em 60% das vezes e duas em 40%. Em bifurcações consecutivas, você segue pelo seu lado até as trilhas voltarem a se unir. As rotas podem oferecer cura, cartas, itens ou um baú raro com três cartas de uma expansão. O HP do Rei persiste entre duelos. Em Editar deck, você pode trocar de Rei entre batalhas. Use um Rei da coleção ou conquistado na run. O novo Rei recebe o mesmo dano já sofrido e precisa sobreviver à troca.</p>
  <p>Após vencer um Chefe ou Master, você pode encerrar a run e guardar suas recompensas. Se perder, as cartas, moedas e alterações no deck desta run são descartadas. Uma nova run começa no acampamento, com o deck inicial e vida cheia.</p>
  </div>
  <button id="closeRules">Voltar</button>`,
@@ -6300,7 +6320,7 @@ function showReceipt() {
  <h2>${NODES[t][1]}</h2>
  ${
    t === 'heal'
-     ? `<div class="healInfo">+${gain} HP</div><p>${CARDS[RUN.king].name} · ${RUN.kingHp - gain} → ${RUN.kingHp} / ${RUN.kingMax} HP</p>`
+     ? `<div class="healInfo">+${gain} HP</div><p>${CARDS[RUN.king].name} · ${RUN.kingHp} / ${RUN.kingMax} HP</p>`
      : `<p>${start === undefined ? 'Recompensa já registrada na versão anterior.' : 'Recompensas temporárias da Run. Edite o deck para equipar as cartas.'}</p>
  <div class="received">${entries.map((x, i) => rewardTile(x, i)).join('')}</div>`
  }
