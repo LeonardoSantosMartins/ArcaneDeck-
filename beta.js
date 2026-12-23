@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-3.9.13',net=$('#net'),panel=net.firstElementChild;
+const version='beta-3.9.14',net=$('#net'),panel=net.firstElementChild;
 const key='arcane.beta.nickname';let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
 let nick='',deferred,loading=false,ranked=false;
@@ -179,7 +179,7 @@ function send(m){
   conn.send(m.t==='state'||m.t==='end'?localPacket(m):m);
 }
 function progress(msg){
-  display(roomTitle(),'<p class="pulse">'+escDeck(msg)+'</p>'+(rankSearching?'<output id="queueClock" role="timer" aria-live="off"></output><p>Buscando um jogador. Quando o tempo acabar, você enfrenta um bot.</p>':'')+button('cancelNet','Cancelar'),{cancelNet:leave});
+  display(roomTitle(),'<p class="pulse">'+escDeck(msg)+'</p>'+(rankSearching?'<output id="queueClock" role="timer" aria-live="off"></output>':'')+button('cancelNet','Cancelar'),{cancelNet:leave});
   updateClocks();
 }
 function updateClocks(){
@@ -851,7 +851,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
       try{
         await reg.update();
         if(reg.waiting)offer();
-        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 3.9.13 · Versão atual';
+        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 3.9.14 · Versão atual';
       }catch{notice.textContent='Não foi possível verificar. Confira sua conexão.'}
     };
     document.addEventListener('visibilitychange',()=>{
