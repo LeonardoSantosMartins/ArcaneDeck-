@@ -1860,7 +1860,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 3.9.0 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 3.9.1 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -1888,6 +1888,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
       <div id="board"></div>
       <aside>
         <div id="status"></div>
+        <output id="turnClock" role="timer" aria-live="off" hidden></output>
         <div id="log" role="log"></div>
         <button class="mobileOnly" data-fullscreen hidden>Tela cheia</button>
         <button type="button" data-audio-open>Configurações de som</button><button id="abandon" onclick="abandonRun()">Pausar Run</button>
@@ -2751,6 +2752,8 @@ function menuPage(id){
 for(const b of document.querySelectorAll('#menu [data-page]'))b.onclick=()=>menuPage(b.dataset.page);
 function toMenu() {
   menuPage('home');
+  RUN?.turnClock?.stop();
+  window.showTurnClock?.();
   G = null;
   UI = {};
   $('#saveWarn').hidden = !SAVE.blocked;
@@ -2904,7 +2907,7 @@ function startTurn(i) {
   if(G.selvaPending?.length||G.pending.length||G.dragonPending?.length||G.plantPending?.length||G.lilyPending?.length){const match=G;busy=true;(async()=>{try{await resolveLily();await resolveSelva();await resolveDragon();await resolvePlantGrowth();if(G===match&&!G.over)await resolveWater();}finally{if(G===match){busy=false;render();if(!G.over&&i===1)runAI();}}})();}else if (i == 1) runAI();
 }
 function endTurn() {
-  if (!G || busy || $('#audioSettings').open || $('#modal').classList.contains('on') || G.over || G.cur != 0) return;
+  if (!G || busy || $('#audioSettings').open || $('#modal').classList.contains('on') || G.over || G.inactivityTurn===G.tn || G.cur != 0) return;
   return closeBattleTurn(0);
 }
 // ---------- regras
@@ -3333,6 +3336,7 @@ function playFromHand(k,s){
  const stage={id,index:k,slot:s};p.support=stage;put(p,s,{support:id});
  UI.sel=null;UI.mv=null;busy=true;
  log(p.name+' posiciona '+c.name+' no Banco.');
+ markTurnActivity();
  render();
  const current=()=>G===match&&!G.over&&p.support===stage;
  const release=()=>{
@@ -3604,7 +3608,8 @@ async function weakEnemyTurn(me,step,wait,match){
 }
 
 async function runAI() {
-  const match = G;
+  const match = G, turn=G.tn;
+  const active=()=>G===match&&!match.over&&match.tn===turn&&match.inactivityTurn!==turn;
   busy = true;
   const cancelled = {};
   try {
@@ -3615,18 +3620,20 @@ async function runAI() {
       while (inspector.open || $('#audioSettings').open || window.arcaneMobile?.paused) {
         if (window.arcaneMobile?.paused) await window.arcaneMobile.resume();
         else await new Promise((resolve) => (inspector.open?inspector:$('#audioSettings')).addEventListener('close', resolve, { once: true }));
-        if (G !== match || G.over) throw cancelled;
+        if(!active())throw cancelled;
       }
-      if (G !== match || G.over) throw cancelled;
+      if(!active())throw cancelled;
     };
     const step = async () => {
+      if(!active())throw cancelled;
+      markTurnActivity();
       const support=ANIMQ.find(a=>a.pi===1&&a.t==='play'&&['item','spell'].includes(a.type));
       if(support&&!G.over){
         Stage.support(1,support.id,support.bench);
         await wait(1250);
       }
       render();await resolveLily();await resolveSelva();await resolveDragon();await resolvePlantGrowth();
-      if(G!==match||G.over)throw cancelled;
+      if(!active())throw cancelled;
       await resolveWater();await wait(support?930:1340);
     };
     await wait(Stage.introActive()?2450:1050);
@@ -3749,9 +3756,9 @@ async function runAI() {
   } catch (e) {
     if (e !== cancelled) console.error(e);
   } finally {
-    if (G === match) busy = false;
+    if(G===match&&match.tn===turn)busy=false;
   }
-  if (G === match && !G.over) await closeBattleTurn(1);
+  if(active())await closeBattleTurn(1);
 }
 // ---------- UI
 const POS = {
@@ -4003,6 +4010,7 @@ function render() {
   runAnims();
 }
 function res(r) {
+  if(r?.ok)markTurnActivity();
   if (r && !r.ok && r.msg) toast(r.msg);
   UI.sel = null; UI.mv = null; render();
   if(G&&!G.over&&!busy&&(G.selvaPending?.length||G.pending?.length||G.dragonPending?.length||G.plantPending?.length||G.lilyPending?.length)){const match=G;busy=true;(async()=>{try{await resolveLily();await resolveSelva();await resolveDragon();await resolvePlantGrowth();if(G===match)await resolveWater();}finally{if(G===match){busy=false;render();}}})();}
@@ -4046,7 +4054,7 @@ document.addEventListener('click', (e) => {
     const d = e.target.closest('.slot[data-s="disc"]');
     if (d) return viewPile(+d.dataset.p);
   }
-  if (!G || !$('#game').classList.contains('on') || busy || G.over || G.cur != 0) return;
+  if (!G || !$('#game').classList.contains('on') || busy || G.over || G.inactivityTurn===G.tn || G.cur != 0) return;
   const me = G.p[0],
     q = (x) => e.target.closest(x),
     mvb = q('[data-mv]'),
@@ -4063,7 +4071,7 @@ document.addEventListener('click', (e) => {
   if (mvb) {
     const u=UI.sel?.t==='c'&&get(me,UI.sel.s),j=+mvb.dataset.mv;
     if(!u||!u.c.moves[j]||!canPay(u,u.c.moves[j].cost))return;
-    u.preferredMove=j;UI.mv=null;
+    u.preferredMove=j;UI.mv=null;markTurnActivity();
     return render();
   }
   if (abb) return go((pk) => ability(0, abb.dataset.ab, pk));
@@ -4663,6 +4671,7 @@ document.addEventListener('drop', (e) => {
 
 function go(fn) {
   const r = fn();
+  if(r&&(r.multi||r.fox||r.ritual||r.enpick||r.choose))markTurnActivity();
   if(r?.multi)return expansionChoice(r.multi,pk=>res(fn(pk)));
   if (r?.fox) return showFox(r.fox, (pk) => res(fn(pk)));
   if (r?.ritual) return ritualChoice(r.ritual, (pk) => res(fn(pk)));
@@ -4850,6 +4859,7 @@ function campos(k, pick) {
   p.sc = true;
   sfx('skillForest');
   log(`🌾 Campos Abertos: ${CARDS[id].name} vai para a mão.`);
+  markTurnActivity();
   UI.sel = null;
   render();
 }
@@ -4898,14 +4908,10 @@ function askTrap(c, a) {
     m.classList.add('on');
     m.dataset.v = '';
     m.innerHTML = `<h2>🪤 Armadilha disponível</h2><p style="margin:0">${a.c.name} do adversário vai atacar. Usar <b>${c.name}</b> agora?</p><div class="row" style="--cw:150px;--ch:210px">${cardHTML(c)}</div><div><button id="ty">✔ Usar agora</button><button id="tn">Não usar</button></div>`;
-    $('#ty').onclick = () => {
-      m.classList.remove('on');
-      res(true);
-    };
-    $('#tn').onclick = () => {
-      m.classList.remove('on');
-      res(false);
-    };
+    const finish=use=>{closeChoice();res(use);};
+    m.escape=()=>finish(false);
+    $('#ty').onclick=()=>finish(true);
+    $('#tn').onclick=m.escape;
   });
 }
 
@@ -5293,7 +5299,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 3.9.0</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 3.9.1</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -5317,7 +5323,7 @@ function rules() {
  <p>Com Chamado da Selva, Boitatá e 3 Javalis na mão, use a Magia de Ritual. Descarte os 3 Javalis e convoque Boitatá em um espaço livre, reservando também espaço no Banco para a Magia. Você pode sacrificar 0, 5, 10 ou 15 HP do Rei, deixando pelo menos 1 HP. O bônus do Sopro aplica-se às suas criaturas com exatamente Fera e Mágica enquanto Boitatá estiver em campo e não estiver congelado.</p>
  <h3>8. Online e coleção</h3>
  <p>Monte um deck de 40 a 60 cartas da sua coleção. O deck aceita até 4 cópias por carta, exceto Energias Básicas. A Ranqueada usa seu deck ativo. No Casual Privado, entre por código e escolha um deck da coleção.</p>
- <p>Se a busca ranqueada chegar a 30 segundos sem rival humano, você enfrenta um bot. Adversários mais difíceis aparecem com mais frequência. O resultado contra o bot vale menos pontos no ranque.</p>
+ <p>Se a busca ranqueada chegar a 30 segundos sem rival humano, você enfrenta um bot. Adversários mais difíceis aparecem com mais frequência. O resultado contra o bot vale menos pontos no ranque. Uma jogada válida reinicia o relógio de 60 segundos. Se o tempo acabar, o turno passa sem atacar.</p>
  <p>Partidas ranqueadas rendem moedas. A loja vende pacotes de 3 cartas, com garantia para o primeiro Rei da expansão.</p>
  </div>
  <button id="closeRules">Voltar</button>`,
@@ -6379,6 +6385,7 @@ function battle() {
   const f = Math.random() < 0.5 ? 0 : 1;
   log(f ? '🎲 O adversário começa.' : '🎲 Você começa.');
   Stage.versus(G.p);
+  if(RUN.rankedBot)RUN.turnClock=startBotTurnClock(RUN);
   startTurn(f);
 }
 function endGame(w, why) {
@@ -6388,6 +6395,7 @@ function endGame(w, why) {
     r = RUN,
     m = $('#modal');
   G.over = true;
+  r.turnClock?.stop();showTurnClock();
   busy = false;
   UI = {};
   G.pending.length = 0;
