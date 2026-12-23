@@ -5,6 +5,8 @@ window.Stage=(()=>{
  const slot=(pi,s)=>find('.slot[data-p="'+Number(pi)+'"][data-s="'+CSS.escape(String(s))+'"]');
  const later=(node,ms)=>setTimeout(()=>node.remove(),ms);
  const opened=new WeakSet();
+ const flipMs=520;
+ let fieldFaces=new Map(),activeFlips=new Map();
  function clearPreview(){find('.sideLook')?.remove()}
  function fieldId(pi,s){
   const p=G?.p[pi];if(!p)return null;
@@ -25,7 +27,52 @@ window.Stage=(()=>{
   if(!G||G.over||fieldId(+pi,s)!==id)clearPreview();
   else {const h=previewHTML(+pi,s,id);if(preview.innerHTML!==h)preview.innerHTML=h;}
  }
+ // Only the same creature instance can change face, including online snapshots.
+ function fieldFlips(){
+  if(window.referee)return;
+  const now=performance.now(),current=new Map(),nextFlips=new Map();
+  const enabled=!reduced()&&!document.hidden;
+  for(const d of document.querySelectorAll('#table .slot[data-field-unit]')){
+   const key=d.dataset.fieldUnit,card=d.querySelector('.card');
+   if(!card)continue;
+   const back=card.classList.contains('back'),old=fieldFaces.get(key);
+   current.set(key,{back,card});
+   if(!enabled||!old)continue;
+   let flip=activeFlips.get(key);
+   if(old.back!==back){
+    flip={from:old.card.cloneNode(true),toBack:back,started:now};
+    flip.from.classList.remove('fieldFlipHidden');
+   }
+   if(!flip||flip.toBack!==back||now-flip.started>=flipMs)continue;
+   nextFlips.set(key,flip);
+   const overlay=document.createElement('div'),rotor=document.createElement('div');
+   overlay.className='fieldFlip';overlay.setAttribute('aria-hidden','true');overlay.inert=true;
+   rotor.className='fieldFlipRotor';
+   rotor.style.animationDelay=-(now-flip.started)+'ms';
+   for(const [i,source] of [flip.from,card].entries()){
+    const face=document.createElement('div'),copy=source.cloneNode(true);
+    face.className='fieldFlipFace'+(i?' next':'');
+    copy.classList.remove('fieldFlipHidden');copy.removeAttribute('data-cid');
+    face.append(copy);rotor.append(face);
+   }
+   overlay.append(rotor);d.append(overlay);card.classList.add('fieldFlipHidden');
+   const done=()=>{
+    overlay.remove();card.classList.remove('fieldFlipHidden');
+    if(activeFlips.get(key)===flip&&fieldFaces.get(key)?.card===card)activeFlips.delete(key);
+   };
+   rotor.addEventListener('animationend',done,{once:true});
+   setTimeout(done,Math.max(0,flipMs-(now-flip.started))+80);
+  }
+  fieldFaces=current;activeFlips=nextFlips;
+ }
+ function resetFieldFlips(){
+  fieldFaces.clear();activeFlips.clear();
+  document.querySelectorAll('#table .fieldFlip').forEach(n=>n.remove());
+  document.querySelectorAll('#table .fieldFlipHidden').forEach(n=>n.classList.remove('fieldFlipHidden'));
+ }
+
  function reset(){
+  resetFieldFlips();
   clearTargets();
   document.querySelectorAll('.sideLook,.matchIntro,.turnCaption,.resolution').forEach(n=>n.remove());
  }
@@ -190,5 +237,5 @@ window.Stage=(()=>{
   window.referee?.schedule();
  }
  window.addEventListener('resize',()=>requestAnimationFrame(positionTargets));
- return {energyTargets,clearTargets,reset,refreshPreview,clearPreview,versus,note,support,animate,sealed,introActive:()=>!!find('.matchIntro')};
+ return {energyTargets,clearTargets,reset,fieldFlips,refreshPreview,clearPreview,versus,note,support,animate,sealed,introActive:()=>!!find('.matchIntro')};
 })();

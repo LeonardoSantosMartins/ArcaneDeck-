@@ -90,6 +90,33 @@ aside{order:-1;width:230px;padding:8px;display:flex;flex-direction:column;gap:6p
 #battlePassPage .bpFooter{width:auto;min-height:28px;padding:5px 16px;font-size:12px}
 @media(max-width:480px){#battlePassPage .bpProgress{grid-template-columns:auto 1fr}#battlePassPage .bpProgress small{grid-column:1/-1}#battlePassPage .bpTrack{gap:3px}}
 @media(max-height:480px){#menu #battlePassPage:not([hidden]){gap:4px;max-height:96dvh}#battlePassPage .bpReward{--bp-card-w:clamp(48px,19vh,80px);padding:5px;gap:3px}#battlePassPage .bpHint{font-size:10px}}
+
+/* Virada visual da mesma instância, sem mudanças nas regras. */
+#table .fieldFlip{position:absolute;inset:0;z-index:5;perspective:calc(var(--cw) * 5);pointer-events:none}
+#table .fieldFlipRotor{position:absolute;inset:0;transform-style:preserve-3d;animation:fieldFlipTurn 520ms cubic-bezier(.45,.04,.27,1) both}
+#table .fieldFlipFace{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none}
+#table .fieldFlipFace.next{transform:rotateY(180deg)}
+#table .fieldFlipFace .card{animation:none!important;pointer-events:none!important;cursor:default}
+#table .fieldFlipHidden{visibility:hidden!important}
+@keyframes fieldFlipTurn{from{transform:rotateY(0deg)}to{transform:rotateY(180deg)}}
+@media(prefers-reduced-motion:reduce){#table .fieldFlip{display:none}#table .fieldFlipHidden{visibility:visible!important}}
+/* Passe em tela cheia, com cabeçalho fixo e trilha horizontal independente. */
+html #menu.on:has(#battlePassPage:not([hidden])){padding:0;overflow:hidden;align-items:stretch;justify-content:stretch;gap:0}
+html #menu.on #battlePassPage:not([hidden]){width:100%;height:100%;max-width:none;max-height:none;margin:0;align-self:stretch;flex:1 1 auto;display:grid;grid-template-rows:auto auto auto minmax(0,1fr);justify-items:center;align-items:center;gap:clamp(3px,1dvh,10px);padding:clamp(6px,1.5dvh,18px) clamp(8px,2vw,28px);border-radius:0;overflow:hidden;background:linear-gradient(135deg,#21142bef,#100b1bef)}
+#menu #battlePassPage .bpHeader{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;text-align:left;gap:12px}
+#menu #battlePassPage .bpHeader h2{margin:2px 0 0;font-size:clamp(20px,4dvh,34px)}
+#menu #battlePassPage .bpBack{white-space:nowrap;min-height:34px;padding:5px 12px;font-size:clamp(12px,1.8dvh,15px);border-color:#be965a;color:#ffe4ad;background:#37223b}
+#menu #battlePassPage .bpTrack{height:100%;min-height:0;align-items:stretch}
+#menu #battlePassPage .bpNav{align-self:center;min-width:32px}
+#menu #battlePassPage .bpRewards{height:100%;min-height:0;align-items:stretch;gap:clamp(8px,1.4vw,18px);padding:4px 4px 8px;container-type:size}
+#menu #battlePassPage .bpReward{--bp-card-h:clamp(60px,calc(100cqh - 108px),260px);--bp-card-w:calc(var(--bp-card-h) / 1.4);flex-basis:clamp(130px,calc(var(--bp-card-w) + 36px),225px);grid-template-rows:auto minmax(0,1fr) minmax(26px,auto) auto;min-height:0;gap:clamp(3px,1dvh,9px);padding:clamp(5px,1dvh,12px)}
+#menu #battlePassPage .bpReward strong{font-size:clamp(12px,1.8dvh,16px)}
+#menu #battlePassPage .bpReward small{font-size:clamp(11px,1.7dvh,14px)}
+#menu #battlePassPage .bpReward button{font-size:clamp(12px,1.8dvh,15px);min-height:30px}
+#menu #battlePassPage .bpReward .bpArt{height:var(--bp-card-h);min-height:0;padding:0}
+#menu #battlePassPage .bpPack{max-height:100%}
+#menu #battlePassPage .bpProgress{max-width:1100px}
+@media(max-height:350px){#menu #battlePassPage .bpHint{display:none}html #menu.on #battlePassPage:not([hidden]){grid-template-rows:auto auto minmax(0,1fr)}}
 </style>
     <style>
 #map{flex-direction:column;align-items:center;background:linear-gradient(#120c1ce6,#120c1cf2),var(--arc-img-0) center/cover;padding:10px 12px;gap:6px}
@@ -1900,7 +1927,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.0.1 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.0.2 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -4019,7 +4046,7 @@ function slotHTML(pi, s, lbl, v) {
     const bonus = fireBonus(pi, c);
     h = `<div class="cr"><div class="ens">${c.en.map(chip).join('')}</div><div class="${NEW.has(c.uid) ? 'pop' : ''}">${cardHTML(c.c, c, pi, ownFinish(c.c.id,pi))}</div>${indicators(c, pi)}${bonus ? `<span class="bonus" title="Sopro da Cobra de Fogo">+${bonus}</span>` : ''}</div>`;
   }
-  return `<div class="slot ${cl}" data-p="${pi}" data-s="${s}" style="left:${x}%;top:${y}%">${h || `<i>${lbl}</i>`}</div>`;
+  return `<div class="slot ${cl}" data-p="${pi}" data-s="${s}"${SIDE.includes(s)&&c&&Number.isSafeInteger(c.uid)?` data-field-unit="${c.uid}"`: ''} style="left:${x}%;top:${y}%">${h || `<i>${lbl}</i>`}</div>`;
 }
 function side(pi, v) {
   return [
@@ -4057,6 +4084,7 @@ function render() {
     me = G.p[0];
   $('#board').innerHTML =
     `<div id="ehand">${'<div class="card back"></div>'.repeat(Math.min(G.p[1].hand.length, 9))}</div><div id="table">${side(1, v)}${slotHTML(0, 'sc', 'Cenário', v)}${side(0, v)}<button class="pass" ${G.cur || G.over || G.resolving ? 'disabled' : ''} onclick="endTurn()">${G.resolving?'Atacando…':'Passar turno'}</button></div><div id="hand">${me.hand.map((id, i) => `<div data-h="${i}" draggable="${!RUN?.online}" ${me.support?.index===i?'hidden style="display:none"':''}>${cardHTML(CARDS[id],null,undefined,ownFinish(id)).replace('class="card', 'class="card' + (UI.sel && UI.sel.t == 'h' && UI.sel.i == i ? ' sel' : ''))}</div>`).join('')}</div>`;
+  window.Stage?.fieldFlips();
   $('#status').innerHTML =
     `${encLabel()} · Rodada ${roundNo()}<br> ${G.over ? 'fim' : G.cur == 0 ? 'seu turno' : 'turno inimigo…'}<br>Energia: ${me.attached}/${me.maxAtt} · Magia: ${(me.castCount||0)+'/'+(me.grimoire?2:1)}<br>Convocações: ${me.normalSummons||0}/${NORMAL_SUMMON_LIMIT}<br>${me.king==='nimbelia'?'Sem habilidade':kingSkillName(me.king)+' · '+(['elf_king','vig_19'].includes(me.king)?'passiva':me.alfa?'usado':'livre')}${me.king==='vig_0'?' · Convocação Lunar: '+(me.lunarSummon?'usada':'livre'):''}${G.scen && G.scen.camp && G.scen.o == 0 ? ` · Campos: ${me.sc ? 'usado' : 'livre'}` : ''}<br>Mão inimiga: ${G.p[1].hand.length}`;
   refreshHandHighlights();
@@ -5378,7 +5406,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.0.1</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.0.2</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>

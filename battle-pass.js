@@ -32,14 +32,15 @@ function render(initial=false){
  const p=state(),level=Math.min(levels.length,Math.floor(p.points/step));
  const within=level===levels.length?step:p.points%step;
  const panel=$('#battlePassPage'),previous=panel.querySelector('.bpRewards')?.scrollLeft||0;
- panel.innerHTML='<small class="sub">Temporada 1 · Gratuito</small><h2>Passe de Batalha</h2>'+
+ panel.innerHTML='<header class="bpHeader"><div><small class="sub">Temporada 1 · Gratuito</small><h2>Passe de Batalha</h2></div><button type="button" class="bpBack" data-bp-back>‹ Voltar ao menu</button></header>'+
   '<div class="bpProgress"><strong>Nível '+level+' / '+levels.length+'</strong><progress max="'+step+'" value="'+within+'" aria-label="Progresso do próximo nível"></progress><small>'+p.points+' / '+max+' pontos · '+(level===levels.length?'Passe concluído':(step-within)+' para o próximo nível')+'</small></div>'+
   '<p class="bpHint">Vitória contra jogador: +100 · contra bot: +50. Deslize para ver as recompensas.</p>'+
   '<div class="bpTrack"><button class="bpNav" data-bp-prev aria-label="Recompensas anteriores">‹</button><div class="bpRewards" role="region" aria-label="Trilha de recompensas" tabindex="0">'+levels.map((r,i)=>{
     const n=i+1,claimed=!!p.claimed[n],locked=p.points<n*step;
     const icon=r.card?'<button class="bpArt" aria-label="Visualizar '+escDeck(name(r))+'" onclick="inspectCard(\''+r.card+'\',undefined,\''+r.finish+'\')">'+cardHTML(CARDS[r.card],null,undefined,r.finish)+'</button>':r.pack?'<div class="bpPack">'+packWrapper(r.pack)+'</div>':'<span class="bpSymbol" aria-hidden="true">'+coin('')+'</span>';
     return '<article class="bpReward '+(claimed?'claimed':locked?'locked':'available')+'"><small>Nível '+n+' · '+(n*step)+' pts</small>'+icon+'<strong>'+escDeck(name(r))+'</strong><button '+(claimed||locked||SAVE.blocked?'disabled ':'')+'data-bp-claim="'+n+'">'+(claimed?'Resgatado':locked?'Bloqueado':'Resgatar')+'</button></article>';
-  }).join('')+'</div><button class="bpNav" data-bp-next aria-label="Próximas recompensas">›</button></div><button class="bpFooter" onclick="menuPage(\'home\')">‹ Voltar</button>';
+  }).join('')+'</div><button class="bpNav" data-bp-next aria-label="Próximas recompensas">›</button></div>';
+ panel.querySelector('[data-bp-back]').onclick=()=>menuPage('home');
  for(const b of panel.querySelectorAll('[data-bp-claim]'))b.onclick=()=>claim(Number(b.dataset.bpClaim));
  const track=panel.querySelector('.bpRewards'),prev=panel.querySelector('[data-bp-prev]'),next=panel.querySelector('[data-bp-next]');
  const update=()=>{prev.disabled=track.scrollLeft<=1;next.disabled=track.scrollLeft+track.clientWidth>=track.scrollWidth-1;};
