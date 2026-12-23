@@ -41,6 +41,11 @@
 .card.finish-full.art-framing{--full-art-transform:translate(var(--full-art-x,0%),var(--full-art-y,0%)) rotate(var(--full-art-angle,0deg)) scale(var(--full-art-zoom,1))}
 .card.finish-full.art-framing:not(.t-energy)>.artw{background-size:0 0!important;overflow:hidden}
 .card.finish-full.art-framing:not(.t-energy)>.artw::before{content:"";position:absolute;inset:0;background-image:inherit;background-position:50% 44%;background-size:cover;background-repeat:no-repeat;transform:var(--full-art-transform);pointer-events:none}
+.card.finish-full.art-framing:not(.t-energy)>.artw.framing-source-ready::before{display:none}
+.card.finish-full.art-framing .framing-art-layer{position:absolute;inset:0;transform:var(--full-art-transform);pointer-events:none;visibility:hidden;z-index:0}
+.card.finish-full.art-framing .framing-source-ready>.framing-art-layer{visibility:visible}
+.card.finish-full.art-framing .framing-art-layer>img{position:absolute;left:50%;top:44%;width:max(100%,calc(100cqh * var(--framing-image-ratio,1)));height:auto;max-width:none;max-height:none;transform:translate(-50%,-44%);pointer-events:none;display:block}
+.card.finish-full.art-framing .artw .titleBadge{z-index:1}
 .card.finish-full.art-framing.t-energy>img{transform:var(--full-art-transform)}
 #inspect[open]:has(.framing-workspace){width:min(94vw,760px);max-height:92dvh;padding:0;overflow:auto;background:#191525;color:#f4e9d8;border:1px solid #ad8b63;border-radius:12px}
 .framing-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;padding:20px;align-items:center}
