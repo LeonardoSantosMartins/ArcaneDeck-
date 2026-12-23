@@ -2,9 +2,10 @@
 const starter={c3:4,c5:4,c6:2,c8:2,c9:2,c2:2,c7:2,m1:2,i1:2,i2:2,a1:2,f1:2,e_inc:8,e_terra:4};
 const crowns={howl:'k1',wild:'caipora',flora:'sylvara',serpentes:'nagara',dragoes:'aureon'};
 const channels={dragao_brasa:'chama',dragao_ventos:'ar',dragao_guardiao:'mares',dragao_montanha:'terra',dragao_arcano:'arcana'};
-const activePowers=[...Object.keys(channels),'serpente_venenosa','serpente_alquimista','vig_12','vig_2','vig_4','vig_18','vig_3','vig_10','elfo_aprendiz'];
+const activePowers=[...Object.keys(channels),'serpente_venenosa','serpente_alquimista','vig_12','vig_2','vig_4','vig_18','vig_3','vig_10','elfo_aprendiz','vig_16','vig_21'];
 const crystalCost=['chama','arcana','mares','terra','ar'];
 const isLive=c=>hasClass(c,'Planta Viva');
+const activePowerUsed=u=>u.c.id==='vig_21'?u.expTurn===G.tn:u.expRound===roundNo();
 const isSnake=c=>hasClass(c,'Serpente');
 const isDragon=c=>hasClass(c,'Dragão');
 const isUnderworld=c=>hasClass(c,'Submundo');
@@ -76,13 +77,27 @@ function liveUnits(p){return crs(p).map(s=>get(p,s))}
 function syncLife(){
  for(const p of G.p){
    const units=liveUnits(p);
+   const roseActive=p.king==='vig_20'&&(p.roseTurn===G.tn||p.roseTurn===G.tn-1);
    for(const u of units){
-     const extra=units.filter(x=>x!==u&&!frozen(x)&&((x.c.id==='c7'&&hasClass(u,'Fera'))||(x.c.id==='dragao_bebe'&&u.c.id==='dragao_renascido'))).length+(p.king==='vig_20'&&isLive(u)?2*units.filter(isLive).length:0);
+     const extra=units.filter(x=>x!==u&&!frozen(x)&&((x.c.id==='c7'&&hasClass(u,'Fera'))||(x.c.id==='dragao_bebe'&&u.c.id==='dragao_renascido'))).length+(roseActive&&isLive(u)?u.roseLife||0:0);
      const old=u.lifeAura||0;
      u.lifeAura=extra;
      u.hp=Math.min(u.c.hp+extra,u.hp+Math.max(0,extra-old));
    }
  }
+}
+function roseGarden(i){
+ const p=G.p[i],plants=liveUnits(p).filter(isLive);
+ if(!plants.length)return no('Você precisa controlar uma Planta Viva.');
+ const bonus=2*plants.length;
+ p.alfa=true;
+ p.roseTurn=G.tn;
+ for(const u of plants)u.roseLife=bonus;
+ syncLife();
+ for(const u of plants)FXQ.push({pi:i,s:laneOf(p,u),t:'+'+bonus});
+ sfx('skillForest');
+ log('Jardim das Rosas • As Plantas Vivas de '+p.name+' ganharam '+bonus+' HP.');
+ return ok;
 }
 function nourish(p,u){
  if(!isLive(u))return;
@@ -121,8 +136,10 @@ function royalChoice(i,pick){
 }
 function channel(i,s,pick){
  const p=G.p[i],u=get(p,s),id=u.c.id,el=channels[id],swap=id==='serpente_venenosa';
- if(u.expRound===roundNo()||G.followUp)return no('Habilidade indisponível.');
+ if(activePowerUsed(u)||G.followUp)return no('Habilidade indisponível.');
  if(id==='vig_12')return groveTransfer(i,s,pick);
+ if(id==='vig_16')return solarGarden(i,u,pick);
+ if(id==='vig_21')return hiddenRoots(i,u,pick);
  if(id==='vig_10')return attachDiscardEnergyToElf(i,u,pick);
  if(id==='vig_4')return discardEnergyWithKael(i,s,pick);
  if(id==='elfo_aprendiz')return summonElfFromDeck(i,u,pick);
@@ -218,6 +235,58 @@ function summonElfFromDeck(i,source,pick){
  log(source.c.ab.n+' • '+p.name+' convocou '+unit.c.name+' do deck.');
  return ok;
 }
+function hiddenRoots(i,source,pick){
+ const p=G.p[i],targets=expUnits(p,isLive);
+ const energies=['disc','deck'].flatMap(zone=>
+   expZone(p,zone,c=>c.id==='e_chama').map(card=>({...card,ref:zone+':'+card.ref})));
+ if(!targets.length||!energies.length)return no('Requer uma Planta Viva aliada e uma Energia de Chamas no deck ou descarte.');
+ if(i===1)targets.sort((a,b)=>{
+   const gain=ref=>{const u=get(p,ref);return Math.max(0,...u.c.moves.map(m=>energyMissing(u.en,m.cost,i)-energyMissing([...u.en,'chama'],m.cost,i)));};
+   return gain(b.ref)-gain(a.ref);
+ });
+ const groups=[expGroup('Escolha uma Energia de Chamas',energies),
+   {...expGroup('Escolha uma Planta Viva sua',targets),fieldEnergy:true}];
+ if(i===0&&pick===undefined)return {multi:{title:source.c.ab.n,groups}};
+ const picks=pick??expAuto(groups);
+ if(!expChoicesValid(groups,picks))return no('Escolha inválida.');
+ const [[ref],[slot]]=picks,[zone,index]=ref.split(':');
+ p[zone].splice(Number(index),1);
+ get(p,slot).en.push('chama');
+ if(zone==='deck')shuf(p.deck);
+ source.expTurn=G.tn;
+ sfx('energy');
+ log(source.c.ab.n+' • '+get(p,slot).c.name+' recebeu uma Energia de Chamas.');
+ return ok;
+}
+function solarGarden(i,source,pick){
+ const p=G.p[i],rival=G.p[1-i];
+ const cost=expUnits(p,isLive),enemies=expUnits(rival);
+ if(!cost.length||!enemies.length)return no('Requer uma Planta Viva sua e uma criatura adversária.');
+ const groups=[expGroup('Descarte uma Planta Viva sua e seus anexos',cost),
+   expGroup('Escolha a criatura adversária que recebe o dano',enemies)];
+ if(i===0&&pick===undefined)return {multi:{title:source.c.ab.n,groups}};
+ if(i===1&&pick===undefined){
+   let best=null;
+   for(const from of cost){
+     const unit=get(p,from.ref);
+     for(const target of enemies){
+       const foe=get(rival,target.ref);
+       if(damagePreview(rival,foe,unit.hp).amount<foe.hp)continue;
+       const score=foe.c.hp-unit.c.hp-unit.en.length;
+       if(score>=0&&(!best||score>best.score))best={score,from:from.ref,to:target.ref};
+     }
+   }
+   if(!best)return no('Aguarde uma troca favorável.');
+   pick=[[best.from],[best.to]];
+ }
+ if(!expChoicesValid(groups,pick))return no('Escolha inválida.');
+ const [[from],[to]]=pick,amount=get(p,from).hp;
+ source.expRound=roundNo();
+ leaveField(i,from,'discard');
+ dmg(1-i,to,amount,i);
+ log('Jardim Solar • A vida da Planta Viva descartada era '+amount+' HP.');
+ return ok;
+}
 function clearingPowers(i,s,pick){
  const p=G.p[i],u=get(p,s),id=u?.c.id;
  if(!u||G.over||G.cur!==i||G.followUp||p.elfAttackChain||frozen(u)||u.expRound===roundNo())return no('Habilidade indisponível.');
@@ -227,7 +296,10 @@ function clearingPowers(i,s,pick){
    if(p.hp>=p.max)return no('Seu Rei já está com vida cheia.');
    groups=[expGroup('Descarte uma Energia anexada à Druida',u.en.map((e,n)=>({id:'e_'+e,ref:n,tag:'Energia '+ENN[e]+' · '+(n+1)})))];
  }else if(id==='vig_3'){
-   groups=[expGroup('Descarte uma Energia de Chamas anexada a Solária',u.en.flatMap((e,n)=>e==='chama'?[{id:'e_chama',ref:n,tag:'Energia de Chamas · '+(n+1)}]:[])),expGroup('Escolha uma criatura sua ferida',expUnits(p,v=>v.hp<v.c.hp+(v.lifeAura||0)))];
+   const targets=expUnits(p,v=>v.hp<v.c.hp+(v.lifeAura||0));
+   if(p.hp<p.max)targets.push({id:p.king,ref:'k',tag:'Seu Rei · '+p.hp+' HP'});
+   groups=[expGroup('Descarte uma Energia de Chamas anexada a Solária',u.en.flatMap((e,n)=>e==='chama'?[{id:'e_chama',ref:n,tag:'Energia de Chamas · '+(n+1)}]:[])),
+     expGroup('Escolha sua criatura ferida ou seu Rei',targets)];
  }else if(id==='vig_18'){
    groups=[expGroup('Escolha uma criatura Guerreiro do deck',expZone(p,'deck',c=>hasClass(c,'Guerreiro')))];
  }else return no('Habilidade indisponível.');
@@ -246,7 +318,18 @@ function clearingPowers(i,s,pick){
  if(id==='vig_2'){
    p.disc.push('e_'+u.en.splice(ref,1)[0]);const healed=Math.min(2,p.max-p.hp);p.hp+=healed;FXQ.push({pi:i,s:'k',t:'+'+healed});sfx('heal');log('Seiva Curativa • '+p.name+' recuperou '+healed+' HP do Rei.');
  }else if(id==='vig_3'){
-   p.disc.push('e_'+u.en.splice(ref,1)[0]);healSelva(i,picks[1][0],3);sfx('heal');log('Chama Vital • '+p.name+' curou uma criatura.');
+   const target=picks[1][0];
+   p.disc.push('e_'+u.en.splice(ref,1)[0]);
+   if(target==='k'){
+     const healed=Math.min(3,p.max-p.hp);
+     p.hp+=healed;
+     FXQ.push({pi:i,s:'k',t:'+'+healed});
+     log('Chama Vital • '+p.name+' recuperou '+healed+' HP do Rei.');
+   }else{
+     healSelva(i,target,3);
+     log('Chama Vital • '+p.name+' curou uma criatura.');
+   }
+   sfx('heal');
  }else if(id==='vig_18'){
    expTake(p,'deck',[ref],'hand',true);ANIMQ.push({t:'draw',pi:i});sfx('skillForest');log('Escolta • '+p.name+' buscou uma criatura Guerreiro.');
  }
@@ -387,7 +470,7 @@ const storySet=[
 [1,'Lúmira, Pequena Exploradora','arcana','Elfo|Mágica','Refração',5,1],
 [3,'Nadir, Guarda das Marés','mares','Guerreiro','Arpão',6,2],
 [5,'Anciã do Bosque','floresta','Planta Viva|Mágica','Raízes',12,2],
-[4,'Cavaleiro Lebre','terra','Fera|Pessoa Animal|Guerreiro','Investida',6,1],
+[4,'Cavaleiro Lebre','floresta','Fera|Pessoa Animal|Guerreiro','Investida',6,2],
 [4,'Espinho, Guarda Élfico','arcana','Guerreiro|Elfo','Lança verde',7,2],
 [1,'Vaelor, Caçador Exilado','arcana','Guerreiro|Elfo','Corte lunar',6,2],
 [2,'Tulipa de Âmbar','floresta','Planta Viva','Pólen',6,2],
@@ -402,12 +485,22 @@ const storySet=[
 storySet.forEach(([family,name,el,classes,attack,hp,d],i)=>{
  const id='vig_'+i,opts={family,storyArt:i,expansion:storyFamilies[family],rar:i===7||hp>=7?'ultra raro':d===1?'comum':'raro'};
  if(i===19)expCard(id,name,'king','Correntes Livres • Todas as criaturas do elemento Mares em campo têm custo de recuo zero.',{...opts,rar:'ultra raro',hp:30,kingSkill:'Correntes Livres',royalTitle:'Rainha dos Mares'});
- else if(el==='king')expCard(id,name,'king',i===20?'Jardim das Rosas • Suas criaturas Planta Viva ganham +2 de vida por criatura Planta Viva sua em campo, incluindo elas mesmas.':lunarSkills.map(a=>a.n+' • '+a.d).join('\n\n'),{...opts,rar:'ultra raro',hp:30,kingSkill:i===20?'Jardim das Rosas':'Vigília Lunar',...(i===0?{royalSkills:lunarSkills,royalTitle:'Princesa do Submundo'}:{})});
+ else if(el==='king')expCard(id,name,'king',i===20?'Jardim das Rosas • Uma vez por turno, suas Plantas Vivas em campo ganham +2 HP para cada Planta Viva sua em campo, incluindo elas mesmas. Dura até o início do seu próximo turno.':lunarSkills.map(a=>a.n+' • '+a.d).join('\n\n'),{...opts,rar:'ultra raro',hp:30,kingSkill:i===20?'Jardim das Rosas':'Vigília Lunar',...(i===0?{royalSkills:lunarSkills,royalTitle:'Princesa do Submundo'}:{})});
  else if(el==='scenario')expCard(id,name,el,i===8?'Todas as criaturas Planta Viva causam +1 de dano para cada carta de Energia enviada ao descarte neste turno.':i===17?'Cada jogador pode convocar especialmente criaturas Planta Viva da mão, descartando uma Energia da Floresta da mão ou do deck por convocação. Evoluções exigem a forma anterior; Rituais seguem suas regras.':i===22?'Uma vez por turno, descarte uma Energia da Floresta da mão e cure 5 HP de uma criatura sua.':'Suas criaturas de '+opts.expansion+' causam +1 de dano.',opts);
  else if(el==='spell')expCard(id,name,el,i===1?'Descarte quantas cartas da mão desejar (pelo menos uma). Pegue do deck a mesma quantidade de criaturas Planta Viva e/ou Energias da Floresta, adicione à mão e embaralhe.':i===6?'Anexe uma Energia Mares do seu deck a uma criatura sua e embaralhe. Não conta no limite de anexação.':'Busque uma criatura de '+opts.expansion+' no deck e adicione à mão. Embaralhe.',opts);
  else if(i===10)expCr(id,name,el,hp,1,[],{
    ...opts,classifications:classes.split('|'),titles:['Mergulhar'],
    ab:{act:1,n:'Resgate Arcano',d:'Uma vez por rodada, pegue uma Energia do seu descarte e anexe a um Elfo seu em campo. Não conta no limite de anexação.'}
+ });
+ else if(i===13)expCr(id,name,el,hp,1,[M(attack,d,'inc')],{
+   ...opts,rar:'comum',classifications:classes.split('|'),petalOrder:true,
+   ab:{n:'Ordem da Pétala',d:'Você pode convocar esta criatura da mão em adição à convocação normal.'}
+ });
+ else if(i===16||i===21)expCr(id,name,el,hp,1,[M(attack,d,el+',inc')],{
+   ...opts,classifications:classes.split('|'),prev:'vig_5',
+   ab:i===16
+     ?{act:1,n:'Jardim Solar',d:'Uma vez por rodada, descarte uma Planta Viva sua em campo e todos os seus anexos. Cause dano a uma criatura adversária igual ao HP que a Planta Viva tinha ao ser descartada.'}
+     :{act:1,n:'Raízes Veladas',d:'Uma vez por turno, anexe uma Energia de Chamas do seu deck ou descarte a uma Planta Viva sua. Embaralhe o deck se buscar nele. Não conta no limite de anexação.'}
  });
  else if(i===15)expCr(id,name,el,hp,1,[M('Corte Lunar',5,'arcana,arcana,arcana,arcana,arcana')],{
    ...opts,classifications:classes.split('|'),prev:'vig_10'
@@ -416,7 +509,7 @@ storySet.forEach(([family,name,el,classes,attack,hp,d],i)=>{
    ...opts,classifications:classes.split('|'),
    ab:{n:'Força da Patrulha',d:'Rajada causa +1 de dano para cada Elfo em campo dos dois lados, incluindo esta criatura.'}
  });
- else expCr(id,name,el,hp,hp>=7?2:1,[M(attack,d,d===1?'inc':el+',inc')],{...opts,classifications:classes.split('|'),...(i===5?{}:i===3?{ab:{act:1,n:'Chama Vital',d:'Uma vez por rodada, descarte uma Energia de Chamas anexada a esta criatura e cure 3 HP de uma criatura sua.'}}:i===2?{ab:{act:1,n:'Seiva Curativa',d:'Uma vez por rodada, descarte uma Energia anexada a esta criatura e cure 2 HP do seu Rei.'}}:i===4?{ab:{act:1,n:'Trilha do Entardecer',d:'Escolha até 3 Energias do seu deck e descarte-as. Se descartar pelo menos uma, embaralhe o deck e devolva Kael à sua mão. Descarte os anexos dele.'}}:i===18?{ab:{act:1,n:'Escolta',d:'Uma vez por rodada, pegue uma criatura Guerreiro do seu deck, adicione à mão e embaralhe.'}}:i===7?{ab:{n:'Renascimento das Águas',d:'Quando esta criatura for destruída, convoque especialmente uma criatura Básica do seu deck em um espaço livre do seu campo. Embaralhe o deck.'}}:i===12?{titles:['Defensor'],ab:{act:1,n:'Fluxo das Raízes',d:'Uma vez por rodada, mova uma Energia anexada a uma criatura sua para outra criatura Planta Viva sua. Não conta no limite de anexação.'}}:{ab:{n:opts.expansion,d:storyRules[family]}})});
+ else expCr(id,name,el,hp,hp>=7?2:1,[M(attack,d,d===1?'inc':el+',inc')],{...opts,classifications:classes.split('|'),...(i===5?{}:i===3?{ab:{act:1,n:'Chama Vital',d:'Uma vez por rodada, descarte uma Energia de Chamas anexada a esta criatura e cure 3 HP de uma criatura sua ou do seu Rei.'}}:i===2?{ab:{act:1,n:'Seiva Curativa',d:'Uma vez por rodada, descarte uma Energia anexada a esta criatura e cure 2 HP do seu Rei.'}}:i===4?{ab:{act:1,n:'Trilha do Entardecer',d:'Escolha até 3 Energias do seu deck e descarte-as. Se descartar pelo menos uma, embaralhe o deck e devolva Kael à sua mão. Descarte os anexos dele.'}}:i===18?{ab:{act:1,n:'Escolta',d:'Uma vez por rodada, pegue uma criatura Guerreiro do seu deck, adicione à mão e embaralhe.'}}:i===7?{ab:{n:'Renascimento das Águas',d:'Quando esta criatura for destruída, convoque especialmente uma criatura Básica do seu deck em um espaço livre do seu campo. Embaralhe o deck.'}}:i===12?{prev:'vig_5',titles:['Defensor'],ab:{act:1,n:'Fluxo das Raízes',d:'Uma vez por rodada, mova uma Energia anexada a uma criatura sua para outra criatura Planta Viva sua. Não conta no limite de anexação.'}}:{ab:{n:opts.expansion,d:storyRules[family]}})});
 });
 function storyPower(i,a,others){
  const f=a.c.family;if(f==null||a.c.id==='vig_5')return 0;
@@ -424,7 +517,7 @@ function storyPower(i,a,others){
  const active=[p.disc.includes('e_arcana'),others.some(x=>x.c.family===1),others.some(isLive),p.hand.length>G.p[1-i].hand.length,a.hp<a.c.hp+(a.lifeAura||0),[a,...others].filter(x=>isLive(x)&&x.en.length).length>=2][f];
  const localBonus=local&&!['vig_8','vig_17','vig_22'].includes(G.scen.id)&&CARDS[G.scen.id]?.family===f?1:0;
  if(a.c.id==='vig_23')return localBonus+G.p.flatMap(liveUnits).filter(u=>hasClass(u,'Elfo')).length;
- if(['vig_10','vig_15','vig_12','vig_7','vig_2','vig_3','vig_4','vig_18'].includes(a.c.id))return localBonus;
+ if(['vig_10','vig_15','vig_12','vig_7','vig_2','vig_3','vig_4','vig_13','vig_16','vig_18','vig_21'].includes(a.c.id))return localBonus;
  return localBonus+(active?2:0);
 }
 
