@@ -36,3 +36,28 @@
 #col .finish-preview{cursor:pointer}
 #inspect .finish-controls{margin:.35rem 0}
 @media(max-height:480px){#col .finish-hint{padding:2px 8px;font-size:10px}#col .finish-editor-button{margin-top:5px;min-height:22px;padding:3px 2px}}
+
+/* The Full Art background moves independently of the frame and card text. */
+.card.finish-full.art-framing{--full-art-transform:translate(var(--full-art-x,0%),var(--full-art-y,0%)) rotate(var(--full-art-angle,0deg)) scale(var(--full-art-zoom,1))}
+.card.finish-full.art-framing:not(.t-energy)>.artw{background-size:0 0!important;overflow:hidden}
+.card.finish-full.art-framing:not(.t-energy)>.artw::before{content:"";position:absolute;inset:0;background-image:inherit;background-position:50% 44%;background-size:cover;background-repeat:no-repeat;transform:var(--full-art-transform);pointer-events:none}
+.card.finish-full.art-framing.t-energy>img{transform:var(--full-art-transform)}
+#inspect[open]:has(.framing-workspace){width:min(94vw,760px);max-height:92dvh;padding:0;overflow:auto;background:#191525;color:#f4e9d8;border:1px solid #ad8b63;border-radius:12px}
+.framing-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;padding:20px;align-items:center}
+.framing-preview{display:grid;place-items:center;--cw:min(33vw,45dvh,260px);--ch:calc(var(--cw)*1.4)}
+.framing-preview>.card{touch-action:none;user-select:none;cursor:grab;box-shadow:0 14px 30px #0008}
+.framing-preview>.framing-dragging{cursor:grabbing}
+.framing-controls h2{font:600 clamp(20px,3vw,28px) Georgia;margin:0 0 8px}
+.framing-controls p{font:14px/1.4 system-ui;margin:0 0 12px}
+.framing-controls label{display:block;font:14px/1.4 system-ui;margin-bottom:10px}
+.framing-controls label span{display:flex;justify-content:space-between;gap:8px}
+.framing-controls output{font-variant-numeric:tabular-nums;color:#efcd8e}
+.framing-controls input[type=range]{width:100%;accent-color:#d6ad69}
+.framing-actions{display:flex;flex-wrap:wrap;gap:6px}
+.framing-actions button{min-height:34px;padding:5px 9px}
+.framing-actions [data-framing-export]{background:#e4bf75;color:#201626}
+.framing-controls .framing-status{margin:8px 0 0;min-height:1.4em;color:#ebd3a6}
+@media(max-width:560px) and (orientation:portrait){
+ .framing-workspace{grid-template-columns:1fr;gap:12px;padding:14px}
+ .framing-preview{--cw:min(56vw,32dvh,220px)}
+}

@@ -1838,7 +1838,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
 @media(max-height:500px){.shopShelf{grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}.pack{display:flex;align-items:center;padding:10px}.packArt{margin:0 auto;min-width:102px}.packInfo{flex:1;padding:6px}}
 #map .nd.flora{border-color:#a3db80}#map .nd.serpentes{border-color:#b4cc65}#map .nd.dragoes{border-color:#ed9e68}
 #col .cardOrderControls{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}#col .bar{flex-wrap:wrap}#col #fsort,#col #fpack{min-width:0;max-width:220px}#col #fsortDir{white-space:nowrap;padding:5px 9px}#col .emptyCards{padding:16px;color:#cfc2da}html.mobileDevice #col .cardOrderControls{gap:3px}html.mobileDevice #col #fsort,html.mobileDevice #col #fpack{max-width:155px;font-size:11px}html.mobileDevice #col #fsortDir{font-size:11px;padding:3px 6px}
-</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><script src="./stage.js"></script><script src="./card-finishes.js"></script></head>
+</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><script src="./stage.js"></script><script src="./card-finishes.js"></script><script src="./full-art-framing.js"></script></head>
   <body>
     <div id="menu" class="screen on">
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
@@ -1860,7 +1860,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 3.9.4 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 3.9.5 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -3873,7 +3873,8 @@ function finishEditorButton(id,finish){
  return '<button type="button" draggable="false" class="finish-editor-button" data-ed-finish="'+finish+'" title="Consultar variantes">'+(locked?'🔒 ':'')+name+' · Variantes</button>';
 }
 function cardHTML(c,cr,pi,finish='normal'){
- return CardFinishes.decorate(cardHTMLBase(c,cr,pi),finish);
+ const html=CardFinishes.decorate(cardHTMLBase(c,cr,pi),finish);
+ return finish==='full'?FullArtFraming.applyPreset(html,c.id):html;
 }
 function cardHTMLBase(c, cr, pi) {
   if(c.type==='energy'&&['floresta','tripla'].includes(c.e))return `<div class="card t-energy gemCard ${c.e}" data-cid="${c.id}"><img draggable="false" alt="" src="${arcaneAsset('assets/referencias/Cartas de energia/1 Incolor Card.png')}">${gem(c.e)}<span class="energyName">${c.name}</span><span class="energyRule">${c.d}</span></div>`;
@@ -4591,7 +4592,7 @@ function edRender() {
       )
       .join('') || '<p>Deck vazio. Clique ou arraste cartas da coleção.</p>';
   const onlyAvailable = $('#onlyAvailable').checked, finishMode=$('#finishView').value;
-  $('#finishHint').textContent=finishMode==='equipped'?'Clique em Variantes abaixo da carta para comparar as três versões.':'Prévia '+CardFinishes.labels[finishMode]+' · versões bloqueadas também são exibidas. Clique na carta para inspecionar e equipar se disponível.';
+  $('#finishHint').textContent=finishMode==='full'?'Abra uma carta e selecione Ajustar Full Art para editar o enquadramento.':finishMode==='equipped'?'Clique em Variantes abaixo da carta para comparar as três versões.':'Prévia '+CardFinishes.labels[finishMode]+' · versões bloqueadas também são exibidas. Clique na carta para inspecionar e equipar se disponível.';
   $('#grid').innerHTML = Object.keys(CARDS)
     .filter((id) => {
       const c = CARDS[id];
@@ -5337,7 +5338,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 3.9.4</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 3.9.5</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -5450,12 +5451,13 @@ function inspectCard(id, back, preview, enemyPreview=false) {
   const c = CARDS[id];
   if(!c)return;
   const shown=Object.hasOwn(CardFinishes.labels,preview)?preview:collectionFinish(id), canEquip=canEquipFinish(id);
+  const canFrame=shown==='full'&&!enemyPreview&&$('#col').classList.contains('on');
   displayInspection(`<section class="folio"><div class="printView">${cardHTML(c,null,undefined,shown)}</div>
  <div class="readPanel"><div class="inspectArtwork" aria-hidden="true"></div><header><div class="origin">${cardPackName(id)} · ${rarityTag(id)}</div>
  <h2 id="inspectTitle">${escDeck(c.name)}</h2>${enemyPreview?'<small class="finish-label">Acabamento do adversário · '+CardFinishes.labels[shown]+'</small>':CardFinishes.controls(D,id,shown,canEquip)}</header>
  <div class="readBody" tabindex="0"><div class="facts">${[TIPO[c.type],FORMA[c.kind],ENN[c.el||c.e],c.hp&&c.hp+' HP',c.royalTitle,c.type==='creature'&&classNames(c),c.type==='creature'&&'Recuo '+c.ret].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')}</div>
  ${c.type === 'creature' ? `<div class="cardFullRules">${c.kind==='ritual'?`<p><b>Convocação por Ritual</b> · Só pode ser convocada pela Magia de Ritual ${escDeck(Object.values(CARDS).find(m=>m.ritualTarget===c.id)?.name||'correspondente')}.</p>`:c.prev?`<p><b>Evolução</b> · Evolui de ${escDeck(CARDS[c.prev].name)}.</p>`:''}${c.moves.map(m=>`<p><b>${escDeck(m.n)} · ${dmgTxt(c,null,null,m)}</b><span class="costLine">${m.cost.map(e=>chip(e)).join('')} ${m.cost.map(e=>ENN[e]).join(' + ')}</span>${m.description||''}</p>`).join('')}${c.ab?`<p><b>${escDeck(c.ab.n)}</b> · ${escDeck(c.ab.d)}</p>`:''}${c.titles.map(t=>`<p><b>${escDeck(t)}</b> · ${escDeck(TITULOS[t])}</p>`).join('')}</div>` : c.royalSkills?.length ? `<div class="cardFullRules">${c.royalSkills.map(a=>`<p><b>${escDeck(a.n)}</b><br>${escDeck(a.d)}</p>`).join('')}</div>` : `<p class="cardFullRules">${escDeck(c.d||'')}${c.type==='scenario'?' Ao jogar este Local, envie o Local anterior ao descarte.':c.type==='trap'?' Coloque esta Armadilha virada para baixo em um espaço livre do Banco.':''}</p>`}
- </div><footer>${back ? '<button data-pile-back>Voltar à pilha</button>' : ''}<button data-art-toggle aria-pressed="false" hidden>Ver arte completa</button><button data-close>Fechar</button></footer></div></section>`);
+ </div><footer>${back ? '<button data-pile-back>Voltar à pilha</button>' : ''}${canFrame?'<button type="button" data-framing-open>Ajustar Full Art</button>':''}<button data-art-toggle aria-pressed="false" hidden>Ver arte completa</button><button data-close>Fechar</button></footer></div></section>`);
   inspector.scrollTop=0;
   const folio=inspector.querySelector('.folio'),art=folio.querySelector('.printView .artw'),canvas=folio.querySelector('.inspectArtwork'),toggle=folio.querySelector('[data-art-toggle]');
   const background=art?.style.backgroundImage||'';
@@ -5464,6 +5466,7 @@ function inspectCard(id, back, preview, enemyPreview=false) {
     toggle.onclick=()=>{const expanded=folio.classList.toggle('fullArtwork');toggle.setAttribute('aria-pressed',String(expanded));toggle.textContent=expanded?'Voltar aos detalhes':'Ver arte completa';};
   }
   for(const btn of inspector.querySelectorAll('[data-finish]'))btn.onclick=()=>inspectCard(id,back,btn.dataset.finish);
+  if(canFrame)inspector.querySelector('[data-framing-open]').onclick=()=>FullArtFraming.open(c,()=>inspectCard(id,back,'full'));
   const equipBtn=inspector.querySelector('[data-equip-finish]');
   if(equipBtn)equipBtn.onclick=()=>{
     if(!canEquipFinish(id))return;
