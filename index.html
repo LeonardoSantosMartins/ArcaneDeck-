@@ -61,6 +61,20 @@ aside{order:-1;width:230px;padding:8px;display:flex;flex-direction:column;gap:6p
 .track{display:flex;align-items:center;gap:10px}.mn{padding:6px 12px;border:2px solid #666;border-radius:20px;opacity:.6}.mn.done{border-color:#7f7;opacity:1}.mn.next{border-color:gold;opacity:1}.mp{color:#c9a24a}
 .path{width:230px;padding:18px;border:2px solid #c9a24a;border-radius:12px;background:linear-gradient(#3a2260,#1b1230);cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:.15s}.path:hover{filter:brightness(1.3);transform:translateY(-4px)}
 
+
+/* Passe de Batalha */
+#menu #battlePassPage:not([hidden]){width:min(96%,620px);box-sizing:border-box;padding:12px;gap:10px;align-self:center;background:#140f21df;border:1px solid #ae874f;border-radius:12px}
+#battlePassPage .bpProgress,#battlePassPage .bpRewards{width:100%;display:grid;gap:7px}
+#battlePassPage .bpProgress progress{width:100%;accent-color:#e4bc77}
+#battlePassPage .bpHint{font-size:12px;margin:0;color:#e4cfae}
+#battlePassPage .bpReward{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;padding:7px;border:1px solid #6f547b;border-radius:8px;background:#281a39}
+#battlePassPage .bpReward strong,#battlePassPage .bpReward small{display:block;overflow-wrap:anywhere}
+#battlePassPage .bpReward small{font-size:11px;color:#e4bc77}
+#battlePassPage .bpReward button{font-size:12px;padding:6px;min-height:32px}
+#battlePassPage .bpReward button:disabled{opacity:.55;cursor:default}
+#battlePassPage .bpReward .bpArt{display:block;width:48px;height:67px;padding:0;min-height:0;border:0;background:none;box-shadow:none;overflow:hidden}
+#battlePassPage .bpArt .card{--cw:48px;--ch:67px;pointer-events:none}
+#battlePassPage .bpSymbol{text-align:center;color:#e4bc77;font-size:24px}
 </style>
     <style>
 #map{flex-direction:column;align-items:center;background:linear-gradient(#120c1ce6,#120c1cf2),var(--arc-img-0) center/cover;padding:10px 12px;gap:6px}
@@ -1857,18 +1871,20 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button class="primary" id="online">Jogar online</button>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <button onclick="openShop()">Loja de pacotes</button>
+        <button onclick="BattlePass.open()">Passe de Batalha</button>
         <button id="collection" onclick="openDeckManager('rogue')">Meus decks</button>
         <div class="menuRow"><button onclick="openEnemies()">Decks dos bots</button><button onclick="rules()">Manual de regras</button></div>
         <button data-page="preferences">Configurações</button>
         <div id="saveWarn" hidden>Gravação indisponível. O save anterior foi preservado.</div>
       </div>
+      <div class="menuPanel" id="battlePassPage" hidden></div>
       <div class="menuPanel" id="preferences" hidden>
         <h2>Configurações</h2>
         <div class="menuRow"><button data-audio-open>Som</button><button data-fullscreen hidden>Tela cheia</button></div>
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 3.9.14 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.0.0 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -5346,7 +5362,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 3.9.14</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.0.0</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -6709,6 +6725,6 @@ if (window !== top && location.search==='?referee') {
 
 </script>
   <section hidden id="net"><article></article></section>
-    <script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js"></script><script src="./beta.js"></script>
+    <script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js"></script><script src="./battle-pass.js"></script><script src="./beta.js"></script>
 </body>
 </html>

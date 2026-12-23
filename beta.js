@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-3.9.14',net=$('#net'),panel=net.firstElementChild;
+const version='beta-4.0.0',net=$('#net'),panel=net.firstElementChild;
 const key='arcane.beta.nickname';let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
 let nick='',deferred,loading=false,ranked=false;
@@ -74,16 +74,19 @@ function recordRank(ctx={ranked,match,result,roster,seat}){
   catch{return 'Não foi possível salvar o resultado ranqueado neste navegador.';}
   return '';
 }
+function passResult(id){const n=BattlePass.pointsFor(id);return n?'<p>Passe de Batalha · +'+n+' pontos</p>':'';}
 function awardRankGold(id,outcome,bot,forfeited){
   const credits=D.onlineGoldMatches??={};
   if(Object.hasOwn(credits,id))return credits[id];
   const gain=forfeited&&outcome==='loss'?0:(bot?{win:10,draw:4,loss:2}:{win:18,draw:8,loss:5})[outcome];
   if(!gain)return 0;
-  const previous=D.gold;
+  const previous=D.gold,previousPass=D.battlePass;
+  BattlePass.credit(id,outcome,bot);
   D.gold=Math.min(Number.MAX_SAFE_INTEGER,previous+gain);
   credits[id]=D.gold-previous;
   if(save())return credits[id];
   D.gold=previous;
+  if(previousPass===undefined)delete D.battlePass;else D.battlePass=previousPass;
   delete credits[id];
   return 0;
 }
@@ -179,7 +182,7 @@ function send(m){
   conn.send(m.t==='state'||m.t==='end'?localPacket(m):m);
 }
 function progress(msg){
-  display(roomTitle(),'<p class="pulse">'+escDeck(msg)+'</p>'+(rankSearching?'<output id="queueClock" role="timer" aria-live="off"></output>':'')+button('cancelNet','Cancelar'),{cancelNet:leave});
+  display(roomTitle(),'<p class="pulse">'+escDeck(msg)+'</p>'+(rankSearching?'<output id="queueClock" role="timer" aria-live="off"></output>':'')+(rankSearching?button('skipRank','Pular · Jogar contra bot'):'')+button('cancelNet','Cancelar'),{skipRank:()=>startRankedBot(queueSession,true),cancelNet:leave});
   updateClocks();
 }
 function updateClocks(){
@@ -240,7 +243,7 @@ function pickRankedBot(random=Math.random){
     if(roll<0)return group[Math.floor(random()*group.length)];
   }
 }
-function startRankedBot(session){
+function startRankedBot(session,immediate=false){
   if(!rankPending(session))return;
   const opponent=pickRankedBot();
   finishRankSearch();queueSession++;
@@ -249,6 +252,7 @@ function startRankedBot(session){
   rankDirectory=false;rankAssigned=null;
   oldConn?.close();oldPeer?.destroy();
   if(!opponent)return error('Nenhum deck de bot está disponível.');
+  if(immediate)return launchRankedBot(opponent);
   foundMatch(opponent.enemy,true);
   foundTimer=setTimeout(()=>{
     foundTimer=null;
@@ -280,7 +284,7 @@ function finishRankedBot(run,id,opponent,winner,why,forfeited){
   const gold=awardRankGold(id,outcome,true,forfeited);
   display(outcome==='win'?'Vitória':outcome==='draw'?'Empate':'Derrota',
     '<p>Bot · '+escDeck(opponent.enemy)+' · '+escDeck(opponent.difficulty)+'</p><p>'+escDeck(why)+'</p>'+
-    (gold?'<p>Moedas ganhas '+coin('+'+gold)+'</p>':'')+seasonBar()+
+    (gold?'<p>Moedas ganhas '+coin('+'+gold)+'</p>':'')+passResult(id)+seasonBar()+
     (warning?'<p>'+escDeck(warning)+'</p>':'')+button('nextRank','Buscar outra partida')+button('exit','Menu principal'),
     {nextRank:()=>{leave();form();},exit:leave});
   presence?.refresh();
@@ -708,7 +712,7 @@ function summary(){
   const draw=result.winner===-1;
   if(presentedMatch!==match){presentedMatch=match;if(!draw){const won=result.winner===seat;Studio.finale(won,roster[seat].king,roster[seat].name);sfx(won?"win":"loss");}}
   const w=roster[result.winner],sec=result.seconds;
-  display(draw?'Empate':result.winner===seat?'Vitória':'Derrota','<p>'+(draw?'Partida empatada':escDeck(w.name)+' venceu com '+escDeck(CARDS[w.king].name))+' · '+Math.floor(sec/60)+'m '+sec%60+'s</p><p>'+escDeck(result.why)+'</p><p>Contra '+escDeck(roster[1-seat].name)+' · '+score(roster[1-seat].profile)+'</p>'+(gold?'<p>Moedas ganhas '+coin('+'+gold)+'</p>':'')+(ranked?seasonBar():'')+(rankResult?'<p>'+escDeck(rankResult)+'</p>':'')+(ranked?button('nextRank','Buscar outra partida'):result.abandon?'' :button('again',ready[seat]?'Aguardando…':ready[1-seat]?'Aceitar revanche':'Revanche',ready[seat])+button('return','Retornar ao lobby'))+button('exit','Menu principal'),{
+  display(draw?'Empate':result.winner===seat?'Vitória':'Derrota','<p>'+(draw?'Partida empatada':escDeck(w.name)+' venceu com '+escDeck(CARDS[w.king].name))+' · '+Math.floor(sec/60)+'m '+sec%60+'s</p><p>'+escDeck(result.why)+'</p><p>Contra '+escDeck(roster[1-seat].name)+' · '+score(roster[1-seat].profile)+'</p>'+(gold?'<p>Moedas ganhas '+coin('+'+gold)+'</p>':'')+(ranked?passResult(match)+seasonBar():'')+(rankResult?'<p>'+escDeck(rankResult)+'</p>':'')+(ranked?button('nextRank','Buscar outra partida'):result.abandon?'' :button('again',ready[seat]?'Aguardando…':ready[1-seat]?'Aceitar revanche':'Revanche',ready[seat])+button('return','Retornar ao lobby'))+button('exit','Menu principal'),{
     nextRank:()=>{leave();form();},again:()=>host?vote(0,'again'):send({t:'again'}),return:()=>host?vote(0,'lobby'):send({t:'lobby'}),exit:leave});
 }
 let introMatch;
@@ -851,7 +855,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
       try{
         await reg.update();
         if(reg.waiting)offer();
-        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 3.9.14 · Versão atual';
+        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 4.0.0 · Versão atual';
       }catch{notice.textContent='Não foi possível verificar. Confira sua conexão.'}
     };
     document.addEventListener('visibilitychange',()=>{
