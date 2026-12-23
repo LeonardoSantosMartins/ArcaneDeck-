@@ -77,3 +77,8 @@
 .card.finish-full :is(.formLine,.box,.tipo,.rec,.ttl,.hpv,.titleBadge,.energyName,.energyRule){opacity:1}
 .card.finish-full .formLine span{border-left-color:transparent!important}
 .card.finish-full .royalSkill+.royalSkill{border-top-color:transparent!important}
+
+/* Full Art also has holographic foil, underneath the main text and icons.
+   No opaque panels, no additional collectible finish or unlock requirement. */
+.card.finish-full::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:1;pointer-events:none;background:linear-gradient(120deg,transparent 0%,#9efff744 16%,transparent 30%,#ffd9fc33 48%,#7eaaff44 53%,transparent 66%,#fff2a333 84%,transparent 100%);background-size:230% 230%;mix-blend-mode:screen;animation:finishSheen 7s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){.card.finish-full::after{animation:none;background-position:50% 50%}}
