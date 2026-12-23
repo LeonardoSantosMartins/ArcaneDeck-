@@ -1,7 +1,32 @@
 /* Approved Full Art crops live here, keyed by the stable card ID. */
 (() => {
 'use strict';
-const presets=Object.freeze({});
+const presets=Object.freeze({
+  "elf_king": {
+    "xPct": 2.1,
+    "yPct": 24.8,
+    "zoom": 1.59,
+    "rotationDeg": 0
+  },
+  "aureon": {
+    "xPct": -53.6,
+    "yPct": -1.5,
+    "zoom": 0.99,
+    "rotationDeg": 0
+  },
+  "caipora": {
+    "xPct": -8.8,
+    "yPct": 5.4,
+    "zoom": 1.06,
+    "rotationDeg": 0
+  },
+  "c9": {
+    "xPct": 22.1,
+    "yPct": 29.8,
+    "zoom": 1.38,
+    "rotationDeg": 0
+  }
+});
 const storageKey='arcane.fullArtFraming.v1';
 const fields=[
   {key:'xPct',label:'Posição horizontal',min:-100,max:100,step:0.1,initial:0,unit:'%'},
