@@ -1821,18 +1821,26 @@ html.mobileDevice #map .routeBar small{font-size:10px}
 .newChip{display:inline-grid!important;place-items:center;background:#192920!important;color:#dcf5b5;border:1px solid #a2cf7b;border-radius:50%;font-size:10px;line-height:1;vertical-align:middle}.newChip.tripla,.newChip.dif{background:#35303e!important;border-color:#e7d7b9;color:#fff}.newEnergy{background:radial-gradient(#4b9050,#0d271b)!important;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff}.newEnergy.tripla{background:radial-gradient(#a49a99,#322b3e)!important}.newEnergy .energyEmblem{font-size:calc(var(--cw)*.44);text-shadow:0 0 12px #d5ffbc}.expansionPlaceholder{background:radial-gradient(ellipse at 40% 30%,#456755,#171a2d);display:grid;place-items:center}.expansionPlaceholder>span:not(.titleBadge){font-size:calc(var(--cw)*.35);color:#c5d9b875}.expansionPlaceholder.chama{background:radial-gradient(#824b35,#211526)}.expansionPlaceholder.arcana{background:radial-gradient(#67508e,#1c142d)}.expansionPlaceholder.ar{background:radial-gradient(#577e91,#17212b)}.expPick{flex-wrap:wrap;max-height:54vh;overflow:auto;--cw:100px;--ch:140px}
 
 .shopShelf{grid-template-columns:repeat(auto-fit,minmax(min(100%,186px),1fr));max-width:1090px;gap:12px}
-.pack{--metal:#8395da;background:radial-gradient(ellipse at 50% 25%,color-mix(in srgb,var(--metal) 34%,#120c20),#140e20 72%);padding-top:16px;border-color:#bb965875}
-.pack.wild{--focus:46%;--metal:#48bcb7}
-.pack.flora{--focus:44%;--metal:#95c654}
-.pack.serpentes{--focus:41%;--metal:#b178ea}
-.pack.dragoes{--focus:88%;--metal:#ef8045}
+/* One expansion palette shared by the shop and sealed pack opening. */
+.pack,.packArt{--metal:#b5c9e5;--pack-dark:#14243d;--pack-mid:#344d72;--pack-ink:#e7f1ff;--focus:55%}
+.pack{background:radial-gradient(ellipse at 50% 25%,color-mix(in srgb,var(--metal) 28%,var(--pack-dark)),var(--pack-dark) 80%);padding-top:16px;border-color:color-mix(in srgb,var(--metal) 60%,transparent)}
+.pack.howl,.packArt.howl{--metal:#b5c9e5;--pack-dark:#14243d;--pack-mid:#344d72;--pack-ink:#e7f1ff;--focus:55%}
+.pack.wild,.packArt.wild{--metal:#b6a05e;--pack-dark:#102a20;--pack-mid:#30674c;--pack-ink:#f3e5b4;--focus:46%}
+.pack.flora,.packArt.flora{--metal:#a3d65a;--pack-dark:#182d13;--pack-mid:#537c29;--pack-ink:#efffd2;--focus:44%}
+.pack.serpentes,.packArt.serpentes{--metal:#b0d849;--pack-dark:#241431;--pack-mid:#63417b;--pack-ink:#ebffb2;--focus:41%}
+.pack.dragoes,.packArt.dragoes{--metal:#f3a34b;--pack-dark:#39160f;--pack-mid:#a33c20;--pack-ink:#fff0c3;--focus:88%}
+.pack.rubra,.packArt.rubra{--metal:#df586c;--pack-dark:#290c1c;--pack-mid:#7b253f;--pack-ink:#ffe2df;--focus:55%}
+.pack.elfos,.packArt.elfos{--metal:#8bd9d0;--pack-dark:#102d3b;--pack-mid:#397e85;--pack-ink:#e6ffff;--focus:55%}
+.pack.mares,.packArt.mares{--metal:#4db8ee;--pack-dark:#102944;--pack-mid:#185e91;--pack-ink:#def7ff;--focus:55%}
+.pack.rosas,.packArt.rosas{--metal:#efa1c1;--pack-dark:#3e1b32;--pack-mid:#a94776;--pack-ink:#fff0f7;--focus:55%}
+.pack.nuvens,.packArt.nuvens{--metal:#e9c18c;--pack-dark:#342c3f;--pack-mid:#8a6b89;--pack-ink:#fff2db;--focus:55%}
 .packArt{width:min(82%,19vh,190px);min-width:124px;aspect-ratio:0.594;margin:0 auto 14px;position:relative;isolation:isolate;display:flex;align-items:center;flex-direction:column;justify-content:space-between;container-type:inline-size;border-radius:2px;box-shadow:0 10px 12px #060310b0;transition:transform .25s;
- background:linear-gradient(180deg,#0c0827 6%,transparent 32%,transparent 65%,#100915 93%),var(--portrait) var(--focus,55%) 85%/auto 72% no-repeat,linear-gradient(var(--metal),#140e20 24%)}
+ background:linear-gradient(180deg,var(--pack-dark) 3%,color-mix(in srgb,var(--pack-mid) 75%,transparent) 19%,transparent 34%,transparent 62%,color-mix(in srgb,var(--pack-dark) 84%,transparent) 84%,var(--pack-dark) 95%),var(--portrait) var(--focus,55%) 85%/auto 72% no-repeat,linear-gradient(145deg,var(--metal),var(--pack-mid) 28%,var(--pack-dark) 65%,var(--pack-mid));border:1px solid color-mix(in srgb,var(--metal) 55%,var(--pack-dark));box-sizing:border-box}
 .packArt::before,.packArt::after{content:"";width:100%;height:7%;background:repeating-linear-gradient(90deg,#fff5 0,transparent 1px,#0007 3px),linear-gradient(0deg,#0009,transparent 25%,#fff4 76%,#000b),var(--metal);box-shadow:0 2px 3px #000a}
 .packArt::after{transform:rotate(180deg)}
 .packArt i{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(95deg,#fff3,transparent 19%,#fff3 25%,transparent 32%,transparent 72%,#fff1 76%,transparent 82%),linear-gradient(90deg,#0009,#fff8 2%,#0005 5%,transparent 11%,transparent 89%,#fff4 95%,#0006 98%,#fffb),linear-gradient(0deg,transparent 6%,#0009 7%,#fff3 10%,transparent 14%,transparent 85%,#fff4 90%,#0009 93%,transparent 94%)}
-.packArt b,.packArt strong{position:absolute;width:88%;color:#fff1c5;font:bold 12cqw/1 Georgia;text-shadow:0 2px 2px #130518,0 0 6px #000;letter-spacing:-.055em}
-.packArt b{top:12%;transform:scaleY(1.32);text-transform:uppercase;border-bottom:1px solid #ffe6ad99;padding-bottom:3%}
+.packArt b,.packArt strong{position:absolute;width:88%;color:var(--pack-ink);font:bold 12cqw/1 Georgia;text-shadow:0 2px 2px #130518,0 0 6px #000;letter-spacing:-.055em}
+.packArt b{top:12%;transform:scaleY(1.32);text-transform:uppercase;border-bottom:1px solid color-mix(in srgb,var(--metal) 70%,transparent);padding-bottom:3%}
 .packArt strong{bottom:12%;line-height:.97;font-size:11cqw;letter-spacing:0;text-wrap:balance}
 @media(hover:hover){.pack:hover .packArt{transform:translateY(-4px) rotate(-2deg)}}
 @media(max-height:500px){.shopShelf{grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}.pack{display:flex;align-items:center;padding:10px}.packArt{margin:0 auto;min-width:102px}.packInfo{flex:1;padding:6px}}
@@ -1860,7 +1868,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button data-page="progressPage">Meu progresso</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 3.9.11 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 3.9.12 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -5338,7 +5346,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 3.9.11</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 3.9.12</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -5904,7 +5912,7 @@ function rewardTile({ id, converted, finish='normal' }, n, label = '+1 cópia') 
  <strong>${CARDS[id].name}${finish!=='normal'?' · '+(CardFinishes.labels[finish]||''):''}</strong>
  ${converted ? `<span class="exchange">Convertida · ${coin('+'+exchange(id))}</span>` : `<span>${label}</span>`}</div>`;
 }
-function packWrapper(key){const p=PACKS[key];return `<div class="packArt" role="img" aria-label="${p.name}" style="--portrait:url('${kingArtURL(CARDS[crowns[key]])}')"><i></i><b>Arcane Deck</b><strong>${p.name.replace(/^Pacote d[ao]s? /,'')}</strong></div>`;}
+function packWrapper(key){const p=PACKS[key];return `<div class="packArt ${key}" role="img" aria-label="${p.name}" style="--portrait:url('${kingArtURL(CARDS[crowns[key]])}')"><i></i><b>Arcane Deck</b><strong>${p.name.replace(/^Pacote d[ao]s? /,'')}</strong></div>`;}
 function openShop() {
   show('shop');
   $('#pop').style.display = 'none';
