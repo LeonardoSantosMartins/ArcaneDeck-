@@ -69,3 +69,11 @@
 
 .framing-export{display:block;box-sizing:border-box;width:100%;min-height:7rem;resize:vertical;padding:.5rem;background:#110e1b;color:#f4e9d8;border:1px solid #a98763;border-radius:5px;font:12px/1.4 ui-monospace,monospace}
 .framing-export[hidden]{display:none}
+
+/* Full Art: artwork and readable text, no opaque decorative UI panels. */
+.card.finish-full::before{background:none!important;box-shadow:none!important;border:0!important;content:none!important}
+.card.finish-full{background-color:transparent!important;border-color:transparent!important}
+.card.finish-full :is(.ttl,.hpv,.tipo,.box,.rec,.formLine,.titleBadge,.energyName,.energyRule,.royalSkill,.formLine span){background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:#fff5dc!important;text-shadow:0 1px 2px #000,0 -1px 2px #000,1px 0 2px #000,-1px 0 2px #000}
+.card.finish-full :is(.formLine,.box,.tipo,.rec,.ttl,.hpv,.titleBadge,.energyName,.energyRule){opacity:1}
+.card.finish-full .formLine span{border-left-color:transparent!important}
+.card.finish-full .royalSkill+.royalSkill{border-top-color:transparent!important}
