@@ -2031,7 +2031,7 @@ html #map{background:var(--wood-surface);background-size:cover}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.2.14 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.2.15 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -2746,7 +2746,8 @@ const SAVE = {
           item &&
           Object.hasOwn(CARDS, item.id) &&
           !isBasicEnergy(item.id) &&
-          typeof item.converted === 'boolean',
+          typeof item.converted === 'boolean' &&
+          ['packValue','conversionGold'].every(key=>item[key]===undefined||(Number.isSafeInteger(item[key])&&item[key]>=0)),
       );
     if(data.purchase?.pack==='encantos')data.purchase.pack='wild';
     if (
@@ -5829,7 +5830,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.2.14</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.2.15</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -6395,12 +6396,24 @@ function validDeck(cards,training=false,run=null){const issues=deckIssues(cards,
 function pendingCount(run, id) {
   return run?.loot?.filter((x) => !x.converted && x.id === id).length || 0;
 }
-// Um lançamento por cópia. O saldo de cada destino acompanha a carta inclusive no mesmo pacote.
-function acquire(id, run = null) {
+// Duplicate kings from packs return the source pack's full store price.
+// Keep the credited amount on the receipt so old rewards retain their original display.
+function rewardConversionGold(item){
+ return item.conversionGold??exchange(item.id);
+}
+function convertDuplicateReward(item,destination){
+ const amount=item.packValue??exchange(item.id);
+ item.converted=true;
+ item.conversionGold=amount;
+ destination.gold+=amount;
+ return amount;
+}
+function acquire(id, run = null, packKey = null) {
   if(!run&&newStoryKings.includes(id))(D.royalEarned??={})[id]=true;
   const converted = CARDS[id].type==='king' && (D.col[id] || 0) + pendingCount(run, id) >= 1;
-  const item = { id, converted };
-  if (converted) (run || D).gold += exchange(id);
+  const item = { id, converted:false };
+  if(CARDS[id].type==='king'&&packKey&&Object.hasOwn(PACKS,packKey))item.packValue=PACKS[packKey].price;
+  if (converted) convertDuplicateReward(item,run||D);
   else if (!run) D.col[id] = (D.col[id] || 0) + 1;
   if (run) run.loot.push(item);
   return item;
@@ -6458,11 +6471,12 @@ function rarityTag(id) {
   const i = TIERS.findIndex((r) => r.toLowerCase() === CARDS[id].rar);
   return i < 0 ? '' : `<span class="tier t${i}">${TIERS[i]}</span>`;
 }
-function rewardTile({ id, converted, finish='normal' }, n, label = '+1 cópia') {
+function rewardTile(item, n, label = '+1 cópia') {
+  const {id,converted,finish='normal'}=item;
   return `<div class="rewardTile">${rarityTag(id)}
  <button class="viewCard" aria-label="Ampliar ${CARDS[id].name}" style="--delay:${n * 100}ms" onclick="inspectCard('${id}',undefined,'${Object.hasOwn(CardFinishes.labels,finish)?finish:'normal'}')">${cardHTML(CARDS[id],null,undefined,finish)}</button>
  <strong>${CARDS[id].name}${finish!=='normal'?' · '+(CardFinishes.labels[finish]||''):''}</strong>
- ${converted ? `<span class="exchange">Convertida · ${coin('+'+exchange(id))}</span>` : `<span>${label}</span>`}</div>`;
+ ${converted ? `<span class="exchange">Convertida · ${coin('+'+rewardConversionGold(item))}</span>` : `<span>${label}</span>`}</div>`;
 }
 function packWrapper(key){const p=PACKS[key];return `<div class="packArt ${key}" role="img" aria-label="${p.name}" style="--portrait:url('${kingArtURL(CARDS[crowns[key]])}')"><i></i><b>Arcane Deck</b><strong>${p.name.replace(/^Pacote d[ao]s? /,'')}</strong></div>`;}
 
@@ -6472,12 +6486,12 @@ function victoryCaches(){return D.victoryCaches||[];}
 function rollVictoryCache(id,random=Math.random){
  if(SAVE.blocked||victoryCaches().some(r=>r.id===id)||random()>=VICTORY_CACHE_CHANCE)return null;
  const packs=Object.keys(PACKS).map(key=>({key,opened:false,loot:rollPack(key,random).map(card=>{
-   const entry=acquire(card),finish=CardFinishes.roll(random());
+   const entry=acquire(card,null,key),finish=CardFinishes.roll(random());
    CardFinishes.grant(D,card,finish);
    // Like shop purchases, a permanently acquired king converts a duplicate in a paused run.
    if(CARDS[card].type==='king'&&D.run&&(D.col[card]||0)+pendingCount(D.run,card)>1){
      const extra=D.run.loot.findLast(x=>x.id===card&&!x.converted);
-     if(extra){extra.converted=true;D.run.gold+=exchange(card);}
+     if(extra)convertDuplicateReward(extra,D.run);
    }
    return {...entry,finish};
  })}));
@@ -6519,7 +6533,7 @@ function showVictoryCache(id,automatic=false){
    const complete=receipt.packs.every(p=>p.opened);
    const entries=packs.flatMap(p=>p.loot.map(x=>({...x,key:p.key})));
    shell(complete?'Tesouro das Coleções · '+allLoot().length+' cartas':'Cartas recebidas',
-     '<p class="vcNote">As cartas já estão na sua coleção. Reis repetidos são convertidos em moedas.</p><div class="vcGrid">'+entries.map((x,i)=>'<article class="vcTile"><small>'+escDeck(PACKS[x.key].name)+'</small><div class="vcFlip" style="--flip-delay:'+Math.min(i*45,1450)+'ms"><div class="card back"></div>'+cardHTML(CARDS[x.id],null,undefined,x.finish)+'</div><strong>'+escDeck(CARDS[x.id].name)+'</strong><small>'+escDeck(CardFinishes.labels[x.finish]||'Normal')+' · '+(x.converted?'Convertida em '+exchange(x.id)+' moedas':escDeck(CARDS[x.id].rar||'Carta'))+'</small></article>').join('')+'</div>',
+     '<p class="vcNote">As cartas já estão na sua coleção. Reis repetidos são convertidos em moedas.</p><div class="vcGrid">'+entries.map((x,i)=>'<article class="vcTile"><small>'+escDeck(PACKS[x.key].name)+'</small><div class="vcFlip" style="--flip-delay:'+Math.min(i*45,1450)+'ms"><div class="card back"></div>'+cardHTML(CARDS[x.id],null,undefined,x.finish)+'</div><strong>'+escDeck(CARDS[x.id].name)+'</strong><small>'+escDeck(CardFinishes.labels[x.finish]||'Normal')+' · '+(x.converted?'Convertida em '+rewardConversionGold(x)+' moedas':escDeck(CARDS[x.id].rar||'Carta'))+'</small></article>').join('')+'</div>',
      '<button id="vcBack">Voltar aos pacotes</button>'+(complete?'<button class="vcPrimary" id="vcDone">Concluir</button>':''));
    $('#vcBack').onclick=menu;if(complete)$('#vcDone').onclick=finish;
    if(animate){const el=root();requestAnimationFrame(()=>requestAnimationFrame(()=>{if(el.isConnected){el.classList.add('vcRevealed');sfx('rare');}}));}
@@ -6569,7 +6583,7 @@ function openShop() {
   $('#shop').innerHTML = `<div class="shopWrap">
  <header><button onclick="toMenu()">‹ &nbsp; Menu</button><div class="purse">Carteira ${coin(D.gold)}</div></header>
  <div class="shopIntro"><small>Arcane Deck</small><h1>Loja de pacotes</h1>
- <p>Cada pacote contém 3 cartas. Só compras na loja contam para garantir o primeiro Rei de cada expansão. Reis repetidos viram moedas. Ganhe moedas ao jogar a Ranqueada.</p></div>
+ <p>Cada pacote contém 3 cartas. Só compras na loja contam para garantir o primeiro Rei de cada expansão. Cada Rei repetido devolve o valor integral do pacote em moedas. Ganhe moedas ao jogar a Ranqueada.</p></div>
  <section class="dailyPack"><div class="dailyPackIcon" aria-hidden="true">✦<span>?</span>✦</div><div class="dailyPackCopy"><small>RECOMPENSA DIÁRIA</small><h2>Pacote misterioso</h2><p>Uma coleção aleatória · 3 cartas · grátis</p><small>${dailyPackAvailable(D)?'Disponível hoje':'Resgatado hoje · volte amanhã'}</small></div><button type="button" id="dailyPackClaim" ${!dailyPackAvailable(D)||D.purchase||SAVE.blocked?'disabled':''} onclick="claimDailyPack()">${dailyPackAvailable(D)?'Abrir grátis':'Já resgatado'}</button></section>
  <div class="shopShelf">${Object.entries(PACKS)
    .map(([key, p]) => {
@@ -6611,24 +6625,23 @@ function buyPack(key,freeDaily=false) {
   D.gold -= price;
   if(freeDaily)D.dailyPackDay=day;
   const loot=(freeDaily?rollPack(key):packDraw(key)).map(id=>{
-    const entry=acquire(id);
+    const entry=acquire(id,null,key);
     const finish=CardFinishes.roll(Math.random());
     CardFinishes.grant(D,id,finish);
     return {...entry,finish};
   });
   // Uma compra é permanente. Se preencher a última vaga, converta o excedente temporário na própria Run.
-  const adjusted = [];
+  const adjusted = [],adjustedGold={};
   if (D.run)
     for (const { id } of loot) {
       if (CARDS[id].type!=='king'||(D.col[id] || 0) + pendingCount(D.run, id) <= 1) continue;
       const extra = D.run.loot.findLast((item) => item.id === id && !item.converted);
       if (extra) {
-        extra.converted = true;
-        D.run.gold += exchange(id);
+        adjustedGold[id]=convertDuplicateReward(extra,D.run);
         adjusted.push(id);
       }
     }
-  D.purchase = { pack: key, paid: price, loot, adjusted, ...(freeDaily?{daily:true}:{}) };
+  D.purchase = { pack: key, paid: price, loot, adjusted, adjustedGold, ...(freeDaily?{daily:true}:{}) };
   if (!save()) {
     D = before;
     openShop();
@@ -6646,7 +6659,7 @@ function showPurchase() {
   modal.innerHTML = `<section class="rewardSummary">
  <small>${receipt.daily?'Presente diário · Pacote gratuito':'Pacote aberto'}</small><h2>${PACKS[pack].name}</h2>
  <div class="received">${loot.map((x, i) => rewardTile(x, i)).join('')}</div>
- ${adjusted?.length ? `<p>Excedentes da Run convertidos em ouro temporário<br>${adjusted.map((id) => CARDS[id].name + ' +'+exchange(id)).join(' · ')}</p>` : ''}
+ ${adjusted?.length ? `<p>Excedentes da Run convertidos em ouro temporário<br>${adjusted.map((id) => CARDS[id].name + ' +'+(receipt.adjustedGold?.[id]??exchange(id))).join(' · ')}</p>` : ''}
  <p>${receipt.daily?'Custo: grátis':'Compra '+coin('−' + (receipt.paid ?? PACKS[pack].price))} &nbsp; Carteira ${coin(D.gold)}</p>
  <button id="continueReward">Continuar</button></section>`;
   $('#continueReward').onclick = () => {
@@ -6788,7 +6801,11 @@ function finishEndlessRun(){
   if(!confirm('Encerrar a exploração e guardar todas as cartas e moedas conquistadas?'))return;
   const before=structuredClone(D),run=RUN;
   D.wins++;D.gold+=run.gold;
-  for(const x of run.loot)if(!x.converted)acquire(x.id);
+  for(const x of run.loot)if(!x.converted){
+    // Preserve the original pack value if the king has since been acquired elsewhere.
+    if(CARDS[x.id].type==='king'&&D.col[x.id]&&x.packValue!==undefined)convertDuplicateReward({...x},D);
+    else acquire(x.id);
+  }
   CardFinishes.merge(D,run.cardFinishes);
   D.best=Math.max(D.best,run.lvl);D.run=null;
   if(!save()){D=before;RUN=D.run;return;}
@@ -6996,7 +7013,7 @@ function claim(id) {
     return battle();
   }
   RUN.receipt = { t, ids, gain, start: RUN.loot.length };
-  ids.forEach((id) => acquire(id, RUN));
+  ids.forEach((id) => acquire(id, RUN, Object.hasOwn(PACKS,t)?t:null));
   RUN.kingHp += gain;
   save();
   if(ids.length!==3){

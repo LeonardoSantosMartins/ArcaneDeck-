@@ -92,7 +92,7 @@ function claim(n){
  }else{
   // Free reward packs do not increment the shop's guaranteed-king counter.
   loot=rollPack(r.pack).map(id=>{
-   const entry=acquire(id),finish=CardFinishes.roll(Math.random());
+   const entry=acquire(id,null,r.pack),finish=CardFinishes.roll(Math.random());
    CardFinishes.grant(D,id,finish);
    return {...entry,finish};
   });
