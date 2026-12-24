@@ -744,6 +744,7 @@ prismMaster.cards={
 };
 prismMaster.strategy='Reúne dois ou três Dragões elementais, completa a Rajada Prismática com cinco elementos e, se necessário, expõe o Prismático para Herança Dracônica. O Renascido copia a Rajada de 15 de dano.';
 prismMaster.icon='dragao_prisma';
+prismMaster.dragonShowcase=true;
 
 // Bot decisions only. Never bypass normal summon, retreat, destruction or energy rules.
 function dragonCore(u){return u?.c.id==='dragao_prisma'||u?.c.id==='dragao_renascido';}

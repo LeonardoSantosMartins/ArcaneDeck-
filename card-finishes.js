@@ -60,6 +60,11 @@ function enemyFinishes(profile,rank=profile?.rank,cards=profile?.cards){
    if(CARDS[profile.king]?.type==='king')out[profile.king]='full';
    return out;
  }
+ if(profile.dragonShowcase){
+   for(const [id,n] of Object.entries(cards||{}))if(n>0&&Object.hasOwn(CARDS,id))out[id]=CARDS[id].type==='creature'&&CARDS[id].classifications?.includes('Dragão')?'full':'shiny';
+   if(CARDS[profile.king]?.type==='king')out[profile.king]='shiny';
+   return out;
+ }
  const n=Math.max(0,Math.min(5,Math.floor(Number(rank)||0)));
  const [shiny,full]=enemyQuotas[n];
  const seed=String(profile.id||profile.king||'enemy');

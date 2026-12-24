@@ -1933,6 +1933,19 @@ html.mobileDevice #map .routeBar small{font-size:10px}
 @media(max-height:500px){.shopShelf{grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}.pack{display:flex;align-items:center;padding:10px}.packArt{margin:0 auto;min-width:102px}.packInfo{flex:1;padding:6px}}
 #map .nd.flora{border-color:#a3db80}#map .nd.serpentes{border-color:#b4cc65}#map .nd.dragoes{border-color:#ed9e68}
 #col .cardOrderControls{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}#col .bar{flex-wrap:wrap}#col #fsort,#col #fpack{min-width:0;max-width:220px}#col #fsortDir{white-space:nowrap;padding:5px 9px}#col .emptyCards{padding:16px;color:#cfc2da}html.mobileDevice #col .cardOrderControls{gap:3px}html.mobileDevice #col #fsort,html.mobileDevice #col #fpack{max-width:155px;font-size:11px}html.mobileDevice #col #fsortDir{font-size:11px;padding:3px 6px}
+
+/* Mouse feedback only; card dimensions and slot hitboxes remain unchanged. */
+@media(hover:hover) and (pointer:fine){
+ #game #table .slot .card[data-cid]:not(.fieldFlipHidden){transition:scale .13s ease-out}
+ #game #table .slot .card[data-cid]:not(.fieldFlipHidden):hover{scale:1.045;cursor:context-menu}
+ #game #table .slot:has(.card[data-cid]:hover){z-index:15}
+ #game #hand > [data-h] .card[data-cid]:not(.touchDraggingCard){transition:transform .15s ease-out,scale .13s ease-out}
+ #game #hand > [data-h]:hover .card[data-cid]:not(.touchDraggingCard){scale:1.045}
+ #col .ci>.card[data-cid],#enemyCatalog .ecCard>.card[data-cid]{transition:scale .13s ease-out}
+ #col .ci>.card[data-cid]:hover,#enemyCatalog .ecCard>.card[data-cid]:hover{scale:1.04}
+}
+@media(prefers-reduced-motion:reduce){#game .card,#col .card,#enemyCatalog .card{transition:none!important}}
+
 </style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><script src="./stage.js"></script><script src="./card-finishes.js"></script><script src="./full-art-framing.js"></script></head>
   <body>
     <div id="menu" class="screen on">
@@ -1959,7 +1972,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.1.3 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.1.4 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -2785,6 +2798,9 @@ const shuf = (a) => {
     const j = (Math.random() * (i + 1)) | 0;
     [a[i], a[j]] = [a[j], a[i]];
   }
+  // Only real shuffles of a live player's deck emit a presentation event.
+  const pi=G?.p?.findIndex(p=>p.deck===a)??-1;
+  if(pi>=0)ANIMQ.push({t:'shuffle',pi});
   return a;
 };
 const SIDE = ['b0', 'b1', 'b2', 'b3', 'b4'],
@@ -3272,7 +3288,16 @@ function expGroup(label,list,min=1,max=1){return {label,list,min,max};}
 function expPeek(p,limit,filter){return p.deck.slice(0,limit).map((id,ref)=>({id,ref,ok:filter(CARDS[id]),tag:filter(CARDS[id])?'Disponível':'Não corresponde'}));}
 function expZone(p,zone,filter=()=>true,limit=Infinity){return p[zone].slice(0,limit).flatMap((id,ref)=>filter(CARDS[id])?[{id,ref,tag:zone==='hand'?'Mão':zone==='disc'?'Descarte':'Deck'}]:[]);}
 function expUnits(p,filter=()=>true){return crs(p).flatMap(s=>{const u=get(p,s);return filter(u)?[{id:u.c.id,ref:s,tag:('Coluna '+(+s[1]+1))+' · '+u.hp+' HP'}]:[];});}
-function expTake(p,zone,refs,dest='hand',shuffle=false){const cards=refs.map(k=>p[zone][k]);[...refs].sort((a,b)=>b-a).forEach(k=>p[zone].splice(k,1));p[dest].push(...cards);if(shuffle)shuf(p.deck);}
+// Public animation metadata only: never transmit the identities of returned cards.
+function queueHandReturn(p,refs){
+ const pi=G?.p?.indexOf(p)??-1;
+ if(pi>=0&&refs.length)ANIMQ.push({t:'returnDeck',pi,indices:refs.slice(),count:refs.length,handCount:p.hand.length});
+}
+function returnHandToDeck(p){
+ queueHandReturn(p,p.hand.map((_,i)=>i));
+ p.deck.push(...p.hand.splice(0));
+}
+function expTake(p,zone,refs,dest='hand',shuffle=false){if(zone==='hand'&&dest==='deck')queueHandReturn(p,refs);const cards=refs.map(k=>p[zone][k]);[...refs].sort((a,b)=>b-a).forEach(k=>p[zone].splice(k,1));p[dest].push(...cards);if(shuffle)shuf(p.deck);}
 function expDiscard(p,refs,k){expTake(p,'hand',refs.map(n=>n>k?n-1:n),'disc');}
 function expPlan(i,k,s){
  const p=G.p[i],op=G.p[1-i],id=p.hand[k],D=fn=>expZone(p,'deck',fn),H=()=>expZone(p,'hand').filter(x=>x.ref!==k),C=fn=>expZone(p,'disc',fn),U=fn=>expUnits(p,fn),V=fn=>expUnits(op,fn);
@@ -3332,7 +3357,7 @@ function expPlan(i,k,s){
  }
  case 'farejar_ferramentas':{const peek=expPeek(p,6,c=>c.type==='tool');const n=peek.some(x=>x.ok)?1:0;return plan([expGroup('Examine 6 cartas e escolha uma Ferramenta, se houver',peek,n,n)],([a])=>expTake(p,'deck',a,'hand',true));}
  case 'vento_gelido':return plan([expGroup('Escolha uma criatura adversária',V(u=>!u.ice))],([[a]])=>applyCondition(get(op,a),'ice'));
- case 'novo_horizonte':if(p.deck.length+p.hand.length-1<5)return null;return plan([],()=>{p.deck.push(...p.hand.splice(0));shuf(p.deck);for(let n=0;n<5&&!G.over;n++)draw(i);});
+ case 'novo_horizonte':if(p.deck.length+p.hand.length-1<5)return null;return plan([],()=>{returnHandToDeck(p);shuf(p.deck);for(let n=0;n<5&&!G.over;n++)draw(i);});
  default:return null;
  }
 }
@@ -4134,6 +4159,7 @@ function setHandChoices(refs){
  window.referee?.schedule();
 }
 function render() {
+  window.Stage?.captureDeckOrigins();
   window.arcaneMobile?.beforeRender?.();
   window.Stage?.refreshPreview();
   if(G)syncLife();
@@ -4907,28 +4933,8 @@ function runAnims() {
       window.Stage?.animate(a);
       window.Studio?.action(a);
       if(window.Studio?.reduced())return;
-      if (a.t == 'draw') {
-        const dk = rectOf(`[data-p="${a.pi}"][data-s="deck"]`);
-        if (!dk) return;
-        const c = document.createElement('div');
-        c.className = 'card back';
-        let h = null,
-          to;
-        if (a.pi) {
-          to = { left: innerWidth / 2 - dk.width / 2, top: 4, width: dk.width, height: dk.height };
-        } else {
-          h = document.querySelector('#hand > div:last-child');
-          if (!h) return;
-          to = h.getBoundingClientRect();
-          h.style.visibility = 'hidden';
-        }
-        fly(c, dk, to, {
-          ms: 500,
-          done: () => {
-            if (h) h.style.visibility = '';
-          },
-        });
-      } else if (a.t == 'play' || a.t == 'move') {
+      if (['returnDeck','shuffle','draw'].includes(a.t)) {window.Stage?.deckMotion(a);return;}
+      else if (a.t == 'play' || a.t == 'move') {
         const sq = a.s == 'sc' ? '[data-s="sc"]' : `[data-p="${a.pi}"][data-s="${a.s}"]`,
           d = a.s ? document.querySelector(sq) : null,
           inner = d && d.firstElementChild;
@@ -5489,7 +5495,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.1.3</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.1.4</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -5598,16 +5604,17 @@ function displayInspection(html) {
   inspector.querySelector('[data-close]').onclick = () => inspector.close();
   inspector.querySelector('[data-close]').focus({ preventScroll: true });
 }
-function inspectCard(id, back, preview, enemyPreview=false) {
-  const c = CARDS[id];
+function inspectCard(id, back, preview, enemyPreview=false, field=null) {
+  const c = field?.unit?.c||CARDS[id];
   if(!c)return;
   const shown=Object.hasOwn(CardFinishes.labels,preview)?preview:collectionFinish(id), canEquip=canEquipFinish(id);
-  const canFrame=shown==='full'&&!enemyPreview&&$('#col').classList.contains('on');
-  displayInspection(`<section class="folio"><div class="printView">${cardHTML(c,null,undefined,shown)}</div>
+  const readOnly=enemyPreview||!!field;
+  const canFrame=shown==='full'&&!readOnly&&$('#col').classList.contains('on');
+  displayInspection(`<section class="folio"><div class="printView">${cardHTML(c,field?.unit,field?.pi,shown)}</div>
  <div class="readPanel"><div class="inspectArtwork" aria-hidden="true"></div><header><div class="origin">${cardPackName(id)} · ${rarityTag(id)}</div>
- <h2 id="inspectTitle">${escDeck(c.name)}</h2>${enemyPreview?'<small class="finish-label">Acabamento do adversário · '+CardFinishes.labels[shown]+'</small>':CardFinishes.controls(D,id,shown,canEquip)}</header>
- <div class="readBody" tabindex="0"><div class="facts">${[TIPO[c.type],FORMA[c.kind],ENN[c.el||c.e],c.hp&&c.hp+' HP',c.royalTitle,c.type==='creature'&&classNames(c),c.type==='creature'&&'Recuo '+c.ret].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')}</div>
- ${c.type === 'creature' ? `<div class="cardFullRules">${c.kind==='ritual'?`<p><b>Convocação por Ritual</b> · Só pode ser convocada pela Magia de Ritual ${escDeck(Object.values(CARDS).find(m=>m.ritualTarget===c.id)?.name||'correspondente')}.</p>`:c.prev?`<p><b>Evolução</b> · Evolui de ${escDeck(CARDS[c.prev].name)}.</p>`:''}${c.moves.map(m=>`<p><b>${escDeck(m.n)} · ${dmgTxt(c,null,null,m)}</b><span class="costLine">${m.cost.map(e=>chip(e)).join('')} ${m.cost.map(e=>ENN[e]).join(' + ')}</span>${m.description||''}</p>`).join('')}${c.ab?`<p><b>${escDeck(c.ab.n)}</b> · ${escDeck(c.ab.d)}</p>`:''}${c.titles.map(t=>`<p><b>${escDeck(t)}</b> · ${escDeck(TITULOS[t])}</p>`).join('')}</div>` : c.royalSkills?.length ? `<div class="cardFullRules">${c.royalSkills.map(a=>`<p><b>${escDeck(a.n)}</b><br>${escDeck(a.d)}</p>`).join('')}</div>` : `<p class="cardFullRules">${escDeck(c.d||'')}${c.type==='scenario'?' Ao jogar este Local, envie o Local anterior ao descarte.':c.type==='trap'?' Coloque esta Armadilha virada para baixo em um espaço livre do Banco.':''}</p>`}
+ <h2 id="inspectTitle">${escDeck(c.name)}</h2>${readOnly?'<small class="finish-label">Acabamento '+(enemyPreview?'do adversário':'da carta')+' · '+CardFinishes.labels[shown]+'</small>':CardFinishes.controls(D,id,shown,canEquip)}</header>
+ <div class="readBody" tabindex="0"><div class="facts">${[TIPO[c.type],FORMA[c.kind],ENN[c.el||c.e],c.hp&&(field?.unit?field.unit.hp+' / '+(field.unit.max||c.hp+(field.unit.lifeAura||0))+' HP':c.hp+' HP'),c.royalTitle,c.type==='creature'&&classNames(c),c.type==='creature'&&'Recuo '+c.ret].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')}</div>
+ ${c.type === 'creature' ? `<div class="cardFullRules">${c.kind==='ritual'?`<p><b>Convocação por Ritual</b> · Só pode ser convocada pela Magia de Ritual ${escDeck(Object.values(CARDS).find(m=>m.ritualTarget===c.id)?.name||'correspondente')}.</p>`:c.prev?`<p><b>Evolução</b> · Evolui de ${escDeck(CARDS[c.prev].name)}.</p>`:''}${c.moves.map(m=>`<p><b>${escDeck(m.n)} · ${dmgTxt(c,field?.unit,field?.pi,m)}</b><span class="costLine">${m.cost.map(e=>chip(e)).join('')} ${m.cost.map(e=>ENN[e]).join(' + ')}</span>${m.description||''}</p>`).join('')}${c.ab?`<p><b>${escDeck(c.ab.n)}</b> · ${escDeck(c.ab.d)}</p>`:''}${c.titles.map(t=>`<p><b>${escDeck(t)}</b> · ${escDeck(TITULOS[t])}</p>`).join('')}</div>` : c.royalSkills?.length ? `<div class="cardFullRules">${c.royalSkills.map(a=>`<p><b>${escDeck(a.n)}</b><br>${escDeck(a.d)}</p>`).join('')}</div>` : `<p class="cardFullRules">${escDeck(c.d||'')}${c.type==='scenario'?' Ao jogar este Local, envie o Local anterior ao descarte.':c.type==='trap'?' Coloque esta Armadilha virada para baixo em um espaço livre do Banco.':''}</p>`}
  </div><footer>${back ? '<button data-pile-back>Voltar à pilha</button>' : ''}${canFrame?'<button type="button" data-framing-open>Ajustar Full Art</button>':''}<button data-art-toggle aria-pressed="false" hidden>Ver arte completa</button><button data-close>Fechar</button></footer></div></section>`);
   inspector.scrollTop=0;
   const folio=inspector.querySelector('.folio'),art=folio.querySelector('.printView .artw'),canvas=folio.querySelector('.inspectArtwork'),toggle=folio.querySelector('[data-art-toggle]');
@@ -5630,6 +5637,25 @@ function inspectCard(id, back, preview, enemyPreview=false) {
   };
   if (back) inspector.querySelector('[data-pile-back]').onclick = back;
 }
+
+ // Right click uses the same large inspector as mobile, even while waiting.
+ function inspectBattleTarget(target){
+  const card=target.closest('#table .slot .card[data-cid],#hand .card[data-cid]');
+  const equipment=target.closest('#table [data-equipment]');
+  if(!G||!$('#game').classList.contains('on')||(!card&&!equipment))return false;
+  const node=equipment||card,slot=node.closest('.slot'),id=equipment?equipment.dataset.equipment:card.dataset.cid;
+  if(!CARDS[id]||card?.classList.contains('back'))return false;
+  const pi=slot?.dataset.s==='sc'?(G.scen?.o??0):Number(slot?.dataset.p||0);
+  const p=G.p[pi];if(!p)return false;
+  const unit=equipment?null:slot?.dataset.s==='k'?{hp:p.hp,max:p.max}:slot&&SIDE.includes(slot.dataset.s)?get(p,slot.dataset.s):null;
+  inspectCard(id,undefined,ownFinish(id,pi),pi===1,{unit,pi});
+  return true;
+ }
+ document.addEventListener('contextmenu',e=>{
+  if(window.referee||e.pointerType==='touch'||$('#inspect').open||document.querySelector('dialog[open]'))return;
+  if(inspectBattleTarget(e.target)){e.preventDefault();e.stopImmediatePropagation();}
+ });
+
 function viewPile(pi) {
   if (!G || ![0, 1].includes(pi)) return;
   const ids = [...G.p[pi].disc].reverse();

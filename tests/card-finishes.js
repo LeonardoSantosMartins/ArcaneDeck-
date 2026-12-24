@@ -38,3 +38,7 @@ assert.deepEqual(f.enemyFinishes(enemy,5,{unit2:1,e_inc:40}),{unit2:'full',crown
 console.log('Enemy finishes: OK');
 
 assert.deepEqual(f.enemyFinishes({...enemy,allFullArt:true},5,{unit2:1,e_inc:40}),{unit2:'full',e_inc:'full',crown:'full'});
+
+// Bahamut: dragons only Full Art, every other card including king and energy shiny.
+global.CARDS.dragon={type:'creature',classifications:['Dragão']};
+assert.deepEqual(f.enemyFinishes({...enemy,dragonShowcase:true},5,{dragon:3,unit2:1,e_inc:20}),{dragon:'full',unit2:'shiny',e_inc:'shiny',crown:'shiny'});
