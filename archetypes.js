@@ -14,7 +14,7 @@ function addCards(){
  c.k1.name='Rei Lobisomem';
  c.caipora.d='Guardiã da Floresta • Uma vez por rodada, busque uma Básica com exatamente Fera e Mágica no deck e adicione à mão.';
  c.c6.ab.d='Outras Feras Básicas ganham +2 de dano por outra Fera Básica aliada, inclusive repetidas. Não acumula.';
- c.c7.ab={n:'Liderança Ancestral',d:'Mantém Instinto da Matilha. Outras Feras aliadas ganham +1 de vida máxima.'};
+ c.c7.ab={n:'Liderança Ancestral',d:'Enquanto esta criatura estiver em campo e não estiver congelada, cada Fera Básica sua causa +2 de dano nos ataques por outra Fera Básica aliada em campo, inclusive de mesmo nome. Esse bônus de dano não acumula com Instinto da Matilha ou outra Liderança Ancestral. Suas outras Feras recebem +1 de HP máximo.'};
  c.c1.ab={n:'Rastro Lunar',d:'Ao entrar em campo, procure uma Armadilha no deck e adicione à mão. Embaralhe.'};
  expCard('chamado_matilha','Chamado da Matilha','spell','Busque até 2 Feras Básicas de nomes diferentes no deck. Embaralhe.');
  expCard('formacao','Formação Defensiva','trap','Quando uma Fera sua for atacada, reduza o dano em 1 por outra Fera aliada, até 4.',{anyTrap:true});
