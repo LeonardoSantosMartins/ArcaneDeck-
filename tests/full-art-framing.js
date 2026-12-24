@@ -87,3 +87,9 @@ for(const [id,p] of Object.entries(approved)){
  assert(html.includes('class="framing-art-layer"'));
 }
 console.log('Approved Full Art presets: OK');
+
+for(const [id,p] of Object.entries(approved)){
+ const html=f.applyPreset('<div class="card finish-golden t-king" style=""><div class="artw" style="background-image:url(\'art.png\')"></div></div>',id);
+ assert(html.includes('finish-golden'));assert(html.includes('class="framing-art-layer"'));assert(html.includes('--full-art-x:'+p.xPct+'%;'));assert(html.includes('--full-art-zoom:'+p.zoom+';'));
+}
+console.log('Golden framing presets: OK');
