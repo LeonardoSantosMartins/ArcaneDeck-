@@ -4,9 +4,18 @@
 const levels=[
  {gold:50},{pack:'howl'},{card:'c9',finish:'shiny'},{gold:75},{pack:'flora'},
  {card:'cuca',finish:'shiny'},{pack:'dragoes'},{gold:125},{card:'cuca',finish:'full'},{card:'dragao_prisma',finish:'full'},
- {pack:'mares'},{pack:'nuvens'}
+ {pack:'mares'},{pack:'nuvens'},
+ // Keep the original 12 reward IDs to preserve existing claims.
+ {pack:'wild'},{card:'caveirinho',finish:'shiny'},{gold:150},{card:'coral',finish:'full'},{pack:'serpentes'},
+ {card:'vig_23',finish:'shiny'},{gold:200},{card:'nagara',finish:'full'},{pack:'rubra'},{card:'vig_10',finish:'shiny'},
+ {card:'dragao_montanha',finish:'full'},{gold:250},{pack:'elfos'},{card:'vig_13',finish:'shiny'},{card:'vig_7',finish:'full'},
+ {card:'mares_feiticeira',finish:'shiny'},{gold:350},{card:'vig_19',finish:'full'},{pack:'rosas'},{card:'vig_12',finish:'full'},
+ {card:'nuvens_protetora',finish:'shiny'},{card:'c6',finish:'full'},{gold:500},{card:'mamba',finish:'full'},
+ {card:'aureon',finish:'full'},{card:'vig_15',finish:'shiny'},{card:'vig_20',finish:'full'},{card:'elf_king',finish:'full'}
 ];
 const step=200,max=step*levels.length;
+const chapterSize=10,chapters=['Iniciação','Ascensão','Conquista','Lendas'];
+let chapter=0;
 const empty=()=>({season:1,points:0,matches:{},claimed:{}});
 function state(){
  const p=D.battlePass;
@@ -28,30 +37,45 @@ function name(r){
  if(r.pack)return PACKS[r.pack].name+' · 3 cartas';
  return CARDS[r.card].name+' · '+CardFinishes.labels[r.finish];
 }
-function render(initial=false){
+function render(initial=false,reset=false){
  const p=state(),level=Math.min(levels.length,Math.floor(p.points/step));
  const within=level===levels.length?step:p.points%step;
+ const claimedCount=levels.filter((r,i)=>p.claimed[i+1]).length;
+ const available=levels.filter((r,i)=>!p.claimed[i+1]&&p.points>=(i+1)*step).length;
+ if(initial){
+  const first=levels.findIndex((r,i)=>!p.claimed[i+1]&&p.points>=(i+1)*step);
+  chapter=Math.min(chapters.length-1,Math.floor((first>=0?first:level)/chapterSize));
+ }
+ const start=chapter*chapterSize,end=Math.min(start+chapterSize,levels.length);
  const panel=$('#battlePassPage'),previous=panel.querySelector('.bpRewards')?.scrollLeft||0;
- panel.innerHTML='<header class="bpHeader"><div><small class="sub">Temporada 1 · Gratuito</small><h2>Passe de Batalha</h2></div><button type="button" class="bpBack" data-bp-back>‹ Voltar ao menu</button></header>'+
-  '<div class="bpProgress"><strong>Nível '+level+' / '+levels.length+'</strong><progress max="'+step+'" value="'+within+'" aria-label="Progresso do próximo nível"></progress><small>'+p.points+' / '+max+' pontos · '+(level===levels.length?'Passe concluído':(step-within)+' para o próximo nível')+'</small></div>'+
-  '<p class="bpHint">Vitória contra jogador: +100 · contra bot: +50. Deslize para ver as recompensas.</p>'+
-  '<div class="bpTrack"><button class="bpNav" data-bp-prev aria-label="Recompensas anteriores">‹</button><div class="bpRewards" role="region" aria-label="Trilha de recompensas" tabindex="0">'+levels.map((r,i)=>{
-    const n=i+1,claimed=!!p.claimed[n],locked=p.points<n*step;
-    const icon=r.card?'<button class="bpArt" aria-label="Visualizar '+escDeck(name(r))+'" onclick="inspectCard(\''+r.card+'\',undefined,\''+r.finish+'\')">'+cardHTML(CARDS[r.card],null,undefined,r.finish)+'</button>':r.pack?'<div class="bpPack">'+packWrapper(r.pack)+'</div>':'<span class="bpSymbol" aria-hidden="true">'+coin('')+'</span>';
-    return '<article class="bpReward '+(claimed?'claimed':locked?'locked':'available')+'"><small>Nível '+n+' · '+(n*step)+' pts</small>'+icon+'<strong>'+escDeck(name(r))+'</strong><button '+(claimed||locked||SAVE.blocked?'disabled ':'')+'data-bp-claim="'+n+'">'+(claimed?'Resgatado':locked?'Bloqueado':'Resgatar')+'</button></article>';
+ panel.innerHTML='<header class="bpHeader"><div class="bpTitle"><span class="bpEmblem" aria-hidden="true">✦</span><div><small class="sub">Temporada 1 · Trilha gratuita</small><h2>Passe de Batalha</h2></div></div><button type="button" class="bpBack" data-bp-back>‹ Voltar ao menu</button></header>'+
+  '<section class="bpProgress"><div class="bpStats"><strong>Nível <b>'+level+'</b> / '+levels.length+'</strong><span>'+claimedCount+' / '+levels.length+' resgatadas</span><span class="bpReady">'+available+' disponíveis</span></div>'+
+  '<progress max="'+max+'" value="'+Math.min(p.points,max)+'" aria-label="Progresso total do passe"></progress><div class="bpProgressDetail"><small>'+p.points.toLocaleString('pt-BR')+' / '+max.toLocaleString('pt-BR')+' pts · '+(level===levels.length?'Passe concluído':(step-within)+' para o próximo nível')+'</small><small class="bpHint">Vitórias: +100 PvP · +50 bot</small></div></section>'+
+  '<nav class="bpChapters" aria-label="Capítulos do passe">'+chapters.map((label,i)=>{
+   const from=i*chapterSize,to=Math.min(from+chapterSize,levels.length),count=levels.slice(from,to).filter((r,j)=>p.claimed[from+j+1]).length;
+   return '<button type="button" data-bp-chapter="'+i+'" aria-pressed="'+(chapter===i)+'"><span>'+label+'</span><small>'+(from+1)+'–'+to+' · '+count+'/'+(to-from)+'</small></button>';
+  }).join('')+'</nav>'+
+  '<div class="bpTrack"><button class="bpNav" data-bp-prev aria-label="Recompensas anteriores">‹</button><div class="bpRewards" role="region" aria-label="Trilha de recompensas" tabindex="0">'+levels.slice(start,end).map((r,i)=>{
+    const n=start+i+1,claimed=!!p.claimed[n],locked=p.points<n*step,kind=r.gold?'gold':r.pack?'pack':r.finish;
+    const icon=r.card?'<button class="bpArt" aria-label="Visualizar '+escDeck(name(r))+'" onclick="inspectCard(\''+r.card+'\',undefined,\''+r.finish+'\')">'+cardHTML(CARDS[r.card],null,undefined,r.finish)+'</button>':r.pack?'<div class="bpPack">'+packWrapper(r.pack)+'</div>':'<div class="bpSymbol" aria-hidden="true">'+coin('')+'<b>'+r.gold+'</b></div>';
+    const kindLabel=r.gold?'Ouro':r.pack?'Pacote':r.finish==='full'?'Full Art':'Brilhante';
+    return '<article class="bpReward bp-'+kind+' '+(n%chapterSize===0?'bpMilestone ':'')+(claimed?'claimed':locked?'locked':'available')+'"><div class="bpLevel"><small>Nível '+n+(n%chapterSize===0?' · ✦':'')+'</small><small>'+n*step+' pts</small></div><div class="bpShowcase">'+icon+'</div><div class="bpRewardName"><span>'+kindLabel+'</span><strong>'+escDeck(name(r))+'</strong></div><button type="button" class="bpClaim" '+(claimed||locked||SAVE.blocked?'disabled ':'')+'data-bp-claim="'+n+'">'+(claimed?'✓ Resgatado':locked?'Bloqueado':'Resgatar')+'</button></article>';
   }).join('')+'</div><button class="bpNav" data-bp-next aria-label="Próximas recompensas">›</button></div>';
  panel.querySelector('[data-bp-back]').onclick=()=>menuPage('home');
+ const go=(i,edge=false)=>{chapter=Math.max(0,Math.min(chapters.length-1,i));render(false,true);const t=panel.querySelector('.bpRewards');t.scrollLeft=edge?t.scrollWidth:0;t.dispatchEvent(new Event('scroll'));};
+ for(const button of panel.querySelectorAll('[data-bp-chapter]'))button.onclick=()=>go(Number(button.dataset.bpChapter));
  for(const b of panel.querySelectorAll('[data-bp-claim]'))b.onclick=()=>claim(Number(b.dataset.bpClaim));
  const track=panel.querySelector('.bpRewards'),prev=panel.querySelector('[data-bp-prev]'),next=panel.querySelector('[data-bp-next]');
- const update=()=>{prev.disabled=track.scrollLeft<=1;next.disabled=track.scrollLeft+track.clientWidth>=track.scrollWidth-1;};
- prev.onclick=()=>track.scrollBy({left:-Math.max(100,track.clientWidth*.8),behavior:'smooth'});
- next.onclick=()=>track.scrollBy({left:Math.max(100,track.clientWidth*.8),behavior:'smooth'});
+ const atStart=()=>track.scrollLeft<=1,atEnd=()=>track.scrollLeft+track.clientWidth>=track.scrollWidth-1;
+ const update=()=>{prev.disabled=chapter===0&&atStart();next.disabled=chapter===chapters.length-1&&atEnd();};
+ prev.onclick=()=>atStart()?go(chapter-1,true):track.scrollBy({left:-Math.max(100,track.clientWidth*.8),behavior:'smooth'});
+ next.onclick=()=>atEnd()?go(chapter+1):track.scrollBy({left:Math.max(100,track.clientWidth*.8),behavior:'smooth'});
  track.addEventListener('scroll',update,{passive:true});
  track.addEventListener('wheel',e=>{if(!e.ctrlKey&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){const before=track.scrollLeft;track.scrollLeft+=e.deltaY;if(before!==track.scrollLeft)e.preventDefault();}},{passive:false});
  if(initial){
   const target=track.querySelector('.available')||track.querySelector('.locked');
   if(target)track.scrollLeft+=target.getBoundingClientRect().left-track.getBoundingClientRect().left-2;
- }else track.scrollLeft=previous;
+ }else track.scrollLeft=reset?0:previous;
  update();
 }
 function open(){menuPage('battlePassPage');render(true);}

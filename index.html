@@ -118,6 +118,36 @@ html #menu.on #battlePassPage:not([hidden]){width:100%;height:100%;max-width:non
 #menu #battlePassPage .bpProgress{max-width:1100px}
 @media(max-height:350px){#menu #battlePassPage .bpHint{display:none}html #menu.on #battlePassPage:not([hidden]){grid-template-rows:auto auto minmax(0,1fr)}}
 .trainingChooser{width:min(92vw,650px);max-height:82dvh;box-sizing:border-box;overflow:auto;display:grid;gap:12px;padding:18px;border:1px solid #b58b56;border-radius:12px;background:#251a34;color:#ffe4ad}.trainingChooser select{width:100%;min-height:44px;white-space:normal}.trainingChooser p{margin:0;font-size:13px;color:#d8c8e2}.trainingChooser .row{justify-content:center;flex-wrap:wrap}.trainingChooser .trainingOpponent{padding:12px;background:#120e20;border-radius:8px}
+
+/* Battle Pass: chapter navigation and illustrated reward tiles. */
+html #menu.on #battlePassPage:not([hidden]){grid-template-rows:auto auto auto minmax(0,1fr);justify-items:stretch;gap:clamp(5px,1.5dvh,15px);padding:clamp(9px,2dvh,24px) clamp(10px,3vw,44px);background:radial-gradient(ellipse at 16% 0%,#59416488,transparent 55%),radial-gradient(ellipse at 95% 100%,#49322677,transparent 50%),linear-gradient(125deg,#160e24f5,#0d0a15fa);color:#f6e7cd}
+#battlePassPage .bpTitle{display:flex;align-items:center;gap:clamp(9px,2vw,20px);min-width:0}
+#battlePassPage .bpEmblem{display:grid;place-items:center;flex-shrink:0;width:clamp(35px,8dvh,72px);aspect-ratio:1;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);background:linear-gradient(145deg,#f5d88c,#6f432b 48%,#dab16b);color:#fff2c2;font:clamp(25px,5dvh,49px) Georgia;text-shadow:0 2px 5px #4d1a11}
+#menu #battlePassPage .bpHeader h2{font-size:clamp(22px,4.4dvh,44px);letter-spacing:.02em}
+#battlePassPage .sub{font-size:clamp(9px,1.65dvh,12px);letter-spacing:.14em;text-transform:uppercase;color:#d2ac78}
+#menu #battlePassPage .bpProgress{box-sizing:border-box;display:grid;grid-template-columns:1fr;gap:clamp(3px,1dvh,8px);width:100%;max-width:none;padding:clamp(6px,1.5dvh,14px) clamp(9px,1.6vw,20px);border:1px solid #9d79564d;border-radius:9px;background:linear-gradient(110deg,#35233ddb,#1d1529e8)}
+#battlePassPage .bpStats,#battlePassPage .bpProgressDetail{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:clamp(10px,1.75dvh,14px)}
+#battlePassPage .bpStats strong{font-weight:500;color:#f8e3ba}#battlePassPage .bpStats b{color:#ffe3a0;font-size:1.25em}
+#battlePassPage .bpReady{color:#e6c37e;font-weight:700}#battlePassPage .bpProgressDetail small{font-size:clamp(9px,1.5dvh,12px);color:#c9b9ce}
+#battlePassPage .bpProgress progress{width:100%;height:clamp(7px,1.6dvh,13px);border:0;border-radius:12px;background:#120d1c;accent-color:#e5b96e;overflow:hidden}
+#battlePassPage progress::-webkit-progress-bar{background:#120d1c;border-radius:12px}#battlePassPage progress::-webkit-progress-value{background:linear-gradient(90deg,#9068c9,#e3b66c,#ffe1a0);border-radius:12px}#battlePassPage progress::-moz-progress-bar{background:linear-gradient(90deg,#9068c9,#e3b66c,#ffe1a0);border-radius:12px}
+#battlePassPage .bpChapters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(4px,1vw,10px);width:100%;min-width:0}
+#battlePassPage .bpChapters button{display:grid;justify-items:center;gap:2px;padding:clamp(4px,1dvh,10px) 3px;min-width:0;min-height:0;border:1px solid #614c6a;border-radius:6px;background:linear-gradient(#2f213c,#20172e);color:#d9cbe0;font-size:clamp(10px,1.8dvh,15px);white-space:normal}
+#battlePassPage .bpChapters button small{font-size:clamp(9px,1.4dvh,11px);color:#bbaac6}#battlePassPage .bpChapters button[aria-pressed=true]{border-color:#e3ba76;background:linear-gradient(#69483e,#39253c);color:#ffe7a8;box-shadow:inset 0 -2px #dbb472}
+#menu #battlePassPage .bpReward{--tone:#b599dc;--bp-card-h:clamp(48px,calc(100cqh - 138px),280px);--bp-card-w:calc(var(--bp-card-h) / 1.4);flex-basis:clamp(128px,calc(var(--bp-card-w) + 38px),235px);grid-template-rows:auto minmax(0,1fr) auto auto;position:relative;isolation:isolate;overflow:hidden;border-radius:10px;border:1px solid color-mix(in srgb,var(--tone) 56%,#281a34);background:radial-gradient(ellipse at 50% 39%,color-mix(in srgb,var(--tone) 20%,#281d35),#20162d 68%);box-shadow:inset 0 2px 0 color-mix(in srgb,var(--tone) 38%,transparent)}
+#menu #battlePassPage .bpReward.bp-gold{--tone:#e7b75d}#menu #battlePassPage .bpReward.bp-pack{--tone:#6fbaed}#menu #battlePassPage .bpReward.bp-full{--tone:#ebadff}#menu #battlePassPage .bpReward.bp-shiny{--tone:#79d7c9}
+#menu #battlePassPage .bpReward.bpMilestone{box-shadow:inset 0 0 0 2px #e6ba7a88,inset 0 0 25px #e6ba7a25}
+#menu #battlePassPage .bpReward.available{border-color:#ffdb91;box-shadow:inset 0 0 18px #e6ba7a33,0 0 10px #e6ba7a22}
+#menu #battlePassPage .bpReward.claimed{border-color:#678a71}#menu #battlePassPage .bpReward.locked .bpShowcase{filter:saturate(.74) brightness(.84)}
+#battlePassPage .bpLevel{width:100%;display:flex;justify-content:space-between;gap:4px;border-bottom:1px solid #ffffff20;padding-bottom:4px}#battlePassPage .bpLevel small{font-size:clamp(9px,1.5dvh,12px);color:#e6d1b4;white-space:nowrap}
+#battlePassPage .bpShowcase{display:grid;place-items:center;width:100%;height:100%;min-height:0;overflow:hidden}
+#battlePassPage .bpRewardName{width:100%;display:grid;gap:3px;align-content:center;min-height:36px}#battlePassPage .bpRewardName span{font-size:9px;color:var(--tone);letter-spacing:.11em;text-transform:uppercase}#battlePassPage .bpRewardName strong{font-size:clamp(11px,1.65dvh,15px);line-height:1.13}
+#battlePassPage .bpSymbol{display:grid;justify-items:center;gap:5px;color:#fbd487;text-shadow:0 2px 8px #000}#battlePassPage .bpSymbol b{font:700 clamp(24px,5dvh,48px)/1 Georgia}#battlePassPage .bpSymbol .coin img{width:clamp(36px,11dvh,76px);height:auto;filter:drop-shadow(0 0 11px #eab65455)}
+#menu #battlePassPage .bpClaim:not(:disabled){color:#25162a;border-color:#ffe0a1;background:linear-gradient(#ffdf95,#c88a45);font-weight:700}
+#menu #battlePassPage .bpReward.claimed .bpClaim{color:#b8e4bd;opacity:1;background:#243b31;border-color:#52785d}#battlePassPage .bpNav{background:#2d213a;border-color:#8d6d8d;color:#ffe3b1}
+@media(max-height:420px){html #menu.on #battlePassPage:not([hidden]){gap:4px;padding:5px 8px}#menu #battlePassPage .bpReward{--bp-card-h:clamp(32px,calc(100cqh - 90px),180px);gap:2px;padding:4px}#battlePassPage .bpRewardName{min-height:23px;gap:1px}#battlePassPage .bpRewardName span{font-size:8px}#menu #battlePassPage .bpReward button.bpClaim{min-height:22px;padding:2px}#battlePassPage .bpHint{display:none}#battlePassPage .bpEmblem{width:32px}#menu #battlePassPage .bpHeader h2{font-size:20px}}
+@media(max-width:480px){#battlePassPage .bpEmblem{display:none}#battlePassPage .bpStats{flex-wrap:wrap}#battlePassPage .bpBack{font-size:10px;padding:4px 7px}}
+
 </style>
     <style>
 #map{flex-direction:column;align-items:center;background:linear-gradient(#120c1ce6,#120c1cf2),var(--arc-img-0) center/cover;padding:10px 12px;gap:6px}
@@ -1929,7 +1959,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.1.0 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.1.1 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -5432,7 +5462,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.1.0</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.1.1</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
