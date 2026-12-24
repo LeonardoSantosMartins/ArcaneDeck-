@@ -1959,7 +1959,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.1.1 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.1.2 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -3325,6 +3325,7 @@ function expPlan(i,k,s){
  case 'chamado_matilha':case 'chamado_dragoes':{
    const dragon=id==='chamado_dragoes',seen=new Set();
    const list=D(c=>dragon?isDragon(c)&&basicCreature(c):isB(c));
+   if(dragon&&i===1&&p.king==='aureon')list.sort((a,b)=>dragonSearchValue(p,b.id)-dragonSearchValue(p,a.id));
    const key=n=>CARDS[p.deck[n]][dragon?'el':'name'];
    const options=i?list.filter(x=>{const k=key(x.ref);if(seen.has(k))return false;seen.add(k);return true}):list;
    return plan([expGroup(dragon?'Elementos diferentes':'Nomes diferentes',options,1,2)],([a])=>expTake(p,'deck',a,'hand',true),([a])=>new Set(a.map(key)).size===a.length);
@@ -3409,9 +3410,9 @@ async function resolveDragon(){
  const match=G;while(G&&G===match&&!G.over&&G.dragonPending?.length){const ev=G.dragonPending.shift(),p=G.p[ev.i];
  const slots=fieldSlots.filter(s=>!raw(p,s)),moves=p.disc.flatMap((id,n)=>(CARDS[id].moves||[]).map((m,j)=>({id,ref:{n,j},tag:m.n+' · '+m.d+' de dano'})));
  if(!slots.length||!moves.length||!p.hand.includes('dragao_renascido'))continue;
- const to=await reactionSlot(ev.i,slots);
+ const to=ev.i===1&&!window.referee&&p.king==='aureon'?slots.slice().sort((a,b)=>Number(!!get(G.p[0],a))-Number(!!get(G.p[0],b)))[0]:await reactionSlot(ev.i,slots);
  if(G!==match||G.over)return;if(to===null)continue;
- const ref=ev.i===1&&!window.referee?moves.slice().sort((a,b)=>{const x=CARDS[a.id].moves[a.ref.j],y=CARDS[b.id].moves[b.ref.j];return (y.d-y.cost.length)-(x.d-x.cost.length);})[0].ref:await onlineChoice(ev.i,()=>optionalSelvaChoice('Herança Dracônica · Escolha o golpe',moves));
+ const ref=ev.i===1&&!window.referee?moves.slice().sort((a,b)=>{const x=CARDS[a.id].moves[a.ref.j],y=CARDS[b.id].moves[b.ref.j];return p.king==='aureon'?(Number(b.id==='dragao_prisma')-Number(a.id==='dragao_prisma')||y.d-x.d):(y.d-y.cost.length)-(x.d-x.cost.length);})[0].ref:await onlineChoice(ev.i,()=>optionalSelvaChoice('Herança Dracônica · Escolha o golpe',moves));
  if(G!==match||G.over)return;if(ref===null||raw(p,to)||!p.hand.includes('dragao_renascido'))continue;
  const m=CARDS[p.disc[ref.n]]?.moves?.[ref.j];if(!m)continue;
  p.hand.splice(p.hand.indexOf('dragao_renascido'),1);const u=mkCr({...CARDS.dragao_renascido,moves:[{...m,cost:[...m.cost]}]},ev.i);put(p,to,u);await inheritEnergy(match,ev.i,u);if(G!==match||G.over)return;NEW.add(u.uid);sfx('evolution');log('Herança Dracônica • Dragão Renascido copia '+m.n+'.');render();
@@ -3419,6 +3420,22 @@ async function resolveDragon(){
 }
 function expAI(id){const p=G.p[1],k=p.hand.indexOf(id),c=CARDS[id];if(k<0||!c)return;
  if(id==='troca_estrategica'){const a=crs(p).find(s=>aiAttack(get(p,s))&&get(G.p[0],s)),b=crs(p).find(s=>!aiAttack(get(p,s))&&!get(G.p[0],s));if(a&&b)return play(1,k,undefined,[[a,b]]);return;}
+ if(p.king==='aureon'){
+   if(id==='novo_horizonte'&&(p.hand.includes('dragao_renascido')||p.hand.length>=5))return;
+   if(['chamado_criatura','chamado_dragoes','oferta_floral'].includes(id)){
+     const plan=expPlan(1,k),groups=plan?.groups;
+     if(!groups?.length||p.hand.length>=8)return;
+     const search=groups.at(-1);
+     search.list.sort((a,b)=>dragonSearchValue(p,b.id)-dragonSearchValue(p,a.id));
+     if(!search.list.length||dragonSearchValue(p,search.list[0].id)<20)return;
+     if(id==='oferta_floral'){
+       const discards=groups[0].list.slice().sort((a,b)=>dragonDiscardValue(p,a.id)-dragonDiscardValue(p,b.id)).slice(0,2);
+       if(discards.length<2||discards.some(x=>dragonDiscardValue(p,x.id)>=35))return;
+       return play(1,k,undefined,[discards.map(x=>x.ref),[search.list[0].ref]]);
+     }
+     return play(1,k,undefined,[search.list.slice(0,search.max).map(x=>x.ref)]);
+   }
+ }
  if(id==='novo_horizonte'&&p.hand.length>=5)return;
  if(id==='bosque_energizado'&&(G.scen?.id===id&&G.scen.o===1||!crs(p).some(s=>get(p,s).en.includes('floresta'))&&!p.hand.includes('e_floresta')))return;
  if(id==='formacao'||id==='armadilha_gelida'){if(!benchFree(p))return;return play(1,k);}
@@ -3808,7 +3825,7 @@ async function runAI() {
         crs(me).length &&
         crs(me).some((s) => fireAlly(get(me, s))) &&
         handRefs(me, 'javali').length <= 3;
-      const s=SIDE.filter(x=>!raw(me,x)).sort((a,b)=>{
+      let s=SIDE.filter(x=>!raw(me,x)).sort((a,b)=>{
         const priority=x=>{const enemy=get(G.p[0],x);return enemy?(readyMove(0,enemy)>=0?10:1):3};
         return priority(b)-priority(a);
       })[0];
@@ -3824,7 +3841,12 @@ async function runAI() {
         const canAttack=x.c.moves.some(m=>missingEnergy(energy.slice(0,1),m.cost)===0);
         let value=x.c.hp+(x.c.moves.length?8:0)+(canAttack?12:0);
 
-        if(x.id==='dragao_prisma')value+=60;
+        if(me.king==='aureon'){
+          const count=liveUnits(me).filter(u=>channels[u.c.id]).length;
+          const hasCore=liveUnits(me).some(dragonCore);
+          if(x.id==='dragao_prisma')value+=hasCore?-35:count>=2?100:10;
+          if(channels[x.id])value+=(count<2?100:count<3?45:10)+(!liveUnits(me).some(u=>u.c.id===x.id)?20:0);
+        }else if(x.id==='dragao_prisma')value+=60;
         if(hasTitle(x.id,'Defensor')&&!protectedKing)value+=24;
         if(x.id==='c6'&&!crs(me).some(t=>get(me,t).c.id==='c6'))value+=G.aiRank===5?40:20;
         if(G.aiRank===5&&isB(x.id)&&!crs(me).some(t=>get(me,t).c.name===x.c.name)&&crs(me).some(t=>get(me,t).c.id==='c6'))value+=15;
@@ -3834,7 +3856,8 @@ async function runAI() {
         if(x.id==='totem'&&crs(G.p[0]).length)value+=lastBench?70:18;
         return value;
       };
-      const k=candidates.sort((a,b)=>score(b)-score(a))[0].k;
+      const chosen=candidates.sort((a,b)=>score(b)-score(a))[0],k=chosen.k;
+      if(me.king==='aureon')s=dragonSummonSlot(me,chosen.id,SIDE.filter(x=>!raw(me,x)));
       if(!play(1,k,s).ok)break;
       await step();
     }
@@ -3876,6 +3899,10 @@ async function runAI() {
     aiCampos(me);
     await summon();
     await attach();
+    if(me.king==='aureon'){
+      const plan=dragonRetreatPlan(me);
+      if(plan&&move(1,plan.from,plan.to,plan.idx).ok)await step();
+    }
 
     }
   } catch (e) {
@@ -5095,9 +5122,9 @@ function resolveNewKingAbility(i,pick){
  let picks=pick??expAuto(groups);
  if(i===1&&pick===undefined){
    const discard=aiDiscard(p),slots=groups[1].list,es=groups[2].list;let best=null;
-   for(const s of slots)for(const e of es){const u=get(p,s.ref),type=CARDS[e.id].e;const score=Math.max(0,...u.c.moves.map(m=>energyMissing(u.en,m.cost,i)-energyMissing([...u.en,type],m.cost,i)))*10;
+   for(const s of slots)for(const e of es){const u=get(p,s.ref),type=CARDS[e.id].e;const score=dragonEnergyPriority(u,type);
     if(!best||score>best.score)best={score,s:s.ref,e:e.ref};}
-   if(!best||best.score<10)return no('Sem energia útil.');
+   if(!best||best.score<10||dragonDiscardValue(p,p.hand[discard])>=90)return no('Sem energia útil.');
    picks=[[discard],[best.s],[best.e]];
  }
  if(!expChoicesValid(groups,picks))return no('Seleção inválida.');
@@ -5462,7 +5489,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.1.1</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.1.2</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -5688,6 +5715,7 @@ function aiEnergy(drink = false) {
       if (value <= 0) continue;
       if (now && a.c.id === 'cuca' && gain <= 0) continue;
 
+      if(p.king==='aureon')value+=dragonEnergyPriority(a,e);
       if (e === 'inc') value -= 0.5;
       if (!best || value > best.value) best = { k, s, value };
     }
@@ -5698,6 +5726,7 @@ function aiEnergy(drink = false) {
 }
 function aiDiscard(p) {
   const value = (id) => {
+    if(p.king==='aureon')return dragonDiscardValue(p,id);
     if (p.hand.filter((v) => v === id).length > 1 && id !== 'javali') return 0;
     const c = CARDS[id];
     if (c.prev && !crs(p).some((s) => get(p, s).c.id === c.prev) && !p.hand.includes(c.prev)) return 1;

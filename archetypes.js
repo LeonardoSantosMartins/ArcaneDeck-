@@ -152,7 +152,12 @@ function channel(i,s,pick){
  if(!i&&pick===undefined)return {multi:{title:u.c.ab.n,groups}};
  if(i&&swap&&!targets.some(x=>x.id==='mamba'))return no('Aguarde a Mamba.');
  targets.sort((a,b)=>['mamba','dragao_prisma','dragao_renascido'].includes(b.id)-['mamba','dragao_prisma','dragao_renascido'].includes(a.id));
- const picks=pick??expAuto(groups);
+ let picks=pick??expAuto(groups);
+ if(i===1&&pick===undefined&&el&&p.king==='aureon'){
+   const ranked=targets.map(t=>({ref:t.ref,score:dragonEnergyPriority(get(p,t.ref),el)})).sort((a,b)=>b.score-a.score);
+   if(!ranked[0]?.score)return no('Sem energia útil.');
+   picks=[[ranked[0].ref],[groups[1].list[0].ref]];
+ }
  if(!expChoicesValid(groups,picks))return no('Escolha inválida.');
  const to=picks[0][0],v=get(p,to);
  u.expRound=roundNo();
@@ -375,6 +380,7 @@ async function inheritEnergy(match,i,u){
  for(let j=0;j<2;j++){
    const list=expZone(p,'disc',c=>isBasicEnergy(c)&&!taken.has(c.e));
    if(!list.length)break;
+   if(i===1&&!window.referee&&p.king==='aureon')list.sort((a,b)=>dragonEnergyPriority(u,CARDS[b.id].e)-dragonEnergyPriority(u,CARDS[a.id].e));
    const n=i&&!window.referee?list[0].ref:await onlineChoice(i,()=>optionalSelvaChoice('Herança Dracônica · Energia '+(j+1)+'/2',list));
    if(G!==match||G.over||!list.some(x=>x.ref===n))break;
    const e=CARDS[p.disc.splice(n,1)[0]].e;taken.add(e);u.en.push(e);
@@ -728,3 +734,83 @@ function refreshEnemyDecks(){
  ENEMY_PROFILES.sort((a,b)=>a.rank-b.rank||a.faction.localeCompare(b.faction,'pt-BR')||a.enemy.localeCompare(b.enemy,'pt-BR'));
 }
 refreshEnemyDecks();
+
+/* Master dragon deck — based on the player's reference list, reduced to 60. */
+const prismMaster=enemyById('deus_dragoes');
+prismMaster.cards={
+ dragao_arcano:3,dragao_montanha:3,dragao_brasa:3,dragao_ventos:3,dragao_guardiao:3,dragao_prisma:3,dragao_renascido:3,
+ chamado_criatura:3,chamado_dragoes:2,novo_horizonte:3,m3:2,redemoinho:2,i2:4,oferta_floral:1,ninho:2,
+ e_ar:4,e_arcana:4,e_chama:4,e_mares:4,e_terra:4
+};
+prismMaster.strategy='Reúne dois ou três Dragões elementais, completa a Rajada Prismática com cinco elementos e, se necessário, expõe o Prismático para Herança Dracônica. O Renascido copia a Rajada de 15 de dano.';
+prismMaster.icon='dragao_prisma';
+
+// Bot decisions only. Never bypass normal summon, retreat, destruction or energy rules.
+function dragonCore(u){return u?.c.id==='dragao_prisma'||u?.c.id==='dragao_renascido';}
+function dragonEnergyPriority(u,e){
+ if(!u||!isDragon(u))return 0;
+ const gain=Math.max(0,...u.c.moves.map(m=>energyMissing(u.en,m.cost,1)-energyMissing([...u.en,e],m.cost,1)));
+ if(!gain)return 0;
+ return dragonCore(u)?250+(u.c.id==='dragao_renascido'?30:0)+20*(5-energyMissing(u.en,u.c.moves[0].cost,1)):20;
+}
+function dragonDiscardValue(p,id){
+ if(id==='dragao_renascido')return p.hand.filter(x=>x===id).length===1?100:35;
+ if(id==='dragao_prisma')return p.hand.filter(x=>x===id).length===1&&!liveUnits(p).some(dragonCore)?90:25;
+ if(CARDS[id].type==='energy')return p.hand.filter(x=>x===id).length===1?65:15;
+ if(channels[id])return !liveUnits(p).some(u=>u.c.id===id)?40:10;
+ return p.hand.filter(x=>x===id).length>1?0:5;
+}
+function dragonSearchValue(p,id){
+ const units=liveUnits(p),hand=p.hand;
+ if(id==='dragao_prisma')return !units.some(dragonCore)&&!hand.includes(id)?100:10;
+ if(id==='dragao_renascido')return !hand.includes(id)&&!units.some(u=>u.c.id===id)?90:0;
+ if(channels[id]){
+   const distinct=!units.some(u=>u.c.id===id)&&!hand.includes(id);
+   const core=units.find(dragonCore);
+   return 25+(distinct?40:0)+(core&&dragonEnergyPriority(core,channels[id])?25:0)+(id==='dragao_montanha'?5:0);
+ }
+ return basicCreature(id)&&!CARDS[id].reactionOnly?5:0;
+}
+function dragonThreat(lane,u){
+ const foe=get(G.p[0],lane);
+ if(!foe||frozen(foe))return 0;
+ return Math.max(0,...foe.c.moves.filter(m=>canPay(foe,m.cost)).map(m=>damagePreview(G.p[1],u,power(0,foe,m)).amount));
+}
+function dragonSummonSlot(p,id,slots){
+ const c=CARDS[id],u={c,en:[],hp:c.hp,owner:1};
+ const sacrifice=id==='dragao_prisma'&&p.hand.includes('dragao_renascido')&&G.p[0].hp>0;
+ // Prefer exposed Prismático only when its death can trigger the replacement.
+ const score=s=>{
+   const threat=dragonThreat(s,u);
+   if(id==='dragao_prisma')return sacrifice?(threat>=c.hp?100:0)-threat*.01: -threat*10+(get(G.p[0],s)?0:2);
+   if(channels[id])return -threat*5+(get(G.p[0],s)?0:2);
+   return 0;
+ };
+ return slots.slice().sort((x,y)=>score(y)-score(x))[0];
+}
+function dragonRetreatPlan(p){
+ const enemy=G.p[0];
+ // Do not sacrifice a creature if our current board already has a lethal attack.
+ if(liveUnits(p).some(u=>aiAttack(u)?.score>=10000))return null;
+ for(const from of crs(p)){
+   const u=get(p,from);
+   if(!dragonCore(u)||frozen(u))continue;
+   const isPrism=u.c.id==='dragao_prisma',rebirth=isPrism&&p.hand.includes('dragao_renascido');
+   const currentThreat=dragonThreat(from,u);
+   const slots=SIDE.filter(s=>!raw(p,s));
+   for(const to of slots){
+     const check=moveCheck(p,from,to);if(!check.ok)continue;
+     const cost=check.cost;
+     const refs=u.en.map((e,k)=>({e,k,score:u.c.moves.some(m=>m.cost.includes(e))&&u.en.filter(x=>x===e).length===1?1:0})).sort((x,y)=>x.score-y.score);
+     const idx=[];let paid=0;for(const x of refs){if(paid>=cost)break;idx.push(x.k);paid+=energyWeight(x.e,1);}
+     if(paid<cost)continue;
+     const remaining=u.en.filter((_,k)=>!idx.includes(k));
+     const m=u.c.moves[0],ready=m&&energyMissing(remaining,m.cost,1)===0;
+     const lethal=ready&&targets(1,u,to)[0]==='k'&&damagePreview(enemy,null,power(1,u,m)).amount>=enemy.hp;
+     if(lethal)return {from,to,idx};
+     if(rebirth&&currentThreat<u.hp&&dragonThreat(to,u)>=u.hp&&!aiAttack(u))return {from,to,idx};
+     if(!rebirth&&currentThreat>=u.hp&&dragonThreat(to,u)<u.hp&&(!aiAttack(u)||ready))return {from,to,idx};
+   }
+ }
+ return null;
+}
