@@ -2029,7 +2029,7 @@ html #map{background:var(--wood-surface);background-size:cover}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.1.9 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.2.0 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -2114,7 +2114,7 @@ html #map{background:var(--wood-surface);background-size:cover}
             <span id="collectionTitle">Coleção</span>
             <label class="availableFilter"><input type="checkbox" id="onlyAvailable" onchange="showCol(1)">Só cartas disponíveis</label>
           </div>
-          <div id="finishHint" class="finish-hint" role="status"></div><div id="grid"></div>
+          <div id="finishHint" class="finish-hint" role="status"></div><details id="craftWallet" hidden><summary>Criação de cartas · Saldos de essências</summary><div class="craftWalletBody"></div><small>Inspecione uma carta para montar ou desmontar. Desmarque “Só cartas disponíveis” para ver cartas que ainda não possui.</small></details><div id="grid"></div>
         </div>
       </div>
     </div>
@@ -2721,6 +2721,9 @@ const SAVE = {
     }
     data.col.k1=1;
     data.kingPacks??={};
+    const essence=data.craftEssence??{};
+    if(typeof essence!=='object'||Array.isArray(essence)||Object.entries(essence).some(([key,n])=>!craftKinds.includes(key)||!Number.isSafeInteger(n)||n<0))throw Error('Essências inválidas.');
+    data.craftEssence={...essence};
     if (data.deck) {
       validate(data.deck.cards);
       if (CARDS[data.deck.king]?.type !== 'king') throw Error('Rei inválido.');
@@ -4127,7 +4130,7 @@ function canEquipFinish(id){
  return !!(CARDS[id]&&(isBasicEnergy(CARDS[id])||D.col[id]));
 }
 function collectionFinish(id){
- return canEquipFinish(id)?CardFinishes.preferred(D,id):'normal';
+ return CardFinishes.preferred(D,id);
 }
 function editorFinish(id){
  const mode=$('#finishView').value;
@@ -4870,8 +4873,96 @@ function updateCardOrderControls(){
  button.setAttribute('aria-label',button.title);
 }
 
+
+/* Crafting: permanent materials, independent of unlimited battle energies. */
+const craftValues={'comum':[1,20],'raro':[3,50],'super raro':[5,70],'ultra raro':[10,150]};
+const craftKinds=['inc','chama','mares','terra','ar','arcana','floresta','item','spell','scenario','trap'];
+const craftLabels={item:'Item / Ferramenta',spell:'Magia',scenario:'Cenário',trap:'Armadilha'};
+function craftKind(c){
+ if(!c||c.type==='king'||isBasicEnergy(c)||c.pendingEffect||!Object.hasOwn(craftValues,c.rar))return null;
+ const key=c.type==='creature'?c.el:c.type==='energy'?(c.e==='tripla'?'inc':c.e):c.type==='tool'?'item':c.type;
+ return craftKinds.includes(key)?key:null;
+}
+function craftBalance(data,key){return data.craftEssence?.[key]||0;}
+function craftCapacity(data,id){
+ const r=data.run, reserved=r?Math.max(0,(r.deck?.[id]||0)-pendingCount(r,id)):0;
+ return Math.max(0,(data.col[id]||0)-reserved);
+}
+function craftChange(data,id,operation,qty){
+ const c=CARDS[id],key=craftKind(c);
+ if(!key||!Number.isSafeInteger(qty)||qty<1||!['craft','dismantle'].includes(operation))return {ok:false,msg:'Carta ou quantidade inválida.'};
+ const [gain,cost]=craftValues[c.rar],amount=qty*(operation==='craft'?cost:gain);
+ const balance=craftBalance(data,key),copies=data.col[id]||0;
+ if(!Number.isSafeInteger(amount))return {ok:false,msg:'Quantidade inválida.'};
+ if(operation==='craft'&&(balance<amount||!Number.isSafeInteger(copies+qty)))return {ok:false,msg:'Essência insuficiente.'};
+ if(operation==='dismantle'&&(qty>craftCapacity(data,id)||!Number.isSafeInteger(balance+amount)))return {ok:false,msg:'Cópias insuficientes ou reservadas na Run.'};
+ const next=JSON.parse(JSON.stringify(data));
+ (next.craftEssence??={})[key]=balance+(operation==='craft'?-amount:amount);
+ const remaining=copies+(operation==='craft'?qty:-qty);
+ if(remaining)next.col[id]=remaining;else delete next.col[id];
+ let removed=0;
+ if(operation==='dismantle'){
+   for(const d of next.rogueDecks||[]){
+     const old=d.cards[id]||0,limit=Math.min(4,remaining);
+     if(old>limit){removed+=old-limit;if(limit)d.cards[id]=limit;else delete d.cards[id];}
+   }
+   const active=(next.rogueDecks||[]).find(d=>d.id===next.activeRogueDeck);
+   if(active)next.deck=active;
+   else if(next.deck?.cards?.[id]>remaining){if(remaining)next.deck.cards[id]=remaining;else delete next.deck.cards[id];}
+ }
+ return {ok:true,next,removed,amount};
+}
+
+function craftName(key){return craftLabels[key]||ENN[key]||key;}
+function craftIcon(key){
+ if(EL.includes(key))return chip(key);
+ const shape={item:'M6 10h12v10H6z M9 10V6h6v4',spell:'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z',scenario:'M2 19l7-12 5 8 3-5 5 9z',trap:'M3 4l18 16M21 4L3 20M4 12h16'}[key];
+ return '<svg class="craftIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="'+shape+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+}
+function craftingAllowed(){return !window.referee&&!EDR&&EDM==='rogue'&&$('#col').classList.contains('on')&&!G;}
+function renderCraftingWallet(){
+ const el=$('#craftWallet');el.hidden=!craftingAllowed();
+ if(!el.hidden)el.querySelector('.craftWalletBody').innerHTML='<div class="craftWalletGrid">'+craftKinds.map(key=>'<span>'+craftIcon(key)+'<span>'+escDeck(craftName(key))+'</span><b>'+craftBalance(D,key).toLocaleString('pt-BR')+'</b></span>').join('')+'</div>';
+}
+function craftingPanel(id){
+ if(!craftingAllowed())return '';
+ const c=CARDS[id],key=craftKind(c);
+ if(!key)return '<section class="craftPanel"><b>Criação de cartas</b><small>Reis, energias básicas e cartas com efeitos pendentes não podem ser criados nem desmontados.</small></section>';
+ const [gain,cost]=craftValues[c.rar],copies=D.col[id]||0,balance=craftBalance(D,key),capacity=craftCapacity(D,id),max=Math.max(1,capacity,Math.floor(balance/cost));
+ return '<section class="craftPanel"><h3>Criação de cartas</h3><div class="craftStats"><span>Na coleção <b>'+copies+'</b></span><span>'+craftIcon(key)+' '+escDeck(craftName(key))+' <b>'+balance+'</b></span></div>'+
+ '<label class="craftQty">Quantidade <input data-craft-qty type="number" min="1" max="'+max+'" step="1" value="1" inputmode="numeric"></label>'+
+ '<div class="craftActions"><button data-craft-op="craft" '+(balance<cost||SAVE.blocked?'disabled':'')+'>Montar · −<span data-craft-cost>'+cost+'</span></button><button data-craft-op="dismantle" '+(!capacity||SAVE.blocked?'disabled':'')+'>Desmontar · +<span data-craft-gain>'+gain+'</span></button></div>'+
+ '<small>Essência por cópia: '+gain+' ao desmontar / '+cost+' para montar. '+(copies>capacity?'Reservadas na Run: '+(copies-capacity)+'. ':'')+'Variantes desbloqueadas são permanentes, mas exigem uma cópia para jogar.</small><div data-craft-message role="status"></div></section>';
+}
+function bindCrafting(id,back,shown){
+ const panel=inspector.querySelector('.craftPanel'),key=craftKind(CARDS[id]);
+ if(!panel||!key||!craftingAllowed())return;
+ const input=panel.querySelector('[data-craft-qty]'),craft=panel.querySelector('[data-craft-op="craft"]'),dis=panel.querySelector('[data-craft-op="dismantle"]'),msg=panel.querySelector('[data-craft-message]');
+ const [gain,cost]=craftValues[CARDS[id].rar];
+ const qty=()=>Number(input.value);
+ const update=()=>{
+   const n=qty(),valid=Number.isSafeInteger(n)&&n>=1;
+   panel.querySelector('[data-craft-cost]').textContent=valid?n*cost:'—';
+   panel.querySelector('[data-craft-gain]').textContent=valid?n*gain:'—';
+   craft.disabled=!valid||SAVE.blocked||n*cost>craftBalance(D,key);
+   dis.disabled=!valid||SAVE.blocked||n>craftCapacity(D,id);
+ };
+ input.oninput=update;update();
+ for(const button of [craft,dis])button.onclick=()=>{
+   if(!craftingAllowed()||SAVE.blocked)return;
+   const operation=button.dataset.craftOp,n=qty(),result=craftChange(D,id,operation,n);
+   if(!result.ok){msg.textContent=result.msg;return;}
+   if(operation==='dismantle'&&!confirm('Desmontar '+n+' × '+CARDS[id].name+' por '+result.amount+' de essência '+craftName(key)+'? '+(result.removed?'Cópias excedentes serão removidas dos decks salvos. ':'')+'As variantes desbloqueadas serão preservadas.'))return;
+   if(!SAVE.store(result.next)){msg.textContent='Não foi possível salvar.';return;}
+   D=result.next;edRender();inspectCard(id,back,shown);
+   const feedback=inspector.querySelector('[data-craft-message]');
+   if(feedback)feedback.textContent=(operation==='craft'?'Montagem concluída.':'Desmontagem concluída.')+(result.removed?' Cópias excedentes retiradas dos decks; revise a composição antes de jogar.':'');
+ };
+}
+
 function edRender() {
   updateCardOrderControls();
+  renderCraftingWallet();
   const q = $('#fq').value.toLowerCase(),
     t = $('#ft').value,
     r = $('#fr').value,
@@ -5621,7 +5712,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.1.9</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.2.0</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -5760,7 +5851,7 @@ function inspectCard(id, back, preview, enemyPreview=false, field=null) {
   displayInspection(`<section class="folio"><div class="printView">${cardHTML(c,field?.unit,field?.pi,shown)}</div>
  <div class="readPanel"><div class="inspectArtwork" aria-hidden="true"></div><header><div class="origin">${cardPackName(id)} · ${rarityTag(id)}</div>
  <h2 id="inspectTitle">${escDeck(c.name)}</h2>${readOnly?'<small class="finish-label">Acabamento '+(enemyPreview?'do adversário':'da carta')+' · '+CardFinishes.labels[shown]+'</small>':CardFinishes.controls(D,id,shown,canEquip)}</header>
- <div class="readBody" tabindex="0"><div class="facts">${[TIPO[c.type],FORMA[c.kind],ENN[c.el||c.e],c.hp&&(field?.unit?field.unit.hp+' / '+(field.unit.max||c.hp+(field.unit.lifeAura||0))+' HP':c.hp+' HP'),c.royalTitle,c.type==='creature'&&classNames(c),c.type==='creature'&&'Recuo '+c.ret].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')}</div>
+ <div class="readBody" tabindex="0">${!readOnly?craftingPanel(id):''}<div class="facts">${[TIPO[c.type],FORMA[c.kind],ENN[c.el||c.e],c.hp&&(field?.unit?field.unit.hp+' / '+(field.unit.max||c.hp+(field.unit.lifeAura||0))+' HP':c.hp+' HP'),c.royalTitle,c.type==='creature'&&classNames(c),c.type==='creature'&&'Recuo '+c.ret].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')}</div>
  ${c.type === 'creature' ? `<div class="cardFullRules">${c.kind==='ritual'?`<p><b>Convocação por Ritual</b> · Só pode ser convocada pela Magia de Ritual ${escDeck(Object.values(CARDS).find(m=>m.ritualTarget===c.id)?.name||'correspondente')}.</p>`:c.prev?`<p><b>Evolução</b> · Evolui de ${escDeck(CARDS[c.prev].name)}.</p>`:''}${c.moves.map(m=>`<p><b>${escDeck(m.n)} · ${dmgTxt(c,field?.unit,field?.pi,m)}</b><span class="costLine">${m.cost.map(e=>chip(e)).join('')} ${m.cost.map(e=>ENN[e]).join(' + ')}</span>${m.description||''}</p>`).join('')}${c.ab?`<p><b>${escDeck(c.ab.n)}</b> · ${escDeck(c.ab.d)}</p>`:''}${c.titles.map(t=>`<p><b>${escDeck(t)}</b> · ${escDeck(TITULOS[t])}</p>`).join('')}</div>` : c.royalSkills?.length ? `<div class="cardFullRules">${c.royalSkills.map(a=>`<p><b>${escDeck(a.n)}</b><br>${escDeck(a.d)}</p>`).join('')}</div>` : `<p class="cardFullRules">${escDeck(c.d||'')}${c.type==='scenario'?' Ao jogar este Local, envie o Local anterior ao descarte.':c.type==='trap'?' Coloque esta Armadilha virada para baixo em um espaço livre do Banco.':''}</p>`}
  </div><footer>${back ? '<button data-pile-back>Voltar à pilha</button>' : ''}${canFrame?'<button type="button" data-framing-open>Ajustar Full Art</button>':''}<button data-art-toggle aria-pressed="false" hidden>Ver arte completa</button><button data-close>Fechar</button></footer></div></section>`);
   inspector.scrollTop=0;
@@ -5782,6 +5873,7 @@ function inspectCard(id, back, preview, enemyPreview=false, field=null) {
     if($('#game').classList.contains('on')&&G&&!RUN?.online)render();
     inspectCard(id,back,shown);
   };
+  if(!readOnly)bindCrafting(id,back,shown);
   if (back) inspector.querySelector('[data-pile-back]').onclick = back;
 }
 
