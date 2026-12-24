@@ -1,13 +1,15 @@
 /* Cosmetic unlocks; regular collection counts and the four-copy rule are untouched. */
 (() => {
 'use strict';
-const labels={normal:'Normal',shiny:'Brilhante',full:'Full Art'};
-const known=v=>v==='normal'||v==='shiny'||v==='full';
-function roll(x){return x<.01?'full':x<.10?'shiny':'normal'}
-function mask(value){return Number.isInteger(value)?value&3:0}
+const labels={normal:'Normal',shiny:'Brilhante',full:'Full Art',golden:'Dourada'};
+const known=v=>Object.hasOwn(labels,v);
+const finishBits={shiny:1,full:2,golden:4};
+// Exactly 1 in 100,000 per randomly awarded card; preserve Full Art and shiny rates.
+function roll(x){return x<.00001?'golden':x<.01001?'full':x<.10001?'shiny':'normal'}
+function mask(value){return Number.isInteger(value)?value&7:0}
 function grant(target,id,finish){
  if(!target||!Object.hasOwn(CARDS,id)||!known(finish)||finish==='normal')return false;
- const map=target.cardFinishes??={};const old=mask(map[id]),next=old|(finish==='full'?2:1);
+ const map=target.cardFinishes??={};const old=mask(map[id]),next=old|finishBits[finish];
  if(next===old)return false;map[id]=next;return true;
 }
 function merge(target,source){
@@ -15,21 +17,22 @@ function merge(target,source){
  for(const [id,bits] of Object.entries(source||{})){
   if(mask(bits)&1)changed=grant(target,id,'shiny')||changed;
   if(mask(bits)&2)changed=grant(target,id,'full')||changed;
+  if(mask(bits)&4)changed=grant(target,id,'golden')||changed;
  }return changed;
 }
 function unlocked(data,id,finish){
- return finish==='normal'||(finish==='shiny'&&!!(mask(data?.cardFinishes?.[id])&1))||(finish==='full'&&!!(mask(data?.cardFinishes?.[id])&2));
+ return finish==='normal'||(Object.hasOwn(finishBits,finish)&&!!(mask(data?.cardFinishes?.[id])&finishBits[finish]));
 }
 function preferred(data,id){
  const v=data?.cardFinishSelected?.[id];if(known(v)&&unlocked(data,id,v))return v;
- return unlocked(data,id,'full')?'full':unlocked(data,id,'shiny')?'shiny':'normal';
+ return unlocked(data,id,'golden')?'golden':unlocked(data,id,'full')?'full':unlocked(data,id,'shiny')?'shiny':'normal';
 }
 function equip(data,id,v){
  if(!Object.hasOwn(CARDS,id)||!known(v)||!unlocked(data,id,v))return false;
  (data.cardFinishSelected??={})[id]=v;return true;
 }
 function decorate(html,finish){
- if(finish!=='shiny'&&finish!=='full')return html;
+ if(!Object.hasOwn(finishBits,finish))return html;
  return html.replace('class="card ','class="card finish-'+finish+' ');
 }
 function snapshot(data,deck){
@@ -40,7 +43,7 @@ function snapshot(data,deck){
 }
 function safeMap(input){
  const out={};if(!input||typeof input!=='object'||Array.isArray(input))return out;
- for(const [id,v] of Object.entries(input))if(Object.hasOwn(CARDS,id)&&(v==='shiny'||v==='full'))out[id]=v;
+ for(const [id,v] of Object.entries(input))if(Object.hasOwn(CARDS,id)&&Object.hasOwn(finishBits,v))out[id]=v;
  return out;
 }
 // Fixed cosmetic allocation by enemy profile and effective AI rank.
@@ -78,7 +81,7 @@ function enemyFinishes(profile,rank=profile?.rank,cards=profile?.cards){
 function controls(data,id,preview=preferred(data,id),canEquip=true){
  if(!known(preview))preview='normal';
  const available=canEquip&&unlocked(data,id,preview),selected=available&&preferred(data,id)===preview;
- const status=selected?'Equipada':available?'Desbloqueada':!canEquip?(unlocked(data,id,preview)?'Desbloqueada · obtenha uma cópia para jogar':'Bloqueada · carta não disponível na coleção'):preview==='shiny'?'Bloqueada · 9% por carta de um pacote':preview==='full'?'Bloqueada · 1% por carta de um pacote':'Bloqueada';
+ const status=selected?'Equipada':available?'Desbloqueada':!canEquip?(unlocked(data,id,preview)?'Desbloqueada · obtenha uma cópia para jogar':'Bloqueada · carta não disponível na coleção'):preview==='shiny'?'Bloqueada · 9% por carta de um pacote':preview==='full'?'Bloqueada · 1% por carta de um pacote':preview==='golden'?'Bloqueada · 0,001% por carta de um pacote':'Bloqueada';
  return '<div class="finish-controls"><small>Variantes colecionáveis · mesmas regras</small>'+Object.keys(labels).map(v=>'<button type="button" data-finish="'+v+'" aria-pressed="'+(preview===v)+'">'+(v!=='normal'&&(!unlocked(data,id,v))?'🔒 ':'')+labels[v]+'</button>').join('')+'<small class="finish-label">'+status+'</small>'+(available&&!selected?'<button type="button" data-equip-finish>Equipar '+labels[preview]+'</button>':'')+'</div>';
 }
 globalThis.CardFinishes={labels,roll,grant,merge,unlocked,preferred,equip,decorate,snapshot,safeMap,enemyFinishes,controls};

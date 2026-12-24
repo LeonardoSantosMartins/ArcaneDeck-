@@ -257,9 +257,9 @@ window.Stage=(()=>{
    for(const [i,x] of entries.entries()){
     if(!root.isConnected)return;
     const cell=root.querySelectorAll('.turnCard')[i];
-    cell.insertAdjacentHTML('beforeend',cardHTML(CARDS[x.id]));
+    cell.insertAdjacentHTML('beforeend',cardHTML(CARDS[x.id],null,undefined,x.finish||'normal'));
     cell.classList.add('revealed');
-    const rare=CARDS[x.id].rar==='ultra raro';
+    const rare=CARDS[x.id].rar==='ultra raro'||x.finish==='golden';
     if(rare)cell.classList.add('foilShine');
     sfx(rare?'rare':'draw');
     await wait(570);

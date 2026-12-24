@@ -273,34 +273,30 @@ body #game.on ~ #pop.handInspect.pin.fieldInspect{
 #game #table .slot[data-s^=b] .ens{bottom:98%}
 #game #table .slot[data-s^=b] .ens .chip{max-height:3.5dvh}
 
-/* Creature HP HUD: a large number and the existing elemental symbol.
-   No pointer interception or geometry changes to the card/slot. */
+/* Compact HP indicator aligned with the printed top-right HP/element area. */
+#game #table .cr:has(.creatureHealth) .card.t-creature>.hpv,
+#game #table .cr:has(.creatureHealth) .card.t-creature>.el{visibility:hidden}
+#game #table .cr:has(.creatureHealth) .card.t-creature>.ttl{width:53%}
 #game #table .creatureHealth{
- --hp-size:clamp(21px,calc(var(--cw)*.42),42px);
- position:absolute;left:50%;bottom:calc(var(--hp-size)*-.43);transform:translateX(-50%);
- display:flex;align-items:center;gap:3px;padding:2px 4px 2px 2px;
- border:1px solid #d1ae75;border-radius:999px;background:#201827;
- box-shadow:0 2px 5px #000b;z-index:7;white-space:nowrap;pointer-events:none;
+ --hp-size:clamp(12px,calc(var(--cw)*.235),23px);
+ position:absolute;right:4%;top:7.55%;transform:translateY(-50%);
+ display:flex;align-items:center;gap:1px;padding:1px 2px 1px 1px;
+ border:1px solid #b8965b;border-radius:999px;background:#201827;
+ box-shadow:0 1px 3px #0009;z-index:7;white-space:nowrap;pointer-events:none;
 }
 #game #table .creatureHealthNumber{
  display:grid;place-items:center;min-width:var(--hp-size);height:var(--hp-size);
- box-sizing:border-box;padding:0 3px;border:1px solid #c8ab79;border-radius:50%;
- background:#fff2d4;font:900 clamp(14px,calc(var(--hp-size)*.65),28px)/1 system-ui,sans-serif;
+ box-sizing:border-box;padding:0 1px;border:1px solid #c8ab79;border-radius:50%;
+ background:#fff2d4;font:900 clamp(10px,calc(var(--hp-size)*.72),16px)/1 system-ui,sans-serif;
  font-variant-numeric:tabular-nums;text-shadow:none;
 }
 #game #table .creatureHealth.hp-normal .creatureHealthNumber{color:#111111}
 #game #table .creatureHealth.hp-boosted .creatureHealthNumber{color:#087532;border-color:#70af77;background:#e4f5d9}
 #game #table .creatureHealth.hp-damaged .creatureHealthNumber{color:#b41521;border-color:#d16c68;background:#ffe5df}
 #game #table .creatureHealthElement{display:grid;place-items:center;flex-shrink:0}
-#game #table .creatureHealthElement .chip{
- width:calc(var(--hp-size)*.69);height:calc(var(--hp-size)*.69);margin:0;
- box-sizing:border-box;box-shadow:0 0 0 1px #d6bc8999
-}
+#game #table .creatureHealthElement .chip{width:calc(var(--hp-size)*.76);height:calc(var(--hp-size)*.76);margin:0;box-sizing:border-box;box-shadow:0 0 0 1px #d6bc8966}
 #game #table .creatureHealthElement .gem{width:88%;height:88%}
-@media(max-height:420px){
- #game #table .creatureHealth{--hp-size:clamp(19px,calc(var(--cw)*.39),30px);gap:2px;padding:1px 3px 1px 1px}
- #game #table .creatureHealthNumber{font-size:clamp(13px,calc(var(--hp-size)*.65),20px)}
-}
+@media(max-height:420px){#game #table .creatureHealth{--hp-size:clamp(11px,calc(var(--cw)*.23),17px)}#game #table .creatureHealthNumber{font-size:clamp(9px,calc(var(--hp-size)*.72),12px)}}
 
 #craftWallet[hidden]{display:none!important}
 #craftWallet{flex:0 0 auto;background:#24182e;border:1px solid #8d704e;border-radius:6px;margin:3px 6px;color:#f2d7a5;padding:5px 8px;font:12px/1.4 system-ui}

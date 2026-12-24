@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 global.CARDS={wolf:{type:'creature'},e_inc:{type:'energy'}};
 require('../card-finishes.js');
 const f=global.CardFinishes,d={col:{wolf:1}};
-assert.equal(f.roll(0),'full');assert.equal(f.roll(.00999),'full');assert.equal(f.roll(.01),'shiny');assert.equal(f.roll(.09999),'shiny');assert.equal(f.roll(.1),'normal');assert.equal(f.roll(.999),'normal');
+assert.equal(f.roll(0),'golden');assert.equal(f.roll(.000009999),'golden');assert.equal(f.roll(.00001),'full');assert.equal(f.roll(.010009),'full');assert.equal(f.roll(.01001),'shiny');assert.equal(f.roll(.100009),'shiny');assert.equal(f.roll(.10001),'normal');assert.equal(f.roll(.999),'normal');
 assert.equal(f.grant(d,'wolf','shiny'),true);assert.equal(f.grant(d,'wolf','shiny'),false);assert.equal(f.preferred(d,'wolf'),'shiny');
 assert.equal(f.grant(d,'wolf','full'),true);assert.equal(f.preferred(d,'wolf'),'full');assert.equal(f.equip(d,'wolf','normal'),true);assert.equal(f.preferred(d,'wolf'),'normal');
 assert.equal(d.col.wolf,1);assert.equal(f.equip(d,'e_inc','full'),false);
@@ -42,3 +42,20 @@ assert.deepEqual(f.enemyFinishes({...enemy,allFullArt:true},5,{unit2:1,e_inc:40}
 // Bahamut: dragons only Full Art, every other card including king and energy shiny.
 global.CARDS.dragon={type:'creature',classifications:['Dragão']};
 assert.deepEqual(f.enemyFinishes({...enemy,dragonShowcase:true},5,{dragon:3,unit2:1,e_inc:20}),{dragon:'full',unit2:'shiny',e_inc:'shiny',crown:'shiny'});
+
+const gold={col:{wolf:1},cardFinishes:{wolf:3}};
+assert.equal(f.grant(gold,'wolf','golden'),true);
+assert.equal(gold.cardFinishes.wolf,7);
+assert.equal(f.preferred(gold,'wolf'),'golden');
+assert.equal(f.unlocked(gold,'wolf','shiny'),true);
+assert.equal(f.unlocked(gold,'wolf','full'),true);
+const restored={};assert.equal(f.merge(restored,gold.cardFinishes),true);
+assert.equal(restored.cardFinishes.wolf,7);
+assert.equal(f.snapshot(gold,{king:'wolf',cards:{}}).wolf,'golden');
+assert.deepEqual(f.safeMap({wolf:'golden',unknown:'golden'}),{wolf:'golden'});
+assert.equal(f.decorate('<div class="card t-creature">','golden'),'<div class="card finish-golden t-creature">');
+assert(f.controls({},'wolf','golden',true).includes('0,001%'));
+delete gold.col.wolf;assert.equal(f.unlocked(gold,'wolf','golden'),true);
+assert.equal(f.equip(gold,'wolf','shiny'),true);
+assert.equal(f.preferred(gold,'wolf'),'shiny');
+console.log('Golden finish: OK');
