@@ -96,6 +96,11 @@ function markTurnActivity(){
   if(RUN?.turnClock){const t=RUN.turnClock.view();showTurnClock(t?.side,t?.remaining);}
 }
 
+function concealedUnitSnapshot(u,owner,viewer){
+ if(owner===viewer||!isSubmerged(owner,u))return null;
+ return {hiddenCreature:true,uid:u.uid,poison:!!u.poison,ice:!!u.ice};
+}
+
 function createReferee(players, publish, finishMatch) {
   let active=0, deciding=0, revision=0, timer, started=Date.now();
   const effects=[], animations=[], sounds=[], hints=[];
@@ -124,7 +129,7 @@ function createReferee(players, publish, finishMatch) {
       options:buttons.map(b=>{
         const copy=b.cloneNode(true);
         copy.querySelectorAll('.card').forEach(c=>c.remove());
-        return {id:b.querySelector('[data-cid]')?.dataset.cid,
+        return {id:b.querySelector('[data-cid]')?.dataset.cid,hidden:!!b.querySelector('.card.back'),
           label:copy.textContent.trim()||b.querySelector('.chip')?.title||'Selecionar',
           selected:b.getAttribute('aria-pressed')==='true'||!!b.style.outline,
           handEligible:b.classList.contains('handEligible'),
@@ -145,6 +150,7 @@ function createReferee(players, publish, finishMatch) {
         if(!u)return null;
         if(u.trap)return {trap:k?true:u.trap};
         if(u.support)return {support:u.support};
+        const hidden=concealedUnitSnapshot(u,other^k,other);if(hidden)return hidden;
         const v={...u,owner:u.owner^other,c:u.c.id};
         if(u.summoner!=null)v.summoner=u.summoner^other;
         if(u.c.id==='dragao_renascido')v.copied=u.c.moves[0];

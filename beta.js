@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-4.2.6',net=$('#net'),panel=net.firstElementChild;
+const version='beta-4.2.7',net=$('#net'),panel=net.firstElementChild;
 const key='arcane.beta.nickname';let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
 let nick='',deferred,loading=false,ranked=false;
@@ -765,7 +765,7 @@ function paint(v){
   if(v.hint)toast(v.hint);
   if(v.prompt){
     if(v.prompt.energySlots)return Stage.energyTargets(v.prompt.energySlots,index=>action("choice",index),v.prompt.summon);
-    const options=v.prompt.options.map((o,i)=>'<button class="'+(o.handEligible?'handEligible':'')+'" data-netpick="'+i+'" aria-pressed="'+!!o.selected+'" '+(o.disabled?'disabled':'')+'>'+(o.id&&Object.hasOwn(CARDS,o.id)?cardHTML(CARDS[o.id]):'')+escDeck(o.label)+'</button>');
+    const options=v.prompt.options.map((o,i)=>'<button class="'+(o.handEligible?'handEligible':'')+'" data-netpick="'+i+'" aria-pressed="'+!!o.selected+'" '+(o.disabled?'disabled':'')+'>'+(o.hidden?concealedCardHTML('hidden-creature'):o.id&&Object.hasOwn(CARDS,o.id)?cardHTML(CARDS[o.id]):'')+escDeck(o.label)+'</button>');
     const destinations=v.prompt.destinations.map((d,i)=>'<button data-netdest="'+i+'" aria-pressed="'+!!d.selected+'">'+escDeck(d.label)+'</button>').join('');
     openChoice('<h2>'+escDeck(v.prompt.title)+'</h2>'+destinations+'<div class="netOptions">'+options.join('')+'</div>',null);
   }
@@ -856,7 +856,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
       try{
         await reg.update();
         if(reg.waiting)offer();
-        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 4.2.6 · Versão atual';
+        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 4.2.7 · Versão atual';
       }catch{notice.textContent='Não foi possível verificar. Confira sua conexão.'}
     };
     document.addEventListener('visibilitychange',()=>{

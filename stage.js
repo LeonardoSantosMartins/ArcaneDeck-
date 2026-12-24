@@ -80,11 +80,13 @@ window.Stage=(()=>{
   const p=G?.p[pi];if(!p)return null;
   if(s==='k')return p.king;
   if(s==='sc')return G.scen?.id;
+  const hidden=concealedField(pi,s);
+  if(hidden)return hidden;
   const entry=raw(p,s);
-  return entry?.trap?(pi===0?entry.trap:'hidden-trap'):entry?.support||entry?.c?.id;
+  return entry?.trap?entry.trap:entry?.support||entry?.c?.id;
  }
  function previewHTML(pi,s,id){
-  if(id==='hidden-trap')return '<div class="bigc"><div class="card back"></div></div><div class="pst">Armadilha oculta do adversário</div>';
+  if(concealedField(pi,s))return '<div class="bigc">'+concealedCardHTML(id)+'</div><div class="pst">'+(id==='hidden-trap'?'Armadilha oculta do adversário':'Criatura submersa · Identidade oculta')+'</div>';
   const p=G.p[pi],c=CARDS[id],unit=s==='k'?{hp:p.hp,max:p.max}:s==='sc'?null:get(p,s);
   if(!c)return '';
   return infoHTML(c,unit,pi)+(c.type==='trap'?'<div class="hint">Sua armadilha está oculta no campo.</div>':pi===0&&G.cur!==0?'<div class="hint">Ações disponíveis no seu turno.</div>':'');
@@ -226,7 +228,7 @@ window.Stage=(()=>{
   const {p,s}=d.dataset,pi=+p;
   if(['deck','disc'].includes(s)||d.matches('.ok,.tgt'))return;
   const id=fieldId(pi,s);
-  if(id!=='hidden-trap'&&!CARDS[id])return;
+  if(!['hidden-trap','hidden-creature'].includes(id)&&!CARDS[id])return;
   if(pi===1&&UI.sel?.t==='c'&&UI.mv!=null)return;
   const playable=pi===0&&G.cur===0&&!busy&&(
    s==='k'||!!get(G.p[0],s)||(s==='sc'&&G.scen&&((G.scen.camp&&G.scen.o===0)||['grande_riacho','deserto','vig_22'].includes(id)))

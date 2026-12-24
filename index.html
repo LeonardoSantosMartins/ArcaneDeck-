@@ -2029,7 +2029,7 @@ html #map{background:var(--wood-surface);background-size:cover}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.2.6 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.2.7 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -3191,6 +3191,23 @@ function laneOf(p,unit){return SIDE.find(s=>unit&&get(p,s)===unit)}
 function isSubmerged(owner,unit){
   return !!unit&&G.cur!==owner&&hasTitle(unit,'Mergulhar');
 }
+// Presentation privacy: the owner can inspect their own cards, never a rival's face-down card.
+function concealedField(pi,s,viewer=0){
+ if(pi===viewer||!G||!SIDE.includes(s))return null;
+ const entry=raw(G.p[pi],s);
+ if(entry?.trap)return 'hidden-trap';
+ if(entry?.hiddenCreature||isSubmerged(pi,entry?.c?entry:null))return 'hidden-creature';
+ return null;
+}
+function concealedCardHTML(kind){
+ return '<div class="card back" role="img" aria-label="'+(kind==='hidden-trap'?'Armadilha oculta':'Criatura submersa')+'"></div>';
+}
+function fieldChoice(p,s,viewer){
+ const u=get(p,s),hidden=concealedField(G.p.indexOf(p),s,viewer);
+ return {id:u.c.id,ref:s,hidden:!!hidden,tag:'Coluna '+(+s[1]+1)+(hidden?' · Criatura submersa':' · '+u.hp+' HP')};
+}
+function choiceCardHTML(x){return x.hidden?concealedCardHTML('hidden-creature'):cardHTML(CARDS[x.id]);}
+
 function interceptor(owner,lane,a){
   const d=G.p[owner];
   if(!SIDE.includes(lane)||hasTitle(a,'Voar')||raw(d,lane))return null;
@@ -3361,7 +3378,7 @@ function move(i, from, to, idx) {
 function expGroup(label,list,min=1,max=1){return {label,list,min,max};}
 function expPeek(p,limit,filter){return p.deck.slice(0,limit).map((id,ref)=>({id,ref,ok:filter(CARDS[id]),tag:filter(CARDS[id])?'Disponível':'Não corresponde'}));}
 function expZone(p,zone,filter=()=>true,limit=Infinity){return p[zone].slice(0,limit).flatMap((id,ref)=>filter(CARDS[id])?[{id,ref,tag:zone==='hand'?'Mão':zone==='disc'?'Descarte':'Deck'}]:[]);}
-function expUnits(p,filter=()=>true){return crs(p).flatMap(s=>{const u=get(p,s);return filter(u)?[{id:u.c.id,ref:s,tag:('Coluna '+(+s[1]+1))+' · '+u.hp+' HP'}]:[];});}
+function expUnits(p,filter=()=>true,viewer=G.p.indexOf(p)){return crs(p).flatMap(s=>{const u=get(p,s);return filter(u)?[fieldChoice(p,s,viewer)]:[];});}
 // Public animation metadata only: never transmit the identities of returned cards.
 function queueHandReturn(p,refs){
  const pi=G?.p?.indexOf(p)??-1;
@@ -3374,7 +3391,7 @@ function returnHandToDeck(p){
 function expTake(p,zone,refs,dest='hand',shuffle=false){if(zone==='hand'&&dest==='deck')queueHandReturn(p,refs);const cards=refs.map(k=>p[zone][k]);[...refs].sort((a,b)=>b-a).forEach(k=>p[zone].splice(k,1));p[dest].push(...cards);if(shuffle)shuf(p.deck);}
 function expDiscard(p,refs,k){expTake(p,'hand',refs.map(n=>n>k?n-1:n),'disc');}
 function expPlan(i,k,s){
- const p=G.p[i],op=G.p[1-i],id=p.hand[k],D=fn=>expZone(p,'deck',fn),H=()=>expZone(p,'hand').filter(x=>x.ref!==k),C=fn=>expZone(p,'disc',fn),U=fn=>expUnits(p,fn),V=fn=>expUnits(op,fn);
+ const p=G.p[i],op=G.p[1-i],id=p.hand[k],D=fn=>expZone(p,'deck',fn),H=()=>expZone(p,'hand').filter(x=>x.ref!==k),C=fn=>expZone(p,'disc',fn),U=fn=>expUnits(p,fn),V=fn=>expUnits(op,fn,i);
  const search=(fn,label)=>({groups:[expGroup(label,D(fn))],run:([a])=>expTake(p,'deck',a,'hand',true)}),plan=(groups,run,check)=>({groups,run,check}),creature=c=>c.type==='creature';
  switch(id){
  case 'm2':if(!benchFree(op))return null;return plan([expGroup('Escolha quem deslocar',V())],([[from]])=>{const to=benchFree(op);put(op,to,get(op,from));put(op,from,null);sfx('move')});
@@ -3456,7 +3473,7 @@ function expansionChoice(o,finish,onCancel){
   if(g.summonSlot)return chooseSummonSlot(g.list.map(x=>x.ref),ref=>{chosen.push([ref]);stage++;page()},cancel);
   if(g.fieldEnergy)return chooseFieldEnergy(g.list,ref=>{chosen.push([ref]);stage++;page()},cancel);
   const fromHand=g.list.some(x=>x.tag==='Mão');
-  const dr=()=>{openChoice(`<small>${o.title} · ${stage+1}/${groups.length}</small><h2>${g.label}</h2><p>Selecione ${g.min===g.max?g.min:'até '+g.max} · ${selected.size}</p><div class="row pick expPick">${g.list.map((x,i)=>`<button class="cardChoice ${fromHand&&x.ok!==false?'handEligible':''}" data-exp-pick="${i}" aria-pressed="${selected.has(i)}" ${x.ok===false?'disabled':''}>${cardHTML(CARDS[x.id])}<span>${x.tag||''}</span></button>`).join('')}</div><div><button id="cancelExp">Cancelar</button><button id="nextExp" ${selected.size<g.min||selected.size>g.max?'disabled':''}>${stage+1===groups.length?'Confirmar':'Próxima escolha'}</button></div>`,cancel);
+  const dr=()=>{openChoice(`<small>${o.title} · ${stage+1}/${groups.length}</small><h2>${g.label}</h2><p>Selecione ${g.min===g.max?g.min:'até '+g.max} · ${selected.size}</p><div class="row pick expPick">${g.list.map((x,i)=>`<button class="cardChoice ${fromHand&&x.ok!==false?'handEligible':''}" data-exp-pick="${i}" aria-pressed="${selected.has(i)}" ${x.ok===false?'disabled':''}>${choiceCardHTML(x)}<span>${x.tag||''}</span></button>`).join('')}</div><div><button id="cancelExp">Cancelar</button><button id="nextExp" ${selected.size<g.min||selected.size>g.max?'disabled':''}>${stage+1===groups.length?'Confirmar':'Próxima escolha'}</button></div>`,cancel);
   setHandChoices(fromHand?g.list.filter(x=>x.ok!==false).map(x=>x.ref):null);
   for(const b of modal.querySelectorAll('[data-exp-pick]'))b.onclick=()=>{const n=+b.dataset.expPick;if(g.list[n].ok===false)return;if(selected.has(n))selected.delete(n);else if(selected.size<g.max)selected.add(n);else if(g.max===1){selected.clear();selected.add(n);}dr();};$('#cancelExp').onclick=cancel;$('#nextExp').onclick=()=>{if(selected.size<g.min||selected.size>g.max)return;chosen.push([...selected].map(n=>g.list[n].ref));stage++;page();};};dr();
  }page();
@@ -4268,13 +4285,13 @@ function slotHTML(pi, s, lbl, v) {
   else if (raw(p,s)?.support) h=cardHTML(CARDS[raw(p,s).support],null,undefined,ownFinish(raw(p,s).support,pi))+'<span class="supportBadge">Em resolução</span>';
   else if (raw(p, s) && raw(p, s).trap)
     h = `<div class="card back" aria-label="Armadilha oculta"></div>`;
-  else if (isSubmerged(pi,c))
-    h = '<div class="cr"><div class="card back" role="img" aria-label="Criatura submersa"></div>'+indicators(c,pi,true)+'</div>';
+  else if (raw(p,s)?.hiddenCreature||isSubmerged(pi,c))
+    h = '<div class="cr">'+concealedCardHTML('hidden-creature')+(pi===1?submergedIndicators(raw(p,s)):indicators(c,pi,true))+'</div>';
   else if (c) {
     const bonus = fireBonus(pi, c);
     h = `<div class="cr"><div class="ens">${c.en.map(chip).join('')}</div><div class="${NEW.has(c.uid) ? 'pop' : ''}">${cardHTML(c.c, c, pi, ownFinish(c.c.id,pi))}${creatureHealthBadge(c)}</div>${indicators(c, pi)}${bonus ? creatureMarkButton(creatureMarks(c,pi).find(m=>m.key==='fire')) : ''}</div>`;
   }
-  return `<div class="slot ${cl}" data-p="${pi}" data-s="${s}"${SIDE.includes(s)&&c&&Number.isSafeInteger(c.uid)?` data-field-unit="${c.uid}"`: ''} style="left:${x}%;top:${y}%">${h || `<i>${lbl}</i>`}</div>`;
+  return `<div class="slot ${cl}" data-p="${pi}" data-s="${s}"${SIDE.includes(s)&&Number.isSafeInteger(raw(p,s)?.uid)?` data-field-unit="${raw(p,s).uid}"`: ''} style="left:${x}%;top:${y}%">${h || `<i>${lbl}</i>`}</div>`;
 }
 function side(pi, v) {
   return [
@@ -4325,7 +4342,8 @@ function render() {
   window.Stage?.captureDeckOrigins();
   window.arcaneMobile?.beforeRender?.();
   window.Stage?.refreshPreview();
-  if(G)syncLife();
+  refreshFieldInspection();
+  if(G&&(!RUN?.online||window.referee))syncLife();
   window.referee?.capture();
   if (!G) return;
   const v = validSlots(),
@@ -5133,7 +5151,7 @@ function chooser(title, list, cb, onCancel) {
   m.classList.add('on');
   m.dataset.v = 1;
   const dr = () => {
-    m.innerHTML = `<h2>${title}</h2><div class="row pick">${list.map((x, i) => `<div onclick="pkSel(${i})" class="${x.ok === false ? 'lock' : ''}" style="${sel == i ? 'outline:4px solid gold;border-radius:8px;transform:translateY(-8px)' : ''}">${cardHTML(CARDS[x.id])}<div style="text-align:center;font-size:11px">${x.tag || ''}</div></div>`).join('')}</div><div><button onclick="pkOk()" ${sel < 0 ? 'disabled style="opacity:.4"' : ''}>✔ Confirmar</button><button onclick="pkNo()">Cancelar</button></div>`;
+    m.innerHTML = `<h2>${title}</h2><div class="row pick">${list.map((x, i) => `<div onclick="pkSel(${i})" class="${x.ok === false ? 'lock' : ''}" style="${sel == i ? 'outline:4px solid gold;border-radius:8px;transform:translateY(-8px)' : ''}">${choiceCardHTML(x)}<div style="text-align:center;font-size:11px">${x.tag || ''}</div></div>`).join('')}</div><div><button onclick="pkOk()" ${sel < 0 ? 'disabled style="opacity:.4"' : ''}>✔ Confirmar</button><button onclick="pkNo()">Cancelar</button></div>`;
   };
   window.pkSel = (i) => {
     if (list[i].ok === false) return;
@@ -5739,7 +5757,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.2.6</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.2.7</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -5836,13 +5854,30 @@ function indicators(unit,pi,submerged=false){
  const marks=creatureMarks(unit,pi).filter(m=>m.key!=='fire'&&(!submerged||['dive','poison','ice'].includes(m.key)));
  return '<div class="marks">'+marks.map(creatureMarkButton).join('')+'</div>';
 }
+function submergedMarks(entry){
+ const out=[{key:'dive',title:'Mergulhar',description:'Esta criatura está virada para baixo. Ataques nesta coluna atingem o Rei; magias e habilidades ainda podem afetá-la. Apenas seu dono pode consultar a carta enquanto estiver submersa.',icon:'≈',kind:'diving'}];
+ if(entry.poison)out.push({key:'poison',title:'Veneno',description:'O Veneno normalmente causa 1 HP de dano a cada troca de turno até ser removido por um efeito.',icon:'☠',kind:'poisoned'});
+ if(entry.ice)out.push({key:'ice',title:'Gelo',description:'A criatura não pode atacar nem usar habilidades enquanto estiver congelada.',icon:'❄',kind:'frozen'});
+ return out;
+}
+function submergedIndicators(entry){return '<div class="marks">'+submergedMarks(entry).map(creatureMarkButton).join('')+'</div>';}
+let inspectedField=null;
+function refreshFieldInspection(){
+ if(inspectedField&&(!G||concealedField(inspectedField.pi,inspectedField.s)||raw(G.p[inspectedField.pi],inspectedField.s)?.uid!==inspectedField.uid)){
+   inspectedField=null;
+   if(inspector.open){inspector.innerHTML='';inspector.close();}
+ }
+}
+
 const inspector = $('#inspect');
 inspector.addEventListener('click', (e) => e.stopPropagation());
 inspector.addEventListener('close', () => {
+  inspectedField=null;
   inspector.innerHTML = '';
   if (G && !G.over && UI.sel) pop();
 });
 function displayInspection(html) {
+  inspectedField=null;
   $('#pop').style.display = 'none';
   inspector.innerHTML = html;
   if (!inspector.open) inspector.showModal();
@@ -5855,11 +5890,13 @@ function openCreatureStatus(button){
  if(window.referee||!G||!$('#game').classList.contains('on')||document.querySelector('dialog[open]'))return;
  const slot=button.closest('#table .slot');
  if(!slot)return;
- const pi=Number(slot.dataset.p),unit=G.p[pi]&&get(G.p[pi],slot.dataset.s);
- if(!unit)return;
- const mark=creatureMarks(unit,pi).find(m=>m.key===button.dataset.creatureStatus);
+ const pi=Number(slot.dataset.p),entry=G.p[pi]&&raw(G.p[pi],slot.dataset.s);
+ if(!entry)return;
+ const hidden=concealedField(pi,slot.dataset.s);
+ if(hidden==='hidden-trap')return;
+ const mark=(hidden?submergedMarks(entry):creatureMarks(entry,pi)).find(m=>m.key===button.dataset.creatureStatus);
  if(!mark)return;
- const name=isSubmerged(pi,unit)&&pi===1?'Criatura submersa':unit.c.name;
+ const name=hidden?'Criatura submersa':entry.c.name;
  displayInspection('<section class="conditionHelp"><div class="conditionSymbol '+escDeck(mark.kind)+'" aria-hidden="true">'+creatureMarkIcon(mark)+'</div><small class="conditionCreature">'+escDeck(name)+'</small><h2 id="inspectTitle">'+escDeck(mark.title)+'</h2><p>'+escDeck(mark.description)+'</p><button type="button" data-close>Entendi</button></section>');
 }
 window.addEventListener('click',e=>{
@@ -5870,6 +5907,7 @@ window.addEventListener('click',e=>{
 },true);
 
 function inspectCard(id, back, preview, enemyPreview=false, field=null) {
+  if(field?.s&&concealedField(field.pi,field.s))return;
   const c = field?.unit?.c||CARDS[id];
   if(!c)return;
   const shown=Object.hasOwn(CardFinishes.labels,preview)?preview:collectionFinish(id), canEquip=canEquipFinish(id);
@@ -5881,6 +5919,7 @@ function inspectCard(id, back, preview, enemyPreview=false, field=null) {
  <div class="readBody" tabindex="0">${!readOnly?craftingPanel(id):''}<div class="facts">${[TIPO[c.type],FORMA[c.kind],ENN[c.el||c.e],c.hp&&(field?.unit?field.unit.hp+' / '+(field.unit.max||c.hp+(field.unit.lifeAura||0))+' HP':c.hp+' HP'),c.royalTitle,c.type==='creature'&&classNames(c),c.type==='creature'&&'Recuo '+c.ret].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')}</div>
  ${c.type === 'creature' ? `<div class="cardFullRules">${c.kind==='ritual'?`<p><b>Convocação por Ritual</b> · Só pode ser convocada pela Magia de Ritual ${escDeck(Object.values(CARDS).find(m=>m.ritualTarget===c.id)?.name||'correspondente')}.</p>`:c.prev?`<p><b>Evolução</b> · Evolui de ${escDeck(CARDS[c.prev].name)}.</p>`:''}${c.moves.map(m=>`<p><b>${escDeck(m.n)} · ${dmgTxt(c,field?.unit,field?.pi,m)}</b><span class="costLine">${m.cost.map(e=>chip(e)).join('')} ${m.cost.map(e=>ENN[e]).join(' + ')}</span>${m.description||''}</p>`).join('')}${c.ab?`<p><b>${escDeck(c.ab.n)}</b> · ${escDeck(c.ab.d)}</p>`:''}${c.titles.map(t=>`<p><b>${escDeck(t)}</b> · ${escDeck(TITULOS[t])}</p>`).join('')}</div>` : c.royalSkills?.length ? `<div class="cardFullRules">${c.royalSkills.map(a=>`<p><b>${escDeck(a.n)}</b><br>${escDeck(a.d)}</p>`).join('')}</div>` : `<p class="cardFullRules">${escDeck(c.d||'')}${c.type==='scenario'?' Ao jogar este Local, envie o Local anterior ao descarte.':c.type==='trap'?' Coloque esta Armadilha virada para baixo em um espaço livre do Banco.':''}</p>`}
  </div><footer>${back ? '<button data-pile-back>Voltar à pilha</button>' : ''}${canFrame?'<button type="button" data-framing-open>Ajustar Full Art</button>':''}<button data-art-toggle aria-pressed="false" hidden>Ver arte completa</button><button data-close>Fechar</button></footer></div></section>`);
+  if(field?.s&&SIDE.includes(field.s))inspectedField={pi:field.pi,s:field.s,uid:field.unit?.uid};
   inspector.scrollTop=0;
   const folio=inspector.querySelector('.folio'),art=folio.querySelector('.printView .artw'),canvas=folio.querySelector('.inspectArtwork'),toggle=folio.querySelector('[data-art-toggle]');
   const background=art?.style.backgroundImage||'';
@@ -5906,6 +5945,8 @@ function inspectCard(id, back, preview, enemyPreview=false, field=null) {
 
  // Right click uses the same large inspector as mobile, even while waiting.
  function inspectBattleTarget(target){
+  const fieldSlot=target.closest('#table .slot');
+  if(G&&fieldSlot&&concealedField(+fieldSlot.dataset.p,fieldSlot.dataset.s))return true;
   const card=target.closest('#table .slot .card[data-cid],#hand .card[data-cid]');
   const equipment=target.closest('#table [data-equipment]');
   if(!G||!$('#game').classList.contains('on')||(!card&&!equipment))return false;
@@ -5914,7 +5955,7 @@ function inspectCard(id, back, preview, enemyPreview=false, field=null) {
   const pi=slot?.dataset.s==='sc'?(G.scen?.o??0):Number(slot?.dataset.p||0);
   const p=G.p[pi];if(!p)return false;
   const unit=equipment?null:slot?.dataset.s==='k'?{hp:p.hp,max:p.max}:slot&&SIDE.includes(slot.dataset.s)?get(p,slot.dataset.s):null;
-  inspectCard(id,undefined,ownFinish(id,pi),pi===1,{unit,pi});
+  inspectCard(id,undefined,ownFinish(id,pi),pi===1,{unit,pi,s:slot?.dataset.s});
   return true;
  }
  document.addEventListener('contextmenu',e=>{
@@ -7174,7 +7215,8 @@ if (window !== top && location.search==='?referee') {
     if(touchInput)g.timer = setTimeout(() => {
       if (gesture !== g || paused) return;
       clean(g); suppressUntil = performance.now() + 850;
-      inspectCard(g.id);
+      if(g.card.closest('#table .slot'))inspectBattleTarget(g.card);
+      else if(g.card.isConnected)inspectCard(g.id);
     }, 550);
   }, true);
   document.addEventListener('pointermove', e => {
