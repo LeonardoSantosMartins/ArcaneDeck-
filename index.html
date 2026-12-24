@@ -2029,7 +2029,7 @@ html #map{background:var(--wood-surface);background-size:cover}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.2.3 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.2.4 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -2056,7 +2056,12 @@ html #map{background:var(--wood-surface);background-size:cover}
     <div id="game" class="screen">
       <div id="board"></div>
       <output id="turnClock" role="timer" aria-live="off" hidden><span class="turnClockLabel"></span><strong class="turnClockSeconds"></strong></output>
-      <aside>
+      <div class="battleRail" aria-label="Controles do painel lateral">
+        <div class="battleTurnCounter" id="enemyTurnCounter" title="Turnos iniciados pelo adversário"><small>ADV</small><output>0</output></div>
+        <button type="button" id="battleSidebarToggle" aria-controls="battleSidebar" aria-expanded="true" aria-label="Ocultar painel lateral" title="Ocultar painel lateral">‹</button>
+        <div class="battleTurnCounter" id="myTurnCounter" title="Seus turnos iniciados"><small>VOCÊ</small><output>0</output></div>
+      </div>
+      <aside id="battleSidebar">
         <div id="status"></div>
         <div id="log" role="log"></div>
         <button class="mobileOnly" data-fullscreen hidden>Tela cheia</button>
@@ -3024,6 +3029,7 @@ function mkP(name, hp, deck, max, king = 'k1') {
     trap: null,
     attached: 0,
     normalSummons: 0,
+    turnsStarted: 0,
     maxAtt: 1,
     spell: false,
     alfa: false,
@@ -3063,6 +3069,7 @@ function startTurn(i) {
   tickConditions(i);
   const p = G.p[i];
   G.tn++;
+  p.turnsStarted=(p.turnsStarted||0)+1;
   G.followUp = null;
   G.cur = i;
   markFrozenTurn(i);
@@ -4285,6 +4292,25 @@ function setHandChoices(refs){
  refreshHandHighlights();
  window.referee?.schedule();
 }
+
+function setBattleSidebar(hidden){
+ const panel=$('#battleSidebar'),toggle=$('#battleSidebarToggle');
+ $('#game').classList.toggle('sidebarCollapsed',hidden);
+ panel.hidden=hidden;
+ toggle.setAttribute('aria-expanded',String(!hidden));
+ const label=hidden?'Exibir painel lateral':'Ocultar painel lateral';
+ toggle.setAttribute('aria-label',label);toggle.title=label;toggle.textContent=hidden?'›':'‹';
+}
+$('#battleSidebarToggle').onclick=()=>setBattleSidebar(!$('#battleSidebar').hidden);
+function renderBattleTurns(){
+ for(const [pi,id] of [[1,'enemyTurnCounter'],[0,'myTurnCounter']]){
+   const el=$('#'+id),n=G.p[pi].turnsStarted||0;
+   el.querySelector('output').textContent=String(n);
+   el.classList.toggle('current',!G.over&&G.cur===pi);
+   el.setAttribute('aria-label',(pi?'Adversário':'Você')+': '+n+' turnos iniciados');
+ }
+}
+
 function render() {
   window.Stage?.captureDeckOrigins();
   window.arcaneMobile?.beforeRender?.();
@@ -4297,6 +4323,7 @@ function render() {
   $('#board').innerHTML =
     `<div id="ehand">${'<div class="card back"></div>'.repeat(Math.min(G.p[1].hand.length, 9))}</div><div id="table">${side(1, v)}${slotHTML(0, 'sc', 'Cenário', v)}${side(0, v)}<button class="pass" ${G.cur || G.over || G.resolving ? 'disabled' : ''} onclick="endTurn()">${G.resolving?'Atacando…':'Passar turno'}</button></div><div id="hand">${me.hand.map((id, i) => `<div data-h="${i}" draggable="${!RUN?.online}" ${me.support?.index===i?'hidden style="display:none"':''}>${cardHTML(CARDS[id],null,undefined,ownFinish(id)).replace('class="card', 'class="card' + (UI.sel && UI.sel.t == 'h' && UI.sel.i == i ? ' sel' : ''))}</div>`).join('')}</div>`;
   syncScenarioBackdrop();
+  renderBattleTurns();
   window.Stage?.fieldFlips();
   $('#status').innerHTML =
     `${encLabel()} · Rodada ${roundNo()}<br> ${G.over ? 'fim' : G.cur == 0 ? 'seu turno' : 'turno inimigo…'}<br>Energia: ${me.attached}/${me.maxAtt} · Magia: ${(me.castCount||0)+'/'+(me.grimoire?2:1)}<br>Convocações: ${me.normalSummons||0}/${NORMAL_SUMMON_LIMIT}<br>${me.king==='nimbelia'?'Sem habilidade':kingSkillName(me.king)+' · '+(['elf_king','vig_19'].includes(me.king)?'passiva':me.alfa?'usado':'livre')}${me.king==='vig_0'?' · Convocação Lunar: '+(me.lunarSummon?'usada':'livre'):''}${G.scen && G.scen.camp && G.scen.o == 0 ? ` · Campos: ${me.sc ? 'usado' : 'livre'}` : ''}<br>Mão inimiga: ${G.p[1].hand.length}`;
@@ -5701,7 +5728,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.2.3</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.2.4</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
