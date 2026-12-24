@@ -2031,7 +2031,7 @@ html #map{background:var(--wood-surface);background-size:cover}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.2.12 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.2.13 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -2731,6 +2731,7 @@ const SAVE = {
     }
     data.col.k1=1;
     data.kingPacks??={};
+    if(data.dailyPackDay!==undefined&&(typeof data.dailyPackDay!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(data.dailyPackDay)))throw Error('Data de resgate diário inválida.');
     const essence=data.craftEssence??{};
     if(typeof essence!=='object'||Array.isArray(essence)||Object.entries(essence).some(([key,n])=>!craftKinds.includes(key)||!Number.isSafeInteger(n)||n<0))throw Error('Essências inválidas.');
     data.craftEssence={...essence};
@@ -5828,7 +5829,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.2.12</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.2.13</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -6546,6 +6547,22 @@ function showVictoryCache(id,automatic=false){
  menu();dialog.showModal();return true;
 }
 
+// Daily free pack, independent of paid royal guarantees. Local calendar day.
+function dailyPackDay(now=new Date()){
+ return String(now.getFullYear()).padStart(4,'0')+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+}
+function dailyPackAvailable(data,day=dailyPackDay()){
+ return !data.dailyPackDay||data.dailyPackDay<day;
+}
+function randomDailyPack(random=Math.random){
+ const keys=Object.keys(PACKS);
+ return keys[Math.min(keys.length-1,Math.floor(random()*keys.length))];
+}
+function claimDailyPack(){
+ if(!dailyPackAvailable(D)||D.purchase||SAVE.blocked||!$('#shop').classList.contains('on')||modal.classList.contains('on'))return;
+ buyPack(randomDailyPack(),true);
+}
+
 function openShop() {
   show('shop');
   $('#pop').style.display = 'none';
@@ -6553,6 +6570,7 @@ function openShop() {
  <header><button onclick="toMenu()">‹ &nbsp; Menu</button><div class="purse">Carteira ${coin(D.gold)}</div></header>
  <div class="shopIntro"><small>Arcane Deck</small><h1>Loja de pacotes</h1>
  <p>Cada pacote contém 3 cartas. Só compras na loja contam para garantir o primeiro Rei de cada expansão. Reis repetidos viram moedas. Ganhe moedas ao jogar a Ranqueada.</p></div>
+ <section class="dailyPack"><div class="dailyPackIcon" aria-hidden="true">✦<span>?</span>✦</div><div class="dailyPackCopy"><small>RECOMPENSA DIÁRIA</small><h2>Pacote misterioso</h2><p>Uma coleção aleatória · 3 cartas · grátis</p><small>${dailyPackAvailable(D)?'Disponível hoje':'Resgatado hoje · volte amanhã'}</small></div><button type="button" id="dailyPackClaim" ${!dailyPackAvailable(D)||D.purchase||SAVE.blocked?'disabled':''} onclick="claimDailyPack()">${dailyPackAvailable(D)?'Abrir grátis':'Já resgatado'}</button></section>
  <div class="shopShelf">${Object.entries(PACKS)
    .map(([key, p]) => {
      const deficit = p.price - D.gold;
@@ -6575,7 +6593,7 @@ function contents(key) {
     closeChoice,
   );
 }
-function buyPack(key) {
+function buyPack(key,freeDaily=false) {
   if (
     !Object.hasOwn(PACKS, key) ||
     D.purchase ||
@@ -6585,10 +6603,14 @@ function buyPack(key) {
   )
     return;
   const pack = PACKS[key];
-  if (D.gold < pack.price) return toast('Saldo insuficiente.');
+  const day=dailyPackDay();
+  if(freeDaily&&!dailyPackAvailable(D,day))return;
+  const price=freeDaily?0:pack.price;
+  if (D.gold < price) return toast('Saldo insuficiente.');
   const before = structuredClone(D);
-  D.gold -= pack.price;
-  const loot=packDraw(key).map(id=>{
+  D.gold -= price;
+  if(freeDaily)D.dailyPackDay=day;
+  const loot=(freeDaily?rollPack(key):packDraw(key)).map(id=>{
     const entry=acquire(id);
     const finish=CardFinishes.roll(Math.random());
     CardFinishes.grant(D,id,finish);
@@ -6606,7 +6628,7 @@ function buyPack(key) {
         adjusted.push(id);
       }
     }
-  D.purchase = { pack: key, paid: pack.price, loot, adjusted };
+  D.purchase = { pack: key, paid: price, loot, adjusted, ...(freeDaily?{daily:true}:{}) };
   if (!save()) {
     D = before;
     openShop();
@@ -6622,10 +6644,10 @@ function showPurchase() {
   modal.classList.add('on');
   modal.dataset.v = '';
   modal.innerHTML = `<section class="rewardSummary">
- <small>Pacote aberto</small><h2>${PACKS[pack].name}</h2>
+ <small>${receipt.daily?'Presente diário · Pacote gratuito':'Pacote aberto'}</small><h2>${PACKS[pack].name}</h2>
  <div class="received">${loot.map((x, i) => rewardTile(x, i)).join('')}</div>
  ${adjusted?.length ? `<p>Excedentes da Run convertidos em ouro temporário<br>${adjusted.map((id) => CARDS[id].name + ' +'+exchange(id)).join(' · ')}</p>` : ''}
- <p>Compra ${coin('−' + (receipt.paid ?? PACKS[pack].price))} &nbsp; Carteira ${coin(D.gold)}</p>
+ <p>${receipt.daily?'Custo: grátis':'Compra '+coin('−' + (receipt.paid ?? PACKS[pack].price))} &nbsp; Carteira ${coin(D.gold)}</p>
  <button id="continueReward">Continuar</button></section>`;
   $('#continueReward').onclick = () => {
     if (D.purchase !== receipt || inspector.open) return;

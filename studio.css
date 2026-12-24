@@ -382,3 +382,15 @@ html.mobileDevice #hand > [data-h].handUnavailable > .card{filter:none;opacity:.
 html.mobileDevice #col #grid .ci>.card,html.mobileDevice #col #dgrid .ci>.card{content-visibility:auto}
 html.mobileDevice #col .lock{filter:none;opacity:.52}
 html.mobileDevice #col .finish-preview.lock{opacity:1}
+
+/* Daily mystery pack uses a compact single row above the normal shop shelf. */
+#shop .dailyPack{display:flex;align-items:center;gap:clamp(8px,2vw,18px);box-sizing:border-box;width:100%;max-width:1090px;margin:0 auto 14px;padding:clamp(8px,2vw,16px);border:1px solid #c6a36a;border-radius:10px;background:linear-gradient(110deg,#38264b,#21172e);color:#f7e0b2}
+#shop .dailyPackIcon{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:3px;width:clamp(42px,8vw,68px);aspect-ratio:3/4;border:1px solid #e1be79;border-radius:5px;background:linear-gradient(145deg,#614184,#25183e);color:#f6d58a;font-size:10px}
+#shop .dailyPackIcon span{font:700 clamp(24px,4vw,38px) Georgia}
+#shop .dailyPackCopy{flex:1;min-width:0}
+#shop .dailyPackCopy small{font:600 10px/1.3 system-ui;color:#dfc08a}
+#shop .dailyPackCopy h2{font-size:clamp(16px,2.4vw,24px);margin:2px 0;color:#ffe3a5}
+#shop .dailyPackCopy p{font:12px/1.4 system-ui;margin:3px 0;color:#e6d7ee}
+#shop #dailyPackClaim{flex:0 0 auto;padding:8px 12px;margin:0;min-height:36px;font:700 12px system-ui;background:linear-gradient(#8c6a36,#50391f);color:#fff0c1}
+#shop #dailyPackClaim:disabled{opacity:.55}
+@media(max-width:420px){#shop .dailyPack{flex-wrap:wrap}#shop #dailyPackClaim{flex:1 0 100%}}
