@@ -272,3 +272,32 @@ body #game.on ~ #pop.handInspect.pin.fieldInspect{
 #game #table .pass{left:9%;top:44%;transform:translate(-50%,-50%);font-size:clamp(11px,1.35vw,20px);width:14%;min-height:36px;max-width:150px;white-space:normal;padding:6px 3px}
 #game #table .slot[data-s^=b] .ens{bottom:98%}
 #game #table .slot[data-s^=b] .ens .chip{max-height:3.5dvh}
+
+/* Creature HP HUD: a large number and the existing elemental symbol.
+   No pointer interception or geometry changes to the card/slot. */
+#game #table .creatureHealth{
+ --hp-size:clamp(21px,calc(var(--cw)*.42),42px);
+ position:absolute;left:50%;bottom:calc(var(--hp-size)*-.43);transform:translateX(-50%);
+ display:flex;align-items:center;gap:3px;padding:2px 4px 2px 2px;
+ border:1px solid #d1ae75;border-radius:999px;background:#201827;
+ box-shadow:0 2px 5px #000b;z-index:7;white-space:nowrap;pointer-events:none;
+}
+#game #table .creatureHealthNumber{
+ display:grid;place-items:center;min-width:var(--hp-size);height:var(--hp-size);
+ box-sizing:border-box;padding:0 3px;border:1px solid #c8ab79;border-radius:50%;
+ background:#fff2d4;font:900 clamp(14px,calc(var(--hp-size)*.65),28px)/1 system-ui,sans-serif;
+ font-variant-numeric:tabular-nums;text-shadow:none;
+}
+#game #table .creatureHealth.hp-normal .creatureHealthNumber{color:#111111}
+#game #table .creatureHealth.hp-boosted .creatureHealthNumber{color:#087532;border-color:#70af77;background:#e4f5d9}
+#game #table .creatureHealth.hp-damaged .creatureHealthNumber{color:#b41521;border-color:#d16c68;background:#ffe5df}
+#game #table .creatureHealthElement{display:grid;place-items:center;flex-shrink:0}
+#game #table .creatureHealthElement .chip{
+ width:calc(var(--hp-size)*.69);height:calc(var(--hp-size)*.69);margin:0;
+ box-sizing:border-box;box-shadow:0 0 0 1px #d6bc8999
+}
+#game #table .creatureHealthElement .gem{width:88%;height:88%}
+@media(max-height:420px){
+ #game #table .creatureHealth{--hp-size:clamp(19px,calc(var(--cw)*.39),30px);gap:2px;padding:1px 3px 1px 1px}
+ #game #table .creatureHealthNumber{font-size:clamp(13px,calc(var(--hp-size)*.65),20px)}
+}

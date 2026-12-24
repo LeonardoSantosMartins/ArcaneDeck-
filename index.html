@@ -2029,7 +2029,7 @@ html #map{background:var(--wood-surface);background-size:cover}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.1.8 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.1.9 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -4213,6 +4213,11 @@ const stack = (n) =>
     { length: Math.min(7, Math.ceil(n / 5)) },
     (_, k) => `${(k + 1) * 2}px ${(k + 1) * 2}px 0 #2a1650`,
   ).join(',') || 'none';
+// Compact, read-only battle HUD. Use printed HP as the same reference as the card.
+function creatureHealthBadge(unit){
+ const c=unit.c,state=hpState(unit.hp,c.hp),element=ENN[c.el]||'Incolor';
+ return '<div class="creatureHealth hp-'+state+'" role="img" aria-label="'+escDeck('Vida: '+unit.hp+' HP · '+element)+'" title="'+escDeck(unit.hp+' HP · '+element)+'"><span class="creatureHealthNumber">'+unit.hp+'</span><span class="creatureHealthElement" aria-hidden="true">'+chip(c.el)+'</span></div>';
+}
 function slotHTML(pi, s, lbl, v) {
   const p = G.p[pi],
     [x, y] = s == 'sc' ? [91, 59] : pos(pi, s),
@@ -4247,7 +4252,7 @@ function slotHTML(pi, s, lbl, v) {
     h = '<div class="cr"><div class="card back" role="img" aria-label="Criatura submersa"></div>'+indicators(c,pi,true)+'</div>';
   else if (c) {
     const bonus = fireBonus(pi, c);
-    h = `<div class="cr"><div class="ens">${c.en.map(chip).join('')}</div><div class="${NEW.has(c.uid) ? 'pop' : ''}">${cardHTML(c.c, c, pi, ownFinish(c.c.id,pi))}</div>${indicators(c, pi)}${bonus ? creatureMarkButton(creatureMarks(c,pi).find(m=>m.key==='fire')) : ''}</div>`;
+    h = `<div class="cr"><div class="ens">${c.en.map(chip).join('')}</div><div class="${NEW.has(c.uid) ? 'pop' : ''}">${cardHTML(c.c, c, pi, ownFinish(c.c.id,pi))}</div>${indicators(c, pi)}${bonus ? creatureMarkButton(creatureMarks(c,pi).find(m=>m.key==='fire')) : ''}${creatureHealthBadge(c)}</div>`;
   }
   return `<div class="slot ${cl}" data-p="${pi}" data-s="${s}"${SIDE.includes(s)&&c&&Number.isSafeInteger(c.uid)?` data-field-unit="${c.uid}"`: ''} style="left:${x}%;top:${y}%">${h || `<i>${lbl}</i>`}</div>`;
 }
@@ -5616,7 +5621,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.1.8</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.1.9</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
