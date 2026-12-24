@@ -74,12 +74,15 @@ function addCards(){
 }
 addCards();
 function liveUnits(p){return crs(p).map(s=>get(p,s))}
+function cerberosLifeBonus(p,u){
+ return u.c.id==='cerberos'&&!frozen(u)?p.disc.filter(id=>hasAny(id,['Fera','Submundo'])).length:0;
+}
 function syncLife(){
  for(const p of G.p){
    const units=liveUnits(p);
    const roseActive=p.king==='vig_20'&&(p.roseTurn===G.tn||p.roseTurn===G.tn-1);
    for(const u of units){
-     const extra=units.filter(x=>x!==u&&!frozen(x)&&((x.c.id==='c7'&&hasClass(u,'Fera'))||(x.c.id==='dragao_bebe'&&u.c.id==='dragao_renascido'))).length+(roseActive&&isLive(u)?u.roseLife||0:0);
+     const extra=units.filter(x=>x!==u&&!frozen(x)&&((x.c.id==='c7'&&hasClass(u,'Fera'))||(x.c.id==='dragao_bebe'&&u.c.id==='dragao_renascido'))).length+(roseActive&&isLive(u)?u.roseLife||0:0)+cerberosLifeBonus(p,u);
      const old=u.lifeAura||0;
      u.lifeAura=extra;
      u.hp=Math.min(u.c.hp+extra,u.hp+Math.max(0,extra-old));
@@ -556,6 +559,7 @@ ENEMY_PROFILES.push({id:'elite_maressa',enemy:'Maressa',name:'Correntes Livres',
 ENEMY_PROFILES.sort((a,b)=>a.rank-b.rank);
 
 // New Underworld creatures. Their artwork is stored locally with the other card illustrations.
+expCr('cerberos','Cerberos, o Cão Protetor','arcana',15,3,[M('Mordida Tríplice',5,'inc,arcana')],{prev:'c9',classifications:['Fera','Submundo'],rar:'ultra raro',expansionKey:'rubra',ab:{n:'Guardião das Almas',d:'Recebe +1 HP máximo por criatura Fera ou Submundo no seu descarte (cada carta conta uma vez).'},extraAbilities:[{n:'Fúria Tríplice',d:'Após atacar, pode descartar 2 Energias anexadas para atacar novamente, mantendo o custo do golpe. Até 3 ataques por turno.'}]});
 expCr('caveirinho','Caveirinho','arcana',4,1,[M('Pancada de Osso',1,'arcana')],{classifications:['Submundo'],rar:'comum',expansionKey:'rubra'});
 expCr('caveira_guerreira','Caveira Guerreira','arcana',8,2,[M('Corte Sepulcral',4,'arcana,arcana')],{classifications:['Submundo','Guerreiro'],rar:'raro',expansionKey:'rubra',titles:['Defensor']});
 // Nimbélia — Reino das Nuvens; cartas de ataque simples, sem efeitos individuais.

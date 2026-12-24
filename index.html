@@ -2031,7 +2031,7 @@ html #map{background:var(--wood-surface);background-size:cover}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.2.15 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.2.16 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -3094,6 +3094,7 @@ function startTurn(i) {
   crs(p).forEach((s) => {
     const c = get(p, s);
     c.attacks = 0;
+    if(c.c.id==='cerberos')c.cerberosPaid=0;
     c.att = c.gd = c.ab = c.hit = false;
   });
   UI = { sel: null, mv: null };
@@ -3257,7 +3258,8 @@ async function closeBattleTurn(i){
     for(const a of queue){
       if(!live())return;
       if(!a.c.moves.length)continue;
-      for(let pass=0;pass<2;pass++){
+      const maxAttacks=a.c.id==='cerberos'?3:2;
+      for(let pass=0;pass<maxAttacks;pass++){
         const source=laneOf(p,a),mi=readyMove(i,a);
         if(!source)break;
         if(mi<0){
@@ -3292,7 +3294,14 @@ async function closeBattleTurn(i){
           if(slot){leaveField(i,slot,'jump');render();}
           break;
         }
-        if(!live()||pass||!laneOf(p,a))break;
+        if(!live()||pass===maxAttacks-1||!laneOf(p,a))break;
+        if(a.c.id==='cerberos'){
+          if(!fired||!cerberosExtraReady(i,a)||!targets(i,a).length)break;
+          const paid=i===1&&!window.referee?cerberosEnergyPairs(a)[0]:await onlineChoice(i,()=>askCerberosExtra(i,a));
+          if(!live()||!payCerberosExtra(i,a,paid).ok)break;
+          render();
+          continue;
+        }
         if(elfExtraAttack(a)&&!frozen(a))continue;
         if(!fired||!extraReady(i,a)||!targets(i,a).length)break;
         const k=i===1&&!window.referee?aiDiscard(p):await onlineChoice(i,()=>askExtra(a));
@@ -3333,7 +3342,7 @@ function doAttack(i,tg,mi,use,source,lane=source,continuing=false){
     if(t.condition&&get(p,source)===a)applyCondition(a,t.condition);
   }
   if(stopped||get(p,source)!==a||G.over||frozen(a)){
-    if(!continuing&&hasElfMarch(a))a.attacks++;
+    if(!continuing&&(hasElfMarch(a)||a.c.id==='cerberos'))a.attacks++;
     log('Ataque interrompido pela armadilha.', 1-i);return {ok:true,stopped:true};
   }
   if(!continuing){a.attacks++;selvaAttack(i);}
@@ -4191,6 +4200,7 @@ function cardHTML(c,cr,pi,finish='normal'){
 function hpState(hp,base){
  return hp>base?'boosted':hp<base?'damaged':'normal';
 }
+function cardAbilities(c){return [...(c.ab?[c.ab]:[]),...(c.extraAbilities||[])];}
 function cardHTMLBase(c, cr, pi) {
   if(c.type==='energy'&&['floresta','tripla'].includes(c.e))return `<div class="card t-energy gemCard ${c.e}" data-cid="${c.id}"><img draggable="false" alt="" src="${arcaneAsset('assets/referencias/Cartas de energia/1 Incolor Card.png')}">${gem(c.e)}<span class="energyName">${c.name}</span><span class="energyRule">${c.d}</span></div>`;
   if (c.type == 'energy')
@@ -4205,7 +4215,7 @@ function cardHTMLBase(c, cr, pi) {
             `<div class="mvr"><span>${m.n} · ${dmgTxt(c, cr, pi, m)}</span><span>${m.cost.map(chip).join('')}</span></div>${m.description ? `<div class="abr">${m.description}</div>` : ""}`,
         )
         .join('') +
-      (c.ab ? `<div class="abr"><b>${c.ab.n}</b> · ${c.ab.d}</div>` : '') +
+      cardAbilities(c).map(ab=>`<div class="abr"><b>${ab.n}</b> · ${ab.d}</div>`).join('') +
       ""
     : c.royalSkills?.length ? c.royalSkills.map(a=>`<div class="abr royalSkill"><b>${escDeck(a.n)}</b><span>${escDeck(a.d)}</span></div>`).join('') : `<div class="abr big">${c.d || ''}</div>`;
   const type = cre ? classNames(c) : c.id==='grande_riacho'?'Local · Mares':c.ritualTarget ? 'Magia de Ritual' : TIPO[c.type];
@@ -4567,6 +4577,7 @@ function infoHTML(c, cr, pi) {
     if (c.id === 'serpente_venenosa') lines.push('Evolui para Guardiã das Presas.');
     if (c.id === 'javali') lines.push('Evolui para Cuca, Rasga Mortal ou Curupira.');
     if (c.id === 'boto_cardume') lines.push('Evolui para Homem Boto.');
+    if(c.id==='c9')lines.push('Evolui para Cerberos, o Cão Protetor.');
     if(c.id==='dragao_prisma')lines.push('Exige Chamas, Arcana, Mares, Terra e Ar. Incolor não substitui.');
     if(c.plantStage){lines.push('Linha de evolução Planta Viva · Forma '+c.plantStage+'/5');if(c.plantStage<5)lines.push('Evolui para '+PLANT_CHAIN[c.plantStage].name+'.');else lines.push('Fúria da Floresta · 2 de dano por unidade de Energia da Floresta nas criaturas aliadas, incluindo a duplicação do Bosque Energizado.');}
     if (c.id === 'cuca') lines.push('Feitiço · 1 dano por carta na mão, sem limite.');
@@ -4590,6 +4601,7 @@ function infoHTML(c, cr, pi) {
               ? 'Sem carta para descartar.'
               : 'Ataque Extra disponível após o primeiro golpe.',
         );
+      if(c.id==='cerberos')lines.push('Fúria Tríplice · '+(cr.attacks||0)+'/3 ataques utilizados. Cada ataque extra exige 2 Energias anexadas.');
       if (c.id === 'c9')
         lines.push(cr.gd ? 'Proteção do Bando usada.' : 'Proteção do Bando disponível.');
     }
@@ -5562,6 +5574,49 @@ function ritual(i, spell, slot, pick) {
 }
 
 
+// Cerberos pays exactly two attached Energy cards per additional attack.
+function cerberosEnergyPairs(a){
+ const pairs=[];
+ if(a?.c.id!=='cerberos')return pairs;
+ for(let x=0;x<a.en.length;x++)for(let y=x+1;y<a.en.length;y++){
+   const remaining=a.en.filter((_,k)=>k!==x&&k!==y);
+   if(a.c.moves.some(m=>energyMissing(remaining,m.cost,a.owner)===0))pairs.push([x,y]);
+ }
+ return pairs;
+}
+function cerberosExtraReady(i,a){
+ return !!(a?.c.id==='cerberos'&&!frozen(a)&&G.resolving&&!G.over&&G.cur===i&&laneOf(G.p[i],a)&&a.attacks>=1&&a.attacks<3&&a.cerberosPaid!==a.attacks&&cerberosEnergyPairs(a).length);
+}
+function payCerberosExtra(i,a,indices){
+ if(!cerberosExtraReady(i,a))return no('Fúria Tríplice indisponível.');
+ if(!validIndices(indices,a.en,()=>true,2,2))return no('Escolha duas Energias anexadas.');
+ if(!cerberosEnergyPairs(a).some(pair=>pair.every(k=>indices.includes(k))))return no('Mantenha as Energias exigidas pelo golpe.');
+ const p=G.p[i];
+ [...indices].sort((x,y)=>y-x).forEach(k=>p.disc.push('e_'+a.en.splice(k,1)[0]));
+ a.cerberosPaid=a.attacks;
+ sfx('skillExtra');log('Fúria Tríplice • '+a.c.name+' descartou 2 Energias para o '+(a.attacks+1)+'º ataque.',i);
+ return ok;
+}
+function askCerberosExtra(i,a){
+ return new Promise(resolve=>{
+  const pairs=cerberosEnergyPairs(a),selected=new Set();
+  const finish=value=>{closeChoice();resolve(value);};
+  openChoice('<small>'+a.c.name+' · '+(a.attacks+1)+'º ataque</small><h2>Fúria Tríplice</h2><p>Descarte 2 Energias anexadas. Mantenha o custo de Mordida Tríplice.</p><div class="row pick" style="flex-wrap:wrap;justify-content:center">'+a.en.map((e,k)=>'<button class="cardChoice" data-cerberos-energy="'+k+'" aria-pressed="false">'+cardHTML(CARDS['e_'+e])+'<span>'+ENN[e]+' · '+(k+1)+'</span></button>').join('')+'</div><p id="cerberosExtraCount">0/2 Energias</p><div><button id="skipCerberos">Pular ataque extra</button><button id="payCerberos" disabled>Descartar e atacar</button></div>',()=>finish(null));
+  const buttons=[...modal.querySelectorAll('[data-cerberos-energy]')];
+  function update(){
+    const available=pairs.filter(pair=>[...selected].every(k=>pair.includes(k)));
+    for(const b of buttons){const k=+b.dataset.cerberosEnergy;b.setAttribute('aria-pressed',String(selected.has(k)));b.disabled=!selected.has(k)&&(selected.size>=2||!available.some(pair=>pair.includes(k)));}
+    $('#cerberosExtraCount').textContent=selected.size+'/2 Energias';
+    $('#payCerberos').disabled=selected.size!==2||!available.length;
+    window.referee?.schedule();
+  }
+  for(const b of buttons)b.onclick=()=>{const k=+b.dataset.cerberosEnergy;if(selected.has(k))selected.delete(k);else if(selected.size<2)selected.add(k);update();};
+  $('#skipCerberos').onclick=()=>finish(null);
+  $('#payCerberos').onclick=()=>{if(!$('#payCerberos').disabled)finish([...selected]);};
+  update();
+ });
+}
+
 function extraReady(i, a) {
   return (
     a?.c.id === 'cuca' && !frozen(a) &&
@@ -5591,6 +5646,7 @@ function elfExtraAttack(a){
   return hasElfMarch(a)&&a.attacks===1;
 }
 function mayAttack(a) {
+  if(a.c.id==='cerberos')return !frozen(a)&&a.attacks<3&&(!a.att||(a.attacks>=1&&a.cerberosPaid===a.attacks));
   return !frozen(a)&&(!a.att || elfExtraAttack(a) || (a.c.id === 'cuca' && a.ab && a.attacks === 1));
 }
 
@@ -5830,7 +5886,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.2.15</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.2.16</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -5902,7 +5958,7 @@ function creatureMarks(unit,pi){
  const action=[];
  if(unit.att){
    const elf=hasElfMarch(unit),count=unit.attacks||0;
-   action.push(elf&&count===1?'Ataque: 1 de 2 utilizado. A Marcha dos Elfos permite mais um ataque, se as regras permitirem.':elf&&count>=2?'Ataque: 2 de 2 utilizados.':unit.c.id==='cuca'&&count===1&&G.cur===pi&&!G.over&&extraReady(pi,unit)?'Ataque utilizado. A Cuca ainda pode ativar Ataque Extra se pagar seu custo.':'O ataque normal já foi utilizado (mesmo se interrompido por uma armadilha).');
+   action.push(unit.c.id==='cerberos'?'Ataques utilizados: '+count+'/3. Fúria Tríplice permite ataques adicionais pagando 2 Energias anexadas e mantendo o custo do golpe.':elf&&count===1?'Ataque: 1 de 2 utilizado. A Marcha dos Elfos permite mais um ataque, se as regras permitirem.':elf&&count>=2?'Ataque: 2 de 2 utilizados.':unit.c.id==='cuca'&&count===1&&G.cur===pi&&!G.over&&extraReady(pi,unit)?'Ataque utilizado. A Cuca ainda pode ativar Ataque Extra se pagar seu custo.':'O ataque normal já foi utilizado (mesmo se interrompido por uma armadilha).');
    action.push('Os ataques são renovados no início do próximo turno do controlador.');
  }
  if(unit.ab||unit.gd)action.push((unit.c.ab?.n||'Habilidade')+' já utilizada. Esse uso é renovado no início do próximo turno do controlador.');
@@ -5990,7 +6046,7 @@ function inspectCard(id, back, preview, enemyPreview=false, field=null) {
  <div class="readPanel"><div class="inspectArtwork" aria-hidden="true"></div><header><div class="origin">${cardPackName(id)} · ${rarityTag(id)}</div>
  <h2 id="inspectTitle">${escDeck(c.name)}</h2>${readOnly?'<small class="finish-label">Acabamento '+(enemyPreview?'do adversário':'da carta')+' · '+CardFinishes.labels[shown]+'</small>':CardFinishes.controls(D,id,shown,canEquip)}</header>
  <div class="readBody" tabindex="0">${!readOnly?craftingPanel(id):''}<div class="facts">${[TIPO[c.type],FORMA[c.kind],ENN[c.el||c.e],c.hp&&(field?.unit?field.unit.hp+' / '+(field.unit.max||c.hp+(field.unit.lifeAura||0))+' HP':c.hp+' HP'),c.royalTitle,c.type==='creature'&&classNames(c),c.type==='creature'&&'Recuo '+c.ret].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')}</div>
- ${c.type === 'creature' ? `<div class="cardFullRules">${c.kind==='ritual'?`<p><b>Convocação por Ritual</b> · Só pode ser convocada pela Magia de Ritual ${escDeck(Object.values(CARDS).find(m=>m.ritualTarget===c.id)?.name||'correspondente')}.</p>`:c.prev?`<p><b>Evolução</b> · Evolui de ${escDeck(CARDS[c.prev].name)}.</p>`:''}${c.moves.map(m=>`<p><b>${escDeck(m.n)} · ${dmgTxt(c,field?.unit,field?.pi,m)}</b><span class="costLine">${m.cost.map(e=>chip(e)).join('')} ${m.cost.map(e=>ENN[e]).join(' + ')}</span>${m.description||''}</p>`).join('')}${c.ab?`<p><b>${escDeck(c.ab.n)}</b> · ${escDeck(c.ab.d)}</p>`:''}${c.titles.map(t=>`<p><b>${escDeck(t)}</b> · ${escDeck(TITULOS[t])}</p>`).join('')}</div>` : c.royalSkills?.length ? `<div class="cardFullRules">${c.royalSkills.map(a=>`<p><b>${escDeck(a.n)}</b><br>${escDeck(a.d)}</p>`).join('')}</div>` : `<p class="cardFullRules">${escDeck(c.d||'')}${c.type==='scenario'?' Ao jogar este Local, envie o Local anterior ao descarte.':c.type==='trap'?' Coloque esta Armadilha virada para baixo em um espaço livre do Banco.':''}</p>`}
+ ${c.type === 'creature' ? `<div class="cardFullRules">${c.kind==='ritual'?`<p><b>Convocação por Ritual</b> · Só pode ser convocada pela Magia de Ritual ${escDeck(Object.values(CARDS).find(m=>m.ritualTarget===c.id)?.name||'correspondente')}.</p>`:c.prev?`<p><b>Evolução</b> · Evolui de ${escDeck(CARDS[c.prev].name)}.</p>`:''}${c.moves.map(m=>`<p><b>${escDeck(m.n)} · ${dmgTxt(c,field?.unit,field?.pi,m)}</b><span class="costLine">${m.cost.map(e=>chip(e)).join('')} ${m.cost.map(e=>ENN[e]).join(' + ')}</span>${m.description||''}</p>`).join('')}${cardAbilities(c).map(ab=>`<p><b>${escDeck(ab.n)}</b> · ${escDeck(ab.d)}</p>`).join('')}${c.titles.map(t=>`<p><b>${escDeck(t)}</b> · ${escDeck(TITULOS[t])}</p>`).join('')}</div>` : c.royalSkills?.length ? `<div class="cardFullRules">${c.royalSkills.map(a=>`<p><b>${escDeck(a.n)}</b><br>${escDeck(a.d)}</p>`).join('')}</div>` : `<p class="cardFullRules">${escDeck(c.d||'')}${c.type==='scenario'?' Ao jogar este Local, envie o Local anterior ao descarte.':c.type==='trap'?' Coloque esta Armadilha virada para baixo em um espaço livre do Banco.':''}</p>`}
  </div><footer>${back ? '<button data-pile-back>Voltar à pilha</button>' : ''}${canFrame?'<button type="button" data-framing-open>Ajustar Full Art</button>':''}<button data-art-toggle aria-pressed="false" hidden>Ver arte completa</button><button data-close>Fechar</button></footer></div></section>`);
   if(field?.s&&SIDE.includes(field.s))inspectedField={pi:field.pi,s:field.s,uid:field.unit?.uid};
   inspector.scrollTop=0;
@@ -6119,6 +6175,7 @@ function aiEnergy(drink = false) {
       }
 
       value+=archetypeEnergyBonus(p,a,e);
+      if(a.c.id==='cerberos'&&now&&a.en.length<6)value+=a.en.length%2===1?24:12;
       if (value <= 0) continue;
       if (now && a.c.id === 'cuca' && gain <= 0) continue;
       if (e === 'inc') value -= 0.5;
