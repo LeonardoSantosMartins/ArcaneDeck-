@@ -1946,6 +1946,26 @@ html.mobileDevice #map .routeBar small{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){#game .card,#col .card,#enemyCatalog .card{transition:none!important}}
 
+
+/* Status help is a compact accessible dialog, not a gameplay selection. */
+#table .marks button[data-creature-status]{pointer-events:auto;cursor:pointer;touch-action:manipulation;min-width:0;min-height:0;margin:0;padding:0;line-height:1;box-sizing:border-box}
+#table .marks .mark{width:clamp(21px,min(2.5vw,3.4vh),30px);height:auto;aspect-ratio:1}
+#table .marks .statusMark{width:clamp(21px,min(2.5vw,3.4vh),30px);height:auto;aspect-ratio:1;font-size:clamp(14px,2.3vh,20px)}
+#table .statusMark.diving{color:#8be5ff;box-shadow:0 0 6px #4cb6ff}
+#table button[data-creature-status]:hover,#table button[data-creature-status]:focus-visible{outline:2px solid #ffdc91;outline-offset:1px}
+#table .bonus[data-creature-status]{cursor:pointer;pointer-events:auto;min-height:0;min-width:0;margin:0}
+#table .slot:has([data-creature-status]:hover),#table .slot:has([data-creature-status]:focus-visible){z-index:16}
+#inspect[open]:has(.conditionHelp){width:min(90vw,430px);height:auto;max-height:90dvh;box-sizing:border-box;padding:clamp(12px,3vh,24px);overflow:auto}
+.conditionHelp{display:grid;justify-items:center;gap:8px}
+.conditionHelp .conditionSymbol{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;border:1px solid #c5a26a;background:#211632;color:#ffe6a0;font-size:36px;font-weight:bold}
+.conditionHelp .conditionSymbol img{width:80%;height:80%;object-fit:contain}
+.conditionHelp .conditionSymbol.poisoned{color:#b1f584;border-color:#88c85a}
+.conditionHelp .conditionSymbol.frozen,.conditionHelp .conditionSymbol.diving{color:#a6eaff;border-color:#68c3e8}
+.conditionHelp .conditionCreature{color:#cdb9da;font:13px system-ui}
+#inspect .conditionHelp h2{font-size:clamp(20px,4vh,29px);margin:0}
+#inspect .conditionHelp p{font:14px/1.55 system-ui;margin:2px 0 8px;text-align:left}
+#inspect .conditionHelp button{min-height:38px;padding:7px 25px;background:#443056;color:#ffe5ad;border:1px solid #cfaa69;border-radius:7px}
+
 </style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><script src="./stage.js"></script><script src="./card-finishes.js"></script><script src="./full-art-framing.js"></script></head>
   <body>
     <div id="menu" class="screen on">
@@ -1972,7 +1992,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.1.5 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.1.6 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -4168,10 +4188,10 @@ function slotHTML(pi, s, lbl, v) {
   else if (raw(p, s) && raw(p, s).trap)
     h = `<div class="card back" aria-label="Armadilha oculta"></div>`;
   else if (isSubmerged(pi,c))
-    h = '<div class="card back" role="img" aria-label="Criatura submersa"></div>';
+    h = '<div class="cr"><div class="card back" role="img" aria-label="Criatura submersa"></div>'+indicators(c,pi,true)+'</div>';
   else if (c) {
     const bonus = fireBonus(pi, c);
-    h = `<div class="cr"><div class="ens">${c.en.map(chip).join('')}</div><div class="${NEW.has(c.uid) ? 'pop' : ''}">${cardHTML(c.c, c, pi, ownFinish(c.c.id,pi))}</div>${indicators(c, pi)}${bonus ? `<span class="bonus" title="Sopro da Cobra de Fogo">+${bonus}</span>` : ''}</div>`;
+    h = `<div class="cr"><div class="ens">${c.en.map(chip).join('')}</div><div class="${NEW.has(c.uid) ? 'pop' : ''}">${cardHTML(c.c, c, pi, ownFinish(c.c.id,pi))}</div>${indicators(c, pi)}${bonus ? creatureMarkButton(creatureMarks(c,pi).find(m=>m.key==='fire')) : ''}</div>`;
   }
   return `<div class="slot ${cl}" data-p="${pi}" data-s="${s}"${SIDE.includes(s)&&c&&Number.isSafeInteger(c.uid)?` data-field-unit="${c.uid}"`: ''} style="left:${x}%;top:${y}%">${h || `<i>${lbl}</i>`}</div>`;
 }
@@ -5539,7 +5559,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.1.5</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.1.6</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -5602,38 +5622,39 @@ function showFox(list, finish) {
 
 </script>
     <script>
-// Os indicadores são derivados da instância atual. Não alteram ações ou atributos.
-function indicators(unit, pi) {
-  const marks = [];
-  if(unit.poison)marks.push('<span class="statusMark poisoned" title="Veneno: perde 1 HP a cada turno">☠</span>');
-  if(unit.ice)marks.push('<span class="statusMark frozen" title="Gelo: não pode atacar nem usar habilidades">❄</span>');
-  function icon(file, label, tool = '') {
-    const tag = tool ? 'button' : 'span';
-    marks.push(
-      `<${tag} class="mark" title="${label}" aria-label="${label}" ${tool ? `data-equipment="${tool}"` : ''}><img src="${arcaneAsset('assets/referencias/Icones/'+file+'.png')}" draggable="false" alt="${file}"></${tag}>`,
-    );
-  }
-  const extra =
-    unit.c.id === 'cuca' &&
-    unit.attacks === 1 &&
-    G.cur === pi &&
-    !G.over &&
-    (extraReady(pi, unit) || unit.ab) &&
-    !!laneOf(G.p[pi],unit) &&
-    canPay(unit, unit.c.moves[0].cost);
-  if (!extra && (unit.att || unit.ab || unit.gd))
-    icon(
-      'Atacou',
-      [unit.att ? 'Ataque realizado' : '', unit.ab || unit.gd ? unit.c.ab.n + ' usada' : '']
-        .filter(Boolean)
-        .join(' · '),
-    );
-  if (unit.tool) {
-    const tool = CARDS[unit.tool];
-    icon('Equipado', tool.name + ' — ' + tool.d, tool.id);
-  }
-  if (unit.hp > unit.c.hp) icon('Saude', `Saúde acima do máximo original · ${unit.hp}/${unit.c.hp} HP`);
-  return `<div class="marks">${marks.join('')}</div>`;
+// Public, read-only descriptions of the live creature's markers.
+function creatureMarks(unit,pi){
+ const marks=[];
+ const add=(key,title,description,icon,kind='')=>marks.push({key,title,description,icon,kind});
+ if(unit.poison)add('poison','Veneno','A criatura perde 1 HP a cada troca de turno (inclusive quando passa a vez do adversário). Esse dano ignora a redução de dano de ataques. O Veneno permanece até ser removido por um efeito. '+(unit.tool==='escamas'?'Escamas Renovadas está protegendo esta criatura: ela continua Envenenada, mas não perde HP pelo Veneno.':'Alguns efeitos aproveitam o Veneno; Antídoto pode removê-lo.'),'☠','poisoned');
+ if(unit.ice)add('ice','Gelo','A criatura não pode atacar nem usar habilidades enquanto estiver congelada. O Gelo termina ao fim do próximo turno do controlador da criatura. Se o turno de descongelamento já estiver em andamento, termina ao final desse turno.','❄','frozen');
+ const action=[];
+ if(unit.att){
+   const elf=hasElfMarch(unit),count=unit.attacks||0;
+   action.push(elf&&count===1?'Ataque: 1 de 2 utilizado. A Marcha dos Elfos permite mais um ataque, se as regras permitirem.':elf&&count>=2?'Ataque: 2 de 2 utilizados.':unit.c.id==='cuca'&&count===1&&G.cur===pi&&!G.over&&extraReady(pi,unit)?'Ataque utilizado. A Cuca ainda pode ativar Ataque Extra se pagar seu custo.':'O ataque normal já foi utilizado (mesmo se interrompido por uma armadilha).');
+   action.push('Os ataques são renovados no início do próximo turno do controlador.');
+ }
+ if(unit.ab||unit.gd)action.push((unit.c.ab?.n||'Habilidade')+' já utilizada. Esse uso é renovado no início do próximo turno do controlador.');
+ if(activePowers.includes(unit.c.id)&&activePowerUsed(unit))action.push((unit.c.ab?.n||'Habilidade')+' já utilizada '+(unit.c.id==='vig_21'?'neste turno. Pode ser usada novamente no próximo turno do controlador.':'nesta rodada. Pode ser usada novamente na próxima rodada.'));
+ if(['iara','boto_cardume','curupira'].includes(unit.c.id)&&selvaUsed(unit))action.push((unit.c.ab?.n||'Habilidade')+' já utilizada nesta rodada. Renova na próxima rodada.');
+ if(action.length)add('used','Ação utilizada',action.join(' '),'Atacou');
+ if(unit.tool&&CARDS[unit.tool]){const tool=CARDS[unit.tool];add('tool','Ferramenta equipada: '+tool.name,tool.d||'Esta ferramenta está anexada à criatura.','Equipado');}
+ if(unit.hp>unit.c.hp)add('life','Vida aumentada','Vida atual: '+unit.hp+' HP. Vida original: '+unit.c.hp+' HP. Vida máxima atual: '+(unit.c.hp+(unit.lifeAura||0))+' HP. O bônus vem de efeitos ativos; pode desaparecer se a fonte deixar de atuar.','Saude');
+ const bonus=fireBonus(pi,unit);
+ if(bonus)add('fire','Sopro da Cobra de Fogo','Esta criatura recebe +'+bonus+' de dano em seus ataques enquanto o efeito de Boitatá estiver ativo. O valor é somado ao dano do golpe.','+'+bonus);
+ if(isSubmerged(pi,unit))add('dive','Mergulhar','Durante o turno adversário, a criatura fica virada para baixo e não pode ser alvo de ataques. Um ataque nessa coluna passa diretamente ao Rei. Ela volta a ficar visível no turno do controlador.','≈','diving');
+ return marks;
+}
+function creatureMarkIcon(mark){
+ return ['Atacou','Equipado','Saude'].includes(mark.icon)?'<img src="'+arcaneAsset('assets/referencias/Icones/'+mark.icon+'.png')+'" draggable="false" alt="">':escDeck(mark.icon);
+}
+function creatureMarkButton(mark){
+ const cls=mark.key==='fire'?'bonus':mark.kind?'statusMark '+mark.kind:'mark';
+ return '<button type="button" class="'+cls+'" data-creature-status="'+mark.key+'" title="'+escDeck(mark.title)+' · Toque para saber mais" aria-label="'+escDeck(mark.title)+' — ver explicação">'+creatureMarkIcon(mark)+'</button>';
+}
+function indicators(unit,pi,submerged=false){
+ const marks=creatureMarks(unit,pi).filter(m=>m.key!=='fire'&&(!submerged||['dive','poison','ice'].includes(m.key)));
+ return '<div class="marks">'+marks.map(creatureMarkButton).join('')+'</div>';
 }
 const inspector = $('#inspect');
 inspector.addEventListener('click', (e) => e.stopPropagation());
@@ -5648,6 +5669,26 @@ function displayInspection(html) {
   inspector.querySelector('[data-close]').onclick = () => inspector.close();
   inspector.querySelector('[data-close]').focus({ preventScroll: true });
 }
+// Capture before slot selection and the online action router. Explanations never
+// spend an action, change the selected creature or send a gameplay command.
+function openCreatureStatus(button){
+ if(window.referee||!G||!$('#game').classList.contains('on')||document.querySelector('dialog[open]'))return;
+ const slot=button.closest('#table .slot');
+ if(!slot)return;
+ const pi=Number(slot.dataset.p),unit=G.p[pi]&&get(G.p[pi],slot.dataset.s);
+ if(!unit)return;
+ const mark=creatureMarks(unit,pi).find(m=>m.key===button.dataset.creatureStatus);
+ if(!mark)return;
+ const name=isSubmerged(pi,unit)&&pi===1?'Criatura submersa':unit.c.name;
+ displayInspection('<section class="conditionHelp"><div class="conditionSymbol '+escDeck(mark.kind)+'" aria-hidden="true">'+creatureMarkIcon(mark)+'</div><small class="conditionCreature">'+escDeck(name)+'</small><h2 id="inspectTitle">'+escDeck(mark.title)+'</h2><p>'+escDeck(mark.description)+'</p><button type="button" data-close>Entendi</button></section>');
+}
+window.addEventListener('click',e=>{
+ const button=e.target.closest?.('[data-creature-status]');
+ if(!button)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ if(!window.arcaneMobile?.suppressClick||e.detail===0)openCreatureStatus(button);
+},true);
+
 function inspectCard(id, back, preview, enemyPreview=false, field=null) {
   const c = field?.unit?.c||CARDS[id];
   if(!c)return;

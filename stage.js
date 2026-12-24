@@ -222,7 +222,7 @@ window.Stage=(()=>{
   if(e.target.closest('#pop,.sideLook'))return;
   clearPreview();
   const d=e.target.closest('#table .slot');
-  if(!d||e.target.closest('[data-equipment]')||G.followUp||UI.alfa||UI.sc||UI.sel?.t==='h')return;
+  if(!d||e.target.closest('[data-equipment],[data-creature-status]')||G.followUp||UI.alfa||UI.sc||UI.sel?.t==='h')return;
   const {p,s}=d.dataset,pi=+p;
   if(['deck','disc'].includes(s)||d.matches('.ok,.tgt'))return;
   const id=fieldId(pi,s);

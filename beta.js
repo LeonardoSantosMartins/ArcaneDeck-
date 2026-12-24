@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-4.1.5',net=$('#net'),panel=net.firstElementChild;
+const version='beta-4.1.6',net=$('#net'),panel=net.firstElementChild;
 const key='arcane.beta.nickname';let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
 let nick='',deferred,loading=false,ranked=false;
@@ -783,7 +783,7 @@ window.addEventListener('click',e=>{
   if(window.arcaneMobile.suppressClick&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation();return;}
   const q=s=>e.target.closest(s);
   if(q('#modal.targetingEnergy'))return;
-  if(q('[data-fullscreen],[data-audio-open],[data-mobile-inspect]'))return;
+  if(q('[data-fullscreen],[data-audio-open],[data-mobile-inspect],[data-creature-status]'))return;
   e.preventDefault();e.stopImmediatePropagation();
   if(q('#abandon'))return leave();
   if(q('[data-netdest]'))return action('destination',+q('[data-netdest]').dataset.netdest);
@@ -855,7 +855,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
       try{
         await reg.update();
         if(reg.waiting)offer();
-        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 4.1.5 · Versão atual';
+        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 4.1.6 · Versão atual';
       }catch{notice.textContent='Não foi possível verificar. Confira sua conexão.'}
     };
     document.addEventListener('visibilitychange',()=>{
