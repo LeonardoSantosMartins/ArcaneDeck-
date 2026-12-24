@@ -370,3 +370,15 @@ html.mobileDevice #col #kslot .finish-editor-button{font-size:10px}
 #deckFiltersDialog footer button:last-child{background:#705126;border-color:#d9b96f;color:#fff1ce}
 @media(max-height:400px) and (orientation:landscape){#deckFiltersDialog{width:min(94vw,720px)}#deckFilterFields{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#deckFiltersDialog h2{font-size:17px;margin-bottom:6px}#deckFiltersDialog footer{margin-top:8px}}
 @media(max-width:420px){html.mobileDevice #col>.bar button{font-size:11px;padding:4px 6px}html.mobileDevice #col>.bar #fq{font-size:11px}}
+
+/* Keep the readable mobile layout while reducing continuous GPU painting. */
+html.mobileDevice #menu .menuKingSlide.is-current{animation:none;will-change:auto}
+html.mobileDevice #game #table{box-shadow:0 0 8px #000}
+html.mobileDevice #game .slot :is(.ens,.bonus,.mark,.statusMark){filter:none}
+html.mobileDevice #game .slot .statusMark{animation:none}
+html.mobileDevice #game .slot[data-s=a] .cr{animation:none}
+html.mobileDevice #game.on ~ #pop .bigc,html.mobileDevice .sideLook .bigc{filter:none}
+html.mobileDevice #hand > [data-h].handUnavailable > .card{filter:none;opacity:.55}
+html.mobileDevice #col #grid .ci>.card,html.mobileDevice #col #dgrid .ci>.card{content-visibility:auto}
+html.mobileDevice #col .lock{filter:none;opacity:.52}
+html.mobileDevice #col .finish-preview.lock{opacity:1}

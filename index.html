@@ -1802,6 +1802,8 @@ function arcaneAsset(path) {
     const comma=uri.indexOf(',');
     const bytes=Uint8Array.from(atob(uri.slice(comma+1)),c=>c.charCodeAt(0));
     ARCANE_URLS[path]=URL.createObjectURL(new Blob([bytes],{type:uri.slice(5,uri.indexOf(';'))}));
+    // The blob URL is retained; the decoded asset no longer needs its base64 duplicate.
+    delete ARCANE_IMAGES[path];
   }
   return ARCANE_URLS[path];
 }
@@ -2029,7 +2031,7 @@ html #map{background:var(--wood-surface);background-size:cover}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.2.11 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.2.12 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -2927,6 +2929,7 @@ function log(m,side=null) {
 const chip = (e) => ['floresta','tripla','dif'].includes(e)?`<span class="chip newChip ${e}" title="${ENN[e]}">${e==='dif'?'≠':gem(e)}</span>`:
   `<span class="chip" style="background-image:url(${arcaneAsset('assets/icons/'+e+'.png')})" title="${ENN[e]}"></span>`;
 function show(id) {
+  battleBoardCache=null;
   window.Stage?.reset();
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id == id));
   window.arcaneOrientation?.();if(id==='menu') startMenuSlideshow(); else stopMenuSlideshow();
@@ -4296,16 +4299,16 @@ function slotHTML(pi, s, lbl, v) {
   }
   return `<div class="slot ${cl}" data-p="${pi}" data-s="${s}"${SIDE.includes(s)&&Number.isSafeInteger(raw(p,s)?.uid)?` data-field-unit="${raw(p,s).uid}"`: ''} style="left:${x}%;top:${y}%">${h || `<i>${lbl}</i>`}</div>`;
 }
-function side(pi, v) {
-  return [
+function side(pi, v, asArray=false) {
+  const parts = [
     ...SIDE.map((s,j)=>[s,'Coluna '+(j+1)]),
 
     ['k', 'Rei'],
     ['deck', 'Deck'],
     ['disc', 'Descarte'],
   ]
-    .map((x) => slotHTML(pi, x[0], x[1], v))
-    .join('');
+    .map((x) => slotHTML(pi, x[0], x[1], v));
+  return asArray?parts:parts.join('');
 }
 function refreshHandHighlights(){
  const hand=G?.p[0]?.hand||[];
@@ -4341,8 +4344,28 @@ function renderBattleTurns(){
  }
 }
 
+// Mobile: retain unchanged slots and hand nodes instead of reparsing the entire board.
+var battleBoardCache=null;
+function updateBattleBoard(board,enemy,slots,pass,hand,lite){
+ const html=()=>'<div id="ehand">'+enemy+'</div><div id="table">'+slots.join('')+pass+'</div><div id="hand">'+hand+'</div>';
+ const previous=battleBoardCache,table=board.querySelector('#table'),eh=board.querySelector('#ehand'),mh=board.querySelector('#hand');
+ const nodes=table?Array.from(table.querySelectorAll(':scope > .slot')):[];
+ if(!lite||!previous||previous.board!==board||previous.table!==table||!eh||!mh||nodes.length!==slots.length){
+   board.innerHTML=html();
+ }else{
+   for(let i=0;i<slots.length;i++)if(previous.slots[i]!==slots[i])nodes[i].outerHTML=slots[i];
+   if(previous.enemy!==enemy)eh.innerHTML=enemy;
+   if(previous.hand!==hand)mh.innerHTML=hand;
+   if(previous.pass!==pass){
+     const button=table.querySelector(':scope > .pass');if(button)button.outerHTML=pass;else table.insertAdjacentHTML('beforeend',pass);
+   }
+ }
+ battleBoardCache={board,table:board.querySelector('#table'),enemy,slots,pass,hand};
+}
+
 function render() {
-  window.Stage?.captureDeckOrigins();
+  const lite=!!window.arcaneMobile?.enabled&&!window.referee;
+  if(!lite||ANIMQ.some(a=>a.t==='returnDeck'))window.Stage?.captureDeckOrigins();
   window.arcaneMobile?.beforeRender?.();
   window.Stage?.refreshPreview();
   refreshFieldInspection();
@@ -4351,8 +4374,7 @@ function render() {
   if (!G) return;
   const v = validSlots(),
     me = G.p[0];
-  $('#board').innerHTML =
-    `<div id="ehand">${'<div class="card back"></div>'.repeat(Math.min(G.p[1].hand.length, 9))}</div><div id="table">${side(1, v)}${slotHTML(0, 'sc', 'Cenário', v)}${side(0, v)}<button class="pass" ${G.cur || G.over || G.resolving ? 'disabled' : ''} onclick="endTurn()">${G.resolving?'Atacando…':'Passar turno'}</button></div><div id="hand">${me.hand.map((id, i) => `<div data-h="${i}" draggable="${!RUN?.online}" ${me.support?.index===i?'hidden style="display:none"':''}>${cardHTML(CARDS[id],null,undefined,ownFinish(id)).replace('class="card', 'class="card' + (UI.sel && UI.sel.t == 'h' && UI.sel.i == i ? ' sel' : ''))}</div>`).join('')}</div>`;
+  updateBattleBoard($('#board'),'<div class="card back"></div>'.repeat(Math.min(G.p[1].hand.length,9)),[...side(1,v,true),slotHTML(0,'sc','Cenário',v),...side(0,v,true)],`<button class="pass" ${G.cur || G.over || G.resolving ? 'disabled' : ''} onclick="endTurn()">${G.resolving?'Atacando…':'Passar turno'}</button>`,me.hand.map((id, i) => `<div data-h="${i}" draggable="${!RUN?.online}" ${me.support?.index===i?'hidden style="display:none"':''}>${cardHTML(CARDS[id],null,undefined,ownFinish(id)).replace('class="card', 'class="card' + (UI.sel && UI.sel.t == 'h' && UI.sel.i == i ? ' sel' : ''))}</div>`).join(''),lite);
   syncScenarioBackdrop();
   renderBattleTurns();
   window.Stage?.fieldFlips();
@@ -4369,7 +4391,13 @@ function render() {
       x.className = 'float';
       x.textContent = f.t;
       e.appendChild(x);
-      if (f.t[0] == '-') e.classList.add('hit');
+      // Retained mobile slots must release finished effects and allow repeated hits.
+      if(lite)setTimeout(()=>x.remove(),1250);
+      if (f.t[0] == '-') {
+        if(lite&&e.classList.contains('hit'))e.classList.remove('hit');
+        e.classList.add('hit');
+        if(lite){const hitToken={};e.arcaneHitToken=hitToken;setTimeout(()=>{if(e.arcaneHitToken===hitToken)e.classList.remove('hit');},700);}
+      }
     }
   });
   NEW.clear();
@@ -5800,7 +5828,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.2.11</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.2.12</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>

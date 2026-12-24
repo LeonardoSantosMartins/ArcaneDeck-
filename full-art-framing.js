@@ -94,7 +94,7 @@ function withArtLayer(html){
     const sources=Array.from(background.matchAll(/url\('([^']*)'\)/g),m=>m[1]);
     if(!sources.length)return tag;
     const attr=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    return tag+'<div class="framing-art-layer" aria-hidden="true"><img alt="" draggable="false" src="'+attr(sources[0])+'"'+(sources[1]?' data-framing-fallback="'+attr(sources[1])+'"':'')+' onload="FullArtFraming.artLoaded(this)" onerror="FullArtFraming.artFailed(this)"></div>';
+    return tag+'<div class="framing-art-layer" aria-hidden="true"><img alt="" draggable="false" decoding="async" src="'+attr(sources[0])+'"'+(sources[1]?' data-framing-fallback="'+attr(sources[1])+'"':'')+' onload="FullArtFraming.artLoaded(this)" onerror="FullArtFraming.artFailed(this)"></div>';
   });
 }
 function artLoaded(img){

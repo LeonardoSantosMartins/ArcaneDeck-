@@ -18,9 +18,10 @@ window.Studio=(()=>{
   a.oncancel=a.onfinish=()=>n.remove();
  }
  function burst(node,el,label='',delay=0,major=false){
-  if(!node||reduced()||document.hidden||window.referee||document.querySelectorAll('.spark').length>72)return;
+  const lite=!!window.arcaneMobile?.enabled;
+  if(!node||reduced()||document.hidden||window.referee||document.querySelectorAll('.spark').length>(lite?12:72))return;
   const [x,y]=center(node),[color,glyph]=palettes[el]||palettes.inc;
-  const count=major?20:9,r=Math.max(32,node.offsetWidth*(major?1.55:.84));
+  const count=lite?(major?5:2):(major?20:9),r=Math.max(32,node.offsetWidth*(major?1.55:.84));
   const ring=sprite(x,y,color);ring.classList.add('wave',el in palettes?el:'inc');
   motion(ring,[{transform:'scale(.1)',opacity:1},{transform:'scale('+r/23+') rotate(80deg)',opacity:0}],major?850:480,delay);
   for(let i=0;i<count;i++){
@@ -51,8 +52,8 @@ window.Studio=(()=>{
   }
   if(a.t==='atk'){
    const target=slot(1-a.pi,a.tg),prism=a.id==='dragao_prisma',tree=a.id==='planta_colosso';
-   if(tree)for(const s of crs(G.p[a.pi]))if(get(G.p[a.pi],s).en.includes('floresta'))trail(slot(a.pi,s),target,'floresta');
-   if(prism)Object.keys(palettes).forEach((key,i)=>trail(source,target,key,i*48));
+   if(tree&&!window.arcaneMobile?.enabled)for(const s of crs(G.p[a.pi]))if(get(G.p[a.pi],s).en.includes('floresta'))trail(slot(a.pi,s),target,'floresta');
+   if(prism&&!window.arcaneMobile?.enabled)Object.keys(palettes).forEach((key,i)=>trail(source,target,key,i*48));
    else trail(source,target,el);
    burst(target,el,prism?'Rajada Prismática':tree?'Fúria da Floresta':'',190,tree||prism);
   }

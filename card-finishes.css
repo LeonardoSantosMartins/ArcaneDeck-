@@ -108,3 +108,13 @@
 .card.finish-golden .hpv.hp-normal{color:#111111!important}
 .card.finish-golden .hpv.hp-boosted{color:#087532!important}
 .card.finish-golden .hpv.hp-damaged{color:#b41521!important}
+
+/* Mobile foil: a static highlight on small cards, retaining art, metal borders and stars.
+   Large inspection views still show the full collectible animation. */
+html.mobileDevice :is(#game,#col,#enemyCatalog,#deckManager,#menu,#victoryCache,#shop) .card:is(.finish-shiny,.finish-full,.finish-golden)::after{
+ animation:none!important;background-position:50% 50%;mix-blend-mode:normal;opacity:.36;
+}
+html.mobileDevice :is(#game,#col,#enemyCatalog,#deckManager,#menu,#victoryCache,#shop) .card.finish-golden>.goldenStars{mix-blend-mode:normal}
+html.mobileDevice :is(#game,#col,#enemyCatalog,#deckManager,#menu,#victoryCache,#shop) .card.finish-golden>.goldenStars::before,
+html.mobileDevice :is(#game,#col,#enemyCatalog,#deckManager,#menu,#victoryCache,#shop) .card.finish-golden>.goldenStars::after{animation:none!important;filter:none;opacity:.35}
+html.mobileDevice :is(#game,#col,#enemyCatalog,#deckManager,#menu,#victoryCache,#shop) .card.finish-golden :is(.ttl,.energyName){animation:none!important}

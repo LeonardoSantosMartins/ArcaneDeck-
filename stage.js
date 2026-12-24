@@ -46,7 +46,8 @@ window.Stage=(()=>{
   if(a.t==='returnDeck'){
    const count=Math.min(60,Math.max(0,Number(a.count)||0));
    if(!count)return;
-   const gap=count>12?35:85,duration=440;
+   const lite=!!window.arcaneMobile?.enabled;
+   const gap=lite?Math.min(50,Math.max(14,500/count)):count>12?35:85,duration=lite?300:440;
    for(let j=0;j<count;j++){
     const index=Number(a.indices?.[j]??j);
     deckLater(()=>{const dk=slot(pi,'deck')?.getBoundingClientRect();if(!dk)return;
@@ -59,7 +60,7 @@ window.Stage=(()=>{
    deckLater(()=>{
     const dk=slot(pi,'deck')?.getBoundingClientRect();if(!dk?.width)return;
     // Split and interleave two visible packets; no card face or deck order is exposed.
-    for(let j=0;j<6;j++){
+    for(let j=0;j<(window.arcaneMobile?.enabled?3:6);j++){
      const side=j%2?1:-1,dx=side*dk.width*.58,dy=(j%3-1)*dk.height*.09;
      movingBack(dk,dk,()=>[{transform:'none',opacity:.9},{transform:'translate('+dx+'px,'+dy+'px) rotate('+side*13+'deg)',offset:.35,opacity:1},{transform:'translate('+(-dx*.12)+'px,'+(j%3)*2+'px) rotate('+(-side*4)+'deg)',offset:.72,opacity:1},{transform:'none',opacity:0}],540+j*26);
     }
@@ -115,6 +116,8 @@ window.Stage=(()=>{
    }
    if(!flip||flip.toBack!==back||now-flip.started>=flipMs)continue;
    nextFlips.set(key,flip);
+   // A retained slot already has its running flip; do not stack duplicate overlays.
+   if(old.card===card&&d.querySelector('.fieldFlip'))continue;
    const overlay=document.createElement('div'),rotor=document.createElement('div');
    overlay.className='fieldFlip';overlay.setAttribute('aria-hidden','true');overlay.inert=true;
    rotor.className='fieldFlipRotor';
@@ -180,6 +183,7 @@ window.Stage=(()=>{
    const ring=document.createElement('i');ring.className='landingDust';node.append(ring);later(ring,940);
    setTimeout(()=>{if(node.isConnected)sfx('impact')},330);
   }
+  if(window.arcaneMobile?.enabled)return;
   node.animate([{boxShadow:'0 0 0 transparent'},{boxShadow:'0 0 0 2px #fff5a8,0 0 24px 7px #ffbb59',filter:'brightness(1.45)',offset:.43},{boxShadow:'0 0 0 transparent'}],drop?940:780);
  }
  function support(pi,id,s,duration=1250){
