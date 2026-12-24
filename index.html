@@ -1976,6 +1976,33 @@ html.mobileDevice #map .routeBar small{font-size:10px}
 html #map{background:var(--wood-surface);background-size:cover}
 #map #mapViewport{background:linear-gradient(90deg,#21160f60,#241a1260);border-color:#c29a63}
 
+
+/* Rare victory reward — responsive independent dialog, also above online results. */
+#victoryCache{width:min(94vw,1080px);max-height:93dvh;box-sizing:border-box;padding:clamp(10px,2vw,22px);border:1px solid #d6b373;border-radius:14px;background:radial-gradient(ellipse at 50% 0%,#60412e,#241a37 40%,#151021);color:#f7e4c6;overflow:auto;box-shadow:0 0 70px #e4ae5544}
+#victoryCache::backdrop{background:#090611dc}
+#victoryCache .vcHead{text-align:center}
+#victoryCache .vcHead small{color:#ffd78c;letter-spacing:.16em;font-size:10px}
+#victoryCache h2{font:clamp(22px,4vh,36px) Georgia;color:#ffdf9d;margin:7px 0}
+#victoryCache .vcNote{text-align:center;font:13px/1.4 system-ui;color:#ded0e4;margin:8px 0 13px}
+#victoryCache .vcPacks,#victoryCache .vcGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:12px}
+#victoryCache .vcPacks button,#victoryCache .vcSingle button{display:grid;justify-items:center;align-content:center;gap:6px;padding:8px;border:1px solid #b48f63;border-radius:9px;color:#ffedc2;min-width:0;width:100%;font-size:12px}
+#victoryCache .vcPacks .packArt{width:min(100%,120px);min-width:0;margin:0}
+#victoryCache .vcSingle{display:grid;place-items:center}
+#victoryCache .vcSingle button{width:min(65vw,240px)}
+#victoryCache .vcSingle .packArt{width:min(100%,200px);margin:0}
+#victoryCache .vcGrid{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
+#victoryCache .vcTile{min-width:0;display:grid;justify-items:center;align-content:start;gap:5px;text-align:center;font:12px/1.3 system-ui}
+#victoryCache .vcTile small{font-size:10px;color:#c9b5d6}
+#victoryCache .vcFlip{--cw:min(23vw,125px);--ch:calc(var(--cw)*1.4);position:relative;width:var(--cw);height:var(--ch);transform-style:preserve-3d;transition:transform .55s ease var(--flip-delay)}
+#victoryCache .vcFlip>.card{position:absolute;inset:0;backface-visibility:hidden}
+#victoryCache .vcFlip>.card:nth-child(2),#victoryCache .vcRevealed .vcFlip{transform:rotateY(180deg)}
+#victoryCache .vcInstant .vcFlip{transition:none}
+#victoryCache footer{position:sticky;bottom:0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px;padding:10px 0;background:#20162fee}
+#victoryCache footer button{min-height:38px;padding:8px 16px}
+#victoryCache .vcPrimary{color:#25172c;background:linear-gradient(#ffe2a0,#c89450);border-color:#ffd98d;font-weight:bold}
+#victoryCache .vcTorn{animation:tear .31s ease-in both}
+@media(prefers-reduced-motion:reduce){#victoryCache .vcFlip{transition:none}#victoryCache .vcTorn{animation:none}}
+
 </style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><script src="./stage.js"></script><script src="./card-finishes.js"></script><script src="./full-art-framing.js"></script></head>
   <body>
     <div id="menu" class="screen on">
@@ -2002,12 +2029,12 @@ html #map{background:var(--wood-surface);background-size:cover}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.1.7 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.1.8 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
         <h2>Meu progresso</h2>
-        <p id="stats"></p>
+        <p id="stats"></p><button id="victoryCacheMenu" hidden onclick="showVictoryCache()">Baús de todas as coleções</button>
         <button id="kingSwitch" onclick="openDeckManager('rogue')" title="Gerenciar deck ativo do Online">
           <span id="activeKingArt"></span
           ><span
@@ -2093,6 +2120,7 @@ html #map{background:var(--wood-surface);background-size:cover}
     </div>
     <dialog id="audioSettings" aria-labelledby="audioTitle"><h2 id="audioTitle">Configurações de som</h2><p>Ajuste cada canal de áudio.</p><label>Música <output data-out="music"></output><input type="range" data-vol="music" min="0" max="100"></label><label>Efeitos sonoros <output data-out="fx"></output><input type="range" data-vol="fx" min="0" max="100" step="1"></label><label>Interface <output data-out="ui"></output><input type="range" data-vol="ui" min="0" max="100" step="1"></label><label class="audioMute"><input type="checkbox" data-audio-mute> Silenciar tudo</label><div class="audioButtons"><button type="button" data-audio-test>Testar sons</button><button type="button" data-audio-close>Fechar</button></div></dialog>
     <dialog id="inspect" aria-labelledby="inspectTitle"></dialog>
+    <dialog id="victoryCache" aria-labelledby="victoryCacheTitle"></dialog>
     <div id="pop"></div>
     <div id="modal" role="dialog" aria-modal="true"></div>
     <div id="toast" role="status"></div>
@@ -2912,6 +2940,7 @@ function toMenu() {
     `Cartas: ${Object.keys(D.col).filter((id) => !isBasicEnergy(id) && D.col[id] > 0).length} · Deck: ${dsize(D.deck.cards)}`;
   $('#collection').textContent = 'Meus decks';
   show('menu');
+  victoryCacheMenu();
 
 }
 function resetSave() {
@@ -5587,7 +5616,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.1.7</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.1.8</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -6199,6 +6228,88 @@ function rewardTile({ id, converted, finish='normal' }, n, label = '+1 cópia') 
  ${converted ? `<span class="exchange">Convertida · ${coin('+'+exchange(id))}</span>` : `<span>${label}</span>`}</div>`;
 }
 function packWrapper(key){const p=PACKS[key];return `<div class="packArt ${key}" role="img" aria-label="${p.name}" style="--portrait:url('${kingArtURL(CARDS[crowns[key]])}')"><i></i><b>Arcane Deck</b><strong>${p.name.replace(/^Pacote d[ao]s? /,'')}</strong></div>`;}
+
+// Rare victory cache: all collection packs, rolled once and saved with the victory.
+const VICTORY_CACHE_CHANCE=.01;
+function victoryCaches(){return D.victoryCaches||[];}
+function rollVictoryCache(id,random=Math.random){
+ if(SAVE.blocked||victoryCaches().some(r=>r.id===id)||random()>=VICTORY_CACHE_CHANCE)return null;
+ const packs=Object.keys(PACKS).map(key=>({key,opened:false,loot:rollPack(key,random).map(card=>{
+   const entry=acquire(card),finish=CardFinishes.roll(random());
+   CardFinishes.grant(D,card,finish);
+   // Like shop purchases, a permanently acquired king converts a duplicate in a paused run.
+   if(CARDS[card].type==='king'&&D.run&&(D.col[card]||0)+pendingCount(D.run,card)>1){
+     const extra=D.run.loot.findLast(x=>x.id===card&&!x.converted);
+     if(extra){extra.converted=true;D.run.gold+=exchange(card);}
+   }
+   return {...entry,finish};
+ })}));
+ const receipt={id,packs};
+ (D.victoryCaches??=[]).push(receipt);return receipt;
+}
+function victoryCacheMenu(){
+ const button=$('#victoryCacheMenu');if(!button)return;
+ button.hidden=!victoryCaches().length;
+ button.textContent='Baús de todas as coleções · '+victoryCaches().length;
+}
+function cacheMarkOpened(receipt,packs){
+ const previous=packs.map(p=>p.opened);
+ packs.forEach(p=>p.opened=true);
+ if(save())return true;
+ packs.forEach((p,i)=>p.opened=previous[i]);toast('Não foi possível salvar. Tente novamente.');return false;
+}
+const shownVictoryCaches=new Set();
+function showVictoryCache(id,automatic=false){
+ const receipt=victoryCaches().find(r=>r.id===id)||(!id?victoryCaches()[0]:null);
+ if(!receipt||window.referee||automatic&&shownVictoryCaches.has(receipt.id))return false;
+ const dialog=$('#victoryCache');
+ if(dialog.open)return false;
+ if(automatic)shownVictoryCaches.add(receipt.id);
+ const root=()=>dialog.querySelector('.vcContent');
+ const close=()=>{dialog.close();victoryCacheMenu();};
+ const allLoot=()=>receipt.packs.flatMap(p=>p.loot);
+ const escape=()=>close();
+ function shell(title,body,footer){
+   dialog.innerHTML='<div class="vcHead"><small>✦ RECOMPENSA RARA · 1% ✦</small><h2 id="victoryCacheTitle">'+title+'</h2></div><div class="vcContent">'+body+'</div><footer>'+footer+'</footer>';
+ }
+ function finish(){
+   const before=D.victoryCaches;
+   D.victoryCaches=before.filter(r=>r!==receipt);
+   if(!save()){D.victoryCaches=before;toast('Não foi possível salvar.');return;}
+   close();
+ }
+ function summary(packs,animate=false){
+   const complete=receipt.packs.every(p=>p.opened);
+   const entries=packs.flatMap(p=>p.loot.map(x=>({...x,key:p.key})));
+   shell(complete?'Tesouro das Coleções · '+allLoot().length+' cartas':'Cartas recebidas',
+     '<p class="vcNote">As cartas já estão na sua coleção. Reis repetidos são convertidos em moedas.</p><div class="vcGrid">'+entries.map((x,i)=>'<article class="vcTile"><small>'+escDeck(PACKS[x.key].name)+'</small><div class="vcFlip" style="--flip-delay:'+Math.min(i*45,1450)+'ms"><div class="card back"></div>'+cardHTML(CARDS[x.id],null,undefined,x.finish)+'</div><strong>'+escDeck(CARDS[x.id].name)+'</strong><small>'+escDeck(CardFinishes.labels[x.finish]||'Normal')+' · '+(x.converted?'Convertida em '+exchange(x.id)+' moedas':escDeck(CARDS[x.id].rar||'Carta'))+'</small></article>').join('')+'</div>',
+     '<button id="vcBack">Voltar aos pacotes</button>'+(complete?'<button class="vcPrimary" id="vcDone">Concluir</button>':''));
+   $('#vcBack').onclick=menu;if(complete)$('#vcDone').onclick=finish;
+   if(animate){const el=root();requestAnimationFrame(()=>requestAnimationFrame(()=>{if(el.isConnected){el.classList.add('vcRevealed');sfx('rare');}}));}
+   else root().classList.add('vcInstant','vcRevealed');
+ }
+ function openOne(pack){
+   if(pack.opened)return summary([pack]);
+   shell(escDeck(PACKS[pack.key].name),'<div class="vcSingle"><button id="vcTear" class="pack '+pack.key+'">'+packWrapper(pack.key)+'<span>Toque para abrir</span></button></div>','<button id="vcBack">Voltar</button>');
+   $('#vcBack').onclick=menu;
+   $('#vcTear').onclick=()=>{
+     if(!cacheMarkOpened(receipt,[pack]))return;
+     const tear=$('#vcTear');tear.disabled=true;tear.classList.add('vcTorn');sfx('pack');
+     setTimeout(()=>{if(dialog.open&&tear.isConnected)summary([pack],true);},matchMedia('(prefers-reduced-motion:reduce)').matches?0:310);
+   };
+ }
+ function menu(){
+   const count=receipt.packs.filter(p=>p.opened).length;
+   shell('Tesouro das Coleções','<p class="vcNote">Você ganhou um pacote de cada coleção! '+count+'/'+receipt.packs.length+' abertos · '+allLoot().length+' cartas no total.</p><div class="vcPacks">'+receipt.packs.map((p,i)=>'<button class="pack '+p.key+'" data-vc-pack="'+i+'">'+packWrapper(p.key)+'<span>'+(p.opened?'Ver cartas':'Abrir pacote')+'</span></button>').join('')+'</div>',
+    '<button id="vcLater">Abrir depois</button><button class="vcPrimary" id="vcAll">'+(count===receipt.packs.length?'Ver todas as cartas':'Pegar tudo')+'</button>');
+   for(const button of dialog.querySelectorAll('[data-vc-pack]'))button.onclick=()=>openOne(receipt.packs[+button.dataset.vcPack]);
+   $('#vcLater').onclick=escape;
+   $('#vcAll').onclick=()=>{const remaining=receipt.packs.filter(p=>!p.opened);if(remaining.length&&!cacheMarkOpened(receipt,remaining))return;summary(receipt.packs,remaining.length>0);};
+ }
+ dialog.onclose=victoryCacheMenu;
+ menu();dialog.showModal();return true;
+}
+
 function openShop() {
   show('shop');
   $('#pop').style.display = 'none';
@@ -6740,6 +6851,7 @@ function endGame(w, why) {
   Stage.reset();
   window.Studio?.finale(win,G.p[0].king);
   sfx(win?'win':'loss','fx',.35);if(earned)sfx('gold','fx',1.6);
+  let victoryCache=null;
   // A partida livre não participa do progresso, mesmo com uma Run pausada.
   if (!r.free) {
     if (win) {
@@ -6764,12 +6876,15 @@ function endGame(w, why) {
     }
     D.best = Math.max(D.best, r.lvl);
     // Uma única gravação inclui os saldos, as cartas e o novo estado da Run.
-    save();
+    const beforeCache=win?structuredClone(D):null;
+    if(win)victoryCache=rollVictoryCache(crypto.randomUUID());
+    if(!save()&&victoryCache){D=beforeCache;victoryCache=null;}
   }
   render();
   if(r.rankedBot)return r.onResult(w,why,r.forfeited===true);
   setTimeout(() => {
     if (match !== G) return;
+    if(victoryCache) setTimeout(()=>showVictoryCache(victoryCache.id,true),0);
     m.dataset.v = '';
     m.classList.add('on');
     if (r.free) {

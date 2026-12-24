@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-4.1.7',net=$('#net'),panel=net.firstElementChild;
+const version='beta-4.1.8',net=$('#net'),panel=net.firstElementChild;
 const key='arcane.beta.nickname';let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
 let nick='',deferred,loading=false,ranked=false;
@@ -80,14 +80,13 @@ function awardRankGold(id,outcome,bot,forfeited){
   if(Object.hasOwn(credits,id))return credits[id];
   const gain=forfeited&&outcome==='loss'?0:(bot?{win:10,draw:4,loss:2}:{win:18,draw:8,loss:5})[outcome];
   if(!gain)return 0;
-  const previous=D.gold,previousPass=D.battlePass;
+  const before=structuredClone(D),previous=D.gold;
   BattlePass.credit(id,outcome,bot);
+  if(outcome==='win')rollVictoryCache(id);
   D.gold=Math.min(Number.MAX_SAFE_INTEGER,previous+gain);
   credits[id]=D.gold-previous;
   if(save())return credits[id];
-  D.gold=previous;
-  if(previousPass===undefined)delete D.battlePass;else D.battlePass=previousPass;
-  delete credits[id];
+  D=before;
   return 0;
 }
 // PeerJS IDs forbid dots; keep the full dotted version for the protocol handshake.
@@ -287,6 +286,7 @@ function finishRankedBot(run,id,opponent,winner,why,forfeited){
     (gold?'<p>Moedas ganhas '+coin('+'+gold)+'</p>':'')+passResult(id)+seasonBar()+
     (warning?'<p>'+escDeck(warning)+'</p>':'')+button('nextRank','Buscar outra partida')+button('exit','Menu principal'),
     {nextRank:()=>{leave();form();},exit:leave});
+  if(outcome==='win')showVictoryCache(id,true);
   presence?.refresh();
 }
 function recoverRankedBot(){
@@ -714,6 +714,7 @@ function summary(){
   const w=roster[result.winner],sec=result.seconds;
   display(draw?'Empate':result.winner===seat?'Vitória':'Derrota','<p>'+(draw?'Partida empatada':escDeck(w.name)+' venceu com '+escDeck(CARDS[w.king].name))+' · '+Math.floor(sec/60)+'m '+sec%60+'s</p><p>'+escDeck(result.why)+'</p><p>Contra '+escDeck(roster[1-seat].name)+' · '+score(roster[1-seat].profile)+'</p>'+(gold?'<p>Moedas ganhas '+coin('+'+gold)+'</p>':'')+(ranked?passResult(match)+seasonBar():'')+(rankResult?'<p>'+escDeck(rankResult)+'</p>':'')+(ranked?button('nextRank','Buscar outra partida'):result.abandon?'' :button('again',ready[seat]?'Aguardando…':ready[1-seat]?'Aceitar revanche':'Revanche',ready[seat])+button('return','Retornar ao lobby'))+button('exit','Menu principal'),{
     nextRank:()=>{leave();form();},again:()=>host?vote(0,'again'):send({t:'again'}),return:()=>host?vote(0,'lobby'):send({t:'lobby'}),exit:leave});
+  if(ranked&&result.winner===seat)showVictoryCache(match,true);
 }
 let introMatch;
 function paint(v){
@@ -855,7 +856,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
       try{
         await reg.update();
         if(reg.waiting)offer();
-        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 4.1.7 · Versão atual';
+        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 4.1.8 · Versão atual';
       }catch{notice.textContent='Não foi possível verificar. Confira sua conexão.'}
     };
     document.addEventListener('visibilitychange',()=>{
