@@ -82,3 +82,11 @@
    No opaque panels, no additional collectible finish or unlock requirement. */
 .card.finish-full::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:1;pointer-events:none;background:linear-gradient(120deg,transparent 0%,#9efff744 16%,transparent 30%,#ffd9fc33 48%,#7eaaff44 53%,transparent 66%,#fff2a333 84%,transparent 100%);background-size:230% 230%;mix-blend-mode:screen;animation:finishSheen 7s ease-in-out infinite alternate}
 @media(prefers-reduced-motion:reduce){.card.finish-full::after{animation:none;background-position:50% 50%}}
+
+/* HP colors apply to all collectible finishes and the king's field counter. */
+.card .hpv.hp-normal,#table .khp.hp-normal{color:#111111!important}
+.card .hpv.hp-boosted,#table .khp.hp-boosted{color:#087532!important}
+.card .hpv.hp-damaged,#table .khp.hp-damaged{color:#b41521!important}
+.card .hpv[class*="hp-"]{text-shadow:0 0 1px #fff8e6!important}
+.card.finish-full .hpv[class*="hp-"]{text-shadow:1px 0 #fff5dc,-1px 0 #fff5dc,0 1px #fff5dc,0 -1px #fff5dc,0 0 3px #fff5dc!important}
+#table .khp[class*="hp-"]{background:#f4e5c9;border-color:#bd965d;text-shadow:none}

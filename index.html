@@ -1966,6 +1966,16 @@ html.mobileDevice #map .routeBar small{font-size:10px}
 #inspect .conditionHelp p{font:14px/1.55 system-ui;margin:2px 0 8px;text-align:left}
 #inspect .conditionHelp button{min-height:38px;padding:7px 25px;background:#443056;color:#ffe5ad;border:1px solid #cfaa69;border-radius:7px}
 
+
+/* Wooden play surface, with the current scenario artwork as an optional layer. */
+:root{
+ --wood-surface:linear-gradient(110deg,#160c0640,#10080665),repeating-linear-gradient(0deg,#2a160b00 0px,#2a160b00 43px,#160d08a8 44px,#b87a4155 46px,#2a160b00 49px),repeating-linear-gradient(2deg,#724722 0px,#81552d 5px,#674120 8px,#77502b 14px,#895a31 19px,#704622 25px);
+}
+#game #table{background:var(--wood-surface);background-size:cover,100% 100%,100% 100%;border-color:#bc9466;box-shadow:0 0 30px #000,inset 0 0 40px #1e100aaa}
+#game #table.scenario-active{background-image:linear-gradient(180deg,#120e1c55,#100d186e),var(--scenario-art),var(--wood-surface);background-size:cover;background-position:center;background-repeat:no-repeat}
+html #map{background:var(--wood-surface);background-size:cover}
+#map #mapViewport{background:linear-gradient(90deg,#21160f60,#241a1260);border-color:#c29a63}
+
 </style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><script src="./stage.js"></script><script src="./card-finishes.js"></script><script src="./full-art-framing.js"></script></head>
   <body>
     <div id="menu" class="screen on">
@@ -1992,7 +2002,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.1.6 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.1.7 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -4038,14 +4048,27 @@ const energyFiles = {
 };
 const newArtIds=new Set(['dragao_brasa','dragao_prisma','dragao_renascido','dragao_bebe','dragao_ventos','dragao_guardiao','raiz_prisao','aureon','sylvara',...PLANT_CHAIN.map(x=>x.id)]);
 function newArt(c){if(c.storyArt!=null)return './story/'+c.storyArt+'.jpg';if(EXP_IDS.has(c.id)&&!newArtIds.has(c.id))return `./ilustracoes/${c.id}.webp`;return './'+encodeURIComponent(({aureon:'Aureon, Rei dos Dragões',sylvara:'Sylvara, Rainha da Floresta'})[c.id]||c.name)+'.png';}
-function artHTML(c) {
-  if(newArtIds.has(c.id)||EXP_IDS.has(c.id))return `<div class="artw" style="background-image:${c.customArt?`url('${c.customArt}'),`:''}url('${newArt(c)}')">${c.titles?.length?`<span class="titleBadge">${c.titles.join(' · ')}</span>`:''}</div>`;
-  if(SELVA_IDS.has(c.id)){const src=c.id==='totem'?'./Toten.png':globalThis.ENCANTOS_ARTES?.[c.id];const badge=c.titles?.length?`<span class="titleBadge">${c.titles.join(' · ')}</span>`:'';return `<div class="artw" style="background-image:${src?`url('${src}')`:'radial-gradient(ellipse,#335b53,#101c27)'}">${badge}</div>`;}
-  const path = artFiles[c.id]
-    ? 'referencias/Trocar Imagens das cartas/' + artFiles[c.id] + '.png'
-    : 'cards/' + c.art + '.jpg';
-  const badge = c.titles?.length ? `<span class="titleBadge">${c.titles.join(' · ')}</span>` : '';
-  return `<div class="artw" style="background-image:url('${arcaneAsset('assets/'+path)}')">${badge}</div>`;
+
+function artBackground(c){
+  if(newArtIds.has(c.id)||EXP_IDS.has(c.id))return (c.customArt?`url('${c.customArt}'),`:'')+`url('${newArt(c)}')`;
+  if(SELVA_IDS.has(c.id)){const src=c.id==='totem'?'./Toten.png':globalThis.ENCANTOS_ARTES?.[c.id];return src?`url('${src}')`:'radial-gradient(ellipse,#335b53,#101c27)';}
+  const path=artFiles[c.id]?'referencias/Trocar Imagens das cartas/'+artFiles[c.id]+'.png':'cards/'+c.art+'.jpg';
+  return `url('${arcaneAsset('assets/'+path)}')`;
+}
+function artHTML(c){
+  const badge=c.titles?.length?`<span class="titleBadge">${c.titles.join(' · ')}</span>`:'';
+  return `<div class="artw" style="background-image:${artBackground(c)}">${badge}</div>`;
+}
+function syncScenarioBackdrop(){
+  const table=$('#table'),scenario=CARDS[G?.scen?.id];
+  if(!table)return;
+  if(scenario?.type==='scenario'){
+    table.style.setProperty('--scenario-art',artBackground(scenario));
+    table.classList.add('scenario-active');
+  }else{
+    table.style.removeProperty('--scenario-art');
+    table.classList.remove('scenario-active');
+  }
 }
 function dmgTxt(c, cr, pi, m) {
   if (!cr?.c || pi === undefined || !G) return m.perForest?'2 ×':m.perHand ? '1 ×' : m.d;
@@ -4090,6 +4113,10 @@ function cardHTML(c,cr,pi,finish='normal'){
  const html=CardFinishes.decorate(cardHTMLBase(c,cr,pi),finish);
  return finish==='full'?FullArtFraming.applyPreset(html,c.id):html;
 }
+// Compare current HP with the card's printed, unmodified HP.
+function hpState(hp,base){
+ return hp>base?'boosted':hp<base?'damaged':'normal';
+}
 function cardHTMLBase(c, cr, pi) {
   if(c.type==='energy'&&['floresta','tripla'].includes(c.e))return `<div class="card t-energy gemCard ${c.e}" data-cid="${c.id}"><img draggable="false" alt="" src="${arcaneAsset('assets/referencias/Cartas de energia/1 Incolor Card.png')}">${gem(c.e)}<span class="energyName">${c.name}</span><span class="energyRule">${c.d}</span></div>`;
   if (c.type == 'energy')
@@ -4115,7 +4142,7 @@ function cardHTMLBase(c, cr, pi) {
       : '';
   return `<div class="card t-${c.type}" data-cid="${c.id}" style="background-image:url(${arcaneAsset('assets/frames/'+c.type+'.png')})">
  <div class="ttl ${c.name.length > 18 ? 'long' : ''}">${c.name}</div>
- ${cre || king ? `<div class="hpv">HP ${hp}</div>` : ''}${cre ? `<span class="el">${chip(c.el)}</span>` : ''}
+ ${cre || king ? `<div class="hpv hp-${hpState(hp,c.hp)}">HP ${hp}</div>` : ''}${cre ? `<span class="el">${chip(c.el)}</span>` : ''}
  ${cre ? `<div class="formLine"><b>${FORMA[c.kind]}</b>${requirement ? `<span>${requirement}</span>` : ''}</div>` : ''}
  ${artHTML(c)}
  <div class="tipo">${type}</div><div class="box ${cre ? 'b1' : 'b2'}">${detail}</div>
@@ -4170,7 +4197,7 @@ function slotHTML(pi, s, lbl, v) {
   if (s == 'k')
     h =
       cardHTML(CARDS[p.king], { hp: p.hp }, pi, ownFinish(p.king,pi)) +
-      `<span class="khp ${p.hp <= p.max * 0.3 ? 'low' : ''}">❤ ${p.hp}/${p.max}</span>`;
+      `<span class="khp hp-${hpState(p.hp,CARDS[p.king].hp)}">❤ ${p.hp}/${p.max}</span>`;
   else if (s == 'sc') h = G.scen ? cardHTML(CARDS[G.scen.id],null,undefined,ownFinish(G.scen.id,G.scen.o===1?1:0)) : '';
   else if (s == 'deck')
     h = p.deck.length
@@ -4232,6 +4259,7 @@ function render() {
     me = G.p[0];
   $('#board').innerHTML =
     `<div id="ehand">${'<div class="card back"></div>'.repeat(Math.min(G.p[1].hand.length, 9))}</div><div id="table">${side(1, v)}${slotHTML(0, 'sc', 'Cenário', v)}${side(0, v)}<button class="pass" ${G.cur || G.over || G.resolving ? 'disabled' : ''} onclick="endTurn()">${G.resolving?'Atacando…':'Passar turno'}</button></div><div id="hand">${me.hand.map((id, i) => `<div data-h="${i}" draggable="${!RUN?.online}" ${me.support?.index===i?'hidden style="display:none"':''}>${cardHTML(CARDS[id],null,undefined,ownFinish(id)).replace('class="card', 'class="card' + (UI.sel && UI.sel.t == 'h' && UI.sel.i == i ? ' sel' : ''))}</div>`).join('')}</div>`;
+  syncScenarioBackdrop();
   window.Stage?.fieldFlips();
   $('#status').innerHTML =
     `${encLabel()} · Rodada ${roundNo()}<br> ${G.over ? 'fim' : G.cur == 0 ? 'seu turno' : 'turno inimigo…'}<br>Energia: ${me.attached}/${me.maxAtt} · Magia: ${(me.castCount||0)+'/'+(me.grimoire?2:1)}<br>Convocações: ${me.normalSummons||0}/${NORMAL_SUMMON_LIMIT}<br>${me.king==='nimbelia'?'Sem habilidade':kingSkillName(me.king)+' · '+(['elf_king','vig_19'].includes(me.king)?'passiva':me.alfa?'usado':'livre')}${me.king==='vig_0'?' · Convocação Lunar: '+(me.lunarSummon?'usada':'livre'):''}${G.scen && G.scen.camp && G.scen.o == 0 ? ` · Campos: ${me.sc ? 'usado' : 'livre'}` : ''}<br>Mão inimiga: ${G.p[1].hand.length}`;
@@ -5559,7 +5587,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.1.6</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.1.7</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
