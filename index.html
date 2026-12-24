@@ -117,6 +117,7 @@ html #menu.on #battlePassPage:not([hidden]){width:100%;height:100%;max-width:non
 #menu #battlePassPage .bpPack{max-height:100%}
 #menu #battlePassPage .bpProgress{max-width:1100px}
 @media(max-height:350px){#menu #battlePassPage .bpHint{display:none}html #menu.on #battlePassPage:not([hidden]){grid-template-rows:auto auto minmax(0,1fr)}}
+.trainingChooser{width:min(92vw,650px);max-height:82dvh;box-sizing:border-box;overflow:auto;display:grid;gap:12px;padding:18px;border:1px solid #b58b56;border-radius:12px;background:#251a34;color:#ffe4ad}.trainingChooser select{width:100%;min-height:44px;white-space:normal}.trainingChooser p{margin:0;font-size:13px;color:#d8c8e2}.trainingChooser .row{justify-content:center;flex-wrap:wrap}.trainingChooser .trainingOpponent{padding:12px;background:#120e20;border-radius:8px}
 </style>
     <style>
 #map{flex-direction:column;align-items:center;background:linear-gradient(#120c1ce6,#120c1cf2),var(--arc-img-0) center/cover;padding:10px 12px;gap:6px}
@@ -1923,11 +1924,12 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <h2>Configurações</h2>
         <div class="menuRow"><button data-audio-open>Som</button><button data-fullscreen hidden>Tela cheia</button></div>
         <button data-page="progressPage">Meu progresso</button>
+        <button onclick="openDeckManager('training')">Modo de treinamento</button>
         <button onclick="openEnemies()">Decks dos adversários</button>
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.0.2 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.1.0 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -2607,7 +2609,7 @@ const SAVE = {
     for(const id of newStoryKings){if(data.royalEarned[id]===true)data.col[id]=1;else delete data.col[id];}
     const keepRoyal=d=>d&&newStoryKings.includes(d.king)&&!data.col[d.king]?{...d,king:'k1',icon:d.icon===d.king?'k1':d.icon}:d;
     if(data.deck)data.deck=keepRoyal(data.deck);
-    for(const key of ['rogueDecks','trainingDecks'])if(Array.isArray(data[key]))data[key]=data[key].map(keepRoyal);
+    if(Array.isArray(data.rogueDecks))data.rogueDecks=data.rogueDecks.map(keepRoyal);
     for(const key of ['deck','run'])if(data[key])data[key]={...data[key],[key==='run'?'deck':'cards']:migrateRoyalCards(data[key][key==='run'?'deck':'cards'])};
     for(const key of ['rogueDecks','trainingDecks'])if(Array.isArray(data[key]))data[key]=data[key].map(d=>d?{...d,cards:migrateRoyalCards(d.cards)}:d);
     validate(data.col, true);
@@ -4436,7 +4438,7 @@ const TORD = ['king', 'creature', 'spell', 'item', 'tool', 'scenario', 'trap', '
   dsize = (c) => Object.values(c).reduce((a, b) => a + b, 0);
 function owned(id) {
   if(CARDS[id].type==='king'){
-    if(!EDR&&EDM==='training'&&!newStoryKings.includes(id))return Infinity;
+    if(!EDR&&EDM==='training')return Infinity;
     return Number(!!D.col[id]||(EDR&&pendingCount(RUN,id)>0));
   }
   if(isBasicEnergy(id)||(!EDR&&EDM==='training'))return Infinity;
@@ -4488,11 +4490,13 @@ function renderEnemies(index=0,filter='Todos'){
 
 function renderDeckManager(){
   const mode=EDM,training=mode==='training',list=deckList(mode),active=activeDeck(mode),wrap=$('#deckManager');
-  wrap.innerHTML=`<div class="dmHead"><div><h2>Meus decks</h2><p>${training?'Todas as cartas desbloqueadas · sem recompensas':'Prepare seu deck online com as cartas da coleção.'}</p></div><button data-dm="menu">Menu</button></div>
-  <div class="dmNote">Deck ativo: <b>${escDeck(active.name)}</b> · ${list.length} deck(s) · Clique na arte para ativar ou em ⋯ para editar. Volte ao menu principal para jogar.</div>
+  wrap.innerHTML=`<div class="dmHead"><div><h2>${training?'Modo de treinamento':'Meus decks'}</h2><p>${training?'Todas as cartas desbloqueadas · sem recompensas':'Prepare seu deck online com as cartas da coleção.'}</p></div><button data-dm="menu">${training?'Voltar às configurações':'Menu'}</button></div>
+  <div class="dmNote">Deck ativo: <b>${escDeck(active.name)}</b> · ${list.length} deck(s) · Clique na arte para ativar ou em ⋯ para editar. ${training?'Nenhum ouro, carta, ponto do passe ou ranque será ganho.':'Volte ao menu principal para jogar.'}</div>
+  ${training?'<div class="dmActions"><button class="primary" data-dm="train">Escolher adversário e jogar</button></div>':''}
   <div class="dmGrid">${list.map((d,i)=>`<article class="dmTile ${d===active?'active':''}"><button class="dmCover" data-dm="select" data-i="${i}" title="${escDeck(d.name)}" aria-pressed="${d===active}" aria-label="Ativar ${escDeck(d.name)}">${deckIconArt(d.icon)}<span class="dmTitle"><strong>${escDeck(d.name)}</strong><small>${dsize(d.cards)}/60 cartas · ${deckIssues(d.cards,training).length?'Incompleto':'Pronto'}</small></span></button>${d===active?'<span class="dmActiveFlag">✓ ATIVO</span>':''}<button class="dmOptions" data-dm="options" data-i="${i}" title="Opções do deck" aria-label="Opções de ${escDeck(d.name)}">⋯</button></article>`).join('')}<button class="dmNew" data-dm="new"><span aria-hidden="true">+</span>Criar deck</button></div>`;
   function dispatch(a,d){
-    if(a==='menu')return toMenu();
+    if(a==='menu'){toMenu();if(training)menuPage('preferences');return;}
+    if(a==='train')return chooseTrainingEnemy();
     if(a==='rogue'||a==='training')return openDeckManager(a);
     if(a==='new')return deckNameDialog(null);
     if(!d)return;
@@ -4510,6 +4514,28 @@ function renderDeckManager(){
   }
   wrap.onclick=e=>{const button=e.target.closest('[data-dm]');if(button)dispatch(button.dataset.dm,list[+button.dataset.i]);};
 }
+
+function chooseTrainingEnemy(){
+ const d=activeDeck('training');
+ if(!d||!validDeck(d.cards,true))return;
+ const options=ENEMY_PROFILES.map(p=>'<option value="'+escDeck(p.id)+'">'+escDeck(p.enemy+' · '+p.difficulty+' · '+p.name)+'</option>').join('');
+ const close=()=>closeChoice();
+ openChoice('<section class="trainingChooser"><h2>Escolha seu adversário</h2><p>Deck ativo: '+escDeck(d.name)+' · '+dsize(d.cards)+' cartas. Treino sem recompensas.</p><label>Bot adversário<select id="trainingEnemy">'+options+'</select></label><div class="trainingOpponent" id="trainingInfo"></div><p>Cartas com efeitos em desenvolvimento podem ser incluídas, mas ainda não podem ser utilizadas em batalha.</p><div class="row"><button id="trainingCancel">Voltar</button><button class="primary" id="trainingStart">Iniciar treino</button></div></section>',close);
+ const select=$('#trainingEnemy'),info=$('#trainingInfo');
+ const update=()=>{const p=enemyById(select.value);if(p)info.textContent=p.enemy+' · '+p.difficulty+' · '+enemyHP(p,CARDS[d.king].hp)+' HP · '+dsize(p.cards)+' cartas';};
+ select.onchange=update;update();
+ $('#trainingCancel').onclick=close;
+ $('#trainingStart').onclick=()=>startTrainingBattle(select.value);
+}
+function startTrainingBattle(id){
+ const d=activeDeck('training'),p=enemyById(id),k=CARDS[d?.king];
+ if(!p||k?.type!=='king'||!validDeck(d.cards,true))return false;
+ closeChoice();
+ RUN={free:true,training:true,freeEnemy:p.id,king:k.id,kingHp:k.hp,kingMax:k.hp,deck:{...d.cards},lvl:0};
+ battle();return true;
+}
+function returnTraining(){toMenu();openDeckManager('training');}
+
 function deckNameDialog(d){const mode=EDM,cancel=()=>closeChoice();openChoice(`<h2>${d?'Renomear deck':'Criar deck'}</h2><p>Nome com até 40 caracteres.</p><input id="dmName" maxlength="40" placeholder="Nome do deck" style="padding:10px;width:min(90%,300px)"><div><button id="dmCancel">Cancelar</button><button id="dmConfirm">Confirmar</button></div>`,cancel);const input=$('#dmName');input.value=d?.name||'';input.focus();const finish=()=>{const name=input.value.trim();if(!name)return toast('Digite um nome.');closeChoice();if(d){d.name=name;SAVE.store(D);return renderDeckManager();}const n=freshDeck(name);deckList(mode).push(n);SAVE.store(D);EDID=n.id;showCol();};$('#dmCancel').onclick=cancel;$('#dmConfirm').onclick=finish;input.onkeydown=e=>{if(e.key==='Enter')finish();};}
 function chooseDeckIcon(){if(EDR)return;const d=deckObj(),fromEditor=$('#col').classList.contains('on'),ids=[...new Set([d.king,...Object.keys(d.cards)])];const finish=()=>{closeChoice();if(fromEditor)edRender();else{EDID=null;renderDeckManager();}};openChoice(`<h2>Arte do deck</h2><p>Escolha uma carta do deck ou o Rei.</p><div class="dmIcons">${ids.map(id=>`<button data-dm-icon="${id}" aria-pressed="${d.icon===id}">${deckIconArt(id)}<span>${escDeck(CARDS[id].name)}</span></button>`).join('')}</div><button id="dmIconCancel">Cancelar</button>`,finish);for(const b of modal.querySelectorAll('[data-dm-icon]'))b.onclick=()=>{d.icon=b.dataset.dmIcon;SAVE.store(D);finish();};$('#dmIconCancel').onclick=finish;}
 function clearDeck() {
@@ -4645,7 +4671,7 @@ function edRender() {
     n = dsize(d.cards);
   $('#clearDeck').disabled = !n; $('#deckIcon').hidden=EDR;
   $('#collectionTitle').innerHTML =
-    `${EDR ? 'Inventário da Run' : EDM==='training'?'Todas as cartas · Expandido':'Coleção'} <small>${!EDR&&EDM==='training'?'Cópias ilimitadas · sem recompensas':'Disponíveis / total · Esquerdo: adicionar/remover · Direito: inspecionar'}</small>`;
+    `${EDR ? 'Inventário da Run' : EDM==='training'?'Todas as cartas · Expandido':'Coleção'} <small>${!EDR&&EDM==='training'?'Até 4 cópias por carta · energias básicas ilimitadas':'Disponíveis / total · Esquerdo: adicionar/remover · Direito: inspecionar'}</small>`;
   $('#dcount').innerHTML =
     `${EDR ? 'Deck da Run' : escDeck(d.name)}: <b style="color:${n < 40 || n > 60 ? '#f66' : '#7f7'}">${n}</b>/60 <small>(mín. 40)</small>`;
   $('#kslot').innerHTML =
@@ -5406,7 +5432,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.0.2</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.1.0</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -6253,7 +6279,7 @@ function abandonRun(){
     }
     return;
   }
-  if(RUN.free)return toMenu();
+  if(RUN.free){if(RUN.training)return returnTraining();return toMenu();}
   if(confirm('Voltar ao menu e manter a Run? Ao retomar, esta batalha recomeçará.'))toMenu();
 }
 const cur = () => RUN.path[RUN.path.length - 1],
@@ -6547,7 +6573,7 @@ function endGame(w, why) {
     m.dataset.v = '';
     m.classList.add('on');
     if (r.free) {
-      m.innerHTML = `<h1>${win ? 'Vitória!' : 'Derrota'}</h1><p>${why}</p><p>Partida livre · Treino sem recompensas</p><div><button onclick="toMenu()">Voltar ao menu principal</button></div>`;
+      m.innerHTML = `<h1>${win ? 'Vitória!' : 'Derrota'}</h1><p>${why}</p><p>Treinamento · Sem recompensas</p><div>${r.training?'<button onclick="returnTraining()">Voltar ao treinamento</button>':''}<button onclick="toMenu()">Voltar ao menu principal</button></div>`;
       return;
     }
     if (!win) return showRogueLoss(r);
