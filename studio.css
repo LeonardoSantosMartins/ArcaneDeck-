@@ -341,3 +341,32 @@ body #game.on ~ #pop.pin.fieldInspect:not(.handInspect),body:has(#game.on) .side
 #game #log>div{background:#f5f2eb;color:#29232c}
 #game #log>div.battleLog-player{background:#d9eaff;color:#173f82;border:1px solid #82acd8}
 #game #log>div.battleLog-opponent{background:#ffd9d9;color:#8c242c;border:1px solid #d99599}
+
+/* Compact mobile deck editor. Desktop keeps the original inline controls. */
+#mobileDeckFilters,#mobileDeckCount{display:none}
+html.mobileDevice #col>.bar{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;padding:5px;flex:0 0 auto}
+html.mobileDevice #col>.bar>:is(#ft,#fr,.cardOrderControls,#clearDeck,#dcount){display:none}
+html.mobileDevice #col>.bar #fq{flex:1 1 0;min-width:0;width:auto;max-width:none;box-sizing:border-box}
+html.mobileDevice #col>.bar button{flex:0 0 auto;white-space:nowrap;min-width:0;padding:5px 8px;margin:0;font:600 12px system-ui;min-height:36px}
+html.mobileDevice #col>.bar #mobileDeckFilters{display:inline-flex;align-items:center}
+html.mobileDevice #col>.bar #deckIcon[hidden]{display:none}
+html.mobileDevice #mobileDeckCount{display:block;padding:4px 8px;font:11px/1.25 system-ui;color:#f2d7a5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-bottom:1px solid #a97d4e45}
+html.mobileDevice #col .colCaption>.availableFilter{display:none}
+html.mobileDevice #col.defaultFinishView #finishHint{display:none}
+html.mobileDevice #col .colCaption{padding:4px 8px;font-size:15px}
+html.mobileDevice #col .colCaption small{display:none}
+html.mobileDevice #col #kslot{--cw:54px;--ch:75.6px;padding:4px 8px;font-size:11px;gap:8px}
+html.mobileDevice #col #kslot .finish-editor-button{font-size:10px}
+#deckFiltersDialog{box-sizing:border-box;width:min(92vw,540px);max-height:92dvh;overflow:auto;padding:12px;border:1px solid #c9a24a;border-radius:10px;background:#21172e;color:#ffe3af}
+#deckFiltersDialog::backdrop{background:#0b0713b8}
+#deckFiltersDialog h2{font:600 20px Georgia;margin:0 0 10px}
+#deckFilterFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#deckFiltersDialog .deckFilterField{display:grid;gap:3px;min-width:0;font:12px system-ui}
+#deckFiltersDialog .deckFilterField>span{color:#dbc5a5}
+#deckFiltersDialog :is(select,button){width:100%;min-height:36px;box-sizing:border-box;margin:0;padding:5px 8px;font:12px system-ui;border-radius:5px}
+#deckFiltersDialog .availableFilter{display:flex;align-items:center;gap:5px;white-space:normal}
+#deckFiltersDialog #onlyAvailable{width:18px;height:18px;margin:0;accent-color:#ecc57c}
+#deckFiltersDialog footer{display:flex;gap:8px;margin-top:12px;position:sticky;bottom:0;background:#21172e}
+#deckFiltersDialog footer button:last-child{background:#705126;border-color:#d9b96f;color:#fff1ce}
+@media(max-height:400px) and (orientation:landscape){#deckFiltersDialog{width:min(94vw,720px)}#deckFilterFields{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#deckFiltersDialog h2{font-size:17px;margin-bottom:6px}#deckFiltersDialog footer{margin-top:8px}}
+@media(max-width:420px){html.mobileDevice #col>.bar button{font-size:11px;padding:4px 6px}html.mobileDevice #col>.bar #fq{font-size:11px}}

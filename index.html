@@ -2029,7 +2029,7 @@ html #map{background:var(--wood-surface);background-size:cover}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.2.10 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.2.11 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -2077,6 +2077,7 @@ html #map{background:var(--wood-surface);background-size:cover}
           aria-label="Buscar cartas"
           oninput="showCol(1)"
         />
+        <button id="mobileDeckFilters" type="button" aria-haspopup="dialog" onclick="openDeckFilters()">Filtros</button>
         <select id="ft" aria-label="Tipo" onchange="showCol(1)">
           <option value="">Tipo</option>
           <option value="king">Rei</option>
@@ -2111,6 +2112,7 @@ html #map{background:var(--wood-surface);background-size:cover}
       </div>
       <div id="ed">
         <div id="dpane">
+          <div id="mobileDeckCount"></div>
           <div id="kslot"></div>
           <div id="dgrid"></div>
         </div>
@@ -2124,6 +2126,7 @@ html #map{background:var(--wood-surface);background-size:cover}
       </div>
     </div>
     <dialog id="audioSettings" aria-labelledby="audioTitle"><h2 id="audioTitle">Configurações de som</h2><p>Ajuste cada canal de áudio.</p><label>Música <output data-out="music"></output><input type="range" data-vol="music" min="0" max="100"></label><label>Efeitos sonoros <output data-out="fx"></output><input type="range" data-vol="fx" min="0" max="100" step="1"></label><label>Interface <output data-out="ui"></output><input type="range" data-vol="ui" min="0" max="100" step="1"></label><label class="audioMute"><input type="checkbox" data-audio-mute> Silenciar tudo</label><div class="audioButtons"><button type="button" data-audio-test>Testar sons</button><button type="button" data-audio-close>Fechar</button></div></dialog>
+    <dialog id="deckFiltersDialog" aria-labelledby="deckFiltersTitle"><header><h2 id="deckFiltersTitle">Filtros do deck</h2></header><div id="deckFilterFields"></div><footer><button type="button" onclick="resetDeckFilters()">Limpar filtros</button><button type="button" onclick="closeDeckFilters()">Concluir</button></footer></dialog>
     <dialog id="inspect" aria-labelledby="inspectTitle"></dialog>
     <dialog id="victoryCache" aria-labelledby="victoryCacheTitle"></dialog>
     <div id="pop"></div>
@@ -5005,10 +5008,47 @@ function bindCrafting(id,back,shown){
  };
 }
 
+
+const mobileDeckEditor=()=>document.documentElement.classList.contains('mobileDevice');
+const deckFilterHomes=new Map();
+function restoreDeckFilters(){
+ for(const [control,anchor] of deckFilterHomes){anchor.replaceWith(control);}
+ deckFilterHomes.clear();
+ $('#deckFilterFields').replaceChildren();
+}
+function closeDeckFilters(){
+ const dialog=$('#deckFiltersDialog');
+ if(dialog.open)dialog.close();
+ restoreDeckFilters();
+}
+function openDeckFilters(){
+ const dialog=$('#deckFiltersDialog'),fields=$('#deckFilterFields');
+ if(dialog.open)return;
+ restoreDeckFilters();
+ const entries=[['#ft','Tipo'],['#fr','Raridade'],['#fsort','Ordenação'],['#fsortDir','Direção'],['#fpack','Expansão'],['#finishView','Variantes'],['.availableFilter',''],['#clearDeck','']];
+ for(const [selector,label] of entries){
+   const control=$('#col').querySelector(selector),anchor=document.createComment('deck-filter-home');
+   control.before(anchor);deckFilterHomes.set(control,anchor);
+   const field=document.createElement(label&&control.tagName==='SELECT'?'label':'div');
+   field.className='deckFilterField';
+   if(label){const title=document.createElement('span');title.textContent=label;field.append(title);}
+   field.append(control);fields.append(field);
+ }
+ dialog.showModal();
+}
+function resetDeckFilters(){
+ for(const id of ['ft','fr','fpack'])$('#'+id).value='';
+ $('#fsort').value='type';$('#finishView').value='equipped';$('#onlyAvailable').checked=true;cardSortReverse=false;
+ showCol(1);
+}
+$('#deckFiltersDialog').addEventListener('close',()=>{if(!$('#deckFiltersDialog').open)restoreDeckFilters();});
+
 function edRender() {
   updateCardOrderControls();
   renderCraftingWallet();
-  const q = $('#fq').value.toLowerCase(),
+  const mobile=mobileDeckEditor();
+  $('#fq').placeholder=mobile?'Buscar por nome':'Nome, classe ou título';
+  const q = $('#fq').value.toLowerCase().trim(),
     t = $('#ft').value,
     r = $('#fr').value,
     sortMode=$('#fsort').value,packFilter=$('#fpack').value,
@@ -5019,6 +5059,7 @@ function edRender() {
     `${EDR ? 'Inventário da Run' : EDM==='training'?'Todas as cartas · Expandido':'Coleção'} <small>${!EDR&&EDM==='training'?'Até 4 cópias por carta · energias básicas ilimitadas':'Disponíveis / total · Esquerdo: adicionar/remover · Direito: inspecionar'}</small>`;
   $('#dcount').innerHTML =
     `${EDR ? 'Deck da Run' : escDeck(d.name)}: <b style="color:${n < 40 || n > 60 ? '#f66' : '#7f7'}">${n}</b>/60 <small>(mín. 40)</small>`;
+  $('#mobileDeckCount').innerHTML=$('#dcount').innerHTML;
   $('#kslot').innerHTML =
     `<div class="ci" data-ed="king" data-id="${d.king}" title="Botão direito: inspecionar o Rei">${cardHTML(CARDS[d.king],null,undefined,collectionFinish(d.king))}${finishEditorButton(d.king,collectionFinish(d.king))}</div><div><b>Carta de Rei</b><br><small>Fica fora do deck.<br>${EDR ? `Vida ${RUN.kingHp}/${RUN.kingMax} · Escolha outro Rei do inventário. O dano sofrido é mantido.` : 'Clique num Rei da coleção para trocar.'}</small></div>`;
   const srt=(a,b)=>cardOrder(a,b,sortMode,cardSortReverse);
@@ -5031,6 +5072,7 @@ function edRender() {
       )
       .join('') || '<p>Deck vazio. Clique ou arraste cartas da coleção.</p>';
   const onlyAvailable = $('#onlyAvailable').checked, finishMode=$('#finishView').value;
+  $('#col').classList.toggle('defaultFinishView',finishMode==='equipped');
   $('#finishHint').textContent=finishMode==='full'?'Abra uma carta e selecione Ajustar Full Art para editar o enquadramento.':finishMode==='equipped'?'Clique em Variantes abaixo da carta para comparar as quatro versões.':'Prévia '+CardFinishes.labels[finishMode]+' · versões bloqueadas também são exibidas. Clique na carta para inspecionar e equipar se disponível.';
   $('#grid').innerHTML = Object.keys(CARDS)
     .filter((id) => {
@@ -5047,7 +5089,7 @@ function edRender() {
       ]
         .join(' ')
         .toLowerCase();
-      return (!q || terms.includes(q)) && (!t || c.type == t) && (!r || c.rar == r) && (!packFilter||cardPackKey(id)===packFilter);
+      return (!q || (mobile?c.name.toLowerCase().includes(q):terms.includes(q))) && (!t || c.type == t) && (!r || c.rar == r) && (!packFilter||cardPackKey(id)===packFilter);
     })
     .sort(srt)
     .map((id) => {
@@ -5263,6 +5305,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 function edBack() {
+  closeDeckFilters();
   $('#pop').style.display = 'none';
   if (EDR) {
     if (!validDeck(RUN.deck,false,RUN)) return;
@@ -5757,7 +5800,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.2.10</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.2.11</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
