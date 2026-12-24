@@ -171,10 +171,11 @@ function attachDiscardEnergyToElf(i,source,pick){
  const targets=expUnits(p,u=>hasClass(u,'Elfo'));
  if(!energies.length||!targets.length)return no('Requer uma Energia no descarte e um Elfo seu em campo.');
  if(i===1){
-   targets.sort((a,b)=>Number(b.id==='vig_15')-Number(a.id==='vig_15')||Number(b.id!=='vig_10')-Number(a.id!=='vig_10'));
-   const target=get(p,targets[0].ref);
-   const improvement=energy=>Math.max(0,...target.c.moves.map(m=>energyMissing(target.en,m.cost,i)-energyMissing([...target.en,CARDS[energy.id].e],m.cost,i)));
-   energies.sort((a,b)=>improvement(b)-improvement(a));
+   const pairs=targets.flatMap(t=>energies.map(e=>({t,e,value:elfEnergyValue(p,get(p,t.ref),CARDS[e.id].e)}))).sort((a,b)=>b.value-a.value);
+   if(!pairs[0]?.value)return no('Nenhuma Energia útil agora.');
+   const best=pairs[0];
+   targets.sort((a,b)=>Number(b.ref===best.t.ref)-Number(a.ref===best.t.ref));
+   energies.sort((a,b)=>Number(b.ref===best.e.ref)-Number(a.ref===best.e.ref));
  }
  const groups=[expGroup('Escolha uma Energia do descarte',energies),
    {...expGroup('Escolha um Elfo aliado',targets),fieldEnergy:true}];
@@ -195,6 +196,7 @@ function discardEnergyWithKael(i,s,pick){
  if(i===1&&pick===undefined){
    if(!expUnits(p,v=>v.c.id==='vig_10'&&v.expRound!==roundNo()&&!frozen(v)).length)
      return no('Aguarde Lúmira para recuperar as Energias.');
+   if(p.disc.filter(id=>id==='e_arcana').length>=3&&p.hand.filter(id=>id==='e_arcana').length>=2)return no('O descarte já tem Energias suficientes.');
    energies.sort((a,b)=>Number(b.id==='e_arcana')-Number(a.id==='e_arcana'));
  }
  const groups=[expGroup('Escolha de 1 a 3 Energias do deck',energies,1,Math.min(3,energies.length))];
@@ -215,8 +217,11 @@ function summonElfFromDeck(i,source,pick){
  if(energies.length<2||!elves.length||!slots.length)
    return no('Requer 2 Energias Arcanas na mão, um Elfo Básico no deck e um espaço livre.');
  if(i===1&&pick===undefined){
-   const priority=id=>id==='vig_10'&&!crs(p).some(s=>get(p,s).c.id===id)?2:id==='vig_23'?1:0;
-   elves.sort((a,b)=>priority(b.id)-priority(a.id));
+   if(slots.length<=1&&liveUnits(p).length)return no('Reserve uma coluna para cartas de suporte.');
+   elves.sort((a,b)=>elfSummonValue(p,b.id)-elfSummonValue(p,a.id));
+   if(elfSummonValue(p,elves[0].id)<0)return no('Já há suportes suficientes.');
+   const preferred=archetypeSlot(p,elves[0].id,slots);
+   slots.sort((a,b)=>Number(b===preferred)-Number(a===preferred));
  }
  const groups=[
    expGroup('Descarte 2 Energias Arcanas da mão',energies,2,2),
@@ -509,7 +514,7 @@ storySet.forEach(([family,name,el,classes,attack,hp,d],i)=>{
      :{act:1,n:'Raízes Veladas',d:'Uma vez por turno, anexe uma Energia de Chamas do seu deck ou descarte a uma Planta Viva sua. Embaralhe o deck se buscar nele. Não conta no limite de anexação.'}
  });
  else if(i===15)expCr(id,name,el,hp,1,[M('Corte Lunar',5,'arcana,arcana,arcana,arcana,arcana')],{
-   ...opts,classifications:classes.split('|'),prev:'vig_10'
+   ...opts,classifications:classes.split('|'),prev:'vig_10',ab:{n:'Retorno Arcano',d:'Ao evoluir esta criatura, escolha até 5 Energias do seu descarte e adicione-as à sua mão.'}
  });
  else if(i===23)expCr(id,name,el,hp,1,[M(attack,d,el+',inc')],{
    ...opts,classifications:classes.split('|'),
@@ -814,4 +819,150 @@ function dragonRetreatPlan(p){
    }
  }
  return null;
+}
+
+/* Archetype-specific priorities; only normal legal actions are executed. */
+const botPlans={
+ k1:{name:'Alcateia · Instinto da Matilha',focus:'Reúne lobos, preserva o Lobo da Alcateia e usa Uivo do Alfa para multiplicar atacantes.',core:['c6','c7','c9'],support:['chamado_matilha','formacao','m1']},
+ caipora:{name:'Selva · Reciclagem e ritual',focus:'Mantém Javalis para o ritual, busca Feras Mágicas e recicla recursos. Usa Boitatá ou Iara conforme o deck.',core:['javali','cuca','curupira','peixes','boto_cardume'],support:['manada','conhecimento_selva','cinzas']},
+ sylvara:{name:'Bosque · Evolução',focus:'Convoca brotos, acelera Floresta, busca evoluções disponíveis e protege as criaturas que crescem.',core:['planta_broto','flor_renascer','raiz_prisao'],support:['fotossintese','evolucao_guiada','adubo','bosque_energizado']},
+ nagara:{name:'Serpentes · Veneno',focus:'Prepara Ovos para Mamba, envenena aliados que aproveitam o efeito e protege a Mamba com Escamas.',core:['ovos','mamba','serpente_alquimista','serpente_venenosa'],support:['escamas','frasco','deserto','presa_toxica']},
+ aureon:{name:'Dragões · Rajada e herança',focus:'Reúne dragões elementais, carrega o Prismático e prepara o Renascido para copiar a Rajada de 15.',core:['dragao_prisma','dragao_renascido',...Object.keys(channels)],support:['chamado_dragoes','chamado_criatura','ninho']},
+ vig_0:{name:'Submundo · Convocação lunar',focus:'Busca criaturas do Submundo, descarta Arcana e convoca especialmente para alimentar Ossírio.',core:['vig_9','caveira_guerreira','caveirinho'],support:['chamado_criatura','novo_horizonte','i2']},
+ vig_20:{name:'Flores · Jardim e cura',focus:'Enche o campo com Plantas Vivas, usa convocação extra e Jardim das Rosas, cura e transfere Energias.',core:['vig_5','vig_13','vig_12','vig_21'],support:['fotossintese','adubo','vig_17','vig_22']},
+ elf_king:{name:'Elfos · Marcha de Silvavento',focus:'Aprendiz descarta duas Arcanas para convocar Lúmira. Mantém 1–2 suportes, energiza Patrulheiros e evolui Lúmira carregada para Vaelor. Recupera até 5 Energias na evolução e ataca duas vezes.',core:['elfo_aprendiz','vig_10','vig_23','vig_15'],support:['oferta_floral','novo_horizonte','evolucao_guiada','renascer_flora','m3']},
+ vig_19:{name:'Mares · Mobilidade',focus:'Acelera Mares, prepara evolução dos Peixes e reposiciona atacantes com recuo gratuito para explorar colunas abertas.',core:['peixes','iara','boto_cardume','vig_7','mares_feiticeira'],support:['vig_6','isca_pesca','grande_riacho']},
+ nimbelia:{name:'Nuvens · Pressão terrestre',focus:'Mantém atacantes terrestres baratos, evolui Nira e usa Escorpião para pressionar colunas abertas.',core:['nuvens_rato','nuvens_protetora','nuvens_escorpiao','nuvens_correio'],support:['chamado_criatura','i2','troca_estrategica']}
+};
+function vaelorRecovery(p){
+ const list=expZone(p,'disc',c=>c.type==='energy');
+ list.sort((a,b)=>Number(b.id==='e_arcana')-Number(a.id==='e_arcana'));
+ return expGroup('Retorno Arcano · escolha até 5 Energias para a mão',list,0,Math.min(5,list.length));
+}
+const unitCount=(p,id)=>liveUnits(p).filter(u=>u.c.id===id).length;
+function elfSummonValue(p,id){
+ const lum=unitCount(p,'vig_10'),learn=unitCount(p,'elfo_aprendiz'),patrol=unitCount(p,'vig_23');
+ const handEnergy=p.hand.filter(x=>x==='e_arcana').length;
+ if(id==='elfo_aprendiz')return !learn&&handEnergy>=2?110:learn?25:70;
+ if(id==='vig_10')return lum===0?100:lum===1&&patrol+learn>0?75:-90;
+ if(id==='vig_23')return 85+(patrol===0?15:0);
+ if(id==='vig_4')return lum&&p.disc.filter(x=>x==='e_arcana').length<3?55:12;
+ if(id==='vig_14')return 45;
+ return -20;
+}
+function elfEnergyValue(p,u,e){
+ if(!u||!hasClass(u,'Elfo')||frozen(u))return 0;
+ if(u.c.id==='vig_10'){
+   if(e!=='arcana'||!p.hand.includes('vig_15')||u.en.filter(x=>x==='arcana').length>=5)return 0;
+   return 32+u.en.filter(x=>x==='arcana').length*6;
+ }
+ const moves=u.c.moves||[];
+ let best=0;
+ for(const m of moves){
+   const before=energyMissing(u.en,m.cost,1),after=energyMissing([...u.en,e],m.cost,1);
+   if(after>=before)continue;
+   best=Math.max(best,(after===0?120:48)+(u.c.id==='vig_23'?32:u.c.id==='vig_15'?40:0)+m.d*3);
+ }
+ return best;
+}
+function archetypeSummonValue(p,id){
+ const c=CARDS[id],plan=botPlans[p.king],units=liveUnits(p);
+ if(p.king==='elf_king')return elfSummonValue(p,id);
+ let score=plan?.core.includes(id)?30:0;
+ if(p.king==='k1'&&id==='c6'&&!unitCount(p,id))score+=65;
+ if(p.king==='k1'&&id==='c7'&&!unitCount(p,id))score+=25;
+ if(p.king==='caipora'&&id==='javali'&&p.hand.includes('chamado')&&p.hand.includes('boitata')&&p.hand.filter(x=>x===id).length<=3)return -100;
+ if(p.king==='nagara'&&id==='ovos'&&p.hand.some(x=>CARDS[x].prev===id))score+=60;
+ if(p.king==='nagara'&&id==='serpente_alquimista'&&!unitCount(p,id))score+=35;
+ if(p.king==='vig_0'&&id==='vig_9')score+=35;
+ if(p.king==='vig_19'&&id==='peixes'&&p.hand.includes('iara'))score+=45;
+ if(p.king==='vig_19'&&id==='vig_7'&&units.length<3)score+=25;
+ if(p.king==='vig_20'&&isLive(c))score+=25;
+ if(p.king==='sylvara'&&c.plantGrowth)score+=25;
+ if(p.king==='nimbelia'&&id==='nuvens_rato'&&p.hand.includes('nuvens_protetora'))score+=55;
+ return score;
+}
+function archetypeSlot(p,id,slots){
+ if(p.king==='aureon')return dragonSummonSlot(p,id,slots);
+ const c=CARDS[id],unit={c,hp:c.hp,en:[],owner:1};
+ const score=s=>{
+   const foe=get(G.p[0],s),danger=dragonThreat(s,unit);
+   if(id==='vig_10')return foe?-20-danger:40;
+   if(id==='vig_7'&&p.king==='vig_19')return danger>=c.hp?45:foe?10:0;
+   const support=['elfo_aprendiz','flor_renascer','ovos','serpente_alquimista','nuvens_rato'].includes(id);
+   return (foe?0:30)-danger*(support?5:2)+(hasTitle(id,'Defensor')&&foe?15:0);
+ };
+ return slots.slice().sort((a,b)=>score(b)-score(a))[0];
+}
+function archetypeSearchValue(p,id){
+ const c=CARDS[id];
+ if(p.king==='elf_king'){
+   if(id==='vig_15')return unitCount(p,'vig_10')&&!p.hand.includes(id)?130:10;
+   return hasClass(c,'Elfo')?elfSummonValue(p,id)+(p.hand.includes(id)?-25:0):0;
+ }
+ if(c.prev)return unitCount(p,c.prev)?100: p.hand.includes(c.prev)?45:5;
+ return archetypeSummonValue(p,id)+(p.hand.includes(id)?-20:0)+(basicCreature(c)?15:0);
+}
+function elfDiscardValue(p,id){
+ if(id==='e_arcana')return p.hand.filter(x=>x===id).length>2&&unitCount(p,'vig_10')?8:55;
+ if(id==='vig_15'&&unitCount(p,'vig_10')&&p.hand.filter(x=>x===id).length===1)return 120;
+ if(id==='vig_10'||id==='vig_23'||id==='elfo_aprendiz')return p.hand.filter(x=>x===id).length>1?10:85;
+ return p.hand.filter(x=>x===id).length>1?0:25;
+}
+function archetypeEnergyBonus(p,u,e){
+ if(p.king==='elf_king')return elfEnergyValue(p,u,e);
+ if(p.king==='aureon')return dragonEnergyPriority(u,e);
+ if(p.king==='nagara'&&u.c.id==='ovos'&&p.hand.includes('mamba')&&e==='arcana'&&u.en.length<3)return 55;
+ if(p.king==='sylvara'&&isLive(u)&&p.hand.some(id=>CARDS[id].prev===u.c.id)&&e==='floresta')return 35;
+ if(p.king==='nimbelia'&&u.c.id==='nuvens_rato'&&p.hand.includes('nuvens_protetora')&&u.en.length<2&&e==='terra')return 25;
+ return 0;
+}
+function tacticalFreeMove(p){
+ if(p.king!=='vig_19')return null;
+ let best=null;
+ for(const from of crs(p)){
+   const u=get(p,from);if(frozen(u)||!u.c.moves.some(m=>canPay(u,m.cost)))continue;
+   for(const to of SIDE.filter(s=>!raw(p,s))){
+     const legal=moveCheck(p,from,to);if(!legal.ok||legal.cost!==0)continue;
+     const m=u.c.moves.filter(m=>canPay(u,m.cost)).sort((a,b)=>power(1,u,b)-power(1,u,a))[0];
+     const hit=s=>{const t=targets(1,u,s)[0],v=t==='k'?null:get(G.p[0],t);return t==='k'?(power(1,u,m)>=G.p[0].hp?10000:power(1,u,m)*5):v?Math.min(v.hp,power(1,u,m))+(power(1,u,m)>=v.hp?20:0):0;};
+     const gain=hit(to)-hit(from)+Math.max(0,dragonThreat(from,u)-dragonThreat(to,u));
+     if(gain>4&&(!best||gain>best.gain))best={from,to,gain,idx:[]};
+   }
+ }
+ return best;
+}
+// Keep the known encounter IDs and rank sizes. User list: 20 elves + 14 support + 16 Arcana (50).
+const elfReference={elfo_aprendiz:4,vig_14:2,vig_4:2,vig_10:4,vig_23:4,vig_15:4,evolucao_guiada:1,novo_horizonte:4,m3:2,redemoinho:1,renascer_flora:1,m2:1,oferta_floral:4,e_arcana:16};
+const elfLists={
+ elfos_batedor:{elfo_aprendiz:4,vig_14:2,vig_4:2,vig_10:4,vig_23:4,vig_15:2,evolucao_guiada:1,novo_horizonte:3,m3:1,oferta_floral:2,renascer_flora:1,e_arcana:18},
+ elite_elfos:{...elfReference,e_arcana:18},
+ boss_elfos:{...elfReference,e_arcana:22}
+};
+for(const p of ENEMY_PROFILES){
+ p.hp=CARDS[p.king].hp;
+ p.plan=botPlans[p.king]?.name||p.faction;
+ p.strategy=botPlans[p.king]?.focus||p.strategy;
+ if(elfLists[p.id])p.cards={...elfLists[p.id]};
+}
+// Swap only surplus generic support/creatures for theme enablers, keeping totals unchanged.
+function ensureBotCard(p,id,n,replaceIds){
+ if(!CARDS[id]||CARDS[id].pendingEffect)return;
+ while((p.cards[id]||0)<n){
+  const donor=replaceIds.find(x=>x!==id&&(p.cards[x]||0)>1&&!Object.keys(p.cards).some(k=>CARDS[k]?.prev===x));
+  if(!donor)break;
+  p.cards[donor]--;p.cards[id]=(p.cards[id]||0)+1;
+ }
+}
+for(const p of ENEMY_PROFILES){
+ if(p.rank<2||p.king==='elf_king'||p.id==='deus_dragoes')continue;
+ if(p.king==='k1')ensureBotCard(p,'chamado_matilha',2,['m2','i1','f1','a1']);
+ if(p.king==='caipora')ensureBotCard(p,'conhecimento_selva',2,['redemoinho','vitoria_regia','m3','isca_pesca']);
+ if(p.king==='sylvara')ensureBotCard(p,'fotossintese',2,['raiz_prisao','colheita_selva','flor_renascer']);
+ if(p.king==='nagara')ensureBotCard(p,'escamas',2,['frasco','vampiricas','farejar_ferramentas']);
+ if(p.king==='aureon')ensureBotCard(p,'i2',2,['dragao_bebe','troca_estrategica','ninho']);
+ if(p.king==='vig_0')ensureBotCard(p,'chamado_criatura',2,['c4','frasco','i2']);
+ if(p.king==='vig_20')ensureBotCard(p,'fotossintese',2,['vig_1','vig_8','vig_18']);
+ if(p.king==='vig_19')ensureBotCard(p,'i2',2,['boto_cardume','vig_11','peixes']);
+ if(p.king==='nimbelia')ensureBotCard(p,'chamado_criatura',3,['c2','troca_estrategica','i2']);
 }

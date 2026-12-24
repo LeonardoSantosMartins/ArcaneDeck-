@@ -1972,7 +1972,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.1.4 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.1.5 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -2943,7 +2943,7 @@ function ensureEnemyRoute(run){if(!run||run.free||run.endless===true)return;
 function enemyProfile(l,boss,run=RUN){if(run?.free)return enemyById(run.freeEnemy);if(run?.endless===true)return enemyById(run.enemyRoute[l]);if(run&&!run.free){ensureEnemyRoute(run);return enemyById(run.enemyRoute[boss?3:Math.min(2,Math.max(0,l))])||enemyById(run.finalOptions[0]);}return enemyById(boss?'fenrir':'patrulha');}
 function enemyDeck(l,boss,run=RUN){return Object.entries(enemyProfile(l,boss,run).cards).flatMap(([id,n])=>Array(n).fill(id));}
 const enemyStars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
-function enemyHP(p,kingMax){return p.hp??kingMax*(p.role==='Master'?3:2);}
+function enemyHP(p){return CARDS[p.king].hp;}
 const NORMAL_SUMMON_LIMIT=1;
 const canNormalSummon=p=>(p.normalSummons||0)<NORMAL_SUMMON_LIMIT;
 const openingSummonBlocked=c=>G?.tn===1&&(c?.kind==='evolution'||c?.kind==='ritual'||!!c?.ritualTarget);
@@ -3461,10 +3461,43 @@ function expAI(id){const p=G.p[1],k=p.hand.indexOf(id),c=CARDS[id];if(k<0||!c)re
      return play(1,k,undefined,[search.list.slice(0,search.max).map(x=>x.ref)]);
    }
  }
+ if(p.king==='elf_king'){
+   if(id==='novo_horizonte'&&(p.hand.length>=5||p.hand.includes('vig_15')&&unitCount(p,'vig_10')))return;
+   if(['chamado_criatura','evolucao_guiada','oferta_floral','renascer_flora'].includes(id)){
+     const groups=expPlan(1,k)?.groups;if(!groups?.length)return;
+     const search=groups.at(-1);search.list.sort((a,b)=>archetypeSearchValue(p,b.id)-archetypeSearchValue(p,a.id));
+     if(!search.list.length)return;
+     if(id==='evolucao_guiada'&&(!unitCount(p,'vig_10')||p.hand.includes('vig_15')))return;
+     if(id==='oferta_floral'){
+       const discards=groups[0].list.slice().sort((a,b)=>elfDiscardValue(p,a.id)-elfDiscardValue(p,b.id)).slice(0,2);
+       if(discards.length<2||discards.some(x=>elfDiscardValue(p,x.id)>30))return;
+       return play(1,k,undefined,[discards.map(x=>x.ref),[search.list[0].ref]]);
+     }
+     return play(1,k,undefined,[search.list.slice(0,search.max).map(x=>x.ref)]);
+   }
+ }
+ if(['chamado_criatura','evolucao_guiada','fotossintese','adubo','vig_6'].includes(id)&&p.king!=='aureon'){
+   const groups=expPlan(1,k)?.groups;if(!groups?.length||groups.some(g=>g.list.length<g.min))return;
+   if(['chamado_criatura','evolucao_guiada'].includes(id)){
+     groups[0].list.sort((a,b)=>archetypeSearchValue(p,b.id)-archetypeSearchValue(p,a.id));
+     return play(1,k,undefined,expAuto(groups));
+   }
+   const energy=id==='vig_6'?'mares':'floresta';
+   const score=x=>{const u=get(p,x.ref);return Math.max(0,...u.c.moves.map(m=>energyMissing(u.en,m.cost,1)-energyMissing([...u.en,energy],m.cost,1)))*50+archetypeEnergyBonus(p,u,energy);};
+   groups[0].list.sort((a,b)=>score(b)-score(a));
+   if(!score(groups[0].list[0]))return;
+   return play(1,k,undefined,expAuto(groups));
+ }
  if(id==='novo_horizonte'&&p.hand.length>=5)return;
  if(id==='bosque_energizado'&&(G.scen?.id===id&&G.scen.o===1||!crs(p).some(s=>get(p,s).en.includes('floresta'))&&!p.hand.includes('e_floresta')))return;
  if(id==='formacao'||id==='armadilha_gelida'){if(!benchFree(p))return;return play(1,k);}
  if(id==='seiva_ritual'||id==='antidoto'||c.type==='tool'){const s=crs(p).find(s=>{const u=get(p,s);return id==='seiva_ritual'?['ritual','evolution'].includes(u.c.kind)&&u.hp<u.c.hp:id==='antidoto'?u.ice||u.poison&&!isSnake(u):!u.tool&&(u.poison||isSnake(u));});if(!s)return;return play(1,k,s);}
+ if(p.king==='nagara'&&id==='frasco'){
+   const groups=expPlan(1,k)?.groups;if(!groups?.[0].list.length)return;
+   const preferred=groups[0].list.find(x=>x.ref.startsWith('0')&&x.id==='mamba')||groups[0].list.find(x=>x.ref.startsWith('1'));
+   if(!preferred)return;
+   return play(1,k,undefined,[[preferred.ref]]);
+ }
  if(id==='troca_suprimentos'&&p.hand.length<5||id==='oferta_floral'&&p.hand.length<4)return;
  return play(1,k);
 }
@@ -3566,6 +3599,10 @@ function play(i, k, s, pick) {
     }
     if (c.prev) {
       if (!o || o.c.id != c.prev) return no(`${c.name} evolui apenas sobre ${CARDS[c.prev].name}.`);
+      const recovery=c.id==='vig_15'?vaelorRecovery(p):null;
+      if(recovery&&recovery.list.length&&i===0&&pick===undefined)return {multi:{title:c.ab.n,groups:[recovery]}};
+      const recover=recovery?(pick??[recovery.list.slice(0,5).map(x=>x.ref)]):null;
+      if(recovery&&!expChoicesValid([recovery],recover))return no('Escolha até 5 Energias válidas.');
       const n = mkCr(c, i);
       n.en = o.en;
       n.roseLife=o.roseLife;
@@ -3579,6 +3616,7 @@ function play(i, k, s, pick) {
       put(p, s, n);
       NEW.add(n.uid);
       nourish(p,n);
+      if(recover?.[0].length){expTake(p,'disc',recover[0],'hand');ANIMQ.push({t:'skill',pi:i,s,id:c.id});log('Retorno Arcano • '+recover[0].length+' Energia(s) recuperada(s) para a mão.');}
       log(`${o.c.name} evolui para ${c.name}!`);
     } else {
       if (raw(p, s)) return no('Espaço ocupado.');
@@ -3797,7 +3835,7 @@ async function runAI() {
       await resolveWater();await wait(support?930:1340);
     };
     await wait(Stage.introActive()?2450:1050);
-    if(G.aiRank<=1){await weakEnemyTurn(me,step,wait,match);}else{
+    { // All ranks use their archetype; lower ranks use fewer optional support plays.
     if (me.king === 'caipora') {
       const r = guardian(1);
       if (r.choose) {
@@ -3864,7 +3902,7 @@ async function runAI() {
       const score=x=>{
         const energy=me.hand.filter(id=>CARDS[id].type==='energy').map(id=>CARDS[id].e);
         const canAttack=x.c.moves.some(m=>missingEnergy(energy.slice(0,1),m.cost)===0);
-        let value=x.c.hp+(x.c.moves.length?8:0)+(canAttack?12:0);
+        let value=x.c.hp+(x.c.moves.length?8:0)+(canAttack?12:0)+archetypeSummonValue(me,x.id);
 
         if(me.king==='aureon'){
           const count=liveUnits(me).filter(u=>channels[u.c.id]).length;
@@ -3882,7 +3920,7 @@ async function runAI() {
         return value;
       };
       const chosen=candidates.sort((a,b)=>score(b)-score(a))[0],k=chosen.k;
-      if(me.king==='aureon')s=dragonSummonSlot(me,chosen.id,SIDE.filter(x=>!raw(me,x)));
+      s=archetypeSlot(me,chosen.id,SIDE.filter(x=>!raw(me,x)));
       if(!play(1,k,s).ok)break;
       await step();
     }
@@ -3910,10 +3948,15 @@ async function runAI() {
     };
     await attach();
 
-    for (const id of ['grande_riacho','s1','s2','chamas_selva','redemoinho','isca_pesca','vitoria_regia','m3','i2','m1','i1','f1','m2','a1']) {
-      if (aiSupport(id)?.ok) await step();
+    let supportBudget=G.aiRank===0?1:G.aiRank===1?2:8;
+    const order=[...new Set([...(botPlans[me.king]?.support||[]),'grande_riacho','s1','s2','chamas_selva','redemoinho','isca_pesca','vitoria_regia','m3','i2','m1','i1','f1','m2','a1',...EXP_IDS])];
+    const nativeSupport=new Set(['grande_riacho','s1','s2','chamas_selva','redemoinho','isca_pesca','vitoria_regia','m3','i2','m1','i1','f1','m2','a1']);
+    for(const id of order){
+      if(!supportBudget||G.over)break;
+      if(['creature','energy','king'].includes(CARDS[id]?.type))continue;
+      const r=nativeSupport.has(id)?aiSupport(id):expAI(id);
+      if(r?.ok){supportBudget--;await step();}
     }
-    for(const id of EXP_IDS)if(!['creature','energy'].includes(CARDS[id].type)&&expAI(id)?.ok)await step();
     if(desert(1).ok)await step();
     if(healRiacho(1).ok)await step();
     if(botanicalRefuge(1).ok)await step();
@@ -3924,8 +3967,8 @@ async function runAI() {
     aiCampos(me);
     await summon();
     await attach();
-    if(me.king==='aureon'){
-      const plan=dragonRetreatPlan(me);
+    if(G.aiRank>=2){
+      const plan=me.king==='aureon'?dragonRetreatPlan(me):tacticalFreeMove(me);
       if(plan&&move(1,plan.from,plan.to,plan.idx).ok)await step();
     }
 
@@ -4553,6 +4596,7 @@ function deckIconArt(id){const c=CARDS[id]||CARDS.k1;return c.type==='energy'?(e
 function openEnemies(){closeChoice();$('#pop').style.display='none';show('enemyCatalog');renderEnemies(0);}
 function renderEnemies(index=0,filter='Todos'){
   const p=ENEMY_PROFILES[index]||ENEMY_PROFILES[0],wrap=$('#enemyCatalog'),entries=Object.entries(p.cards);
+  const filters=['Todos',...levels],matches=x=>filter==='Todos'||x.difficulty===filter;
   const count=rows=>rows.reduce((n,[id,q])=>n+q,0);
   const finishes=CardFinishes.enemyFinishes(p);
   const finishCount=v=>count(entries.filter(([id])=>finishes[id]===v));
@@ -4560,15 +4604,15 @@ function renderEnemies(index=0,filter='Todos'){
   const tile=(id,q)=>`<button class="ecCard" data-ec-card="${id}" title="Ampliar ${escDeck(title(id))}" aria-label="${escDeck(title(id))}, ${q} cópia(s)">${cardHTML(CARDS[id],null,undefined,finishes[id]||"normal")}<span class="ecQty">×${q}</span><span class="ecCardName">${escDeck(title(id))}${finishes[id]?`<small class="finish-label"> · ${CardFinishes.labels[finishes[id]]}</small>`:""}</span></button>`;
   const groups=[['Criaturas',rows=>rows.filter(([id])=>CARDS[id].type==='creature')],['Magias, itens, ferramentas e locais',rows=>rows.filter(([id])=>!['creature','energy'].includes(CARDS[id].type))],['Energias',rows=>rows.filter(([id])=>CARDS[id].type==='energy')]];
   wrap.innerHTML=`<header class="ecHead"><div><h2>Decks dos bots</h2><p>Veja os decks que podem aparecer na fila ranqueada.</p></div><button data-ec-menu>Voltar às configurações</button></header>
-  <div class="dmActions">${['Todos',...enemyDeckGroups].map(role=>`<button data-ec-filter="${role}" aria-pressed="${role===filter}">${role} · ${role==='Todos'?ENEMY_PROFILES.length:ENEMY_PROFILES.filter(x=>enemyMatches(x,role)).length}</button>`).join('')}</div><div class="ecList">${ENEMY_PROFILES.map((x,i)=>filter!=='Todos'&&!enemyMatches(x,filter)?'':`<button class="ecEnemy" data-ec-index="${i}" aria-pressed="${x===p}"><span class="ecArt">${deckIconArt(x.icon)}</span><span><strong>${escDeck(x.enemy)}</strong><small>${enemyDeckGroup(x)} · ${escDeck(x.name)}</small><small>${x.role==='Boss'?'Boss · ':''}${x.difficulty} · <span class="enemyStars" aria-label="${x.rank} de 5 estrelas">${enemyStars(x.rank)}</span></small></span></button>`).join('')}</div>
-  <section class="ecSummary"><div class="royalPortrait">${deckIconArt(p.king)}</div><div class="lineage">${p.role==='Master'?'Master · Deus':p.role==='Boss'?'Chefe':p.role==='Elite'?'Elite':'Buxinha'} · ${title(p.king)}</div><h3>${escDeck(p.enemy)} — ${escDeck(p.name)}</h3><p><b>${escDeck(p.faction)}</b> · ${escDeck(p.strategy)}</p><div class="ecMeta"><span>${p.role==='Boss'?'Boss · ':''}${p.difficulty} <b class="enemyStars">${enemyStars(p.rank)}</b> (${p.rank}/5)</span><span>Vida do Rei: ${p.hp===null?(p.role==='Master'?'3×':'2×')+' HP máximo do seu Rei':p.hp+' HP'}</span><span>${count(entries)} cartas + Rei</span><span>${count(entries.filter(([id])=>CARDS[id].type==='energy'))} energias</span><span>${finishCount("shiny")} Brilhantes</span><span>${finishCount("full")} Full Art</span></div></section>
+  <div class="dmActions">${filters.map(role=>`<button data-ec-filter="${role}" aria-pressed="${role===filter}">${role} · ${role==='Todos'?ENEMY_PROFILES.length:ENEMY_PROFILES.filter(x=>x.difficulty===role).length}</button>`).join('')}</div><div class="ecList">${ENEMY_PROFILES.map((x,i)=>!matches(x)?'':`<button class="ecEnemy" data-ec-index="${i}" aria-pressed="${x===p}"><span class="ecArt">${deckIconArt(x.icon)}</span><span><strong>${escDeck(x.enemy)}</strong><small>${escDeck(x.faction)} · ${escDeck(x.name)}</small><small>${x.role==='Boss'?'Boss · ':''}${x.difficulty} · <span class="enemyStars" aria-label="${x.rank} de 5 estrelas">${enemyStars(x.rank)}</span></small></span></button>`).join('')}</div>
+  <section class="ecSummary"><div class="royalPortrait">${deckIconArt(p.king)}</div><div class="lineage">${p.role==='Master'?'Master · Deus':p.role==='Boss'?'Chefe':p.role==='Elite'?'Elite':'Buxinha'} · ${title(p.king)}</div><h3>${escDeck(p.enemy)} — ${escDeck(p.name)}</h3><p><b>${escDeck(p.plan||p.faction)}</b> · ${escDeck(p.strategy)}</p><div class="ecMeta"><span>${p.role==='Boss'?'Boss · ':''}${p.difficulty} <b class="enemyStars">${enemyStars(p.rank)}</b> (${p.rank}/5)</span><span>Vida do Rei: ${enemyHP(p)} HP</span><span>${count(entries)} cartas + Rei</span><span>${count(entries.filter(([id])=>CARDS[id].type==='energy'))} energias</span><span>${finishCount("shiny")} Brilhantes</span><span>${finishCount("full")} Full Art</span></div></section>
   <div class="ecGroup"><h3>Rei equipado · fora do deck</h3><div class="ecCards">${tile(p.king,1)}</div></div>
   ${groups.map(([name,select])=>{const rows=select(entries);return rows.length?`<section class="ecGroup"><h3>${name} · ${count(rows)} cartas</h3><div class="ecCards">${rows.map(([id,q])=>tile(id,q)).join('')}</div></section>`:'';}).join('')}
   <p class="ecHelp">Selecione uma carta para ampliar. As listas são as mesmas usadas pela IA. As cartas são embaralhadas a cada combate.</p>`;
   const list=wrap.querySelector('.ecList'),selected=list.querySelector('[aria-pressed=true]');
   list.onwheel=e=>{if(!e.deltaX&&e.deltaY&&!e.ctrlKey){const before=list.scrollLeft;list.scrollLeft+=e.deltaY;if(before!==list.scrollLeft)e.preventDefault();}};
   if(selected)list.scrollLeft=selected.offsetLeft-list.offsetLeft-(list.clientWidth-selected.offsetWidth)/2;
-  wrap.onclick=e=>{const b=e.target.closest('[data-ec-index],[data-ec-card],[data-ec-menu],[data-ec-filter]');if(!b)return;if(b.hasAttribute('data-ec-menu')){toMenu();menuPage('preferences');return;}if(b.hasAttribute('data-ec-filter')){const f=b.dataset.ecFilter;const i=ENEMY_PROFILES.findIndex(x=>f==='Todos'||enemyMatches(x,f));renderEnemies(Math.max(0,i),f);return;}if(b.hasAttribute('data-ec-index')){renderEnemies(+b.dataset.ecIndex,filter);wrap.scrollTop=0;return;}if(CARDS[b.dataset.ecCard])inspectCard(b.dataset.ecCard,undefined,finishes[b.dataset.ecCard]||'normal',true);};
+  wrap.onclick=e=>{const b=e.target.closest('[data-ec-index],[data-ec-card],[data-ec-menu],[data-ec-filter]');if(!b)return;if(b.hasAttribute('data-ec-menu')){toMenu();menuPage('preferences');return;}if(b.hasAttribute('data-ec-filter')){const f=b.dataset.ecFilter;const i=ENEMY_PROFILES.findIndex(x=>f==='Todos'||x.difficulty===f);renderEnemies(Math.max(0,i),f);return;}if(b.hasAttribute('data-ec-index')){renderEnemies(+b.dataset.ecIndex,filter);wrap.scrollTop=0;return;}if(CARDS[b.dataset.ecCard])inspectCard(b.dataset.ecCard,undefined,finishes[b.dataset.ecCard]||'normal',true);};
 }
 
 function renderDeckManager(){
@@ -5495,7 +5539,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.1.4</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.1.5</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -5738,10 +5782,9 @@ function aiEnergy(drink = false) {
         value = Math.max(value, prep);
       }
 
+      value+=archetypeEnergyBonus(p,a,e);
       if (value <= 0) continue;
       if (now && a.c.id === 'cuca' && gain <= 0) continue;
-
-      if(p.king==='aureon')value+=dragonEnergyPriority(a,e);
       if (e === 'inc') value -= 0.5;
       if (!best || value > best.value) best = { k, s, value };
     }
@@ -5753,6 +5796,7 @@ function aiEnergy(drink = false) {
 function aiDiscard(p) {
   const value = (id) => {
     if(p.king==='aureon')return dragonDiscardValue(p,id);
+    if(p.king==='elf_king')return elfDiscardValue(p,id);
     if (p.hand.filter((v) => v === id).length > 1 && id !== 'javali') return 0;
     const c = CARDS[id];
     if (c.prev && !crs(p).some((s) => get(p, s).c.id === c.prev) && !p.hand.includes(c.prev)) return 1;
@@ -5776,7 +5820,7 @@ function aiHowl() {
               n,
               src,
               value:
-                (id === 'c6' && crs(p).some((s) => isB(get(p, s).c.id)) ? 20 : CARDS[id].hp) +
+                (id==='c6'&&!unitCount(p,'c6')?60:CARDS[id].hp+archetypeSummonValue(p,id)) +
                 (src === 'disc' ? 1 : 0),
             },
           ]
@@ -5797,6 +5841,7 @@ function aiEvolution(p) {
     for (const s of crs(p)) {
       const a = get(p, s);
       if (a.c.id !== c.prev) continue;
+      if(id==='vig_15'&&a.en.filter(e=>e==='arcana').length<5)continue;
       const en = a.en.concat(p.hand.filter((x) => x.startsWith('e_')).map((x) => CARDS[x].e));
       const ready = c.moves.some((m) => canPay({ en,owner:a.owner }, m.cost));
       if (!ready && aiAttack(a)&&!c.plantStage) continue;
@@ -5810,7 +5855,7 @@ function aiEvolution(p) {
       const score =
         (ready ? 30 : 0) +
 
-        c.hp + (c.plantStage?25+c.plantStage*4:0) +
+        c.hp + (c.plantStage?25+c.plantStage*4:0) + (id==='vig_15'?120:id==='mamba'?60:0) +
         (c.id === 'rasga' && targets(1, a).indexOf('k') < 0 ? 12 : 0);
       if (!best || score > best.score) best = { k, s, score };
     }
@@ -5847,6 +5892,7 @@ function aiSupport(id) {
     const useful = discEn(me)
       .sort((x, y) => Number(x.id === 'e_inc') - Number(y.id === 'e_inc'))
       .slice(0, 3);
+    if(me.king==='elf_king'&&me.disc.filter(id=>id==='e_arcana').length<=unitCount(me,'vig_10')&&me.hand.filter(id=>id==='e_arcana').length>=2)return;
     if (useful.length && (useful.length > 1 || !now || a?.c.id === 'cuca'))
       return play(
         1,
