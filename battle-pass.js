@@ -26,7 +26,7 @@ function credit(id,outcome,bot){
  if(outcome!=='win'||typeof id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))return 0;
  const p=state();
  if(Object.hasOwn(p.matches,id)||p.points>=max)return 0;
- const gain=Math.min(max-p.points,bot?50:100);
+ const gain=Math.min(max-p.points,bot?100:200);
  // Caller persists this with the existing ranked-gold transaction.
  D.battlePass={...p,points:p.points+gain,matches:{...p.matches,[id]:gain}};
  return gain;
@@ -50,7 +50,7 @@ function render(initial=false,reset=false){
  const panel=$('#battlePassPage'),previous=panel.querySelector('.bpRewards')?.scrollLeft||0;
  panel.innerHTML='<header class="bpHeader"><div class="bpTitle"><span class="bpEmblem" aria-hidden="true">✦</span><div><small class="sub">Temporada 1 · Trilha gratuita</small><h2>Passe de Batalha</h2></div></div><button type="button" class="bpBack" data-bp-back>‹ Voltar ao menu</button></header>'+
   '<section class="bpProgress"><div class="bpStats"><strong>Nível <b>'+level+'</b> / '+levels.length+'</strong><span>'+claimedCount+' / '+levels.length+' resgatadas</span><span class="bpReady">'+available+' disponíveis</span></div>'+
-  '<progress max="'+max+'" value="'+Math.min(p.points,max)+'" aria-label="Progresso total do passe"></progress><div class="bpProgressDetail"><small>'+p.points.toLocaleString('pt-BR')+' / '+max.toLocaleString('pt-BR')+' pts · '+(level===levels.length?'Passe concluído':(step-within)+' para o próximo nível')+'</small><small class="bpHint">Vitórias: +100 PvP · +50 bot</small></div></section>'+
+  '<progress max="'+max+'" value="'+Math.min(p.points,max)+'" aria-label="Progresso total do passe"></progress><div class="bpProgressDetail"><small>'+p.points.toLocaleString('pt-BR')+' / '+max.toLocaleString('pt-BR')+' pts · '+(level===levels.length?'Passe concluído':(step-within)+' para o próximo nível')+'</small><small class="bpHint">Vitórias: +200 PvP · +100 bot</small></div></section>'+
   '<nav class="bpChapters" aria-label="Capítulos do passe">'+chapters.map((label,i)=>{
    const from=i*chapterSize,to=Math.min(from+chapterSize,levels.length),count=levels.slice(from,to).filter((r,j)=>p.claimed[from+j+1]).length;
    return '<button type="button" data-bp-chapter="'+i+'" aria-pressed="'+(chapter===i)+'"><span>'+label+'</span><small>'+(from+1)+'–'+to+' · '+count+'/'+(to-from)+'</small></button>';

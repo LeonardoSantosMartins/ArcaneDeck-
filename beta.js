@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-4.2.9',net=$('#net'),panel=net.firstElementChild;
+const version='beta-4.2.10',net=$('#net'),panel=net.firstElementChild;
 const key='arcane.beta.nickname';let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
 let nick='',deferred,loading=false,ranked=false;
@@ -78,7 +78,7 @@ function passResult(id){const n=BattlePass.pointsFor(id);return n?'<p>Passe de B
 function awardRankGold(id,outcome,bot,forfeited){
   const credits=D.onlineGoldMatches??={};
   if(Object.hasOwn(credits,id))return credits[id];
-  const gain=forfeited&&outcome==='loss'?0:(bot?{win:10,draw:4,loss:2}:{win:18,draw:8,loss:5})[outcome];
+  const gain=forfeited&&outcome==='loss'?0:(bot?{win:15,draw:5,loss:3}:{win:25,draw:10,loss:6})[outcome];
   if(!gain)return 0;
   const before=structuredClone(D),previous=D.gold;
   BattlePass.credit(id,outcome,bot);
@@ -856,7 +856,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
       try{
         await reg.update();
         if(reg.waiting)offer();
-        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 4.2.9 · Versão atual';
+        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 4.2.10 · Versão atual';
       }catch{notice.textContent='Não foi possível verificar. Confira sua conexão.'}
     };
     document.addEventListener('visibilitychange',()=>{

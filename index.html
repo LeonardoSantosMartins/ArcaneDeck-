@@ -2029,7 +2029,7 @@ html #map{background:var(--wood-surface);background-size:cover}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.2.9 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.2.10 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -5757,7 +5757,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.2.9</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.2.10</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -7012,7 +7012,7 @@ function endGame(w, why) {
   G.pending.length = 0;
   G.p.forEach((p) => crs(p).forEach((s) => stopBreath(get(p, s))));
   const win = w === 0,
-    earned = !r.free && win ? (G.boss ? (G.profile?.role==='Master'?300:200) : 10 + 20 * (r.endless?Math.min(r.lvl,5):r.lvl) + (r.map?.[r.lvl+1]?.[cur()[1]]?.t==='fight'?5:0)) : 0;
+    earned = !r.free && win ? (G.boss ? (G.profile?.role==='Master'?360:240) : 15 + 25 * (r.endless?Math.min(r.lvl,5):r.lvl) + (r.map?.[r.lvl+1]?.[cur()[1]]?.t==='fight'?5:0)) : 0;
   Stage.reset();
   window.Studio?.finale(win,G.p[0].king);
   sfx(win?'win':'loss','fx',.35);if(earned)sfx('gold','fx',1.6);
