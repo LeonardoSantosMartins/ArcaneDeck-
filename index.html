@@ -2029,7 +2029,7 @@ html #map{background:var(--wood-surface);background-size:cover}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.2.2 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.2.3 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -4890,7 +4890,7 @@ function craftCapacity(data,id){
 }
 function craftChange(data,id,operation,qty){
  const c=CARDS[id],key=craftKind(c);
- if(!key||!Number.isSafeInteger(qty)||qty<1||!['craft','dismantle'].includes(operation))return {ok:false,msg:'Carta ou quantidade inválida.'};
+ if(!key||qty!==1||!['craft','dismantle'].includes(operation))return {ok:false,msg:'Carta ou quantidade inválida.'};
  const [gain,cost]=craftValues[c.rar],amount=qty*(operation==='craft'?cost:gain);
  const balance=craftBalance(data,key),copies=data.col[id]||0;
  if(!Number.isSafeInteger(amount))return {ok:false,msg:'Quantidade inválida.'};
@@ -4928,29 +4928,18 @@ function craftingPanel(id){
  if(!craftingAllowed())return '';
  const c=CARDS[id],key=craftKind(c);
  if(!key)return '<section class="craftPanel"><b>Criação de cartas</b><small>Reis, energias básicas e cartas com efeitos pendentes não podem ser criados nem desmontados.</small></section>';
- const [gain,cost]=craftValues[c.rar],copies=D.col[id]||0,balance=craftBalance(D,key),capacity=craftCapacity(D,id),max=Math.max(1,capacity,Math.floor(balance/cost));
+ const [gain,cost]=craftValues[c.rar],copies=D.col[id]||0,balance=craftBalance(D,key),capacity=craftCapacity(D,id);
  return '<section class="craftPanel"><h3>Criação de cartas</h3><div class="craftStats"><span>Na coleção <b>'+copies+'</b></span><span>'+craftIcon(key)+' '+escDeck(craftName(key))+' <b>'+balance+'</b></span></div>'+
- '<label class="craftQty">Quantidade <input data-craft-qty type="number" min="1" max="'+max+'" step="1" value="1" inputmode="numeric"></label>'+
- '<div class="craftActions"><button data-craft-op="craft" '+(balance<cost||SAVE.blocked?'disabled':'')+'>Montar · −<span data-craft-cost>'+cost+'</span></button><button data-craft-op="dismantle" '+(!capacity||SAVE.blocked?'disabled':'')+'>Desmontar · +<span data-craft-gain>'+gain+'</span></button></div>'+
+ '<div class="craftActions"><button data-craft-op="craft" '+(balance<cost||SAVE.blocked?'disabled':'')+'>Montar 1 · −<span data-craft-cost>'+cost+'</span></button><button data-craft-op="dismantle" '+(!capacity||SAVE.blocked?'disabled':'')+'>Desmontar 1 · +<span data-craft-gain>'+gain+'</span></button></div>'+
  '<small>Essência por cópia: '+gain+' ao desmontar / '+cost+' para montar. '+(copies>capacity?'Reservadas na Run: '+(copies-capacity)+'. ':'')+'Variantes desbloqueadas são permanentes, mas exigem uma cópia para jogar.</small><div data-craft-message role="status"></div></section>';
 }
 function bindCrafting(id,back,shown){
  const panel=inspector.querySelector('.craftPanel'),key=craftKind(CARDS[id]);
  if(!panel||!key||!craftingAllowed())return;
- const input=panel.querySelector('[data-craft-qty]'),craft=panel.querySelector('[data-craft-op="craft"]'),dis=panel.querySelector('[data-craft-op="dismantle"]'),msg=panel.querySelector('[data-craft-message]');
- const [gain,cost]=craftValues[CARDS[id].rar];
- const qty=()=>Number(input.value);
- const update=()=>{
-   const n=qty(),valid=Number.isSafeInteger(n)&&n>=1;
-   panel.querySelector('[data-craft-cost]').textContent=valid?n*cost:'—';
-   panel.querySelector('[data-craft-gain]').textContent=valid?n*gain:'—';
-   craft.disabled=!valid||SAVE.blocked||n*cost>craftBalance(D,key);
-   dis.disabled=!valid||SAVE.blocked||n>craftCapacity(D,id);
- };
- input.oninput=update;update();
+ const craft=panel.querySelector('[data-craft-op="craft"]'),dis=panel.querySelector('[data-craft-op="dismantle"]'),msg=panel.querySelector('[data-craft-message]');
  for(const button of [craft,dis])button.onclick=()=>{
    if(!craftingAllowed()||SAVE.blocked)return;
-   const operation=button.dataset.craftOp,n=qty(),result=craftChange(D,id,operation,n);
+   const operation=button.dataset.craftOp,n=1,result=craftChange(D,id,operation,n);
    if(!result.ok){msg.textContent=result.msg;return;}
    if(operation==='dismantle'&&!confirm('Desmontar '+n+' × '+CARDS[id].name+' por '+result.amount+' de essência '+craftName(key)+'? '+(result.removed?'Cópias excedentes serão removidas dos decks salvos. ':'')+'As variantes desbloqueadas serão preservadas.'))return;
    if(!SAVE.store(result.next)){msg.textContent='Não foi possível salvar.';return;}
@@ -5712,7 +5701,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.2.2</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.2.3</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>

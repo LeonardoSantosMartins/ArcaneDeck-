@@ -310,8 +310,6 @@ body #game.on ~ #pop.handInspect.pin.fieldInspect{
 #inspect .craftPanel h3{font:600 16px Georgia;color:#ffe2a3;margin:0}
 #inspect .craftStats{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;font:12px system-ui}
 #inspect .craftStats b{color:#ffe2a3}
-#inspect .craftQty{display:flex;align-items:center;gap:8px;font:12px system-ui}
-#inspect .craftQty input{width:72px;padding:5px;border-radius:4px}
 #inspect .craftActions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #inspect .craftActions button{margin:0;padding:7px 4px;font-size:12px;white-space:normal;min-height:32px}
 #inspect [data-craft-op="craft"]:not(:disabled){background:linear-gradient(#376548,#203a2e);color:#e5f7dc;border-color:#81b486}
