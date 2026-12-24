@@ -132,5 +132,18 @@
 
 #queueClock{display:block;margin:.55rem auto;color:#ffe6a8;font:bold clamp(2rem,7vw,3.5rem) system-ui;font-variant-numeric:tabular-nums}
 #net .foundOpponent{color:#ffe6a8;font-size:1.25rem;overflow-wrap:anywhere}
-#turnClock{color:#ffe6a8;border:1px solid #a98754;border-radius:.4rem;padding:.35rem .5rem;font:bold .85rem system-ui;font-variant-numeric:tabular-nums}
-#turnClock.urgent{color:#ffc0b7;border-color:#bc6b61}
+/* Floating warning only in the final ten seconds; never intercepts card actions. */
+#turnClock[hidden]{display:none!important}
+#game.on #turnClock:not([hidden]){
+ position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+ z-index:70;display:flex;align-items:center;gap:10px;padding:6px 14px;
+ border:1px solid #a98754;border-radius:10px;background:#1e1529f2;color:#ffe6a8;
+ box-shadow:0 3px 14px #0009;pointer-events:none;white-space:nowrap;
+ font:600 clamp(10px,1.7dvh,14px) system-ui;font-variant-numeric:tabular-nums
+}
+#turnClock .turnClockSeconds{font:800 clamp(19px,4.5dvh,34px)/1 system-ui;letter-spacing:.04em}
+#game.on #turnClock.urgent{color:#ffe0d6;border-color:#d16b5c;background:#481e29f5}
+#game.on #turnClock.urgent.critical{color:#fff0e7;border-color:#ff9986;animation:turnClockPulse .6s ease-in-out infinite alternate}
+@keyframes turnClockPulse{to{box-shadow:0 0 17px #ff766a80}}
+@media(prefers-reduced-motion:reduce){#game.on #turnClock{animation:none}}
+@media(max-height:420px){#game.on #turnClock:not([hidden]){gap:6px;padding:4px 9px;top:max(4px,env(safe-area-inset-top))}}

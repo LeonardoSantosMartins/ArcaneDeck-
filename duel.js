@@ -11,15 +11,19 @@ const controls = '#pop button:not([data-mobile-inspect])';
 const modalControls = 'button,[onclick]';
 
 const TURN_IDLE_MS=60000;
+const TURN_WARNING_MS=10000;
 function showTurnClock(side,remaining){
   const el=$('#turnClock');
-  el.hidden=side!==0&&side!==1;
-  if(el.hidden)return;
-  const seconds=Math.ceil(Math.min(TURN_IDLE_MS,Math.max(0,remaining))/1000);
-  const label=side===0?'Seu tempo':'Tempo do adversário';
-  const value=label+' · '+seconds+' s';
-  if(el.textContent!==value)el.textContent=value;
-  el.classList.toggle('urgent',seconds<=10);
+  const visible=(side===0||side===1)&&Number.isFinite(remaining)&&remaining<=TURN_WARNING_MS;
+  el.hidden=!visible;
+  if(!visible)return;
+  const seconds=Math.ceil(Math.max(0,remaining)/1000);
+  const label=side===0?'Seu tempo restante':'Tempo do adversário';
+  el.querySelector('.turnClockLabel').textContent=label;
+  el.querySelector('.turnClockSeconds').textContent='00:'+String(seconds).padStart(2,'0');
+  el.setAttribute('aria-label',label+': '+seconds+' segundos');
+  el.classList.toggle('urgent',side===0);
+  el.classList.toggle('critical',seconds<=3);
 }
 function createTurnClock(read,expire,changed){
   let key=null,side=null,remaining=TURN_IDLE_MS,deadline=0,paused=false;
@@ -89,6 +93,7 @@ function startBotTurnClock(run){
 function markTurnActivity(){
   window.referee?.activity();
   RUN?.turnClock?.reset();
+  if(RUN?.turnClock){const t=RUN.turnClock.view();showTurnClock(t?.side,t?.remaining);}
 }
 
 function createReferee(players, publish, finishMatch) {
