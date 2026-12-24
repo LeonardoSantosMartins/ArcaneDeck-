@@ -69,7 +69,11 @@ async()=>{
  }
  check(canPay(a,cost)&&power(0,a,a.c.moves[0])===15,'five dragons');
  unit(p,'a','dragao_bebe');unit(p,'b1','dragao_renascido');syncLife();
- check(p.bench[1].hp===13,'reborn life');
+ check(p.bench[1].hp===15,'reborn life');
+ const dragonBalance={"dragao_bebe":[8,4],"dragao_ventos":[8,4],"dragao_arcano":[9,5],"dragao_brasa":[10,6],"dragao_guardiao":[11,5],"dragao_montanha":[12,7],"dragao_prisma":[8,15],"dragao_renascido":[14,null]};
+ for(const [id,[hp,dmg]] of Object.entries(dragonBalance)){
+   check(CARDS[id].hp===hp&&hp>7&&(dmg===null?!CARDS[id].moves.length:CARDS[id].moves[0].d===dmg),'dragon balance '+id);
+ }
  p.hand=['grimorio_vivo','conhecimento_selva','conhecimento_selva','conhecimento_selva'];p.deck=Array(20).fill('javali');
  check(play(0,0).ok&&play(0,0).ok&&play(0,0).ok&&!play(0,0).ok,'grimoire cap');
  return tests;

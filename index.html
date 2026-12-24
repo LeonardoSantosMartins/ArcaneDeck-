@@ -1959,7 +1959,7 @@ html.mobileDevice #map .routeBar small{font-size:10px}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.1.2 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.1.3 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -2432,12 +2432,12 @@ expCard('farejar_ferramentas','Farejar Ferramentas','item','Olhe as 6 cartas do 
 expCard('armadilha_gelida','Armadilha Gélida','trap','Quando o adversário atacar, congele a criatura atacante e cancele o ataque.',{rar:'raro',condition:'ice',cancelAttack:true,anyTrap:true});
 expCard('vento_gelido','Vento Gélido','spell','Escolha uma criatura adversária e aplique Gelo.',{rar:'raro'});
 expCard('novo_horizonte','Novo Horizonte','spell','Embaralhe as demais cartas da sua mão no deck e compre 5 cartas.');
-expCr('dragao_brasa','Dragão de Brasa','chama',6,1,[M('Sopro Ígneo',3,'chama,chama')],{classifications:['Dragão'],rar:'raro',ab:{act:1,n:'Absorção de Chamas',d:'Uma vez por rodada, anexe uma Energia Chamas do deck a este Dragão.'}});
-expCr('dragao_prisma','Dragão Prismático','arcana',3,1,[M('Rajada Prismática',10,'dif,dif,dif,dif,dif')],{classifications:['Dragão','Mágica'],rar:'ultra raro'});
-expCr('dragao_renascido','Dragão Renascido','arcana',12,2,[],{classifications:['Dragão','Mágica'],titles:['Voar'],rar:'ultra raro',reactionOnly:true,ab:{n:'Herança Dracônica',d:'Quando o adversário derrotar seu Dragão Prismático, convoque este Dragão da mão em um espaço livre e copie um golpe de uma Criatura do seu descarte.'}});
-expCr('dragao_bebe','Dragão Bebê','chama',4,0,[M('Faísca',1,'inc')],{classifications:['Dragão'],dragonBoost:1,ab:{n:'Elo Dracônico',d:'Enquanto estiver em campo, seus Dragões Renascidos recebem +1 de dano.'}});
-expCr('dragao_ventos','Dragão dos Ventos','ar',5,1,[M('Rajada Aérea',2,'ar')],{classifications:['Dragão'],titles:['Voar'],rar:'raro',dragonBoost:1,ab:{n:'Corrente Ascendente',d:'Enquanto estiver em campo, seus Dragões Renascidos recebem +1 de dano.'}});
-expCr('dragao_guardiao','Dragão Guardião Celeste','arcana',8,2,[M('Luz Celeste',4,'arcana,inc')],{classifications:['Dragão'],titles:['Voar'],rar:'raro',dragonBoost:2,ab:{n:'Aliança Celestial',d:'Enquanto estiver em campo, seus Dragões Renascidos recebem +2 de dano.'}});
+expCr('dragao_brasa','Dragão de Brasa','chama',10,1,[M('Sopro Ígneo',6,'chama,chama')],{classifications:['Dragão'],rar:'raro',ab:{act:1,n:'Absorção de Chamas',d:'Uma vez por rodada, anexe uma Energia Chamas do deck a este Dragão.'}});
+expCr('dragao_prisma','Dragão Prismático','arcana',8,1,[M('Rajada Prismática',15,'dif,dif,dif,dif,dif')],{classifications:['Dragão','Mágica'],rar:'ultra raro'});
+expCr('dragao_renascido','Dragão Renascido','arcana',14,2,[],{classifications:['Dragão','Mágica'],titles:['Voar'],rar:'ultra raro',reactionOnly:true,ab:{n:'Herança Dracônica',d:'Quando o adversário derrotar seu Dragão Prismático, convoque este Dragão da mão em um espaço livre e copie um golpe de uma Criatura do seu descarte.'}});
+expCr('dragao_bebe','Dragão Bebê','chama',8,0,[M('Faísca',4,'inc')],{classifications:['Dragão'],dragonBoost:1,ab:{n:'Elo Dracônico',d:'Enquanto estiver em campo, seus Dragões Renascidos recebem +1 de dano.'}});
+expCr('dragao_ventos','Dragão dos Ventos','ar',8,1,[M('Rajada Aérea',4,'ar')],{classifications:['Dragão'],titles:['Voar'],rar:'raro',dragonBoost:1,ab:{n:'Corrente Ascendente',d:'Enquanto estiver em campo, seus Dragões Renascidos recebem +1 de dano.'}});
+expCr('dragao_guardiao','Dragão Guardião Celeste','arcana',11,2,[M('Luz Celeste',5,'arcana,inc')],{classifications:['Dragão'],titles:['Voar'],rar:'raro',dragonBoost:2,ab:{n:'Aliança Celestial',d:'Enquanto estiver em campo, seus Dragões Renascidos recebem +2 de dano.'}});
 
 // Linha de cinco formas: Básica + quatro Evoluções. A primeira é a semente da linha.
 const PLANT_CHAIN=[
@@ -5489,7 +5489,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.1.2</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.1.3</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>

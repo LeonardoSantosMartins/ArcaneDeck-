@@ -54,8 +54,8 @@ function addCards(){
  c.dragao_renascido.ab.d+=' Anexe até 2 Energias Básicas de tipos diferentes do descarte.';
  c.dragao_bebe.ab.d='Seus Dragões Renascidos ganham +1 de vida máxima por Dragão Bebê em campo.';
  c.dragao_guardiao.el='mares';c.dragao_guardiao.moves[0].cost=['mares','inc'];
- expCr('dragao_montanha','Dragão das Montanhas','terra',9,3,[M('Impacto Rochoso',5,'terra,terra,inc')],{classifications:['Dragão'],titles:['Defensor']});
- expCr('dragao_arcano','Dragão Arcano','arcana',5,1,[M('Pulso Arcano',3,'arcana,arcana')],{classifications:['Dragão','Mágica']});
+ expCr('dragao_montanha','Dragão das Montanhas','terra',12,3,[M('Impacto Rochoso',7,'terra,terra,inc')],{classifications:['Dragão'],titles:['Defensor']});
+ expCr('dragao_arcano','Dragão Arcano','arcana',9,1,[M('Pulso Arcano',5,'arcana,arcana')],{classifications:['Dragão','Mágica']});
  for(const [j,[id,el]] of Object.entries(channels).entries()){
    c[id].ab={act:1,n:['Absorção de Chamas','Corrente Ascendente','Maré Celestial','Núcleo Terrestre','Canalização Arcana'][j],d:'Uma vez por rodada, anexe uma Energia '+ENN[el]+' do deck a um Dragão no seu campo. Embaralhe.'};
  }
