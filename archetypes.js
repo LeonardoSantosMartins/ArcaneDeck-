@@ -96,7 +96,7 @@ function roseGarden(i){
  syncLife();
  for(const u of plants)FXQ.push({pi:i,s:laneOf(p,u),t:'+'+bonus});
  sfx('skillForest');
- log('Jardim das Rosas • As Plantas Vivas de '+p.name+' ganharam '+bonus+' HP.');
+ log('Jardim das Rosas • As Plantas Vivas de '+p.name+' ganharam '+bonus+' HP.', i);
  return ok;
 }
 function nourish(p,u){
@@ -186,7 +186,7 @@ function attachDiscardEnergyToElf(i,source,pick){
  target.en.push(CARDS[id].e);
  source.expRound=roundNo();
  sfx('energy');
- log(source.c.ab.n+' • '+target.c.name+' recebe '+CARDS[id].name+' do descarte.');
+ log(source.c.ab.n+' • '+target.c.name+' recebe '+CARDS[id].name+' do descarte.', i);
  return ok;
 }
 function discardEnergyWithKael(i,s,pick){
@@ -206,7 +206,7 @@ function discardEnergyWithKael(i,s,pick){
  expTake(p,'deck',picks[0],'disc',true);
  leaveField(i,s,'return');
  sfx('skillJump');
- log(u.c.ab.n+' • '+picks[0].length+' Energia(s) do deck foram descartadas. '+u.c.name+' voltou à mão.');
+ log(u.c.ab.n+' • '+picks[0].length+' Energia(s) do deck foram descartadas. '+u.c.name+' voltou à mão.', i);
  return ok;
 }
 function summonElfFromDeck(i,source,pick){
@@ -242,7 +242,7 @@ function summonElfFromDeck(i,source,pick){
  selvaEntry(i,unit);
  ANIMQ.push({t:'play',pi:i,s:slot,id,type:'creature'});
  sfx('summon');
- log(source.c.ab.n+' • '+p.name+' convocou '+unit.c.name+' do deck.');
+ log(source.c.ab.n+' • '+p.name+' convocou '+unit.c.name+' do deck.', i);
  return ok;
 }
 function hiddenRoots(i,source,pick){
@@ -265,7 +265,7 @@ function hiddenRoots(i,source,pick){
  if(zone==='deck')shuf(p.deck);
  source.expTurn=G.tn;
  sfx('energy');
- log(source.c.ab.n+' • '+get(p,slot).c.name+' recebeu uma Energia de Chamas.');
+ log(source.c.ab.n+' • '+get(p,slot).c.name+' recebeu uma Energia de Chamas.', i);
  return ok;
 }
 function solarGarden(i,source,pick){
@@ -294,7 +294,7 @@ function solarGarden(i,source,pick){
  source.expRound=roundNo();
  leaveField(i,from,'discard');
  dmg(1-i,to,amount,i);
- log('Jardim Solar • A vida da Planta Viva descartada era '+amount+' HP.');
+ log('Jardim Solar • A vida da Planta Viva descartada era '+amount+' HP.', i);
  return ok;
 }
 function clearingPowers(i,s,pick){
@@ -326,7 +326,7 @@ function clearingPowers(i,s,pick){
  const picks=pick??expAuto(groups);if(!expChoicesValid(groups,picks))return no('Escolha inválida.');
  const ref=picks[0][0];
  if(id==='vig_2'){
-   p.disc.push('e_'+u.en.splice(ref,1)[0]);const healed=Math.min(2,p.max-p.hp);p.hp+=healed;FXQ.push({pi:i,s:'k',t:'+'+healed});sfx('heal');log('Seiva Curativa • '+p.name+' recuperou '+healed+' HP do Rei.');
+   p.disc.push('e_'+u.en.splice(ref,1)[0]);const healed=Math.min(2,p.max-p.hp);p.hp+=healed;FXQ.push({pi:i,s:'k',t:'+'+healed});sfx('heal');log('Seiva Curativa • '+p.name+' recuperou '+healed+' HP do Rei.', i);
  }else if(id==='vig_3'){
    const target=picks[1][0];
    p.disc.push('e_'+u.en.splice(ref,1)[0]);
@@ -334,14 +334,14 @@ function clearingPowers(i,s,pick){
      const healed=Math.min(3,p.max-p.hp);
      p.hp+=healed;
      FXQ.push({pi:i,s:'k',t:'+'+healed});
-     log('Chama Vital • '+p.name+' recuperou '+healed+' HP do Rei.');
+     log('Chama Vital • '+p.name+' recuperou '+healed+' HP do Rei.', i);
    }else{
      healSelva(i,target,3);
-     log('Chama Vital • '+p.name+' curou uma criatura.');
+     log('Chama Vital • '+p.name+' curou uma criatura.', i);
    }
    sfx('heal');
  }else if(id==='vig_18'){
-   expTake(p,'deck',[ref],'hand',true);ANIMQ.push({t:'draw',pi:i});sfx('skillForest');log('Escolta • '+p.name+' buscou uma criatura Guerreiro.');
+   expTake(p,'deck',[ref],'hand',true);ANIMQ.push({t:'draw',pi:i});sfx('skillForest');log('Escolta • '+p.name+' buscou uma criatura Guerreiro.', i);
  }
  u.expRound=roundNo();return ok;
 }
@@ -353,17 +353,17 @@ function groveTransfer(i,s,pick){
  if(i===0&&pick===undefined)return {multi:{title:u.c.ab.n,groups}};
  if(i===1&&pick===undefined){let best=null;for(const x of sources){const [from,n]=x.ref.split('_'),a=get(p,from),e=a.en[+n];for(const t of targets){if(t.ref===from)continue;const b=get(p,t.ref),gain=Math.max(0,...b.c.moves.map(m=>energyMissing(b.en,m.cost,i)-energyMissing([...b.en,e],m.cost,i))),loss=Math.max(0,...a.c.moves.map(m=>energyMissing(a.en.filter((_,j)=>j!==+n),m.cost,i)-energyMissing(a.en,m.cost,i)));const score=gain*2-loss*2;if(score>0&&(!best||score>best.score))best={score,picks:[[x.ref],[t.ref]]};}}if(!best)return no('Nenhuma transferência útil.');pick=best.picks;}
  if(!expChoicesValid(groups,pick))return no('Seleção inválida.');const [[ref],[to]]=pick,[from,n]=ref.split('_');if(from===to)return no('Escolha outra criatura.');
- const a=get(p,from),b=get(p,to),e=a.en.splice(+n,1)[0];b.en.push(e);u.expRound=roundNo();sfx('energy');log('Fluxo das Raízes • '+a.c.name+' transferiu Energia para '+b.c.name+'.');return ok;
+ const a=get(p,from),b=get(p,to),e=a.en.splice(+n,1)[0];b.en.push(e);u.expRound=roundNo();sfx('energy');log('Fluxo das Raízes • '+a.c.name+' transferiu Energia para '+b.c.name+'.', i);return ok;
 }
 function lunarKing(i,pick,mode='search'){
  const p=G.p[i];if(G.over||G.cur!==i||G.followUp||p.king!=='vig_0')return no('Habilidade do Rei indisponível.');
  if(mode==='search'){
-  if(p.alfa)return no('Vigília Lunar já usada.');const groups=[expGroup('Escolha uma criatura do Submundo',expZone(p,'deck',isUnderworld))];if(!groups[0].list.length)return no('Sem criaturas do Submundo no deck.');if(i===0&&pick===undefined)return {multi:{title:'Vigília Lunar',groups}};const picks=pick??expAuto(groups);if(!expChoicesValid(groups,picks))return no('Escolha inválida.');expTake(p,'deck',picks[0],'hand',true);p.alfa=true;ANIMQ.push({t:'draw',pi:i});sfx('skillForest');log('Vigília Lunar • '+p.name+' buscou uma criatura do Submundo.');return ok;
+  if(p.alfa)return no('Vigília Lunar já usada.');const groups=[expGroup('Escolha uma criatura do Submundo',expZone(p,'deck',isUnderworld))];if(!groups[0].list.length)return no('Sem criaturas do Submundo no deck.');if(i===0&&pick===undefined)return {multi:{title:'Vigília Lunar',groups}};const picks=pick??expAuto(groups);if(!expChoicesValid(groups,picks))return no('Escolha inválida.');expTake(p,'deck',picks[0],'hand',true);p.alfa=true;ANIMQ.push({t:'draw',pi:i});sfx('skillForest');log('Vigília Lunar • '+p.name+' buscou uma criatura do Submundo.', i);return ok;
  }
  if(mode!=='summon'||p.lunarSummon)return no('Convocação Lunar indisponível.');
  const slots=fieldSlots.filter(s=>!raw(p,s)),creatures=expZone(p,'hand',c=>isUnderworld(c)&&basicCreature(c)&&!c.reactionOnly),energy=expZone(p,'hand',c=>c.id==='e_arcana');
  const groups=[expGroup('Descarte uma Energia Arcana',energy),expGroup('Escolha uma criatura Básica do Submundo',creatures),{...expGroup('Escolha um espaço livre',slots.map(ref=>({ref}))),summonSlot:true}];if(groups.some(g=>!g.list.length))return no('Requer Energia Arcana, criatura Básica do Submundo e espaço livre.');if(i===0&&pick===undefined)return {multi:{title:'Convocação Lunar',groups}};
- const picks=pick??expAuto(groups);if(!expChoicesValid(groups,picks))return no('Escolha inválida.');const [[e],[k],[s]]=picks,id=p.hand[k],cost=p.hand[e];for(const n of [e,k].sort((a,b)=>b-a))p.hand.splice(n,1);p.disc.push(cost);const u=mkCr(CARDS[id],i);put(p,s,u);NEW.add(u.uid);selvaEntry(i,u);p.lunarSummon=true;ANIMQ.push({t:'play',pi:i,s,id,type:'creature'});sfx('summon');log('Convocação Lunar • '+p.name+' convoca '+u.c.name+'.');return ok;
+ const picks=pick??expAuto(groups);if(!expChoicesValid(groups,picks))return no('Escolha inválida.');const [[e],[k],[s]]=picks,id=p.hand[k],cost=p.hand[e];for(const n of [e,k].sort((a,b)=>b-a))p.hand.splice(n,1);p.disc.push(cost);const u=mkCr(CARDS[id],i);put(p,s,u);NEW.add(u.uid);selvaEntry(i,u);p.lunarSummon=true;ANIMQ.push({t:'play',pi:i,s,id,type:'creature'});sfx('summon');log('Convocação Lunar • '+p.name+' convoca '+u.c.name+'.', i);return ok;
 }
 const copyLimit=id=>CARDS[id].type==='king'?1:4;
 const exchange=id=>({'comum':1,'raro':3,'super raro':7,'ultra raro':15})[CARDS[id]?.rar]||1;
@@ -547,7 +547,7 @@ function botanicalRefuge(i,pick){
  if(i===0&&pick===undefined)return {multi:{title:'Refúgio Botânico',groups}};
  if(i===1&&pick===undefined)groups[1].list.sort((a,b)=>{const missing=x=>{const u=get(p,x.ref);return u.c.hp+(u.lifeAura||0)-u.hp;};return missing(b)-missing(a);});
  const picks=pick??expAuto(groups);if(!expChoicesValid(groups,picks))return no('Seleção inválida.');
- const [[k],[s]]=picks;p.disc.push(p.hand.splice(k,1)[0]);healSelva(i,s,5);p.refugeTurn=G.tn;sfx('heal');log('Refúgio Botânico • '+p.name+' curou uma criatura.');return ok;
+ const [[k],[s]]=picks;p.disc.push(p.hand.splice(k,1)[0]);healSelva(i,s,5);p.refugeTurn=G.tn;sfx('heal');log('Refúgio Botânico • '+p.name+' curou uma criatura.', i);return ok;
 }
 ENEMY_PROFILES.push({id:'elite_elfos',enemy:'Aelthar',name:'Marcha de Silvavento',rank:3,role:'Elite',difficulty:levels[3],hp:30,king:'elf_king',icon:'vig_23',strategy:'Ataca em sequência com seus Elfos.',cards:{vig_4:4,vig_14:4,vig_23:4,vig_1:4,vig_22:2,i2:4,m3:3,chamado_criatura:3,e_ar:16,e_floresta:12}});
 ENEMY_PROFILES.sort((a,b)=>a.rank-b.rank);

@@ -328,6 +328,16 @@ body #game.on ~ #pop.handInspect.pin.fieldInspect{
 #game .battleTurnCounter small{font:700 clamp(7px,.85vw,9px)/1 system-ui;letter-spacing:.01em}
 #game .battleTurnCounter output{font:700 clamp(15px,2.5dvh,22px)/1 system-ui;font-variant-numeric:tabular-nums}
 #game .battleTurnCounter.current{border-color:#e8c67a;color:#ffe2a0;box-shadow:0 0 7px #e8c67a35}
-body #game.on ~ #pop,body #game.on ~ #pop.pin.fieldInspect,body #game.on ~ #pop.handInspect.pin.fieldInspect{left:calc(var(--battle-rail-width) + 5px + env(safe-area-inset-left,0px))!important}
-body:has(#game.on) .sideLook{left:calc(var(--battle-rail-width) + 5px + env(safe-area-inset-left,0px))!important}
+/* Hand previews stay by the left rail. Field previews face the board from the right. */
+body #game.on ~ #pop:not(.fieldInspect),body #game.on ~ #pop.pin.fieldInspect.handInspect{
+ left:calc(var(--battle-rail-width) + 5px + env(safe-area-inset-left,0px))!important;right:auto!important
+}
+body #game.on ~ #pop.pin.fieldInspect:not(.handInspect),body:has(#game.on) .sideLook{
+ left:auto!important;right:calc(3.6vw + env(safe-area-inset-right,0px))!important
+}
 @media(max-height:420px){#game .battleRail{gap:6px}#game #battleSidebarToggle{min-height:32px;font-size:22px}}
+
+/* Battle history: system, your actions and opponent actions. */
+#game #log>div{background:#f5f2eb;color:#29232c}
+#game #log>div.battleLog-player{background:#d9eaff;color:#173f82;border:1px solid #82acd8}
+#game #log>div.battleLog-opponent{background:#ffd9d9;color:#8c242c;border:1px solid #d99599}

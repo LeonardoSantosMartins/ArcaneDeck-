@@ -75,7 +75,7 @@ function skipIdleTurn({turn,side,reaction}){
     cancelPrompt();
     if(busy){setTimeout(advance,25);return;}
     UI={sel:null,mv:null};
-    if(!window.referee)log(escDeck(player.name)+' perdeu o turno por inatividade.');
+    if(!window.referee)log(player.name+' perdeu o turno por inatividade.');
     startTurn(1-side);
   };
   advance();

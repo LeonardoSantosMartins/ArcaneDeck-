@@ -2029,7 +2029,7 @@ html #map{background:var(--wood-surface);background-size:cover}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.2.4 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.2.5 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -2909,12 +2909,17 @@ function toast(m) {
   clearTimeout(t.h);
   t.h = setTimeout(() => t.classList.remove('on'), 2400);
 }
-function log(m) {
-  const l = $('#log');
-  l.insertAdjacentHTML('beforeend', `<div>${m}</div>`);
+function battleLogKind(side){
+  return side===0?'player':side===1?'opponent':'system';
+}
+function log(m,side=null) {
+  const l = $('#log'),entry=document.createElement('div');
+  entry.className='battleLog-'+battleLogKind(side);
+  entry.textContent=String(m);
+  l.appendChild(entry);
   while (l.children.length > 300) l.firstChild.remove();
   l.scrollTop = l.scrollHeight;
-  if(!window.referee&&G?.cur===1&&!G.over)window.Stage?.note(l.lastElementChild.textContent);
+  if(!window.referee&&G?.cur===1&&!G.over)window.Stage?.note(entry.textContent);
 }
 const chip = (e) => ['floresta','tripla','dif'].includes(e)?`<span class="chip newChip ${e}" title="${ENN[e]}">${e==='dif'?'≠':gem(e)}</span>`:
   `<span class="chip" style="background-image:url(${arcaneAsset('assets/icons/'+e+'.png')})" title="${ENN[e]}"></span>`;
@@ -3162,7 +3167,7 @@ function dmg(pi, s, n,source=G.cur) {
     p.hp = Math.max(0, p.hp - n);
     if(n>0)sfx('impact','fx',.12);
     FXQ.push({ pi, s, t: '-' + n });
-    log(`Rei de ${p.name} sofre ${n}.`);
+    log(`Rei de ${p.name} sofre ${n}.`, source);
     if (p.hp <= 0) endGame(1 - pi, `O Rei de ${p.name} caiu!`);
     return;
   }
@@ -3173,12 +3178,12 @@ function dmg(pi, s, n,source=G.cur) {
   if (guard) {
     guard.gd = true;
     sfx('skillGuard');
-    log('🛡 Proteção do Bando reduz 1 de dano.');
+    log('🛡 Proteção do Bando reduz 1 de dano.', pi);
   }
   c.hp -= n;
   if(n>0)sfx('impact','fx',.12);
   FXQ.push({ pi, s, t: '-' + n });
-  log(`${c.c.name} (${p.name}) sofre ${n}.`);
+  log(`${c.c.name} (${p.name}) sofre ${n}.`, source);
   if (c.hp <= 0) leaveField(pi, s, 'destroy',source);
 }
 // Five columns share indices across the two seats. Resolve live positions, not cached targets.
@@ -3205,7 +3210,7 @@ function intercept(i,lane,a){
   const bounds=s=>rectOf('[data-p="'+(1-i)+'"][data-s="'+s+'"]');
   put(d,from,null);put(d,lane,guard);
   ANIMQ.push({t:'move',pi:1-i,s:lane,from:bounds(from)});
-  log('🛡 '+guard.c.name+' protege a coluna '+(+lane[1]+1)+'.');sfx('move');render();
+  log('🛡 '+guard.c.name+' protege a coluna '+(+lane[1]+1)+'.', 1-i);sfx('move');render();
   return true;
 }
 function readyMove(i,a){
@@ -3231,7 +3236,7 @@ async function closeBattleTurn(i){
         const source=laneOf(p,a),mi=readyMove(i,a);
         if(!source)break;
         if(mi<0){
-          if(!pass&&!a.att)log(a.c.name+' não atacou. '+(frozen(a)?'Está sob Gelo.':'Sem Energia para um golpe.'));
+          if(!pass&&!a.att)log(a.c.name+' não atacou. '+(frozen(a)?'Está sob Gelo.':'Sem Energia para um golpe.'), i);
           break;
         }
         let fired=false;
@@ -3296,7 +3301,7 @@ function doAttack(i,tg,mi,use,source,lane=source,continuing=false){
   let stopped=false,shield=0;
   if(rdy&&use!==false){
     const t=CARDS[d.bench[+ts[1]].trap];d.disc.push(t.id);d.bench[+ts[1]]=null;
-    log(`🪤 ${t.name} ativada!`);ANIMQ.push({t:'trigger',pi:1-i,s:ts,id:t.id});sfx('trap');
+    log(`🪤 ${t.name} ativada!`, 1-i);ANIMQ.push({t:'trigger',pi:1-i,s:ts,id:t.id});sfx('trap');
     if(t.id==='formacao')shield=Math.min(4,liveUnits(d).filter(x=>hasClass(x,'Fera')).length-1);
     if(t.dmg)dmg(i,source,t.dmg,1-i);
     if(t.cancelAttack)stopped=true;
@@ -3304,10 +3309,10 @@ function doAttack(i,tg,mi,use,source,lane=source,continuing=false){
   }
   if(stopped||get(p,source)!==a||G.over||frozen(a)){
     if(!continuing&&hasElfMarch(a))a.attacks++;
-    log('Ataque interrompido pela armadilha.');return {ok:true,stopped:true};
+    log('Ataque interrompido pela armadilha.', 1-i);return {ok:true,stopped:true};
   }
   if(!continuing){a.attacks++;selvaAttack(i);}
-  log(`⚔ ${a.c.name} usa ${m.n}!`);
+  log(`⚔ ${a.c.name} usa ${m.n}!`, i);
   ANIMQ.push({t:'atk',pi:i,s:source,tg,id:a.c.id,move:m.n,target:tg==='k'?CARDS[d.king].name:get(d,tg)?.c?.name});
   sfx(a.c.el||'inc');
   const n=Math.max(0,power(i,a,m)-shield),victim=get(d,tg),drain=a.tool==='vampiricas'&&victim?.poison&&damagePreview(d,victim,n).amount>0;
@@ -3350,7 +3355,7 @@ function move(i, from, to, idx) {
   ANIMQ.push({ t: 'move', pi: i, s: to, from: fr });
   sfx('move');
   if (swap) ANIMQ.push({ t: 'move', pi: i, s: from, from: dest });
-  log(c.c.name+' se moveu para a coluna '+(+to[1]+1)+'.');
+  log(c.c.name+' se moveu para a coluna '+(+to[1]+1)+'.', i);
   return ok;
 }
 function expGroup(label,list,min=1,max=1){return {label,list,min,max};}
@@ -3441,7 +3446,7 @@ function playExpansion(i,k,s,pick,c,fr,bench){
  if(!expChoicesValid(plan.groups,picks)||plan.check&&!plan.check(picks))return no('Escolha cartas ou alvos válidos.');
  p.hand.splice(k,1);plan.run(picks);
  if(c.type==='spell'){countSpell(p);p.disc.push(c.id);}else if(c.type==='item')p.disc.push(c.id);
- log(p.name+' usa '+c.name+'.');sfx(c.type==='spell'?'spell':c.type==='scenario'?'skillForest':'item');
+ log(p.name+' usa '+c.name+'.', i);sfx(c.type==='spell'?'spell':c.type==='scenario'?'skillForest':'item');
  ANIMQ.push({t:'play',pi:i,s:c.type==='scenario'?'sc':p.support?.id===c.id?'disc':s,type:c.type,id:c.id,from:fr,bench});return ok;
 }
 function expansionChoice(o,finish,onCancel){
@@ -3478,7 +3483,7 @@ async function resolvePlantGrowth(){
   if(G!==match||G.over)return;
   if(!ref||!['deck','disc'].includes(ref.zone)||!Number.isInteger(ref.n)||!isLive(CARDS[p[ref.zone][ref.n]]))continue;
   const [id]=p[ref.zone].splice(ref.n,1);p.hand.push(id);if(ref.zone==='deck')shuf(p.deck);
-  sfx('skillForest');log('Crescimento Contínuo • '+p.name+' recuperou '+CARDS[id].name+'.');render();
+  sfx('skillForest');log('Crescimento Contínuo • '+p.name+' recuperou '+CARDS[id].name+'.', event.i);render();
  }
 }
 
@@ -3497,7 +3502,7 @@ async function resolveLily(){
   if(G!==match||G.over)return;
   if(!available().includes(slot)||p.deck[ref]!==id)continue;
   p.deck.splice(ref,1);shuf(p.deck);const unit=mkCr(CARDS[id],i);put(p,slot,unit);NEW.add(unit.uid);selvaEntry(i,unit);syncLife();
-  ANIMQ.push({t:'play',pi:i,s:slot,id,type:'creature'});sfx('summon');log('Renascimento das Águas • '+CARDS[id].name+' foi convocada especialmente.');render();
+  ANIMQ.push({t:'play',pi:i,s:slot,id,type:'creature'});sfx('summon');log('Renascimento das Águas • '+CARDS[id].name+' foi convocada especialmente.', i);render();
  }
 }
 async function resolveDragon(){
@@ -3509,7 +3514,7 @@ async function resolveDragon(){
  const ref=ev.i===1&&!window.referee?moves.slice().sort((a,b)=>{const x=CARDS[a.id].moves[a.ref.j],y=CARDS[b.id].moves[b.ref.j];return p.king==='aureon'?(Number(b.id==='dragao_prisma')-Number(a.id==='dragao_prisma')||y.d-x.d):(y.d-y.cost.length)-(x.d-x.cost.length);})[0].ref:await onlineChoice(ev.i,()=>optionalSelvaChoice('Herança Dracônica · Escolha o golpe',moves));
  if(G!==match||G.over)return;if(ref===null||raw(p,to)||!p.hand.includes('dragao_renascido'))continue;
  const m=CARDS[p.disc[ref.n]]?.moves?.[ref.j];if(!m)continue;
- p.hand.splice(p.hand.indexOf('dragao_renascido'),1);const u=mkCr({...CARDS.dragao_renascido,moves:[{...m,cost:[...m.cost]}]},ev.i);put(p,to,u);await inheritEnergy(match,ev.i,u);if(G!==match||G.over)return;NEW.add(u.uid);sfx('evolution');log('Herança Dracônica • Dragão Renascido copia '+m.n+'.');render();
+ p.hand.splice(p.hand.indexOf('dragao_renascido'),1);const u=mkCr({...CARDS.dragao_renascido,moves:[{...m,cost:[...m.cost]}]},ev.i);put(p,to,u);await inheritEnergy(match,ev.i,u);if(G!==match||G.over)return;NEW.add(u.uid);sfx('evolution');log('Herança Dracônica • Dragão Renascido copia '+m.n+'.', ev.i);render();
  }
 }
 function expAI(id){const p=G.p[1],k=p.hand.indexOf(id),c=CARDS[id];if(k<0||!c)return;
@@ -3584,7 +3589,7 @@ function playFromHand(k,s){
  if(c.type==='spell'&&p.spell)return toast('Limite de Magias atingido.');
  const stage={id,index:k,slot:s};p.support=stage;put(p,s,{support:id});
  UI.sel=null;UI.mv=null;busy=true;
- log(p.name+' posiciona '+c.name+' no Banco.');
+ log(p.name+' posiciona '+c.name+' no Banco.', 0);
  markTurnActivity();
  render();
  const current=()=>G===match&&!G.over&&p.support===stage;
@@ -3664,7 +3669,7 @@ function play(i, k, s, pick) {
       if(i===0&&pick===undefined)return {multi:{title:'Convocação especial',groups}};
       const picks=pick??expAuto(groups);if(!expChoicesValid(groups,picks))return no('Energia inválida.');
       const [zone,n]=picks[0][0].split(':');p.disc.push(p[zone].splice(+n,1)[0]);if(zone==='deck')shuf(p.deck);
-      log('Portal da Primavera • Convocação especial.');
+      log('Portal da Primavera • Convocação especial.', i);
     }
     if (c.prev) {
       if (!o || o.c.id != c.prev) return no(`${c.name} evolui apenas sobre ${CARDS[c.prev].name}.`);
@@ -3685,14 +3690,14 @@ function play(i, k, s, pick) {
       put(p, s, n);
       NEW.add(n.uid);
       nourish(p,n);
-      if(recover?.[0].length){expTake(p,'disc',recover[0],'hand');ANIMQ.push({t:'skill',pi:i,s,id:c.id});log('Retorno Arcano • '+recover[0].length+' Energia(s) recuperada(s) para a mão.');}
-      log(`${o.c.name} evolui para ${c.name}!`);
+      if(recover?.[0].length){expTake(p,'disc',recover[0],'hand');ANIMQ.push({t:'skill',pi:i,s,id:c.id});log('Retorno Arcano • '+recover[0].length+' Energia(s) recuperada(s) para a mão.', i);}
+      log(`${o.c.name} evolui para ${c.name}!`, i);
     } else {
       if (raw(p, s)) return no('Espaço ocupado.');
       const n = mkCr(c);
       put(p, s, n);
       NEW.add(n.uid);
-      log(`${p.name} convoca ${c.name}.`);
+      log(`${p.name} convoca ${c.name}.`, i);
       selvaEntry(i,n);
     }
     if(!special&&!c.petalOrder)p.normalSummons=(p.normalSummons||0)+1;
@@ -3702,7 +3707,7 @@ function play(i, k, s, pick) {
     if (!cr) return no('Anexe a uma criatura.');
     cr.en.push(c.e);
     p.attached++;
-    log(`${p.name} anexa ${ENN[c.e]} a ${cr.c.name}.`);
+    log(`${p.name} anexa ${ENN[c.e]} a ${cr.c.name}.`, i);
   } else if (c.type == 'spell') {
     if (p.spell) return no('Limite de Magias atingido.');
     if (c.enp && i == 0 && pick === undefined) {
@@ -3724,17 +3729,17 @@ function play(i, k, s, pick) {
       if (!result.ok) return result;
     } else if ((r = c.fx(i, s, pick))) return no(r);
     countSpell(p);
-    log(`✨ ${p.name} usa ${c.name}.`);
+    log(`✨ ${p.name} usa ${c.name}.`, i);
   } else if (c.type == 'trap') {
     if (i == 0 && (!s || raw(p, s)))
       return no('Escolha um espaço livre do Banco para a armadilha.');
     tsl = i == 0 ? s : benchFree(p);
     p.bench[+tsl[1]] = { trap: id };
-    log(`${p.name} posiciona uma armadilha.`);
+    log(`${p.name} posiciona uma armadilha.`, i);
   } else {
     if (c.pick && i===0 && pick===undefined) {const list=c.pick(i);if(!list.length)return no(c.pickNo);return {choose:{title:c.name+' • Escolha uma carta',list}};}
     if ((r = c.fx(i, s, pick))) return no(r);
-    log(`${p.name} usa ${c.name}.`);
+    log(`${p.name} usa ${c.name}.`, i);
   }
   const playedIndex=p.hand.indexOf(id);if(playedIndex>=0)p.hand.splice(playedIndex,1);
   sfx(c.type==='creature'?(c.prev?'evolution':'summon'):c.type==='energy'?'energy':c.ritualTarget?'ritual':c.type==='trap'?'trap':c.type==='spell'?'spell':'item');
@@ -3792,12 +3797,12 @@ function resolveAbility(i, s, pick) {
   if (j !== undefined) {
     const id = p.deck.splice(j, 1)[0];
     p.hand.push(id);
-    log(`🦊 Astúcia encontra ${CARDS[id].name}.`);
+    log(`🦊 Astúcia encontra ${CARDS[id].name}.`, i);
     if (i === 0) {
       toast(CARDS[id].name + ' foi para a mão.');
       ANIMQ.push({ t: 'draw', pi: i });
     }
-  } else log('🦊 Astúcia: nenhuma Fera Básica nas 3 cartas.');
+  } else log('🦊 Astúcia: nenhuma Fera Básica nas 3 cartas.', i);
   shuf(p.deck);
   return ok;
 }
@@ -3849,7 +3854,7 @@ function invokeAlpha(i, k, pick, to) {
   p.alfa = true;
   ANIMQ.push({t:'skill',pi:i,s:'k',id:p.king},{t:'play',pi:i,s,id:c.id,type:'creature'});
   sfx('skillHowl');
-  log(`🐺 Uivo do Alfa de ${p.name} convoca ${c.name}.`);
+  log(`🐺 Uivo do Alfa de ${p.name} convoca ${c.name}.`, i);
   return true;
 }
 // ---------- IA
@@ -4545,9 +4550,10 @@ function place(h, el, pin) {
     if(UI.sel.t==='h')P.classList.add('handInspect');
   }
   P.style.display = 'flex';
-  const L =
-    ($('#game').classList.contains('on') && !$('#modal').classList.contains('on')) ||
-    (el && el.getBoundingClientRect().left > innerWidth / 2);
+  const L = P.classList.contains('fieldInspect')
+    ? P.classList.contains('handInspect')
+    : ($('#game').classList.contains('on') && !$('#modal').classList.contains('on')) ||
+      (el && el.getBoundingClientRect().left > innerWidth / 2);
   P.style.left = L ? '14px' : 'auto';
   P.style.right = L ? 'auto' : '14px';
 }
@@ -5275,7 +5281,7 @@ function campos(k, pick) {
   shuf(p.deck);
   p.sc = true;
   sfx('skillForest');
-  log(`🌾 Campos Abertos: ${CARDS[id].name} vai para a mão.`);
+  log(`🌾 Campos Abertos: ${CARDS[id].name} vai para a mão.`, 0);
   markTurnActivity();
   UI.sel = null;
   render();
@@ -5296,7 +5302,7 @@ function aiCampos(me) {
   shuf(me.deck);
   me.sc = true;
   sfx('skillForest');
-  log('🌾 Campos Abertos: o adversário busca uma criatura Incolor.');
+  log('🌾 Campos Abertos: o adversário busca uma criatura Incolor.', 1);
 }
 function enPick(o, cb, onCancel) {
   const m = $('#modal');
@@ -5368,7 +5374,7 @@ function resolveNewKingAbility(i,pick){
  }
  if(!expChoicesValid(groups,picks))return no('Seleção inválida.');
  {const [[k],[s],[n]]=picks;p.disc.push(p.hand.splice(k,1)[0]);get(p,s).en.push(CARDS[p.deck.splice(n,1)[0]].e);shuf(p.deck);}
- p.alfa=true;sfx('energy');log(kingSkillName(p.king)+' • '+p.name+' usou a habilidade do Rei.');return ok;
+ p.alfa=true;sfx('energy');log(kingSkillName(p.king)+' • '+p.name+' usou a habilidade do Rei.', i);return ok;
 }
 
 function guardian(i, pick){
@@ -5391,7 +5397,7 @@ function resolveGuardian(i, pick) {
   p.alfa = true;
   ANIMQ.push({ t: 'draw', pi: i });
   sfx('skillForest');
-  log(`Guardiã da Floresta leva ${CARDS[id].name} à mão de ${p.name}.`);
+  log(`Guardiã da Floresta leva ${CARDS[id].name} à mão de ${p.name}.`, i);
   return ok;
 }
 
@@ -5451,10 +5457,10 @@ function ritual(i, spell, slot, pick) {
   put(p, to, unit);
   NEW.add(unit.uid);
   ANIMQ.push({ t: 'play', pi: i, s: to, type: 'creature', id, from });
-  log(`${p.name} descarta 3 Javalis e convoca ${unit.c.name}.`);
+  log(`${p.name} descarta 3 Javalis e convoca ${unit.c.name}.`, i);
   if (hp) {
     FXQ.push({ pi: i, s: 'k', t: '-' + hp });
-    log(`Sopro da Cobra de Fogo • −${hp} HP do Rei. +${hp} de dano para Fera E Mágica.`);
+    log(`Sopro da Cobra de Fogo • −${hp} HP do Rei. +${hp} de dano para Fera E Mágica.`, i);
   }
   return ok;
 }
@@ -5479,7 +5485,7 @@ function extraAttack(i, a, k) {
   p.disc.push(discard);
   a.ab = true;
   sfx('skillExtra');
-  log(`Ataque Extra • ${p.name} descarta ${CARDS[discard].name}.`);
+  log(`Ataque Extra • ${p.name} descarta ${CARDS[discard].name}.`, i);
   return ok;
 }
 function hasElfMarch(a){
@@ -5511,7 +5517,7 @@ function leaveField(i, slot, reason,source) {
   if (reason === 'jump') {
     home.hand.push(unit.c.id, ...attachments);
     sfx('skillJump');
-    log(`Pulo • ${unit.c.name} volta à mão de ${home.name} com seus anexos.`);
+    log(`Pulo • ${unit.c.name} volta à mão de ${home.name} com seus anexos.`, owner);
     return;
   }
   if (reason === 'return') {
@@ -5542,7 +5548,7 @@ function recoverWater(event, indices) {
   G.pending.shift();
   for (const k of [...indices].sort((a, b) => b - a)) p.hand.push(p.disc.splice(k, 1)[0]);
   if(indices.length)sfx('skillWater');
-  log(`Retorno às Águas • ${p.name} recuperou ${indices.length} energia(s) Mares.`);
+  log(`Retorno às Águas • ${p.name} recuperou ${indices.length} energia(s) Mares.`, event.owner);
   return ok;
 }
 async function resolveWater() {
@@ -5728,7 +5734,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.2.4</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.2.5</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
