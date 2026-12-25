@@ -85,3 +85,20 @@ html #menu.on #battlePassPage.bpV2:not([hidden]){--bp2-line:clamp(23px,5.8dvh,46
 #battlePassPage .bp2Column{content-visibility:auto}
 #battlePassPage .bp2Track{scroll-snap-type:none!important;overflow-anchor:none}
 #battlePassPage .bp2Column{scroll-snap-align:none!important}
+
+/* Mobile pass: native compositor scrolling and bounded card previews.
+   Full card inspection remains unchanged; desktop retains original visuals. */
+#battlePassPage.bp2Lite .bp2Track{touch-action:pan-x pinch-zoom;overscroll-behavior-x:contain}
+#battlePassPage.bp2Lite .bp2Track button{touch-action:pan-x pinch-zoom}
+#battlePassPage.bp2Lite .bp2Column{content-visibility:visible;contain:layout paint style}
+#battlePassPage.bp2Lite .bp2Tile{box-shadow:none;background:#254b89}
+#battlePassPage.bp2Lite .bp2Premium{background:#936022}
+#battlePassPage.bp2Lite .bp2Free.isAvailable{border-color:#ffe18a;box-shadow:none}
+#battlePassPage.bp2Lite .bp2Free.isClaimed{border-color:#75d18b}
+#battlePassPage.bp2Lite .bp2Thumb{display:block;width:100%;height:100%;box-sizing:border-box;background-position:center;background-size:cover;background-repeat:no-repeat;border:2px solid #cdd9e8;border-radius:5px;position:relative;overflow:hidden}
+#battlePassPage.bp2Lite .bp2Thumb-golden{border:3px solid #f6cb61}
+#battlePassPage.bp2Lite .bp2Thumb-full{border-color:#dae4f0}
+#battlePassPage.bp2Lite .bp2Pack .packArt{box-shadow:none;animation:none!important}
+#battlePassPage.bp2Lite .bp2Bundle .packArt{box-shadow:3px 1px 0 #9371b0,6px 2px 0 #39264e}
+#battlePassPage.bp2Lite .bp2Visual *,#battlePassPage.bp2Lite .bp2Visual *::before,#battlePassPage.bp2Lite .bp2Visual *::after{animation:none!important;filter:none!important;transition:none!important;mix-blend-mode:normal!important}
+#battlePassPage.bp2Lite .bp2Visual{contain:strict}
