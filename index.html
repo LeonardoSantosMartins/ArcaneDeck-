@@ -2031,7 +2031,7 @@ html #map{background:var(--wood-surface);background-size:cover}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.2.24 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.2.25 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -3790,11 +3790,11 @@ function botSummonPlan(p,extra=false){
    const c=CARDS[id];
    if(!basicCreature(c)||c.reactionOnly||!!c.petalOrder!==extra)continue;
    if(id==='javali'&&botComboReserved(p,id)&&units.length&&!emergency)continue;
-   if(slots.length===1&&supportNeeded&&!emergency&&!(id==='totem'&&crs(G.p[0]).some(s=>!concealedField(0,s,1)&&get(G.p[0],s).hp<=4)))continue;
+   if(slots.length===1&&supportNeeded&&!emergency&&!(id==='totem'&&crs(G.p[0]).some(s=>!concealedField(0,s,1)&&damagePreview(G.p[0],get(G.p[0],s),TOTEM_SACRIFICE_DAMAGE).amount>=get(G.p[0],s).hp)))continue;
    if(id==='ovos'&&units.some(u=>u.c.id==='ovos')&&!p.hand.some(x=>CARDS[x]?.prev==='ovos')&&!emergency)continue;
    const s=botSafeSlot(p,id,slots),threat=botThreat(p,s),ready=c.moves.some(m=>energyMissing([],m.cost,1)===0||available.some(e=>energyMissing([e],m.cost,1)===0));
    const evolve=p.hand.some(x=>CARDS[x]?.prev===id),accelerator=id==='serpente_alquimista'||id==='nuvens_correio'||channels[id]&&p.king==='aureon',combo=evolve||accelerator||id==='vig_10'&&p.king==='elf_king'||id==='c6'&&p.king==='k1'&&!units.some(u=>u.c.id==='c6');
-   const support=id==='saci'&&crs(G.p[0]).some(s=>!concealedField(0,s,1)&&get(G.p[0],s).en.length)||id==='totem'&&crs(G.p[0]).some(s=>!concealedField(0,s,1)&&get(G.p[0],s).hp<=4);
+   const support=id==='saci'&&crs(G.p[0]).some(s=>!concealedField(0,s,1)&&get(G.p[0],s).en.length)||id==='totem'&&crs(G.p[0]).some(s=>!concealedField(0,s,1)&&damagePreview(G.p[0],get(G.p[0],s),TOTEM_SACRIFICE_DAMAGE).amount>=get(G.p[0],s).hp);
    const intentional=id==='dragao_prisma'&&p.hand.includes('dragao_renascido')||id==='vig_7';
    const projected={c,hp:c.hp,en:[],owner:1};
    const canRemove=[[],...available.map(e=>[e])].some(en=>botLaneAttack(projected,s,en)?.eliminatesLane);
@@ -3851,7 +3851,7 @@ function botSupportWorth(p,id){
 function botUseAbility(p,s){
  const u=get(p,s);if(!u||frozen(u))return false;
  if(u.c.id==='totem'){
-   const list=crs(G.p[0]).filter(t=>!concealedField(0,t,1)&&damagePreview(G.p[0],get(G.p[0],t),4).amount>=get(G.p[0],t).hp);
+   const list=crs(G.p[0]).filter(t=>!concealedField(0,t,1)&&damagePreview(G.p[0],get(G.p[0],t),TOTEM_SACRIFICE_DAMAGE).amount>=get(G.p[0],t).hp);
    if(!list.length)return false;
    return ability(1,s,list.sort((x,y)=>get(G.p[0],y).en.length-get(G.p[0],x).en.length)[0]).ok;
  }
@@ -6280,7 +6280,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.2.24</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.2.25</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -6784,7 +6784,7 @@ const PACKS = {
   "iara": "Uma vez por rodada, troque de posição duas criaturas adversárias sem pagar recuo.",
   "peixes": "Quando esta criatura for convocada, você pode pegar outra carta Peixes do seu deck, revelá-la e adicioná-la à sua mão. Embaralhe seu deck.",
   "boto_cardume": "Uma vez por rodada, se você controlar Peixes, pegue uma Energia Mares do seu descarte e adicione-a à sua mão.",
-  "totem": "Descarte esta criatura do seu campo para causar 4 de dano de efeito a uma criatura adversária.",
+  "totem": "Descarte esta criatura do seu campo para causar 5 de dano de efeito a uma criatura adversária.",
   "raiz_prisao": "Enquanto esta criatura estiver em campo, o adversário não pode jogar cartas de Local.",
   "flor_renascer": "Uma vez por rodada, quando você evoluir uma Planta Viva, anexe uma Energia da Floresta do seu descarte à criatura evoluída.",
   "serpente_venenosa": "Uma vez por rodada, troque de coluna com outra criatura sua e envenene a criatura escolhida.",

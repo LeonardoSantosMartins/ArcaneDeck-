@@ -66,7 +66,8 @@ function activeSelva(i,s,pick){const p=G.p[i],c=get(p,s),op=G.p[1-i];if(!c||selv
 function healRiacho(i,pick){const p=G.p[i];if(G.over||G.cur!==i||G.followUp||G.scen?.id!=='grande_riacho'||p.riachoRound===roundNo())return no('Grande Riacho indisponível.');const list=crs(p).filter(s=>{const c=get(p,s);return c.c.el==='mares'&&c.hp<c.c.hp;}).map(s=>({id:get(p,s).c.id,ref:s,tag:'Coluna '+(+s[1]+1)}));if(!list.length)return no('Nenhuma criatura Mares ferida.');if(i===0&&pick===undefined)return {choose:{title:'Grande Riacho • Escolha uma criatura',list}};const s=pick??list[0].ref;if(!list.some(x=>x.ref===s))return no('Alvo inválido.');healSelva(i,s,1);p.riachoRound=roundNo();return ok;}
 
  // Totem: sacrifica a própria criatura para causar dano de efeito, não um ataque.
-cr('totem','Totem','inc',3,0,[],{classifications:['Mágica'],rar:'comum',ab:{act:1,n:'Sacrifício',d:'Descarte este Totem do campo para causar 4 de dano de efeito a qualquer criatura adversária.'}});
+cr('totem','Totem','inc',3,0,[],{classifications:['Mágica'],rar:'comum',ab:{act:1,n:'Sacrifício',d:'Descarte este Totem do campo para causar 5 de dano de efeito a qualquer criatura adversária.'}});
+const TOTEM_SACRIFICE_DAMAGE=5;
 function sacrificeTotem(i,s,pick){
   const p=G.p[i],op=G.p[1-i],c=get(p,s);
   if(G.over||G.cur!==i||G.followUp||c?.c.id!=='totem')return no('Sacrifício indisponível.');
@@ -74,12 +75,12 @@ function sacrificeTotem(i,s,pick){
   if(!list.length)return no('Não há criaturas adversárias para atingir.');
   if(i===0&&pick===undefined)return {choose:{title:'Sacrifício do Totem • Escolha uma criatura adversária',list}};
   if(i===1&&pick===undefined){
-    const score=t=>{const u=get(op,t),n=damagePreview(op,u,4).amount;return Math.min(n,u.hp)*6+(n>=u.hp?75:0)+(hasTitle(u,'Defensor')?12:0)+u.en.length*3;};
+    const score=t=>{const u=get(op,t),n=damagePreview(op,u,TOTEM_SACRIFICE_DAMAGE).amount;return Math.min(n,u.hp)*6+(n>=u.hp?75:0)+(hasTitle(u,'Defensor')?12:0)+u.en.length*3;};
     pick=list.map(x=>x.ref).sort((a,b)=>score(b)-score(a))[0];
   }
   if(!list.some(x=>x.ref===pick))return no('Alvo inválido.');
   leaveField(i,s,'discard');
-  log('Sacrifício • Totem descartado para causar 4 de dano de efeito.', i);
-  dmg(1-i,pick,4);
+  log('Sacrifício • Totem descartado para causar 5 de dano de efeito.', i);
+  dmg(1-i,pick,TOTEM_SACRIFICE_DAMAGE);
   return ok;
 }
