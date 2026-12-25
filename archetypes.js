@@ -214,10 +214,10 @@ function foxPoisonAbility(i,u,pick,random=Math.random){
  if(success)applyCondition(target,'poison');
  return ok;
 }
-function foxPoisonKnockout(i,m){
+function foxPoisonKnockout(i,m,attack=new Set()){
  if(!m?.poisonKnockout||G.over)return;
  const p=G.p[1-i],victims=crs(p).map(s=>({s,u:get(p,s)})).filter(x=>x.u.poison);
- for(const {s,u} of victims)if(get(p,s)===u){
+ for(const {s,u} of victims)if(get(p,s)===u&&!condutorProtect(1-i,s,attack)){
    log('Flecha Fatal • '+u.c.name+' foi nocauteada por estar Envenenada.',i);
    leaveField(1-i,s,'destroy',i);
  }
@@ -653,7 +653,7 @@ expCr('caveira_guerreira','Caveira Guerreira','arcana',8,2,[M('Corte Sepulcral',
 // Nimbélia — Reino das Nuvens.
 expCard('nimbelia','Nimbélia','king','Asas das Nuvens · Uma vez por rodada, conceda o título Voar a todas as suas criaturas Terrestres que já estão em campo, enquanto permanecerem em campo.',{hp:30,rar:'ultra raro',royalTitle:'Rainha das Nuvens',kingSkill:'Asas das Nuvens',expansionKey:'nuvens'});
 expCr('nuvens_correio','Mensageiro dos Ventos','terra',6,1,[M('Rasante',2,'terra')],{classifications:['Fera','Pessoa Animal'],rar:'comum',expansionKey:'nuvens',ab:{n:'Entrega dos Ventos',d:'Ao entrar em campo, revele as 2 cartas do topo do seu deck. Anexe todas as Energias reveladas a uma única criatura sua em campo. As demais cartas permanecem no topo, na mesma ordem.'}});
-expCard('nuvens_condutor','Condutor das Dunas','tool','Efeito de Ferramenta em definição.',{tgt:1,pendingEffect:true,rar:'raro',expansionKey:'nuvens'});
+expCard('nuvens_condutor','Condutor das Dunas','tool','A criatura equipada tem custo de recuo 0. Se fosse destruída pelo ataque de uma criatura, descarte esta Ferramenta em vez disso. A criatura sobrevive com 1 HP.',{tgt:1,rar:'raro',expansionKey:'nuvens'});
 expCr('nuvens_escorpiao','Escorpião Errante','terra',8,2,[M('Golpe de Ferrão',4,'terra,terra')],{classifications:['Fera','Pessoa Animal','Guerreiro'],rar:'raro',expansionKey:'nuvens'});
 expCard('nuvens_batedora','Caçada Noturna','spell','Se Nira, Guardiã do Desfiladeiro estiver em seu campo, escolha qualquer carta do seu deck, adicione à mão e embaralhe.',{rar:'comum',expansionKey:'nuvens'});
 expCr('nuvens_protetora','Nira, Guardiã do Desfiladeiro','terra',8,2,[M('Golpe de Proteção',3,'terra,terra')],{prev:'nuvens_rato',classifications:['Fera','Pessoa Animal','Guerreiro'],rar:'raro',expansionKey:'nuvens',ab:{act:1,n:'Visão Além do Alcance',d:'Uma vez por turno, escolha 1 Item ou Magia do seu deck, adicione à mão e embaralhe.'}});
@@ -924,7 +924,7 @@ const botPlans={
  vig_20:{name:'Flores · Jardim e cura',focus:'Enche o campo com Plantas Vivas, usa convocação extra e Jardim das Rosas, cura e transfere Energias.',core:['vig_5','vig_13','vig_12','vig_21'],support:['fotossintese','adubo','vig_17','vig_22']},
  elf_king:{name:'Elfos · Marcha de Silvavento',focus:'Aprendiz descarta duas Arcanas para convocar Lúmira. Mantém 1–2 suportes, energiza Patrulheiros e evolui Lúmira carregada para Vaelor. Recupera até 5 Energias na evolução e ataca duas vezes.',core:['elfo_aprendiz','vig_10','vig_23','vig_15'],support:['oferta_floral','novo_horizonte','evolucao_guiada','renascer_flora','m3']},
  vig_19:{name:'Mares · Mobilidade',focus:'Acelera Mares, prepara evolução dos Peixes e reposiciona atacantes com recuo gratuito para explorar colunas abertas.',core:['peixes','iara','boto_cardume','vig_7','mares_feiticeira'],support:['vig_6','isca_pesca','grande_riacho']},
- nimbelia:{name:'Nuvens · Pressão terrestre',focus:'Nira busca suporte, Nimbélia concede Voar e Vila das Dunas fortalece a pressão terrestre com Reprimenda da Capataz.',core:['nuvens_rato','nuvens_protetora','nuvens_escorpiao','nuvens_correio'],support:['nuvens_orbes','nuvens_vila','nuvens_reprimenda','nuvens_batedora','chamado_criatura','i2','troca_estrategica']}
+ nimbelia:{name:'Nuvens · Pressão terrestre',focus:'Nira busca suporte, Nimbélia concede Voar e Vila das Dunas fortalece a pressão terrestre com Reprimenda da Capataz.',core:['nuvens_rato','nuvens_protetora','nuvens_escorpiao','nuvens_correio'],support:['nuvens_orbes','nuvens_vila','nuvens_reprimenda','nuvens_batedora','nuvens_condutor','chamado_criatura','i2','troca_estrategica']}
 };
 function vaelorRecovery(p){
  const list=expZone(p,'disc',c=>c.type==='energy');
@@ -1010,10 +1010,10 @@ function archetypeEnergyBonus(p,u,e){
  return 0;
 }
 function tacticalFreeMove(p){
- if(p.king!=='vig_19')return null;
+ if(p.king!=='vig_19'&&!liveUnits(p).some(u=>u.tool==='nuvens_condutor'))return null;
  let best=null;
  for(const from of crs(p)){
-   const u=get(p,from);if(frozen(u)||!u.c.moves.some(m=>canPay(u,m.cost)))continue;
+   const u=get(p,from);if(p.king!=='vig_19'&&u.tool!=='nuvens_condutor'||frozen(u)||!u.c.moves.some(m=>canPay(u,m.cost)))continue;
    for(const to of SIDE.filter(s=>!raw(p,s))){
      const legal=moveCheck(p,from,to);if(!legal.ok||legal.cost!==0)continue;
      const m=u.c.moves.filter(m=>canPay(u,m.cost)).sort((a,b)=>power(1,u,b)-power(1,u,a))[0];
@@ -1060,5 +1060,6 @@ for(const p of ENEMY_PROFILES){
   const donors=['c2','troca_estrategica','i2','chamado_criatura','nuvens_raposa','nuvens_escorpiao','nuvens_correio'];
   for(const id of ['nuvens_vila','nuvens_reprimenda','nuvens_batedora'])ensureBotCard(p,id,2,donors);
   ensureBotCard(p,'nuvens_orbes',1,donors);
+  ensureBotCard(p,'nuvens_condutor',1,donors);
  }
 }

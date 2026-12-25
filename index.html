@@ -2031,7 +2031,7 @@ html #map{background:var(--wood-surface);background-size:cover}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.2.20 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.2.21 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -3171,7 +3171,21 @@ function damagePreview(p, c, n) {
       : null;
   return { guard, amount: Math.max(0, n - (guard ? 1 : 0)) };
 }
-function dmg(pi, s, n,source=G.cur) {
+// Prevent a lethal creature attack once, including multiple lethal effects of that same hit.
+function condutorProtect(pi,s,attack){
+ const p=G.p[pi],u=get(p,s);
+ if(!u||!attack)return false;
+ if(attack.has(u))return true;
+ if(u.tool!=='nuvens_condutor')return false;
+ delete u.tool;
+ G.p[u.owner??pi].disc.push('nuvens_condutor');
+ u.hp=1;
+ attack.add(u);
+ ANIMQ.push({t:'skill',pi,s,id:'nuvens_condutor'});
+ sfx('skillGuard');log('Condutor das Dunas • '+u.c.name+' sobreviveu com 1 HP. A Ferramenta foi descartada.',pi);
+ return true;
+}
+function dmg(pi, s, n,source=G.cur,attack=null) {
   const p = G.p[pi];
   if (s == 'k') {
     p.hp = Math.max(0, p.hp - n);
@@ -3194,7 +3208,7 @@ function dmg(pi, s, n,source=G.cur) {
   if(n>0)sfx('impact','fx',.12);
   FXQ.push({ pi, s, t: '-' + n });
   log(`${c.c.name} (${p.name}) sofre ${n}.`, source);
-  if (c.hp <= 0) leaveField(pi, s, 'destroy',source);
+  if (c.hp <= 0&&!condutorProtect(pi,s,attack)) leaveField(pi, s, 'destroy',source);
 }
 // Five columns share indices across the two seats. Resolve live positions, not cached targets.
 function laneOf(p,unit){return SIDE.find(s=>unit&&get(p,s)===unit)}
@@ -3353,10 +3367,11 @@ function doAttack(i,tg,mi,use,source,lane=source,continuing=false){
   const n=Math.max(0,power(i,a,m)-shield),victim=get(d,tg),drain=a.tool==='vampiricas'&&victim?.poison&&damagePreview(d,victim,n).amount>0;
   if(isB(a.c.id)&&crs(p).some(s=>get(p,s)!==a&&get(p,s).c.id==='c6'&&!frozen(get(p,s)))&&crs(p).some(s=>isB(get(p,s).c.id)&&get(p,s).c.name!==a.c.name))sfx('skillPack','fx',.07);
   a.hit=true;
-  dmg(1-i,tg,n);
+  const attack=new Set();
+  dmg(1-i,tg,n,i,attack);
   if(drain&&get(p,source)===a)healSelva(i,source,2);
   if(m.condition&&tg!=='k'&&!G.over)applyCondition(get(d,tg),m.condition);
-  foxPoisonKnockout(i,m);
+  foxPoisonKnockout(i,m,attack);
   return ok;
 }
 
@@ -3470,7 +3485,7 @@ function expPlan(i,k,s){
  case 'renascer_flora':return plan([expGroup('Recupere até 3 cartas',C(c=>c.type==='item'||c.kind==='basic'),1,3)],([a])=>expTake(p,'disc',a));
  case 'seiva_ritual':{const u=s&&get(p,s);if(!u||!['ritual','evolution'].includes(u.c.kind)||u.hp>=u.c.hp)return null;return plan([],()=>healSelva(i,s,u.c.hp-u.hp));}
  case 'antidoto':{const u=s&&get(p,s);if(!u||!u.poison&&!u.ice)return null;return plan([],()=>{clearConditions(u);sfx('heal');});}
- case 'escamas':case 'vampiricas':case 'presa_toxica':{const u=s&&get(p,s);if(!u||u.tool)return null;return plan([],()=>u.tool=id);}
+ case 'nuvens_condutor':case 'escamas':case 'vampiricas':case 'presa_toxica':{const u=s&&get(p,s);if(!u||u.tool)return null;return plan([],()=>u.tool=id);}
  case 'transfusao_toxica':{
    const sources=U(u=>u.poison&&u.hp<u.c.hp).flatMap(x=>{
      const u=get(p,x.ref),n=Math.min(3,u.c.hp-u.hp);
@@ -3659,6 +3674,11 @@ function expAI(id){const p=G.p[1],k=p.hand.indexOf(id),c=CARDS[id];if(k<0||!c)re
  if(id==='novo_horizonte'&&p.hand.length>=5)return;
  if(id==='bosque_energizado'&&(G.scen?.id===id&&G.scen.o===1||!crs(p).some(s=>get(p,s).en.includes('floresta'))&&!p.hand.includes('e_floresta')))return;
  if(id==='formacao'||id==='armadilha_gelida'){if(!benchFree(p))return;return play(1,k);}
+ if(id==='nuvens_condutor'){
+   const slots=crs(p).filter(s=>!get(p,s).tool);
+   const score=s=>{const u=get(p,s),v=get(G.p[0],s),threat=v?Math.max(0,...v.c.moves.filter(m=>canPay(v,m.cost)).map(m=>power(0,v,m))):0;return (threat>=u.hp?80:0)+u.en.length*4+retreatCost(u)*6+(u.c.kind==='evolution'?15:0);};
+   if(slots.length)return play(1,k,slots.sort((x,y)=>score(y)-score(x))[0]);return;
+ }
  if(id==='seiva_ritual'||id==='antidoto'||c.type==='tool'){const s=crs(p).find(s=>{const u=get(p,s);return id==='seiva_ritual'?['ritual','evolution'].includes(u.c.kind)&&u.hp<u.c.hp:id==='antidoto'?u.ice||u.poison&&!isSnake(u):!u.tool&&(u.poison||isSnake(u));});if(!s)return;return play(1,k,s);}
  if(p.king==='nagara'&&id==='frasco'){
    const groups=expPlan(1,k)?.groups;if(!groups?.[0].list.length)return;
@@ -5953,7 +5973,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.2.20</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.2.21</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -6114,7 +6134,7 @@ function inspectCard(id, back, preview, enemyPreview=false, field=null) {
   displayInspection(`<section class="folio"><div class="printView">${cardHTML(c,field?.unit,field?.pi,shown)}</div>
  <div class="readPanel"><div class="inspectArtwork" aria-hidden="true"></div><header><div class="origin">${cardPackName(id)} · ${rarityTag(id)}</div>
  <h2 id="inspectTitle">${escDeck(c.name)}</h2>${readOnly?'<small class="finish-label">Acabamento '+(enemyPreview?'do adversário':'da carta')+' · '+CardFinishes.labels[shown]+'</small>':CardFinishes.controls(D,id,shown,canEquip)}</header>
- <div class="readBody" tabindex="0">${!readOnly?craftingPanel(id):''}<div class="facts">${[TIPO[c.type],FORMA[c.kind],ENN[c.el||c.e],c.hp&&(field?.unit?field.unit.hp+' / '+(field.unit.max||c.hp+(field.unit.lifeAura||0))+' HP':c.hp+' HP'),c.royalTitle,c.type==='creature'&&classNames(c),c.type==='creature'&&'Recuo '+c.ret].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')}</div>
+ <div class="readBody" tabindex="0">${!readOnly?craftingPanel(id):''}<div class="facts">${[TIPO[c.type],FORMA[c.kind],ENN[c.el||c.e],c.hp&&(field?.unit?field.unit.hp+' / '+(field.unit.max||c.hp+(field.unit.lifeAura||0))+' HP':c.hp+' HP'),c.royalTitle,c.type==='creature'&&classNames(c),c.type==='creature'&&'Recuo '+(field?.unit?retreatCost(field.unit):c.ret)].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')}</div>
  ${c.type === 'creature' ? `<div class="cardFullRules">${c.kind==='ritual'?`<p><b>Convocação por Ritual</b> · Só pode ser convocada pela Magia de Ritual ${escDeck(Object.values(CARDS).find(m=>m.ritualTarget===c.id)?.name||'correspondente')}.</p>`:c.prev?`<p><b>Evolução</b> · Evolui de ${escDeck(CARDS[c.prev].name)}.</p>`:''}${c.moves.map(m=>`<p><b>${escDeck(m.n)} · ${dmgTxt(c,field?.unit,field?.pi,m)}</b><span class="costLine">${m.cost.map(e=>chip(e)).join('')} ${m.cost.map(e=>ENN[e]).join(' + ')}</span>${m.description||''}</p>`).join('')}${cardAbilities(c).map(ab=>`<p><b>${escDeck(ab.n)}</b> · ${escDeck(ab.d)}</p>`).join('')}${unitTitles(field?.unit||c).map(t=>`<p><b>${escDeck(t)}</b> · ${escDeck(TITULOS[t])}</p>`).join('')}</div>` : c.royalSkills?.length ? `<div class="cardFullRules">${c.royalSkills.map(a=>`<p><b>${escDeck(a.n)}</b><br>${escDeck(a.d)}</p>`).join('')}</div>` : `<p class="cardFullRules">${escDeck(c.d||'')}${c.type==='scenario'?' Ao jogar este Local, envie o Local anterior ao descarte.':c.type==='trap'?' Coloque esta Armadilha virada para baixo em um espaço livre do Banco.':''}</p>`}
  </div><footer>${back ? '<button data-pile-back>Voltar à pilha</button>' : ''}${canFrame?'<button type="button" data-framing-open>Ajustar Full Art</button>':''}<button data-art-toggle aria-pressed="false" hidden>Ver arte completa</button><button data-close>Fechar</button></footer></div></section>`);
   if(field?.s&&SIDE.includes(field.s))inspectedField={pi:field.pi,s:field.s,uid:field.unit?.uid};
@@ -6200,8 +6220,9 @@ function aiAttack(a, { energy, discard = 0, bonus = 0, extra = false } = {}) {
       const poisoned=m.poisonKnockout?liveUnits(enemy).filter(u=>u.poison):[];
       if (amount <= 0&&!poisoned.length) continue;
       const hp = victim ? victim.hp : enemy.hp,
-        finish = amount >= hp||!!(victim?.poison&&m.poisonKnockout);
-      const dealt = Math.min(hp, amount);
+        saved = victim?.tool==='nuvens_condutor'&&(amount>=hp||!!(victim?.poison&&m.poisonKnockout)),
+        finish = !saved&&(amount >= hp||!!(victim?.poison&&m.poisonKnockout));
+      const dealt = Math.min(saved?Math.max(0,hp-1):hp, amount);
       // A partir do segundo encontro passa a valorizar ameaças preparadas.
       let score = dealt * 6 + (victim ? (finish ? 75 : 0) : finish ? 10000 : 12);
       if (victim) {
@@ -6212,7 +6233,8 @@ function aiAttack(a, { energy, discard = 0, bonus = 0, extra = false } = {}) {
           score += (victim.breath || 0) * 2 + (victim.tool ? 6 : 0) + (victim.c.id === 'c6' ? 8 : 0);
         if (level >= 3 && finish) score += victim.c.moves.some((m) => canPay(victim, m.cost)) ? 18 : 0;
       }
-      if(m.poisonKnockout)score+=poisoned.filter(u=>u!==victim||amount<u.hp).reduce((sum,u)=>sum+75+u.hp*6+u.en.length*3,0);
+      if(m.poisonKnockout)score+=poisoned.filter(u=>u!==victim||amount<u.hp).reduce((sum,u)=>sum+(u.tool==='nuvens_condutor'?15+Math.max(0,u.hp-1)*6:75+u.hp*6+u.en.length*3),0);
+      if(saved)score+=15;
       if (!best || score > best.score) best = { tg, mi, amount, score };
     }
   });
