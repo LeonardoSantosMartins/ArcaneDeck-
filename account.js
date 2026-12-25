@@ -69,8 +69,22 @@ function clearPending(entry){
  localStorage.removeItem(key);pending=null;pendingRaw=null;
 }
 async function readRemote(){const snap=await api.getDocFromServer(ref);return snap.exists()?cloudEnvelope(snap.data()):null;}
+function accountIdentity(data,u){
+ const raw=typeof data.onlineNickname==='string'?data.onlineNickname.trim():'';
+ const nickname=/^[\p{L}\p{N} ._-]{1,22}$/u.test(raw)?raw:'';
+ const googleName=u.providerData.find(p=>p.providerId==='google.com')?.displayName||'';
+ return {email:u.email||'',nickname,displayName:nickname||googleName||u.displayName||''};
+}
+async function syncAuthNickname(identity,u){
+ if(auth.currentUser?.uid!==u.uid)return;
+ const label=document.querySelector('#accountName');
+ if(label)label.textContent=identity.displayName||u.email||'Conta Google';
+ if(!identity.nickname||u.displayName===identity.nickname)return;
+ try{await api.updateProfile(u,{displayName:identity.nickname});}
+ catch(e){console.warn('Arcane: apelido salvo no Firestore; perfil Auth será sincronizado no próximo login.',e);}
+}
 async function commit(entry){
- const destination=ref,uid=user.uid;
+ const destination=ref,uid=user.uid,identity=accountIdentity(JSON.parse(entry.payload),user);
  return api.runTransaction(db,async tx=>{
    if(auth.currentUser?.uid!==uid)throw Error('Sessão alterada.');
    const snap=await tx.get(destination),current=snap.exists()?cloudEnvelope(snap.data()):null;
@@ -78,7 +92,7 @@ async function commit(entry){
    if(decision==='already')return current.revision;
    if(decision==='conflict'){const error=Error('Existe um progresso mais recente em outro dispositivo. Sua cópia local foi preservada.');error.conflict=true;throw error;}
    const next=(current?.revision||0)+1;
-   tx.set(destination,{revision:next,writer:entry.writer,seq:entry.seq,payload:entry.payload,updatedAt:api.serverTimestamp()});
+   tx.set(destination,{revision:next,writer:entry.writer,seq:entry.seq,payload:entry.payload,...identity,updatedAt:api.serverTimestamp()});
    return next;
  });
 }
@@ -103,6 +117,7 @@ async function flush(){
      // Newer snapshots from this same writer are safe even if their base predates this commit.
    }
    syncLabel('Progresso salvo na nuvem ✓');
+   await syncAuthNickname(accountIdentity(JSON.parse(lastPayload),user),user);
  })();
  inflight=job;
  try{await job;}
@@ -164,7 +179,8 @@ async function bootstrap(u){
    let data=prepare(remote?JSON.parse(remote.payload):migrateLegacy(u.uid));
    revision=remote?.revision||0;
    const payload=accountPayload(data);
-   if(!remote||payload!==remote.payload){
+   const identity=accountIdentity(data,u);
+   if(!remote||payload!==remote.payload||remote.email!==identity.email||remote.nickname!==identity.nickname||remote.displayName!==identity.displayName){
      const entry={base:revision,writer,seq:++seq,payload};
      persistPending(entry);revision=await commit(entry);clearPending(entry);
    }
@@ -173,7 +189,8 @@ async function bootstrap(u){
    // Network/presence is initialized only after the authenticated save is available.
    await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./beta.js';s.onload=resolve;s.onerror=()=>reject(Error('Não foi possível carregar o multiplayer.'));document.body.append(s);});
    if(auth.currentUser?.uid!==u.uid)throw Error('Sessão alterada.');
-   document.querySelector('#accountName').textContent=u.displayName||u.email||'Conta Google';
+   await syncAuthNickname(identity,u);
+   if(auth.currentUser?.uid!==u.uid)throw Error('Sessão alterada.');
    document.querySelector('#accountEmail').textContent=u.email||'';
    toMenu();syncLabel('Progresso salvo na nuvem ✓');lock(false);
    setTimeout(()=>window.ArcaneFriendInvite?.show(),0);
