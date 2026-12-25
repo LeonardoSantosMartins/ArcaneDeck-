@@ -75,6 +75,29 @@ function accountIdentity(data,u){
  const googleName=u.providerData.find(p=>p.providerId==='google.com')?.displayName||'';
  return {email:u.email||'',nickname,displayName:nickname||googleName||u.displayName||''};
 }
+// Firebase Auth supplies the account creation and actual sign-in timestamps.
+function loginDatePatch(current,u){
+ const first=Date.parse(u.metadata?.creationTime||'');
+ const last=Date.parse(u.metadata?.lastSignInTime||'');
+ const patch={};
+ const storedFirst=current?.firstLoginAt?.toMillis?.();
+ const storedLast=current?.lastLoginAt?.toMillis?.();
+ if(Number.isFinite(first)&&(!Number.isFinite(storedFirst)||storedFirst!==first))
+   patch.firstLoginAt=api.Timestamp.fromMillis(first);
+ if(Number.isFinite(last)&&(!Number.isFinite(storedLast)||last>storedLast))
+   patch.lastLoginAt=api.Timestamp.fromMillis(last);
+ return patch;
+}
+async function syncLoginDates(u){
+ const destination=ref;
+ await api.runTransaction(db,async tx=>{
+   if(auth.currentUser?.uid!==u.uid)throw Error('Sessão alterada.');
+   const snap=await tx.get(destination);
+   if(!snap.exists())throw Error('Perfil da conta não encontrado.');
+   const patch=loginDatePatch(snap.data(),u);
+   if(Object.keys(patch).length)tx.update(destination,patch);
+ });
+}
 let profileJob=Promise.resolve();
 function syncAuthNickname(identity,u){
  if(auth.currentUser?.uid!==u.uid)return;
@@ -95,7 +118,7 @@ async function commit(entry){
    if(decision==='already')return current.revision;
    if(decision==='conflict'){const error=Error('Existe um progresso mais recente em outro dispositivo. Sua cópia local foi preservada.');error.conflict=true;throw error;}
    const next=(current?.revision||0)+1;
-   tx.set(destination,{revision:next,writer:entry.writer,seq:entry.seq,payload:entry.payload,...identity,updatedAt:api.serverTimestamp()});
+   tx.set(destination,{revision:next,writer:entry.writer,seq:entry.seq,payload:entry.payload,...identity,...loginDatePatch(current,user),updatedAt:api.serverTimestamp()},{merge:true});
    return next;
  });
 }
@@ -187,6 +210,9 @@ async function bootstrap(u){
      const entry={base:revision,writer,seq:++seq,payload};
      persistPending(entry);revision=await commit(entry);clearPending(entry);
    }
+   if(auth.currentUser?.uid!==u.uid)throw Error('Sessão alterada.');
+   // Metadata-only updates must not increment the save revision or overwrite progress.
+   if(Object.keys(loginDatePatch(remote,u)).length)await syncLoginDates(u);
    if(auth.currentUser?.uid!==u.uid)throw Error('Sessão alterada.');
    D=data;lastPayload=payload;SAVE.blocked=false;ready=true;
    // Network/presence is initialized only after the authenticated save is available.
