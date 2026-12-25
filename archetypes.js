@@ -2,10 +2,10 @@
 const starter={c3:4,c5:4,c6:2,c8:2,c9:2,c2:2,c7:2,m1:2,i1:2,i2:2,a1:2,f1:2,e_inc:8,e_terra:4};
 const crowns={howl:'k1',wild:'caipora',flora:'sylvara',serpentes:'nagara',dragoes:'aureon'};
 const channels={dragao_brasa:'chama',dragao_ventos:'ar',dragao_guardiao:'mares',dragao_montanha:'terra',dragao_arcano:'arcana'};
-const activePowers=[...Object.keys(channels),'serpente_venenosa','serpente_alquimista','vig_12','vig_2','vig_4','vig_18','vig_3','vig_10','elfo_aprendiz','vig_16','vig_21','nuvens_protetora'];
+const activePowers=[...Object.keys(channels),'serpente_venenosa','serpente_alquimista','vig_12','vig_2','vig_4','vig_18','vig_3','vig_10','elfo_aprendiz','vig_16','vig_21','nuvens_protetora','nuvens_raposa'];
 const crystalCost=['chama','arcana','mares','terra','ar'];
 const isLive=c=>hasClass(c,'Planta Viva');
-const activePowerUsed=u=>['vig_21','nuvens_protetora'].includes(u.c.id)?u.expTurn===G.tn:u.expRound===roundNo();
+const activePowerUsed=u=>['vig_21','nuvens_protetora','nuvens_raposa'].includes(u.c.id)?u.expTurn===G.tn:u.expRound===roundNo();
 const isSnake=c=>hasClass(c,'Serpente');
 const isDragon=c=>hasClass(c,'Dragão');
 const isUnderworld=c=>hasClass(c,'Submundo');
@@ -193,9 +193,40 @@ function dunesReprimand(i){
  log('Reprimenda da Capataz • Criaturas Terrestres em campo receberam +4 de dano nesta rodada.',i);
 }
 
+// Vigia Raposa: authoritative D6 result and unconditional knockout of poisoned foes.
+function foxPoisonRoll(random=Math.random){return 1+Math.floor(random()*6);}
+function foxPoisonAbility(i,u,pick,random=Math.random){
+ const p=G.p[i],op=G.p[1-i];
+ if(G.over||G.cur!==i||G.followUp||u?.c.id!=='nuvens_raposa'||frozen(u)||!laneOf(p,u)||activePowerUsed(u))return no('Flecha Venenosa indisponível.');
+ const list=expUnits(op,v=>!v.poison,i);
+ if(!list.length)return no('Nenhuma criatura adversária sem Veneno.');
+ const groups=[expGroup('Escolha uma criatura para envenenar',list)];
+ if(i===0&&pick===undefined)return {multi:{title:u.c.ab.n,groups}};
+ if(i===1&&pick===undefined)list.sort((x,y)=>{const value=t=>{const v=get(op,t.ref);return v.hp+v.en.length*4+(v.c.moves.some(m=>canPay(v,m.cost))?12:0);};return value(y)-value(x);});
+ const picks=pick??expAuto(groups);
+ if(!expChoicesValid(groups,picks))return no('Alvo inválido.');
+ const target=get(op,picks[0][0]);
+ if(!target||target.poison)return no('Alvo inválido.');
+ u.expTurn=G.tn;
+ const roll=foxPoisonRoll(random),success=roll%2===1;
+ ANIMQ.push({t:'foxDice',pi:i,roll});
+ log('Flecha Venenosa • D6: '+roll+' ('+(success?'ímpar, sucesso':'par, falhou')+').',i);
+ if(success)applyCondition(target,'poison');
+ return ok;
+}
+function foxPoisonKnockout(i,m){
+ if(!m?.poisonKnockout||G.over)return;
+ const p=G.p[1-i],victims=crs(p).map(s=>({s,u:get(p,s)})).filter(x=>x.u.poison);
+ for(const {s,u} of victims)if(get(p,s)===u){
+   log('Flecha Fatal • '+u.c.name+' foi nocauteada por estar Envenenada.',i);
+   leaveField(1-i,s,'destroy',i);
+ }
+}
+
 function channel(i,s,pick){
  const p=G.p[i],u=get(p,s),id=u.c.id,el=channels[id],swap=id==='serpente_venenosa';
  if(activePowerUsed(u)||G.followUp)return no('Habilidade indisponível.');
+ if(id==='nuvens_raposa')return foxPoisonAbility(i,u,pick);
  if(id==='nuvens_protetora')return niraVision(i,u,pick);
  if(id==='vig_12')return groveTransfer(i,s,pick);
  if(id==='vig_16')return solarGarden(i,u,pick);
@@ -627,7 +658,7 @@ expCr('nuvens_escorpiao','Escorpião Errante','terra',8,2,[M('Golpe de Ferrão',
 expCard('nuvens_batedora','Caçada Noturna','spell','Se Nira, Guardiã do Desfiladeiro estiver em seu campo, escolha qualquer carta do seu deck, adicione à mão e embaralhe.',{rar:'comum',expansionKey:'nuvens'});
 expCr('nuvens_protetora','Nira, Guardiã do Desfiladeiro','terra',8,2,[M('Golpe de Proteção',3,'terra,terra')],{prev:'nuvens_rato',classifications:['Fera','Pessoa Animal','Guerreiro'],rar:'raro',expansionKey:'nuvens',ab:{act:1,n:'Visão Além do Alcance',d:'Uma vez por turno, escolha 1 Item ou Magia do seu deck, adicione à mão e embaralhe.'}});
 expCr('nuvens_rato','Nira, Pequena Errante','terra',4,1,[M('Pancada Rápida',1,'terra')],{classifications:['Fera','Pessoa Animal'],rar:'comum',expansionKey:'nuvens'});
-expCr('nuvens_raposa','Vigia Raposa','terra',6,1,[M('Flecha Certeira',3,'terra,terra')],{classifications:['Fera','Pessoa Animal','Guerreiro'],rar:'raro',expansionKey:'nuvens'});
+expCr('nuvens_raposa','Vigia Raposa','terra',6,1,[{...M('Flecha Fatal',1,'terra'),description:'Nocauteie todas as criaturas adversárias Envenenadas.',poisonKnockout:true}],{classifications:['Fera','Pessoa Animal','Guerreiro'],rar:'raro',expansionKey:'nuvens',ab:{act:1,n:'Flecha Venenosa',d:'Uma vez por turno, escolha uma criatura adversária e lance um dado de 6 lados. Se sair 1, 3 ou 5, Envenene a criatura.'}});
 expCard('nuvens_vila','Vila das Dunas','scenario','Ao entrar em campo, causa 2 de dano a cada criatura não Terrestre em ambos os lados do campo.',{rar:'raro',expansionKey:'nuvens'});
 expCard('nuvens_orbes','Orbes Extraviados','spell','Busque até 3 Energias de tipos diferentes no seu deck. Anexe cada uma a uma criatura sua em campo, como desejar. Embaralhe o deck. Não conta no limite de anexação do turno.',{rar:'super raro',expansionKey:'nuvens'});
 expCard('nuvens_reprimenda','Reprimenda da Capataz','spell','Se Vila das Dunas estiver em campo, todas as criaturas Terrestres atualmente em campo, dos dois lados, recebem +4 de dano nos ataques até o fim desta rodada.',{rar:'comum',expansionKey:'nuvens'});

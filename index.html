@@ -2031,7 +2031,7 @@ html #map{background:var(--wood-surface);background-size:cover}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.2.19 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.2.20 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -3356,6 +3356,7 @@ function doAttack(i,tg,mi,use,source,lane=source,continuing=false){
   dmg(1-i,tg,n);
   if(drain&&get(p,source)===a)healSelva(i,source,2);
   if(m.condition&&tg!=='k'&&!G.over)applyCondition(get(d,tg),m.condition);
+  foxPoisonKnockout(i,m);
   return ok;
 }
 
@@ -3966,7 +3967,7 @@ async function weakEnemyTurn(me,step,wait,match){
 
  await aiPetalOrder(me,step);
  if(me.king==='vig_20'&&newKingAbility(1).ok)await step();
- for(const id of ['elfo_aprendiz','vig_4','vig_10','vig_21','vig_16']){
+ for(const id of ['elfo_aprendiz','vig_4','vig_10','vig_21','vig_16','nuvens_raposa']){
    for(const s of crs(me))if(get(me,s)?.c.id===id&&ability(1,s).ok)await step();
  }
  const energy=choose(me.hand.map((id,k)=>({id,k})).filter(x=>CARDS[x.id].type==='energy')),slot=choose(crs(me));if(energy&&slot&&play(1,energy.k,slot).ok)await step();
@@ -5338,6 +5339,10 @@ function runAnims() {
   if(window.referee){ANIMQ.length=0;return;}
   ANIMQ.splice(0).forEach((a) => {
     try {
+      if(a.t==='foxDice'){
+        if(Number.isInteger(a.roll)&&a.roll>=1&&a.roll<=6)toast('🎲 Flecha Venenosa · D6: '+a.roll+' — '+(a.roll%2?'Ímpar: Veneno aplicado!':'Par: falhou.'));
+        return;
+      }
       window.Stage?.animate(a);
       window.Studio?.action(a);
       if(window.Studio?.reduced())return;
@@ -5948,7 +5953,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.2.19</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.2.20</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -6024,7 +6029,7 @@ function creatureMarks(unit,pi){
    action.push('Os ataques são renovados no início do próximo turno do controlador.');
  }
  if(unit.ab||unit.gd)action.push((unit.c.ab?.n||'Habilidade')+' já utilizada. Esse uso é renovado no início do próximo turno do controlador.');
- if(activePowers.includes(unit.c.id)&&activePowerUsed(unit))action.push((unit.c.ab?.n||'Habilidade')+' já utilizada '+(['vig_21','nuvens_protetora'].includes(unit.c.id)?'neste turno. Pode ser usada novamente no próximo turno do controlador.':'nesta rodada. Pode ser usada novamente na próxima rodada.'));
+ if(activePowers.includes(unit.c.id)&&activePowerUsed(unit))action.push((unit.c.ab?.n||'Habilidade')+' já utilizada '+(['vig_21','nuvens_protetora','nuvens_raposa'].includes(unit.c.id)?'neste turno. Pode ser usada novamente no próximo turno do controlador.':'nesta rodada. Pode ser usada novamente na próxima rodada.'));
  if(['iara','boto_cardume','curupira'].includes(unit.c.id)&&selvaUsed(unit))action.push((unit.c.ab?.n||'Habilidade')+' já utilizada nesta rodada. Renova na próxima rodada.');
  if(action.length)add('used','Ação utilizada',action.join(' '),'Atacou');
  if(unit.tool&&CARDS[unit.tool]){const tool=CARDS[unit.tool];add('tool','Ferramenta equipada: '+tool.name,tool.d||'Esta ferramenta está anexada à criatura.','Equipado');}
@@ -6192,9 +6197,10 @@ function aiAttack(a, { energy, discard = 0, bonus = 0, extra = false } = {}) {
     for (const tg of legal) {
       const victim = tg === 'k' ? null : get(enemy, tg);
       const amount = damagePreview(enemy, victim, hit).amount;
-      if (amount <= 0) continue;
+      const poisoned=m.poisonKnockout?liveUnits(enemy).filter(u=>u.poison):[];
+      if (amount <= 0&&!poisoned.length) continue;
       const hp = victim ? victim.hp : enemy.hp,
-        finish = amount >= hp;
+        finish = amount >= hp||!!(victim?.poison&&m.poisonKnockout);
       const dealt = Math.min(hp, amount);
       // A partir do segundo encontro passa a valorizar ameaças preparadas.
       let score = dealt * 6 + (victim ? (finish ? 75 : 0) : finish ? 10000 : 12);
@@ -6206,6 +6212,7 @@ function aiAttack(a, { energy, discard = 0, bonus = 0, extra = false } = {}) {
           score += (victim.breath || 0) * 2 + (victim.tool ? 6 : 0) + (victim.c.id === 'c6' ? 8 : 0);
         if (level >= 3 && finish) score += victim.c.moves.some((m) => canPay(victim, m.cost)) ? 18 : 0;
       }
+      if(m.poisonKnockout)score+=poisoned.filter(u=>u!==victim||amount<u.hp).reduce((sum,u)=>sum+75+u.hp*6+u.en.length*3,0);
       if (!best || score > best.score) best = { tg, mi, amount, score };
     }
   });
