@@ -2031,7 +2031,7 @@ html #map{background:var(--wood-surface);background-size:cover}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.2.23 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.2.24 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -3257,6 +3257,7 @@ function intercept(i,lane,a){
 function readyMove(i,a){
   if(!a||!mayAttack(a))return -1;
   const ready=a.c.moves.map((m,j)=>({j,m})).filter(x=>canPay(a,x.m.cost));
+  if(i===1&&!window.referee){const plan=botLaneAttack(a,laneOf(G.p[i],a));if(plan)return plan.mi;}
   if(ready.some(x=>x.j===a.preferredMove))return a.preferredMove;
   return ready.sort((x,y)=>power(i,a,y.m)-power(i,a,x.m))[0]?.j??-1;
 }
@@ -3608,6 +3609,131 @@ async function resolveDragon(){
  p.hand.splice(p.hand.indexOf('dragao_renascido'),1);const u=mkCr({...CARDS.dragao_renascido,moves:[{...m,cost:[...m.cost]}]},ev.i);put(p,to,u);await inheritEnergy(match,ev.i,u);if(G!==match||G.over)return;NEW.add(u.uid);sfx('evolution');log('Herança Dracônica • Dragão Renascido copia '+m.n+'.', ev.i);render();
  }
 }
+// Combat planning: removing a threat is worth more than nonlethal damage to the King.
+function botPublicFoes(){
+ return crs(G.p[0]).filter(s=>!concealedField(0,s,1)).map(s=>get(G.p[0],s));
+}
+function botPriorityTarget(u,foes=botPublicFoes()){
+ if(!u||frozen(u))return 0;
+ const id=u.c.id,others=foes.filter(v=>v!==u);
+ let value=0;
+ if(id==='c6'||id==='c7'){
+   const otherAura=others.some(v=>['c6','c7'].includes(v.c.id)&&!frozen(v));
+   const beasts=others.filter(v=>isB(v)&&!frozen(v));
+   value+=otherAura?30:70+beasts.length*30;
+   if(id==='c7')value+=others.filter(v=>hasClass(v,'Fera')).length*8;
+ }
+ if(id==='c9')value+=25+others.filter(v=>hasClass(v,'Fera')).length*8;
+ if(id==='boitata')value+=50+(u.breath||0)*10;
+ if(['serpente_alquimista','vig_10','elfo_aprendiz','vig_12','vig_21','flor_renascer','nuvens_protetora','vig_18'].includes(id)||channels[id])value+=55;
+ if(['mamba','dragao_prisma','dragao_renascido','vig_15','cerberos','vig_23','nuvens_raposa'].includes(id))value+=35;
+ if(hasTitle(u,'Defensor'))value+=20;
+ value+=Math.min(6,u.en.length)*6;
+ if(u.c.moves.some(m=>canPay(u,m.cost)))value+=30+Math.min(15,Math.max(0,...u.c.moves.filter(m=>canPay(u,m.cost)).map(m=>power(0,u,m))))*3;
+ return value;
+}
+function botHitScore(u,m,hit,tg){
+ const op=G.p[0],foes=botPublicFoes(),v=tg==='k'?null:get(op,tg);
+ if(v&&!foes.includes(v))return {score:0,amount:0,finish:false,victim:null};
+ const amount=damagePreview(op,v,hit).amount,hp=v?v.hp:op.hp;
+ const lethal=amount>=hp||!!(v?.poison&&m.poisonKnockout);
+ const saved=!!(v?.tool==='nuvens_condutor'&&lethal),finish=lethal&&!saved;
+ if(!v){
+   // King damage remains useful but is secondary until the board is under control.
+   const kingScore=finish?10000:Math.min(hp,amount)*(foes.length?(hp<=5?9:2):8);
+   const extra=m.poisonKnockout?foes.filter(x=>x.poison).reduce((n,x)=>n+(x.tool==='nuvens_condutor'?20:100+botPriorityTarget(x,foes)),0):0;
+   return {score:kingScore+extra,amount,finish,victim:null};
+ }
+ const priority=botPriorityTarget(v,foes),dealt=Math.min(hp,amount);
+ let score=dealt*7+(amount>0?12+priority*.25*Math.min(1,amount/Math.max(1,hp)):0);
+ if(finish)score+=100+priority;
+ if(saved)score+=25+priority*.15;
+ if(m.condition==='ice'&&!frozen(v)&&!finish)score+=priority*.6+15;
+ if(m.condition==='poison'&&!v.poison&&!finish)score+=12;
+ if(m.poisonKnockout)score+=foes.filter(x=>x!==v&&x.poison).reduce((n,x)=>n+(x.tool==='nuvens_condutor'?20:100+botPriorityTarget(x,foes)),0);
+ return {score,amount,finish,victim:v};
+}
+function botLaneAttack(u,s,en=u.en,bonus=0,discard=0){
+ if(!u||frozen(u))return null;
+ const payer={en,owner:u.owner};
+ let best=null;
+ for(const [mi,m] of u.c.moves.entries()){
+   if(!canPay(payer,m.cost))continue;
+   const hit=Math.max(0,power(1,u,m)+bonus-(m.perHand?discard:0));
+   let score=0,amount=0,kingDamage=0,eliminatesLane=false,tg=null;
+   for(const lane of strikeLanes(s,m)){
+     const target=targets(1,u,lane)[0];if(!target)continue;
+     const r=botHitScore(u,m,hit,target);
+     if(tg===null)tg=target;
+     score+=r.score;amount+=r.amount;
+     if(target==='k')kingDamage+=r.amount;
+     if(lane===s&&r.victim===get(G.p[0],s)&&r.finish&&r.victim)eliminatesLane=true;
+   }
+   if(kingDamage>=G.p[0].hp)score=Math.max(10000,score);
+   if(!best||score>best.score)best={mi,tg,score,amount,kingDamage,eliminatesLane};
+ }
+ return best;
+}
+function botPositionValue(p,u,s,en=u.en){
+ const plan=botLaneAttack(u,s,en);
+ let threat=botThreat(p,s);
+ if(plan?.eliminatesLane)threat=0;
+ const lethal=plan?.score>=10000;
+ const survives=threat<u.hp||u.tool==='nuvens_condutor';
+ // Preserve attackers against lethal retaliation unless they can finish the match.
+ const loss=lethal?0:survives?threat*3:100+u.en.length*12+threat*3;
+ return {score:(plan?.score||0)-loss,plan,survives};
+}
+function botRetreatPayment(u,cost){
+ if(!cost)return [];
+ const refs=u.en.map((e,k)=>({e,k})),paid=[];
+ let total=0,remaining=u.en.slice();
+ while(total<cost&&refs.length){
+   const loss=x=>{
+     const after=remaining.slice();after.splice(after.indexOf(x.e),1);
+     return Math.max(0,...u.c.moves.map(m=>(energyMissing(after,m.cost,u.owner)-energyMissing(remaining,m.cost,u.owner))*45+(canPay({en:remaining,owner:u.owner},m.cost)&&!canPay({en:after,owner:u.owner},m.cost)?80:0)))+energyWeight(x.e,u.owner);
+   };
+   refs.sort((x,y)=>loss(x)-loss(y));
+   const x=refs.shift();paid.push(x.k);remaining.splice(remaining.indexOf(x.e),1);total+=energyWeight(x.e,u.owner);
+ }
+ return total>=cost?paid:null;
+}
+function botControlMove(p){
+ let best=null;
+ const slots=SIDE.filter(s=>!raw(p,s));
+ for(const from of crs(p)){
+   const u=get(p,from);if(!u||frozen(u))continue;
+   const current=botPositionValue(p,u,from);
+   if(current.plan?.score>=10000)continue;
+   for(const to of slots){
+     const legal=moveCheck(p,from,to);if(!legal.ok)continue;
+     const idx=botRetreatPayment(u,legal.cost);if(!idx)continue;
+     const en=u.en.filter((_,k)=>!idx.includes(k)),next=botPositionValue(p,u,to,en);
+     const victory=next.plan?.score>=10000;
+     if(!victory&&current.plan?.eliminatesLane&&!next.plan?.eliminatesLane)continue;
+     if(!victory&&next.plan?.tg==='k'&&botPublicFoes().length&&current.plan?.tg!=='k'&&current.survives)continue;
+     const exposed=botThreat(p,from),blocked=botThreat(p,to);
+     if(!victory&&exposed>=p.hp&&blocked<exposed)continue;
+     const gain=next.score-current.score+(blocked-exposed)*2-idx.length*30;
+     if((victory||gain>25)&&(!best||gain>best.gain))best={from,to,idx,gain};
+   }
+ }
+ return best;
+}
+function botControlSwap(p){
+ let best=null;
+ const slots=crs(p);
+ for(let i=0;i<slots.length;i++)for(let j=i+1;j<slots.length;j++){
+   const from=slots[i],to=slots[j],u=get(p,from),v=get(p,to);
+   const a=botPositionValue(p,u,from),b=botPositionValue(p,v,to);
+   const x=botPositionValue(p,u,to),y=botPositionValue(p,v,from);
+   if(a.plan?.score>=10000||b.plan?.score>=10000)continue;
+   const gain=x.score+y.score-a.score-b.score;
+   if(gain>35&&(!best||gain>best.gain))best={from,to,gain};
+ }
+ return best;
+}
+
 // Strategic bot policy: keep useful combinations, estimate the next opposing attack,
 // and spend a card only when it develops a board or solves a resource/tactical need.
 function botThreat(p,s){
@@ -3645,8 +3771,11 @@ function botSafeSlot(p,id,slots){
  const score=s=>{
    const threat=botThreat(p,s),foe=get(G.p[0],s),ready=p.attached<p.maxAtt&&p.hand.some(e=>CARDS[e]?.type==='energy'&&c.moves.some(m=>energyMissing([CARDS[e].e],m.cost,1)===0));
    const sacrifice=id==='dragao_prisma'&&p.hand.includes('dragao_renascido')&&threat>=c.hp;
+   const unit={c,hp:c.hp,en:[],owner:1},possible=[[],...(p.attached<p.maxAtt?p.hand.filter(e=>CARDS[e]?.type==='energy').map(e=>[CARDS[e].e]):[])];
+   const attack=possible.map(en=>botLaneAttack(unit,s,en)).filter(Boolean).sort((x,y)=>y.score-x.score)[0];
+   const safe=threat<c.hp||attack?.eliminatesLane,control=attack?.score||0;
    const fragile=['ovos','serpente_alquimista','vig_10','elfo_aprendiz','flor_renascer','nuvens_rato'].includes(id)||p.hand.some(x=>CARDS[x]?.prev===id);
-   return (sacrifice?180:threat>=c.hp?-180:0)-threat*(fragile?7:3)+(emergency&&threat>0?240+Math.min(c.hp,threat)*3:0)+(!foe&&ready?28:!foe?10:0)+(id==='vig_7'&&threat>=c.hp?95:0)+(hasTitle(c,'Defensor')&&!units.some(u=>hasTitle(u,'Defensor'))?15:0);
+   return (sacrifice?180:!safe?-180:0)-(attack?.eliminatesLane?0:threat)*(fragile?7:3)+(emergency&&threat>0?240+Math.min(c.hp,threat)*3:0)+Math.min(10000,control)*(safe?1:0.2)+(!foe&&!ready?10:0)+(id==='vig_7'&&threat>=c.hp?95:0)+(hasTitle(c,'Defensor')&&!units.some(u=>hasTitle(u,'Defensor'))?15:0);
  };
  return slots.slice().sort((x,y)=>score(y)-score(x))[0];
 }
@@ -3667,7 +3796,9 @@ function botSummonPlan(p,extra=false){
    const evolve=p.hand.some(x=>CARDS[x]?.prev===id),accelerator=id==='serpente_alquimista'||id==='nuvens_correio'||channels[id]&&p.king==='aureon',combo=evolve||accelerator||id==='vig_10'&&p.king==='elf_king'||id==='c6'&&p.king==='k1'&&!units.some(u=>u.c.id==='c6');
    const support=id==='saci'&&crs(G.p[0]).some(s=>!concealedField(0,s,1)&&get(G.p[0],s).en.length)||id==='totem'&&crs(G.p[0]).some(s=>!concealedField(0,s,1)&&get(G.p[0],s).hp<=4);
    const intentional=id==='dragao_prisma'&&p.hand.includes('dragao_renascido')||id==='vig_7';
-   if(units.length&&threat>=c.hp&&!intentional&&!emergency)continue;
+   const projected={c,hp:c.hp,en:[],owner:1};
+   const canRemove=[[],...available.map(e=>[e])].some(en=>botLaneAttack(projected,s,en)?.eliminatesLane);
+   if(units.length&&threat>=c.hp&&!canRemove&&!intentional&&!emergency)continue;
    if(units.length>=2&&!ready&&!combo&&!support&&!emergency)continue;
    if(units.length&&p.hand.length<=2&&!ready&&!combo&&!support&&!emergency)continue;
    if(id==='ovos'&&units.length&&!evolve&&!p.deck.some(x=>CARDS[x]?.prev==='ovos')&&!emergency)continue;
@@ -3836,7 +3967,7 @@ function expAI(id){const p=G.p[1],k=p.hand.indexOf(id),c=CARDS[id];if(k<0||!c||c
    const groups=expPlan(1,k)?.groups;if(!groups?.[0].list.length)return;
    groups[0].list.sort((x,y)=>cloudSearchValue(p,y.id)-cloudSearchValue(p,x.id));return play(1,k,undefined,expAuto(groups));
  }
- if(id==='troca_estrategica'){const a=crs(p).find(s=>aiAttack(get(p,s))&&get(G.p[0],s)),b=crs(p).find(s=>!aiAttack(get(p,s))&&!get(G.p[0],s));if(a&&b)return play(1,k,undefined,[[a,b]]);return;}
+ if(id==='troca_estrategica'){const q=botControlSwap(p);if(q)return play(1,k,undefined,[[q.from,q.to]]);return;}
  if(p.king==='aureon'){
    if(id==='novo_horizonte'&&(p.hand.includes('dragao_renascido')||p.hand.length>=5))return;
    if(['chamado_criatura','chamado_dragoes','oferta_floral'].includes(id)){
@@ -4334,7 +4465,7 @@ async function runAI() {
     await summon();
     await attach();
     if(G.aiRank>=2){
-      const plan=me.king==='aureon'?dragonRetreatPlan(me):tacticalFreeMove(me);
+      const plan=me.king==='aureon'?dragonRetreatPlan(me)||botControlMove(me):botControlMove(me);
       if(plan&&move(1,plan.from,plan.to,plan.idx).ok)await step();
     }
 
@@ -6149,7 +6280,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.2.23</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.2.24</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -6381,40 +6512,9 @@ function viewPile(pi) {
 // Compara jogadas usando só recursos próprios e o campo público.
 // O simulador nunca consome Proteção do Bando, cartas ou energias.
 function aiAttack(a, { energy, discard = 0, bonus = 0, extra = false } = {}) {
-  if (!a || frozen(a) || G.over || (!extra && !mayAttack(a))) return null;
-  const enemy = G.p[0],
-    level = Math.max(0,(G.aiRank??G.level??0)-1);
-  const payer = energy ? { en: [...a.en, energy],owner:a.owner } : a;
-  let best = null;
-  const legal = targets(1, a);
-  a.c.moves.forEach((m, mi) => {
-    if (!canPay(payer, m.cost)) return;
-    const hit = power(1, a, m) + bonus - (m.perHand ? discard : 0)+(m.perForest&&energy==='floresta'?m.perForest*energyWeight(energy,1):0);
-    for (const tg of legal) {
-      const victim = tg === 'k' ? null : get(enemy, tg);
-      const amount = damagePreview(enemy, victim, hit).amount;
-      const poisoned=m.poisonKnockout?liveUnits(enemy).filter(u=>u.poison):[];
-      if (amount <= 0&&!poisoned.length) continue;
-      const hp = victim ? victim.hp : enemy.hp,
-        saved = victim?.tool==='nuvens_condutor'&&(amount>=hp||!!(victim?.poison&&m.poisonKnockout)),
-        finish = !saved&&(amount >= hp||!!(victim?.poison&&m.poisonKnockout));
-      const dealt = Math.min(saved?Math.max(0,hp-1):hp, amount);
-      // A partir do segundo encontro passa a valorizar ameaças preparadas.
-      let score = dealt * 6 + (victim ? (finish ? 75 : 0) : finish ? 10000 : 12);
-      if (victim) {
-        if (hasTitle(victim, 'Defensor')) score += 12;
-        if(victim.c.plantStage)score+=12+victim.c.plantStage*5;
-        if (level >= 1) score += Math.min(4, victim.en.length) * 3;
-        if (level >= 2)
-          score += (victim.breath || 0) * 2 + (victim.tool ? 6 : 0) + (victim.c.id === 'c6' ? 8 : 0);
-        if (level >= 3 && finish) score += victim.c.moves.some((m) => canPay(victim, m.cost)) ? 18 : 0;
-      }
-      if(m.poisonKnockout)score+=poisoned.filter(u=>u!==victim||amount<u.hp).reduce((sum,u)=>sum+(u.tool==='nuvens_condutor'?15+Math.max(0,u.hp-1)*6:75+u.hp*6+u.en.length*3),0);
-      if(saved)score+=15;
-      if (!best || score > best.score) best = { tg, mi, amount, score };
-    }
-  });
-  return best;
+ if(!a||frozen(a)||G.over||(!extra&&!mayAttack(a)))return null;
+ const s=laneOf(G.p[1],a);if(!s)return null;
+ return botLaneAttack(a,s,energy?[...a.en,energy]:a.en,bonus,discard);
 }
 
 // Unidades de Energia que ainda faltam para o golpe.

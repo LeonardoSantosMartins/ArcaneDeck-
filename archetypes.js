@@ -986,6 +986,7 @@ function archetypeSummonValue(p,id){
  return score;
 }
 function archetypeSlot(p,id,slots){
+ if(p===G.p[1])return botSafeSlot(p,id,slots);
  if(p.king==='aureon')return dragonSummonSlot(p,id,slots);
  const c=CARDS[id],unit={c,hp:c.hp,en:[],owner:1};
  const score=s=>{
