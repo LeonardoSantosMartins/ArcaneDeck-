@@ -1,5 +1,5 @@
 /* Two synchronized tracks, bounded height, one horizontal scroller. */
-html #menu.on #battlePassPage.bpV2:not([hidden]){--bp2-line:clamp(23px,5.8dvh,46px);box-sizing:border-box;width:100%;height:100%;max-height:none;max-width:none;margin:0;display:grid;grid-template-rows:auto auto auto minmax(0,1fr);align-items:stretch;justify-items:stretch;gap:clamp(3px,.9dvh,10px);padding:clamp(5px,1.2dvh,14px) clamp(6px,1.2vw,18px);overflow:hidden;border:0;border-radius:0;color:#f8efff;font-family:system-ui,sans-serif;background:radial-gradient(ellipse at 50% -20%,#7844c1,transparent 63%),radial-gradient(ellipse at 96% 88%,#1e4b93,transparent 55%),linear-gradient(135deg,#211038,#161330 62%,#18164b)}
+html #menu.on #battlePassPage.bpV2:not([hidden]){--bp2-line:clamp(23px,5.8dvh,46px);box-sizing:border-box;width:100%;height:100%;max-height:none;max-width:none;margin:0;display:grid;grid-template-rows:auto auto minmax(0,1fr);align-items:stretch;justify-items:stretch;gap:clamp(3px,.9dvh,10px);padding:clamp(5px,1.2dvh,14px) clamp(6px,1.2vw,18px);overflow:hidden;border:0;border-radius:0;color:#f8efff;font-family:system-ui,sans-serif;background:radial-gradient(ellipse at 50% -20%,#7844c1,transparent 63%),radial-gradient(ellipse at 96% 88%,#1e4b93,transparent 55%),linear-gradient(135deg,#211038,#161330 62%,#18164b)}
 #battlePassPage.bpV2 *{box-sizing:border-box}#battlePassPage.bpV2 .bp2Icon{display:block;flex:none;width:100%;height:100%;overflow:visible}
 #menu #battlePassPage.bpV2 button{font-family:system-ui,sans-serif;margin:0;line-height:1.15;letter-spacing:0}
 #battlePassPage .bp2Header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(5px,1.4vw,20px);min-width:0}
@@ -41,9 +41,9 @@ html #menu.on #battlePassPage.bpV2:not([hidden]){--bp2-line:clamp(23px,5.8dvh,46
 #battlePassPage .bp2Inactive .bp2Icon{width:12px;height:12px}
 #battlePassPage .bp2LaneCenter{display:grid;place-items:center;background:#291943;border-block:2px solid #e9ba59;color:#ffe2a2;font-weight:bold;font-size:clamp(9px,1.6dvh,12px)}
 #battlePassPage .bp2Viewport{position:relative;min-height:0;min-width:0;overflow:hidden}
-#battlePassPage .bp2Track{height:100%;min-height:0;width:100%;display:flex;gap:clamp(4px,.9vw,12px);overflow-x:auto;overflow-y:hidden;padding:4px 27px;scroll-snap-type:x proximity;overscroll-behavior-x:contain;touch-action:pan-y pinch-zoom;scrollbar-width:none;background:linear-gradient(180deg,#9c571b 0%,#71381d 44%,#38225c 44%,#38225c 56%,#19519b 56%,#203b7c 100%)}
+#battlePassPage .bp2Track{height:100%;min-height:0;width:100%;display:flex;gap:clamp(4px,.9vw,12px);overflow-x:auto;overflow-y:hidden;padding:4px 27px;scroll-snap-type:none;overflow-anchor:none;overscroll-behavior-x:contain;touch-action:pan-y pinch-zoom;scrollbar-width:none;background:linear-gradient(180deg,#9c571b 0%,#71381d 44%,#38225c 44%,#38225c 56%,#19519b 56%,#203b7c 100%)}
 #battlePassPage .bp2Track::-webkit-scrollbar{display:none}
-#battlePassPage .bp2Column{flex:0 0 max(116px,calc((100% - 4 * clamp(4px,.9vw,12px))/5));height:100%;min-width:0;scroll-snap-align:start;scroll-margin-left:26px}
+#battlePassPage .bp2Column{flex:0 0 max(116px,calc((100% - 4 * clamp(4px,.9vw,12px))/5));height:100%;min-width:0;scroll-snap-align:none}
 #battlePassPage .bp2Tile{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;min-height:0;min-width:0;overflow:hidden;border:2px solid;border-radius:8px;gap:1px;position:relative;padding:0 3px 3px;text-align:center;box-shadow:inset 0 0 0 1px #ffffff33,0 2px 3px #180b28a0}
 #battlePassPage .bp2Premium{color:#fff5d1;border-color:#ffd57d;background:radial-gradient(ellipse at 50% 48%,#ffe29b,#c28a29 38%,#87501e)}
 #battlePassPage .bp2Free{color:#f0f8ff;border-color:#81d5ff;background:radial-gradient(ellipse at 50% 45%,#4289ce,#2450aa 70%,#1b3a7c)}
@@ -80,3 +80,8 @@ html #menu.on #battlePassPage.bpV2:not([hidden]){--bp2-line:clamp(23px,5.8dvh,46
 #battlePassPage .bp2Track.bp2Dragging{cursor:grabbing;scroll-snap-type:none}
 #battlePassPage .bp2Track.bp2Dragging *{cursor:grabbing!important}
 #battlePassPage .bp2Track img{-webkit-user-drag:none;user-select:none}
+
+/* Continuous pass: fixed column geometry allows skipping offscreen paint. */
+#battlePassPage .bp2Column{content-visibility:auto}
+#battlePassPage .bp2Track{scroll-snap-type:none!important;overflow-anchor:none}
+#battlePassPage .bp2Column{scroll-snap-align:none!important}

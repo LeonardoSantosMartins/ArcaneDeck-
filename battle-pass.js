@@ -19,8 +19,7 @@ const levels=[
  {gold:400,boost:1},{pack:'rosas',count:5},{card:'vig_21',finish:'full'},{pack:'elfos',count:5},{gold:500,boost:1}
 ];
 const step=200,max=step*levels.length;
-const chapterSize=10,chapters=['Iniciação','Ascensão','Conquista','Lendas','Ascensão Arcana','Soberania'];
-let chapter=0;
+let passPosition=null;
 const empty=()=>({season:1,points:0,matches:{},claimed:{}});
 function state(){
  const p=D.battlePass;
@@ -61,22 +60,19 @@ function bpTile(r,n,premium,p){
 }
 // Drag both reward lanes together. Only a horizontal gesture beyond the threshold
 // captures the pointer; ordinary taps, card previews and keyboard clicks stay intact.
-function bindPassDrag(track,onEdge){
+function bindPassDrag(track){
  let drag=null,suppress=false;
- const finish=(e,allowEdge)=>{
+ const finish=e=>{
   if(!drag||e.pointerId!==drag.id)return;
   const d=drag;drag=null;
   track.classList.remove('bp2Dragging');
   if(track.hasPointerCapture(d.id))track.releasePointerCapture(d.id);
-  if(d.moved){
-   suppress=true;
-   if(allowEdge&&Math.abs(d.overflow)>=64)onEdge(d.overflow>0?1:-1);
-  }
+  if(d.moved)suppress=true;
  };
  track.addEventListener('pointerdown',e=>{
   if(e.isPrimary===false||e.button!==0||drag)return;
   suppress=false;
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:track.scrollLeft,moved:false,overflow:0};
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:track.scrollLeft,moved:false};
  });
  track.addEventListener('pointermove',e=>{
   if(!drag||e.pointerId!==drag.id)return;
@@ -89,7 +85,7 @@ function bindPassDrag(track,onEdge){
   }
   const desired=drag.left-dx,max=Math.max(0,track.scrollWidth-track.clientWidth);
   const clamped=Math.min(max,Math.max(0,desired));
-  drag.overflow=desired-clamped;track.scrollLeft=clamped;
+  track.scrollLeft=clamped;
   if(e.cancelable)e.preventDefault();
  },{passive:false});
  track.addEventListener('pointerup',e=>finish(e,true));
@@ -102,33 +98,30 @@ function bindPassDrag(track,onEdge){
  },true);
 }
 
-function render(initial=false,reset=false){
+function render(initial=false){
  const p=state(),level=Math.min(levels.length,Math.floor(p.points/step)),within=level===levels.length?step:p.points%step;
  const claimedCount=levels.filter((r,i)=>p.claimed[i+1]).length,available=levels.filter((r,i)=>!p.claimed[i+1]&&p.points>=(i+1)*step).length;
- if(initial){const first=levels.findIndex((r,i)=>!p.claimed[i+1]&&p.points>=(i+1)*step);chapter=Math.min(chapters.length-1,Math.floor((first>=0?first:level)/chapterSize));}
- const start=chapter*chapterSize,end=Math.min(start+chapterSize,levels.length),panel=$('#battlePassPage'),previous=panel.querySelector('.bp2Track')?.scrollLeft||0;
+ const panel=$('#battlePassPage'),previous=panel.querySelector('.bp2Track')?.scrollLeft??passPosition;
  panel.classList.add('bpV2');
  const active=coinBoostMultiplier(D)===3,stock=D.coinBoostItems||0;
  panel.innerHTML='<header class="bp2Header"><button type="button" class="bp2Back" data-bp-back>‹ Voltar</button><div class="bp2Heading">'+bpIcon('crown')+'<div><h2>Passe de Batalha</h2><small>Temporada 1 · '+levels.length+' níveis</small></div></div><div class="bp2Elixir">'+bpIcon('potion')+'<div><b>Elixir da Fortuna · 5h</b><small>'+escDeck(active?coinBoostStatus():'Inativo')+' · Estoque: '+stock+'</small></div><button type="button" data-bp-elixir '+(!stock||SAVE.blocked||D.purchase?'disabled':'')+'>'+(active?'+5h':'Ativar 5h')+'</button></div></header>'+
  '<section class="bp2Progress"><div class="bp2Badge"><small>Nível</small><b>'+level+'</b></div><div class="bp2ProgressMain"><div><b>'+bpNum(p.points)+' / '+bpNum(max)+' pts</b><small>'+(level===levels.length?'Concluído':(step-within)+' pts para o próximo nível')+'</small></div><progress max="'+max+'" value="'+Math.min(p.points,max)+'" aria-label="Progresso do passe"></progress></div><div class="bp2Available">'+bpIcon('chest')+'<div><b>'+available+' disponíveis</b><small>'+claimedCount+' / '+levels.length+' resgatadas</small></div></div></section>'+
- '<nav class="bp2Chapters" aria-label="Capítulos">'+chapters.map((label,i)=>'<button type="button" data-bp-chapter="'+i+'" aria-pressed="'+(chapter===i)+'"><b>'+label+'</b><small>'+(i*chapterSize+1)+'–'+Math.min((i+1)*chapterSize,levels.length)+'</small></button>').join('')+'</nav>'+
- '<div class="bp2Board"><aside class="bp2Lanes"><div class="bp2Lane bp2LanePremium">'+bpIcon('crown')+'<b>Passe<br>Premium</b><small>Prévia · Em breve</small><span class="bp2Inactive">'+bpIcon('lock')+' Inativo</span></div><div class="bp2LaneCenter">Nível</div><div class="bp2Lane bp2LaneFree">'+bpIcon('ticket')+'<b>Passe<br>Gratuito</b><small>Trilha disponível</small></div></aside><div class="bp2Viewport"><div class="bp2Track" tabindex="0" role="region" aria-label="Trilhas do passe">'+levels.slice(start,end).map((r,i)=>{
- const n=start+i+1;return '<div class="bp2Column">'+bpTile(premiumPreview(r),n,true,p)+'<div class="bp2Milestone '+(p.claimed[n]?'isClaimed':n<=level?'isAvailable':'isLocked')+'"><b>'+n+'</b><small>'+bpNum(n*step)+' pts</small></div>'+bpTile(r,n,false,p)+'</div>';
+ '<div class="bp2Board"><aside class="bp2Lanes"><div class="bp2Lane bp2LanePremium">'+bpIcon('crown')+'<b>Passe<br>Premium</b><small>Prévia · Em breve</small><span class="bp2Inactive">'+bpIcon('lock')+' Inativo</span></div><div class="bp2LaneCenter">Nível</div><div class="bp2Lane bp2LaneFree">'+bpIcon('ticket')+'<b>Passe<br>Gratuito</b><small>Trilha disponível</small></div></aside><div class="bp2Viewport"><div class="bp2Track" tabindex="0" role="region" aria-label="Trilhas do passe">'+levels.map((r,i)=>{
+ const n=i+1;return '<div class="bp2Column">'+bpTile(premiumPreview(r),n,true,p)+'<div class="bp2Milestone '+(p.claimed[n]?'isClaimed':n<=level?'isAvailable':'isLocked')+'"><b>'+n+'</b><small>'+bpNum(n*step)+' pts</small></div>'+bpTile(r,n,false,p)+'</div>';
  }).join('')+'</div><button type="button" class="bp2Nav bp2Prev" data-bp-prev aria-label="Recompensas anteriores">‹</button><button type="button" class="bp2Nav bp2Next" data-bp-next aria-label="Próximas recompensas">›</button></div></div>';
  panel.querySelector('[data-bp-back]').onclick=()=>menuPage('home');
  panel.querySelector('[data-bp-elixir]').onclick=()=>activateCoinBoost();
  const track=panel.querySelector('.bp2Track'),prev=panel.querySelector('[data-bp-prev]'),next=panel.querySelector('[data-bp-next]');
  const atStart=()=>track.scrollLeft<=1,atEnd=()=>track.scrollLeft+track.clientWidth>=track.scrollWidth-2;
- const update=()=>{prev.disabled=chapter===0&&atStart();next.disabled=chapter===chapters.length-1&&atEnd();};
- const go=(i,edge=false)=>{chapter=Math.max(0,Math.min(chapters.length-1,i));render(false,true);const t=panel.querySelector('.bp2Track');t.scrollLeft=edge?t.scrollWidth:0;t.dispatchEvent(new Event('scroll'));};
- for(const button of panel.querySelectorAll('[data-bp-chapter]'))button.onclick=()=>go(Number(button.dataset.bpChapter));
+ const update=()=>{prev.disabled=atStart();next.disabled=atEnd();passPosition=track.scrollLeft;};
  for(const b of panel.querySelectorAll('[data-bp-claim]'))b.onclick=()=>claim(Number(b.dataset.bpClaim));
- prev.onclick=()=>atStart()?go(chapter-1,true):track.scrollBy({left:-Math.max(90,track.clientWidth*.8),behavior:'smooth'});
- next.onclick=()=>atEnd()?go(chapter+1):track.scrollBy({left:Math.max(90,track.clientWidth*.8),behavior:'smooth'});
- bindPassDrag(track,direction=>{if(direction>0&&chapter<chapters.length-1)go(chapter+1);else if(direction<0&&chapter>0)go(chapter-1,true);});
+ prev.onclick=()=>track.scrollBy({left:-Math.max(90,track.clientWidth*.8),behavior:'smooth'});
+ next.onclick=()=>track.scrollBy({left:Math.max(90,track.clientWidth*.8),behavior:'smooth'});
+ bindPassDrag(track);
  track.addEventListener('scroll',update,{passive:true});
  track.addEventListener('wheel',e=>{if(!e.ctrlKey&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){const before=track.scrollLeft;track.scrollLeft+=e.deltaY;if(before!==track.scrollLeft)e.preventDefault();}},{passive:false});
- if(initial){const target=track.querySelector('.bp2Free.isAvailable')||track.querySelector('.bp2Free.isLocked');if(target)track.scrollLeft=Math.max(0,target.getBoundingClientRect().left-track.getBoundingClientRect().left-30);}else track.scrollLeft=reset?0:previous;
+ if(previous!==null)track.scrollLeft=previous;
+ else if(initial){const target=track.querySelector('.bp2Free.isAvailable')||track.querySelector('.bp2Free.isLocked');if(target)track.scrollLeft=Math.max(0,target.getBoundingClientRect().left-track.getBoundingClientRect().left-30);}
  update();
 }
 function open(){menuPage('battlePassPage');render(true);}

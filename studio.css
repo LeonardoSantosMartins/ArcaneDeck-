@@ -422,3 +422,39 @@ html.mobileDevice #col .finish-preview.lock{opacity:1}
 #accountGate article{width:min(420px,100%);box-sizing:border-box;padding:clamp(18px,4vw,36px);text-align:center;border:1px solid #b69563;border-radius:16px;background:#21182ee8;box-shadow:0 8px 44px #0008}
 #accountGate h1{font-size:clamp(30px,7vw,46px);margin:6px 0 14px;color:#ffe2a1}#accountGate p{line-height:1.45}#accountGate button{display:block;width:100%;margin:10px auto;padding:12px;min-height:44px}#accountGate button[hidden]{display:none}#accountGate #googleLogin{background:#fff;color:#242424;border:1px solid #ddd;font:600 16px system-ui}#accountGate #googleLogin b{color:#4285f4;margin-right:8px;font-size:20px}#accountGate small{display:block;color:#c3b2cc;font:12px/1.4 system-ui}
 .accountSettings{display:grid;gap:4px;text-align:center;padding:10px;border:1px solid #7e6685;border-radius:8px}.accountSettings small{overflow-wrap:anywhere}.accountError{color:#ffc3a2}#accountNotice{position:fixed;bottom:5px;left:50%;transform:translateX(-50%);z-index:2000;max-width:90vw;display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:7px;background:#492c26;color:#fff0d3;font:11px system-ui}#accountNotice button{font:11px system-ui;margin:0;padding:4px 6px}
+
+/* Home update and mode selection; original menu art remains visible. */
+#menu .homeUpdate{display:flex;align-items:center;justify-content:center;gap:6px;width:82%;min-width:0}
+#menu .homeUpdate button{flex:none;font:650 clamp(10px,1.65dvh,13px)/1.1 system-ui;padding:5px 8px;min-height:26px;margin:0;white-space:nowrap}
+#menu .homeUpdate small{font:clamp(9px,1.5dvh,12px)/1.2 system-ui;color:#d8c4ea;text-align:left}
+#menu.updatePending #online,#menu.updatePending #modePlay,#menu #checkVersion.updateAvailable{color:#fff5f1;background:linear-gradient(#c83d4f,#8a1637);border-color:#ff9b9b;box-shadow:0 0 12px #e83c4d40,inset 0 -3px #631426;font-weight:800}
+#menu.updatePending #versionInfo,#modeUpdateWarning{color:#ffb5af}
+html #menu.on:has(#modePage:not([hidden])){padding:clamp(8px,2dvh,22px) clamp(12px,4vw,58px);align-items:stretch;justify-content:center;overflow:hidden}
+#menu:has(#modePage:not([hidden])) .forestCaption{display:none}
+html #menu.on #modePage:not([hidden]){display:grid;width:100%;height:100%;max-width:none;max-height:none;align-items:stretch;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(6px,1.8dvh,20px);text-align:left;min-height:0}
+#modePage *{box-sizing:border-box}
+#modePage .modeHeader{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;background:linear-gradient(90deg,#352254df,#261740b0 70%,transparent);border-top:1px solid #a78ad0;padding:clamp(6px,1.5dvh,14px) 12px;clip-path:polygon(0 0,100% 0,100% 100%,12px 100%,0 calc(100% - 12px))}
+#modePage .modeHeader small{font:700 clamp(9px,1.65dvh,13px) system-ui;letter-spacing:.15em;color:#e5c6ff}
+#modePage .modeHeader h2{margin:3px 0 0;color:#fff0c8;font:bold clamp(20px,4.1dvh,38px)/1.1 Georgia,serif}
+#modePage .modeHeaderActions{display:flex;gap:5px}
+#menu #modePage .modeHeaderActions button{padding:6px 11px;font:650 clamp(10px,1.9dvh,15px) system-ui;white-space:nowrap;margin:0}
+#modePage .modeGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,3vw,40px);min-height:0;padding:clamp(2px,.6dvh,8px) 3px}
+#modePage .modeChoice{display:grid;grid-template-rows:minmax(0,1fr) clamp(35px,8dvh,65px);min-height:0;min-width:0;gap:clamp(4px,1dvh,10px)}
+#menu #modePage .modeCard{--modeEdge:#9779e5;--cut:clamp(8px,1.6vw,19px);isolation:isolate;position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;align-items:center;justify-items:start;gap:5px;width:100%;height:100%;min-height:0;margin:0;padding:clamp(8px,2dvh,20px);border:0;border-radius:0;box-shadow:none;overflow:hidden;text-align:left;background:var(--modeEdge);color:#efe3ff;clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));transition:background .14s}
+#menu #modePage .modeCard:before{content:"";position:absolute;inset:2px;z-index:-1;background:radial-gradient(ellipse at 50% 34%,#58348288,transparent 67%),linear-gradient(155deg,#251440f7,#120a24f7);clip-path:inherit}
+#menu #modePage .modeChoice.selected .modeCard{--modeEdge:#ffdb75;color:#fff4c6}
+#menu #modePage .modeChoice.selected .modeCard:before{background:radial-gradient(ellipse at 50% 30%,#82602f70,transparent 70%),linear-gradient(155deg,#352042f7,#140c25f7)}
+#menu #modePage .modeCard:focus-visible{outline:none;--modeEdge:#fff3c2}
+#modePage .modeCardType{font:700 clamp(8px,1.65dvh,13px) system-ui;letter-spacing:.12em;color:#c9a9ed}
+#modePage .modeCardIcon{display:grid;place-items:center;justify-self:center;align-self:stretch;width:100%;min-height:0;position:relative}
+#modePage .modeCardIcon svg{height:100%;max-height:clamp(65px,26dvh,230px);width:80%;max-width:180px;filter:drop-shadow(0 0 9px #b587ff70)}
+#modePage .modeChoice.selected .modeCardIcon svg{filter:drop-shadow(0 0 9px #eec76870)}
+#modePage .modeCardCopy{display:grid;gap:6px;min-width:0}
+#modePage .modeCardCopy strong{font:bold clamp(15px,3.6dvh,34px)/1.05 Georgia,serif;text-transform:uppercase;letter-spacing:.025em;color:inherit;overflow-wrap:anywhere}
+#modePage .modeCardCopy span{font:clamp(10px,2dvh,17px)/1.3 system-ui;color:#ded1ef;letter-spacing:0}
+#modePage .modeCard small{font:650 clamp(9px,1.65dvh,14px) system-ui;color:#eccd8a}
+#modePage .modeAction{display:grid;place-items:stretch;min-width:0;min-height:0}
+#menu #modePage #modePlay{width:100%;height:100%;padding:4px;margin:0;font:bold clamp(15px,3.4dvh,25px) Georgia,serif;text-transform:uppercase;border-radius:5px}
+#modePage .modeFooter{display:flex;gap:8px;justify-content:space-between;align-items:center;font:clamp(10px,1.7dvh,13px) system-ui;color:#e4d3f0}
+@media(max-height:430px) and (orientation:landscape){#menu .homeUpdate{gap:3px}#menu .homeUpdate button{min-height:20px;padding:2px 5px}#menu .homeUpdate small{font-size:9px}#modePage .modeGrid{gap:8px}#modePage .modeCardCopy{gap:3px}#menu #modePage .modeCard{padding:7px;gap:2px}#modePage .modeCardIcon svg{max-height:85px}#modePage .modeCardCopy span{font-size:10px}}
+@media(max-width:600px) and (orientation:portrait){html #menu.on:has(#modePage:not([hidden])){padding:8px;overflow:auto}html #menu.on #modePage:not([hidden]){height:auto;min-height:100%;grid-template-rows:auto 1fr auto}#modePage .modeGrid{grid-template-columns:1fr;gap:6px}#modePage .modeChoice{grid-template-rows:auto;gap:4px}#modePage .modeAction:empty{display:none}#menu #modePage .modeCard{grid-template-columns:66px minmax(0,1fr);grid-template-rows:auto auto auto;min-height:94px;gap:3px 8px;padding:8px}#modePage .modeCardIcon{grid-area:1/1/4/2}#modePage .modeCardType,#modePage .modeCardCopy,#modePage .modeCard small{grid-column:2}#modePage .modeCardIcon svg{max-height:66px;width:100%}#menu #modePage #modePlay{min-height:38px}#modePage .modeHeader h2{font-size:19px}#modePage .modeHeader{padding:7px}#modePage .modeHeaderActions button{padding:5px}#modePage .modeFooter{flex-wrap:wrap}}
