@@ -404,3 +404,14 @@ html.mobileDevice #col .finish-preview.lock{opacity:1}
 #battlePassPage .coinBoostPanel{padding:3px 8px;gap:6px;flex-shrink:0}#battlePassPage .coinBoostPanel .coinBoostIcon{width:28px;height:28px;font-size:15px}#battlePassPage .coinBoostCopy small:first-of-type{display:none}#battlePassPage .bpShowcase .coinBoostIcon{width:clamp(26px,7dvh,48px);height:clamp(26px,7dvh,48px);font-size:clamp(16px,4dvh,26px)}
 @media(max-width:420px){#shop .coinBoostPanel{flex-wrap:wrap}#shop .coinBoostActions{flex:1 0 100%}#shop .coinBoostActions button{flex:1}}
 @media(max-height:420px){#battlePassPage .coinBoostPanel{padding:2px 5px}#battlePassPage .coinBoostCopy strong{font-size:10px}#battlePassPage .coinBoostCopy small{font-size:9px}#battlePassPage .coinBoostActions button{min-height:20px;padding:2px 5px}#battlePassPage .coinBoostPanel .coinBoostIcon{display:none}}
+
+/* Bulk packs: same per-pack odds; clear total price and compact reward groups. */
+#shop .bundleBuy{display:grid;gap:2px;justify-content:center;margin-top:4px;border-color:#d2b276;color:#ffedbf;background:linear-gradient(#59412a,#382638)}
+#shop .bundleBuy small{font-size:10px;color:#e7ca8f}
+#menu #battlePassPage .bpChapters{grid-template-columns:repeat(6,minmax(0,1fr))}
+#battlePassPage .bpPackBundle{position:relative;isolation:isolate;transform:scale(.92);overflow:visible}
+#battlePassPage .bpPackBundle .packArt{box-shadow:4px 3px 0 #6c4c7f,8px 6px 0 #473055,12px 9px 0 #251a32}
+#battlePassPage .bundleCount{position:absolute;right:-6px;bottom:5px;z-index:3;border:1px solid #f4d38b;border-radius:5px;background:#35213a;color:#ffe6a8;padding:4px 7px;font:700 16px system-ui}
+.bundleRewards{max-height:55dvh;overflow-y:auto;overscroll-behavior:contain;width:100%;padding:4px;box-sizing:border-box}
+.bundleRewards section{border-bottom:1px solid #ae926744;padding-bottom:8px}.bundleRewards h3{font-size:13px;margin:4px;color:#eac687}
+@media(max-width:600px){#menu #battlePassPage .bpChapters{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}#battlePassPage .bpChapters button{padding:3px;font-size:10px}}

@@ -2031,7 +2031,7 @@ html #map{background:var(--wood-surface);background-size:cover}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.2.27 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.3.0 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -2756,7 +2756,9 @@ const SAVE = {
       data.purchase &&
       (!Object.hasOwn(PACKS, data.purchase.pack) ||
         !validLoot(data.purchase.loot) ||
-        data.purchase.loot.length !== 3)
+        ![1,5].includes(data.purchase.count??1) ||
+        (data.purchase.daily&&(data.purchase.count??1)!==1) ||
+        data.purchase.loot.length !== 3*(data.purchase.count??1))
     )
       throw Error('Compra incompatível.');
     delete data.loss;
@@ -6281,7 +6283,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.2.27</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.3.0</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -7070,6 +7072,7 @@ function openShop() {
  ${packWrapper(key)}
  <div class="packInfo"><span class="packStars" role="img" aria-label="Força do pacote ${p.stars} de 5">${'★'.repeat(p.stars)}<span>${'☆'.repeat(5-p.stars)}</span></span><small>${D.col[crowns[key]]?'Rei desbloqueado':'Rei · '+Math.min(p.guarantee,D.kingPacks[key]||0)+'/'+p.guarantee+' compras'}</small><button class="catalog" onclick="contents('${key}')">Ver as ${p.tiers.flat().length} cartas ›</button>
  <button class="buy" data-buy="${key}" ${deficit > 0 || SAVE.blocked ? 'disabled' : ''} onclick="buyPack('${key}')">Comprar · ${coin(p.price)}</button>
+ <button class="buy bundleBuy" ${D.gold<Math.floor(p.price*5*.95)||SAVE.blocked?'disabled':''} onclick="buyPack('${key}',false,5)">5 pacotes · ${coin(Math.floor(p.price*5*.95))}<small>5% de desconto</small></button>
  <span>${SAVE.blocked ? 'Gravação indisponível' : deficit > 0 ? `${deficit === 1 ? 'Falta 1 moeda' : 'Faltam ' + deficit + ' moedas'}` : 'Saldo suficiente'}</span></div>
  </article>`;
    })
@@ -7085,9 +7088,10 @@ function contents(key) {
     closeChoice,
   );
 }
-function buyPack(key,freeDaily=false) {
+function buyPack(key,freeDaily=false,count=1) {
   if (
     !Object.hasOwn(PACKS, key) ||
+    ![1,5].includes(count) || (freeDaily&&count!==1) ||
     D.purchase ||
     SAVE.blocked ||
     !$('#shop').classList.contains('on') ||
@@ -7097,17 +7101,17 @@ function buyPack(key,freeDaily=false) {
   const pack = PACKS[key];
   const day=dailyPackDay();
   if(freeDaily&&!dailyPackAvailable(D,day))return;
-  const price=freeDaily?0:pack.price;
+  const price=freeDaily?0:count===5?Math.floor(pack.price*5*.95):pack.price;
   if (D.gold < price) return toast('Saldo insuficiente.');
   const before = structuredClone(D);
   D.gold -= price;
   if(freeDaily)D.dailyPackDay=day;
-  const loot=(freeDaily?rollPack(key):packDraw(key)).map(id=>{
+  const loot=Array.from({length:count},()=> (freeDaily?rollPack(key):packDraw(key)).map(id=>{
     const entry=acquire(id,null,key);
     const finish=CardFinishes.roll(Math.random());
     CardFinishes.grant(D,id,finish);
     return {...entry,finish};
-  });
+  })).flat();
   // Uma compra é permanente. Se preencher a última vaga, converta o excedente temporário na própria Run.
   const adjusted = [],adjustedGold={};
   if (D.run)
@@ -7119,7 +7123,7 @@ function buyPack(key,freeDaily=false) {
         adjusted.push(id);
       }
     }
-  D.purchase = { pack: key, paid: price, loot, adjusted, adjustedGold, ...(freeDaily?{daily:true}:{}) };
+  D.purchase = { pack: key, paid: price, count, loot, adjusted, adjustedGold, ...(freeDaily?{daily:true}:{}) };
   if (!save()) {
     D = before;
     openShop();
@@ -7128,6 +7132,9 @@ function buyPack(key,freeDaily=false) {
 
   openShop();
 }
+function packBundleRewards(loot){
+ return '<div class="bundleRewards">'+Array.from({length:Math.ceil(loot.length/3)},(_,n)=>'<section><h3>Pacote '+(n+1)+'</h3><div class="received">'+loot.slice(n*3,n*3+3).map((x,i)=>rewardTile(x,i)).join('')+'</div></section>').join('')+'</div>';
+}
 function showPurchase() {
   const receipt = D.purchase;
   const { pack, loot, adjusted } = receipt;
@@ -7135,15 +7142,15 @@ function showPurchase() {
   modal.classList.add('on');
   modal.dataset.v = '';
   modal.innerHTML = `<section class="rewardSummary">
- <small>${receipt.daily?'Presente diário · Pacote gratuito':'Pacote aberto'}</small><h2>${PACKS[pack].name}</h2>
- <div class="received">${loot.map((x, i) => rewardTile(x, i)).join('')}</div>
+ <small>${receipt.daily?'Presente diário · Pacote gratuito':receipt.count===5?'Lote de 5 pacotes · 15 cartas':'Pacote aberto'}</small><h2>${PACKS[pack].name}</h2>
+ ${receipt.count===5?packBundleRewards(loot):'<div class="received">'+loot.map((x,i)=>rewardTile(x,i)).join('')+'</div>'}
  ${adjusted?.length ? `<p>Excedentes da Run convertidos em ouro temporário<br>${adjusted.map((id) => CARDS[id].name + ' +'+(receipt.adjustedGold?.[id]??exchange(id))).join(' · ')}</p>` : ''}
  <p>${receipt.daily?'Custo: grátis':'Compra '+coin('−' + (receipt.paid ?? PACKS[pack].price))} &nbsp; Carteira ${coin(D.gold)}</p>
  <button id="continueReward">Continuar</button></section>`;
   $('#continueReward').onclick = () => {
     if (D.purchase !== receipt || inspector.open) return;
     delete D.purchase;
-    save();
+    if(!save()){D.purchase=receipt;return;}
     closeChoice();
     openShop();
   };

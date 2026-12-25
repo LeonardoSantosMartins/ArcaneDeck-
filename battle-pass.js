@@ -11,10 +11,15 @@ const levels=[
  {card:'dragao_montanha',finish:'full'},{gold:250},{pack:'elfos'},{card:'vig_13',finish:'shiny'},{card:'vig_7',finish:'full'},
  {card:'mares_feiticeira',finish:'shiny'},{gold:350,boost:1},{card:'vig_19',finish:'full'},{pack:'rosas'},{card:'vig_12',finish:'full'},
  {card:'nuvens_protetora',finish:'shiny'},{card:'c6',finish:'full'},{gold:500,boost:1},{card:'mamba',finish:'full'},
- {card:'aureon',finish:'full'},{card:'vig_15',finish:'shiny'},{card:'vig_20',finish:'full'},{card:'elf_king',finish:'full'}
+ {card:'aureon',finish:'full'},{card:'vig_15',finish:'shiny'},{card:'vig_20',finish:'full'},{card:'elf_king',finish:'full'},
+ // New chapters: retain levels 1–40 and all already claimed rewards.
+ {pack:'howl',count:5},{gold:250,boost:1},{pack:'wild',count:5},{card:'c9',finish:'full'},{pack:'flora',count:5},
+ {gold:300},{pack:'serpentes',count:5},{card:'nagara',finish:'shiny'},{pack:'dragoes',count:5},{gold:400,boost:1},
+ {pack:'mares',count:5},{gold:300},{pack:'nuvens',count:5},{card:'nimbelia',finish:'full'},{pack:'rubra',count:5},
+ {gold:400,boost:1},{pack:'rosas',count:5},{card:'vig_21',finish:'full'},{pack:'elfos',count:5},{gold:500,boost:1}
 ];
 const step=200,max=step*levels.length;
-const chapterSize=10,chapters=['Iniciação','Ascensão','Conquista','Lendas'];
+const chapterSize=10,chapters=['Iniciação','Ascensão','Conquista','Lendas','Ascensão Arcana','Soberania'];
 let chapter=0;
 const empty=()=>({season:1,points:0,matches:{},claimed:{}});
 function state(){
@@ -34,7 +39,7 @@ function credit(id,outcome,bot){
 function pointsFor(id){return Object.hasOwn(state().matches,id)?state().matches[id]:0;}
 function name(r){
  if(r.gold)return r.gold+' moedas'+(r.boost?' + Elixir da Fortuna (5h)':'');
- if(r.pack)return PACKS[r.pack].name+' · 3 cartas';
+ if(r.pack)return (r.count===5?'Lote de 5 · ':'')+PACKS[r.pack].name+' · '+(3*(r.count||1))+' cartas';
  return CARDS[r.card].name+' · '+CardFinishes.labels[r.finish];
 }
 function render(initial=false,reset=false){
@@ -58,8 +63,8 @@ function render(initial=false,reset=false){
   }).join('')+'</nav>'+
   '<div class="bpTrack"><button class="bpNav" data-bp-prev aria-label="Recompensas anteriores">‹</button><div class="bpRewards" role="region" aria-label="Trilha de recompensas" tabindex="0">'+levels.slice(start,end).map((r,i)=>{
     const n=start+i+1,claimed=!!p.claimed[n],locked=p.points<n*step,kind=r.boost?'boost':r.gold?'gold':r.pack?'pack':r.finish;
-    const icon=r.card?'<button class="bpArt" aria-label="Visualizar '+escDeck(name(r))+'" onclick="inspectCard(\''+r.card+'\',undefined,\''+r.finish+'\')">'+cardHTML(CARDS[r.card],null,undefined,r.finish)+'</button>':r.pack?'<div class="bpPack">'+packWrapper(r.pack)+'</div>':'<div class="bpSymbol" aria-hidden="true">'+(r.boost?'<span class="coinBoostIcon">×3</span><small>5 horas</small>':'')+coin('')+'<b>'+r.gold+'</b></div>';
-    const kindLabel=r.boost?'Ouro + Elixir':r.gold?'Ouro':r.pack?'Pacote':r.finish==='full'?'Full Art':'Brilhante';
+    const icon=r.card?'<button class="bpArt" aria-label="Visualizar '+escDeck(name(r))+'" onclick="inspectCard(\''+r.card+'\',undefined,\''+r.finish+'\')">'+cardHTML(CARDS[r.card],null,undefined,r.finish)+'</button>':r.pack?'<div class="bpPack'+(r.count===5?' bpPackBundle':'')+'">'+packWrapper(r.pack)+(r.count===5?'<b class="bundleCount">×5</b>':'')+'</div>':'<div class="bpSymbol" aria-hidden="true">'+(r.boost?'<span class="coinBoostIcon">×3</span><small>5 horas</small>':'')+coin('')+'<b>'+r.gold+'</b></div>';
+    const kindLabel=r.boost?'Ouro + Elixir':r.gold?'Ouro':r.pack?(r.count===5?'Lote de pacotes':'Pacote'):r.finish==='full'?'Full Art':'Brilhante';
     return '<article class="bpReward bp-'+kind+' '+(n%chapterSize===0?'bpMilestone ':'')+(claimed?'claimed':locked?'locked':'available')+'"><div class="bpLevel"><small>Nível '+n+(n%chapterSize===0?' · ✦':'')+'</small><small>'+n*step+' pts</small></div><div class="bpShowcase">'+icon+'</div><div class="bpRewardName"><span>'+kindLabel+'</span><strong>'+escDeck(name(r))+'</strong></div><button type="button" class="bpClaim" '+(claimed||locked||SAVE.blocked?'disabled ':'')+'data-bp-claim="'+n+'">'+(claimed?'✓ Resgatado':locked?'Bloqueado':'Resgatar')+'</button></article>';
   }).join('')+'</div><button class="bpNav" data-bp-next aria-label="Próximas recompensas">›</button></div>';
  panel.querySelector('[data-bp-back]').onclick=()=>menuPage('home');
@@ -92,17 +97,17 @@ function claim(n){
   loot=[{...entry,finish:r.finish}];
  }else{
   // Free reward packs do not increment the shop's guaranteed-king counter.
-  loot=rollPack(r.pack).map(id=>{
+  loot=Array.from({length:r.count||1},()=>rollPack(r.pack).map(id=>{
    const entry=acquire(id,null,r.pack),finish=CardFinishes.roll(Math.random());
    CardFinishes.grant(D,id,finish);
    return {...entry,finish};
-  });
+  })).flat();
  }
  if(r.boost)grantCoinBoost(D,r.boost);
  D.battlePass={...p,claimed:{...p.claimed,[n]:true}};
  if(!save()){D=before;return false;}
  render();
- if(loot.length)openChoice('<h2>'+escDeck(name(r))+'</h2><div class="received">'+loot.map((x,i)=>rewardTile(x,i)).join('')+'</div><button onclick="closeChoice()">Continuar</button>',closeChoice);
+ if(loot.length)openChoice('<h2>'+escDeck(name(r))+'</h2>'+(r.count===5?packBundleRewards(loot):'<div class="received">'+loot.map((x,i)=>rewardTile(x,i)).join('')+'</div>')+'<button onclick="closeChoice()">Continuar</button>',closeChoice);
  else toast('Recompensa recebida: '+name(r));
  return true;
 }
