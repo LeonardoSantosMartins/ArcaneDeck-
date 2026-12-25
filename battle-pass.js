@@ -59,6 +59,49 @@ function bpTile(r,n,premium,p){
  return '<article class="bp2Tile '+(premium?'bp2Premium':'bp2Free')+' '+(claimed?'isClaimed':locked?'isLocked':'isAvailable')+'" aria-label="'+escDeck(name(r)+' · '+status)+'"><div class="bp2Kind">'+label+'</div><div class="bp2Visual">'+art+'</div><strong class="bp2RewardTitle" title="'+escDeck(title)+'">'+escDeck(title)+'</strong>'+
  (!locked&&!claimed?'<button type="button" class="bp2Claim" data-bp-claim="'+n+'" '+(SAVE.blocked?'disabled':'')+'>Resgatar</button>':'<div class="bp2State">'+bpIcon(claimed?'check':'lock')+status+'</div>')+'</article>';
 }
+// Drag both reward lanes together. Only a horizontal gesture beyond the threshold
+// captures the pointer; ordinary taps, card previews and keyboard clicks stay intact.
+function bindPassDrag(track,onEdge){
+ let drag=null,suppress=false;
+ const finish=(e,allowEdge)=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const d=drag;drag=null;
+  track.classList.remove('bp2Dragging');
+  if(track.hasPointerCapture(d.id))track.releasePointerCapture(d.id);
+  if(d.moved){
+   suppress=true;
+   if(allowEdge&&Math.abs(d.overflow)>=64)onEdge(d.overflow>0?1:-1);
+  }
+ };
+ track.addEventListener('pointerdown',e=>{
+  if(e.isPrimary===false||e.button!==0||drag)return;
+  suppress=false;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:track.scrollLeft,moved:false,overflow:0};
+ });
+ track.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.moved){
+   if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){drag=null;return;}
+   if(Math.abs(dx)<8)return;
+   drag.moved=true;suppress=true;track.setPointerCapture(e.pointerId);
+   track.classList.add('bp2Dragging');
+  }
+  const desired=drag.left-dx,max=Math.max(0,track.scrollWidth-track.clientWidth);
+  const clamped=Math.min(max,Math.max(0,desired));
+  drag.overflow=desired-clamped;track.scrollLeft=clamped;
+  if(e.cancelable)e.preventDefault();
+ },{passive:false});
+ track.addEventListener('pointerup',e=>finish(e,true));
+ track.addEventListener('pointercancel',e=>finish(e,false));
+ track.addEventListener('lostpointercapture',e=>finish(e,false));
+ track.addEventListener('pointerleave',e=>{if(drag&&!drag.moved&&e.pointerId===drag.id)drag=null;});
+ track.addEventListener('dragstart',e=>e.preventDefault());
+ track.addEventListener('click',e=>{
+  if(suppress&&e.detail!==0){suppress=false;e.preventDefault();e.stopImmediatePropagation();}
+ },true);
+}
+
 function render(initial=false,reset=false){
  const p=state(),level=Math.min(levels.length,Math.floor(p.points/step)),within=level===levels.length?step:p.points%step;
  const claimedCount=levels.filter((r,i)=>p.claimed[i+1]).length,available=levels.filter((r,i)=>!p.claimed[i+1]&&p.points>=(i+1)*step).length;
@@ -82,6 +125,7 @@ function render(initial=false,reset=false){
  for(const b of panel.querySelectorAll('[data-bp-claim]'))b.onclick=()=>claim(Number(b.dataset.bpClaim));
  prev.onclick=()=>atStart()?go(chapter-1,true):track.scrollBy({left:-Math.max(90,track.clientWidth*.8),behavior:'smooth'});
  next.onclick=()=>atEnd()?go(chapter+1):track.scrollBy({left:Math.max(90,track.clientWidth*.8),behavior:'smooth'});
+ bindPassDrag(track,direction=>{if(direction>0&&chapter<chapters.length-1)go(chapter+1);else if(direction<0&&chapter>0)go(chapter-1,true);});
  track.addEventListener('scroll',update,{passive:true});
  track.addEventListener('wheel',e=>{if(!e.ctrlKey&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){const before=track.scrollLeft;track.scrollLeft+=e.deltaY;if(before!==track.scrollLeft)e.preventDefault();}},{passive:false});
  if(initial){const target=track.querySelector('.bp2Free.isAvailable')||track.querySelector('.bp2Free.isLocked');if(target)track.scrollLeft=Math.max(0,target.getBoundingClientRect().left-track.getBoundingClientRect().left-30);}else track.scrollLeft=reset?0:previous;

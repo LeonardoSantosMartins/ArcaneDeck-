@@ -41,7 +41,7 @@ html #menu.on #battlePassPage.bpV2:not([hidden]){--bp2-line:clamp(23px,5.8dvh,46
 #battlePassPage .bp2Inactive .bp2Icon{width:12px;height:12px}
 #battlePassPage .bp2LaneCenter{display:grid;place-items:center;background:#291943;border-block:2px solid #e9ba59;color:#ffe2a2;font-weight:bold;font-size:clamp(9px,1.6dvh,12px)}
 #battlePassPage .bp2Viewport{position:relative;min-height:0;min-width:0;overflow:hidden}
-#battlePassPage .bp2Track{height:100%;min-height:0;width:100%;display:flex;gap:clamp(4px,.9vw,12px);overflow-x:auto;overflow-y:hidden;padding:4px 27px;scroll-snap-type:x proximity;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none;background:linear-gradient(180deg,#9c571b 0%,#71381d 44%,#38225c 44%,#38225c 56%,#19519b 56%,#203b7c 100%)}
+#battlePassPage .bp2Track{height:100%;min-height:0;width:100%;display:flex;gap:clamp(4px,.9vw,12px);overflow-x:auto;overflow-y:hidden;padding:4px 27px;scroll-snap-type:x proximity;overscroll-behavior-x:contain;touch-action:pan-y pinch-zoom;scrollbar-width:none;background:linear-gradient(180deg,#9c571b 0%,#71381d 44%,#38225c 44%,#38225c 56%,#19519b 56%,#203b7c 100%)}
 #battlePassPage .bp2Track::-webkit-scrollbar{display:none}
 #battlePassPage .bp2Column{flex:0 0 max(116px,calc((100% - 4 * clamp(4px,.9vw,12px))/5));height:100%;min-width:0;scroll-snap-align:start;scroll-margin-left:26px}
 #battlePassPage .bp2Tile{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;min-height:0;min-width:0;overflow:hidden;border:2px solid;border-radius:8px;gap:1px;position:relative;padding:0 3px 3px;text-align:center;box-shadow:inset 0 0 0 1px #ffffff33,0 2px 3px #180b28a0}
@@ -74,3 +74,9 @@ html #menu.on #battlePassPage.bpV2:not([hidden]){--bp2-line:clamp(23px,5.8dvh,46
 @media(max-width:950px){#battlePassPage .bp2Column{flex-basis:max(110px,calc((100% - 3 * clamp(4px,.9vw,12px))/4))}#menu #battlePassPage .bp2Chapters button{flex-direction:column;gap:0}}
 @media(max-width:600px) and (orientation:portrait){#battlePassPage .bp2Header{grid-template-columns:auto minmax(0,1fr)}#battlePassPage .bp2Elixir{grid-column:1/-1;justify-content:center}#menu #battlePassPage .bp2Heading h2{font-size:20px}#battlePassPage .bp2Chapters{grid-template-columns:repeat(3,minmax(0,1fr))}#battlePassPage .bp2Board{grid-template-columns:70px minmax(0,1fr)}#battlePassPage .bp2Column{flex-basis:max(104px,calc((100% - 4px)/2))}#battlePassPage .bp2ProgressMain small{display:none}#battlePassPage .bp2Available .bp2Icon{display:none}#battlePassPage .bp2Lane>b{font-size:15px}}
 @media(max-height:400px) and (orientation:landscape){#battlePassPage .bp2Heading .bp2Icon{display:none}#menu #battlePassPage .bp2Heading h2{font-size:20px}#battlePassPage .bp2Heading small{margin-top:1px;font-size:9px}#battlePassPage .bp2Elixir{padding:2px 5px}#battlePassPage .bp2Elixir .bp2Icon{width:24px}#battlePassPage .bp2Progress{padding:2px 5px}#menu #battlePassPage .bp2Chapters button{min-height:20px;padding:2px;flex-direction:row}#battlePassPage .bp2Kind{padding:2px}}
+
+/* Mouse/touch drag: do not snap while the pointer is held. */
+#battlePassPage .bp2Track{cursor:grab;user-select:none;-webkit-user-select:none;scroll-behavior:auto}
+#battlePassPage .bp2Track.bp2Dragging{cursor:grabbing;scroll-snap-type:none}
+#battlePassPage .bp2Track.bp2Dragging *{cursor:grabbing!important}
+#battlePassPage .bp2Track img{-webkit-user-drag:none;user-select:none}
