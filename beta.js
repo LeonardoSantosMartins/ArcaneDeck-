@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-4.2.26',net=$('#net'),panel=net.firstElementChild;
+const version='beta-4.2.27',net=$('#net'),panel=net.firstElementChild;
 const key='arcane.beta.nickname';let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
 let nick='',deferred,loading=false,ranked=false;
@@ -81,14 +81,14 @@ function rankGoldBase(outcome,bot){
 }
 function rankGoldResult(gold,outcome,bot){
   if(!gold)return '';
-  const triple=outcome!=='loss'&&gold===rankGoldBase(outcome,bot)*3;
-  return '<p>Moedas ganhas '+coin('+'+gold)+(triple?' · Bônus de sorte ×3!':'')+'</p>';
+  const multiplier=gold/rankGoldBase(outcome,bot);
+  return '<p>Moedas ganhas '+coin('+'+gold)+(multiplier===9?' · Elixir + bônus de sorte ×9!':multiplier===3?' · Bônus ×3!':'')+'</p>';
 }
 function awardRankGold(id,outcome,bot,forfeited,random=Math.random){
   const credits=D.onlineGoldMatches??={};
   if(Object.hasOwn(credits,id))return credits[id];
   const base=forfeited&&outcome==='loss'?0:rankGoldBase(outcome,bot);
-  const gain=base*((outcome==='win'||outcome==='draw')&&base&&random()<0.20?3:1);
+  const gain=base*coinBoostMultiplier(D)*((outcome==='win'||outcome==='draw')&&base&&random()<0.05?3:1);
   if(!gain)return 0;
   const before=structuredClone(D),previous=D.gold;
   BattlePass.credit(id,outcome,bot);
@@ -866,7 +866,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
       try{
         await reg.update();
         if(reg.waiting)offer();
-        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 4.2.26 · Versão atual';
+        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 4.2.27 · Versão atual';
       }catch{notice.textContent='Não foi possível verificar. Confira sua conexão.'}
     };
     document.addEventListener('visibilitychange',()=>{

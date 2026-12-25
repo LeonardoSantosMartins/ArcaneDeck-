@@ -2031,7 +2031,7 @@ html #map{background:var(--wood-surface);background-size:cover}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.2.26 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.2.27 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -2733,6 +2733,7 @@ const SAVE = {
     data.col.k1=1;
     data.kingPacks??={};
     if(data.dailyPackDay!==undefined&&(typeof data.dailyPackDay!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(data.dailyPackDay)))throw Error('Data de resgate diário inválida.');
+    for(const key of ['coinBoostItems','coinBoostUntil'])if(data[key]!==undefined&&(!Number.isSafeInteger(data[key])||data[key]<0))throw Error('Elixir da Fortuna inválido.');
     const essence=data.craftEssence??{};
     if(typeof essence!=='object'||Array.isArray(essence)||Object.entries(essence).some(([key,n])=>!craftKinds.includes(key)||!Number.isSafeInteger(n)||n<0))throw Error('Essências inválidas.');
     data.craftEssence={...essence};
@@ -6280,7 +6281,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.2.26</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.2.27</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -6994,6 +6995,49 @@ function showVictoryCache(id,automatic=false){
  menu();dialog.showModal();return true;
 }
 
+// Coin booster: consumable inventory, wall-clock expiration and atomic save.
+const COIN_BOOST_PRICE=500,COIN_BOOST_DURATION=5*60*60*1000;
+function coinBoostMultiplier(data,now=Date.now()){
+ return (data.coinBoostUntil||0)>now?3:1;
+}
+function grantCoinBoost(data,n=1){
+ data.coinBoostItems=Math.min(Number.MAX_SAFE_INTEGER,(data.coinBoostItems||0)+n);
+}
+function purchaseCoinBoost(data){
+ if(data.gold<COIN_BOOST_PRICE||(data.coinBoostItems||0)>=Number.MAX_SAFE_INTEGER)return false;
+ data.gold-=COIN_BOOST_PRICE;grantCoinBoost(data);return true;
+}
+function consumeCoinBoost(data,now=Date.now()){
+ if(!(data.coinBoostItems>0))return false;
+ const until=Math.max(now,data.coinBoostUntil||0)+COIN_BOOST_DURATION;
+ if(!Number.isSafeInteger(until))return false;
+ data.coinBoostItems--;data.coinBoostUntil=until;return true;
+}
+function coinBoostStatus(){
+ return coinBoostMultiplier(D)===3?'Ativo até '+new Date(D.coinBoostUntil).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Inativo';
+}
+function coinBoostControls(shop=false){
+ return '<section class="coinBoostPanel"><span class="coinBoostIcon" aria-hidden="true">×3</span><div class="coinBoostCopy"><strong>Elixir da Fortuna · 5 horas</strong><small>Triplica moedas de batalhas com recompensa.</small><small>Estoque: '+(D.coinBoostItems||0)+' · '+coinBoostStatus()+'</small></div><div class="coinBoostActions">'+(shop?'<button onclick="buyCoinBoost()" '+(D.gold<COIN_BOOST_PRICE||SAVE.blocked||D.purchase?'disabled':'')+'>Comprar · '+coin(COIN_BOOST_PRICE)+'</button>':'')+'<button onclick="activateCoinBoost()" '+(!(D.coinBoostItems>0)||SAVE.blocked||D.purchase?'disabled':'')+'>'+(coinBoostMultiplier(D)===3?'Adicionar 5h':'Ativar 5h')+'</button></div></section>';
+}
+function refreshCoinBoostUI(){
+ if($('#shop').classList.contains('on'))openShop();
+ else if($('#menu').classList.contains('on')&&!$('#battlePassPage').hidden)window.BattlePass?.refresh();
+}
+function buyCoinBoost(){
+ if(SAVE.blocked||D.purchase||!$('#shop').classList.contains('on')||modal.classList.contains('on'))return;
+ const before=structuredClone(D);
+ if(!purchaseCoinBoost(D))return;
+ if(!save()){D=before;refreshCoinBoostUI();return;}
+ refreshCoinBoostUI();toast('Elixir da Fortuna guardado no estoque.');
+}
+function activateCoinBoost(){
+ if(SAVE.blocked||D.purchase||modal.classList.contains('on')||!($('#shop').classList.contains('on')||$('#menu').classList.contains('on')&&!$('#battlePassPage').hidden))return;
+ const before=structuredClone(D);
+ if(!consumeCoinBoost(D))return;
+ if(!save()){D=before;refreshCoinBoostUI();return;}
+ refreshCoinBoostUI();toast('Elixir da Fortuna · moedas ×3 por mais 5 horas!');
+}
+
 // Daily free pack, independent of paid royal guarantees. Local calendar day.
 function dailyPackDay(now=new Date()){
  return String(now.getFullYear()).padStart(4,'0')+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
@@ -7018,6 +7062,7 @@ function openShop() {
  <div class="shopIntro"><small>Arcane Deck</small><h1>Loja de pacotes</h1>
  <p>Cada pacote contém 3 cartas. Só compras na loja contam para garantir o primeiro Rei de cada expansão. Cada Rei repetido devolve o valor integral do pacote em moedas. Ganhe moedas ao jogar a Ranqueada.</p></div>
  <section class="dailyPack"><div class="dailyPackIcon" aria-hidden="true">✦<span>?</span>✦</div><div class="dailyPackCopy"><small>RECOMPENSA DIÁRIA</small><h2>Pacote misterioso</h2><p>Uma coleção aleatória · 3 cartas · grátis</p><small>${dailyPackAvailable(D)?'Disponível hoje':'Resgatado hoje · volte amanhã'}</small></div><button type="button" id="dailyPackClaim" ${!dailyPackAvailable(D)||D.purchase||SAVE.blocked?'disabled':''} onclick="claimDailyPack()">${dailyPackAvailable(D)?'Abrir grátis':'Já resgatado'}</button></section>
+ ${coinBoostControls(true)}
  <div class="shopShelf">${Object.entries(PACKS)
    .map(([key, p]) => {
      const deficit = p.price - D.gold;
@@ -7555,7 +7600,7 @@ function endGame(w, why) {
   G.pending.length = 0;
   G.p.forEach((p) => crs(p).forEach((s) => stopBreath(get(p, s))));
   const win = w === 0,
-    earned = !r.free && win ? (G.boss ? (G.profile?.role==='Master'?360:240) : 15 + 25 * (r.endless?Math.min(r.lvl,5):r.lvl) + (r.map?.[r.lvl+1]?.[cur()[1]]?.t==='fight'?5:0)) : 0;
+    earned = (!r.free && win ? (G.boss ? (G.profile?.role==='Master'?360:240) : 15 + 25 * (r.endless?Math.min(r.lvl,5):r.lvl) + (r.map?.[r.lvl+1]?.[cur()[1]]?.t==='fight'?5:0)) : 0) * coinBoostMultiplier(D);
   Stage.reset();
   window.Studio?.finale(win,G.p[0].king);
   sfx(win?'win':'loss','fx',.35);if(earned)sfx('gold','fx',1.6);
