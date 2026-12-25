@@ -42,46 +42,49 @@ function name(r){
  if(r.pack)return (r.count===5?'Lote de 5 · ':'')+PACKS[r.pack].name+' · '+(3*(r.count||1))+' cartas';
  return CARDS[r.card].name+' · '+CardFinishes.labels[r.finish];
 }
+// Premium is presentation-only: no purchase or claim path.
+function premiumPreview(r){
+ if(r.gold)return {gold:r.gold*2,boost:r.boost||0};
+ if(r.pack)return {pack:r.pack,count:5};
+ return {card:r.card,finish:'full'};
+}
+function bpIcon(id){return '<svg class="bp2Icon" viewBox="0 0 128 128" aria-hidden="true"><use href="./pass-icons.svg#'+id+'"></use></svg>';}
+function bpNum(n){return n.toLocaleString('pt-BR');}
+function bpTile(r,n,premium,p){
+ const claimed=!premium&&!!p.claimed[n],locked=premium||p.points<n*step;
+ const status=premium?'Inativo':claimed?'Resgatado':locked?'Bloqueado':'Resgatar';
+ const label=r.boost?'Moedas + Elixir':r.gold?'Moedas':r.pack?(r.count===5?'Lote de 5 pacotes':'Pacote de cartas'):r.finish==='full'?'Full Art':'Brilhante';
+ const title=r.pack?PACKS[r.pack].name:r.card?CARDS[r.card].name:r.boost?bpNum(r.gold)+' moedas + Elixir 5h':bpNum(r.gold)+' moedas';
+ const art=r.card?'<button class="bp2Art" type="button" aria-label="Visualizar '+escDeck(name(r))+'" onclick="inspectCard(\''+r.card+'\',undefined,\''+r.finish+'\')">'+cardHTML(CARDS[r.card],null,undefined,r.finish)+'</button>':r.pack?'<div class="bp2Pack'+(r.count===5?' bp2Bundle':'')+'">'+packWrapper(r.pack)+(r.count===5?'<b class="bp2Count">×5</b>':'')+'</div>':'<div class="bp2Gold">'+bpIcon('coins')+(r.boost?'<span class="bp2Potion">'+bpIcon('potion')+'</span>':'')+'</div>';
+ return '<article class="bp2Tile '+(premium?'bp2Premium':'bp2Free')+' '+(claimed?'isClaimed':locked?'isLocked':'isAvailable')+'" aria-label="'+escDeck(name(r)+' · '+status)+'"><div class="bp2Kind">'+label+'</div><div class="bp2Visual">'+art+'</div><strong class="bp2RewardTitle" title="'+escDeck(title)+'">'+escDeck(title)+'</strong>'+
+ (!locked&&!claimed?'<button type="button" class="bp2Claim" data-bp-claim="'+n+'" '+(SAVE.blocked?'disabled':'')+'>Resgatar</button>':'<div class="bp2State">'+bpIcon(claimed?'check':'lock')+status+'</div>')+'</article>';
+}
 function render(initial=false,reset=false){
- const p=state(),level=Math.min(levels.length,Math.floor(p.points/step));
- const within=level===levels.length?step:p.points%step;
- const claimedCount=levels.filter((r,i)=>p.claimed[i+1]).length;
- const available=levels.filter((r,i)=>!p.claimed[i+1]&&p.points>=(i+1)*step).length;
- if(initial){
-  const first=levels.findIndex((r,i)=>!p.claimed[i+1]&&p.points>=(i+1)*step);
-  chapter=Math.min(chapters.length-1,Math.floor((first>=0?first:level)/chapterSize));
- }
- const start=chapter*chapterSize,end=Math.min(start+chapterSize,levels.length);
- const panel=$('#battlePassPage'),previous=panel.querySelector('.bpRewards')?.scrollLeft||0;
- panel.innerHTML='<header class="bpHeader"><div class="bpTitle"><span class="bpEmblem" aria-hidden="true">✦</span><div><small class="sub">Temporada 1 · Trilha gratuita</small><h2>Passe de Batalha</h2></div></div><button type="button" class="bpBack" data-bp-back>‹ Voltar ao menu</button></header>'+
-  '<section class="bpProgress"><div class="bpStats"><strong>Nível <b>'+level+'</b> / '+levels.length+'</strong><span>'+claimedCount+' / '+levels.length+' resgatadas</span><span class="bpReady">'+available+' disponíveis</span></div>'+
-  '<progress max="'+max+'" value="'+Math.min(p.points,max)+'" aria-label="Progresso total do passe"></progress><div class="bpProgressDetail"><small>'+p.points.toLocaleString('pt-BR')+' / '+max.toLocaleString('pt-BR')+' pts · '+(level===levels.length?'Passe concluído':(step-within)+' para o próximo nível')+'</small><small class="bpHint">Vitórias: +200 PvP · +100 bot</small></div></section>'+
-  coinBoostControls(false)+
-  '<nav class="bpChapters" aria-label="Capítulos do passe">'+chapters.map((label,i)=>{
-   const from=i*chapterSize,to=Math.min(from+chapterSize,levels.length),count=levels.slice(from,to).filter((r,j)=>p.claimed[from+j+1]).length;
-   return '<button type="button" data-bp-chapter="'+i+'" aria-pressed="'+(chapter===i)+'"><span>'+label+'</span><small>'+(from+1)+'–'+to+' · '+count+'/'+(to-from)+'</small></button>';
-  }).join('')+'</nav>'+
-  '<div class="bpTrack"><button class="bpNav" data-bp-prev aria-label="Recompensas anteriores">‹</button><div class="bpRewards" role="region" aria-label="Trilha de recompensas" tabindex="0">'+levels.slice(start,end).map((r,i)=>{
-    const n=start+i+1,claimed=!!p.claimed[n],locked=p.points<n*step,kind=r.boost?'boost':r.gold?'gold':r.pack?'pack':r.finish;
-    const icon=r.card?'<button class="bpArt" aria-label="Visualizar '+escDeck(name(r))+'" onclick="inspectCard(\''+r.card+'\',undefined,\''+r.finish+'\')">'+cardHTML(CARDS[r.card],null,undefined,r.finish)+'</button>':r.pack?'<div class="bpPack'+(r.count===5?' bpPackBundle':'')+'">'+packWrapper(r.pack)+(r.count===5?'<b class="bundleCount">×5</b>':'')+'</div>':'<div class="bpSymbol" aria-hidden="true">'+(r.boost?'<span class="coinBoostIcon">×3</span><small>5 horas</small>':'')+coin('')+'<b>'+r.gold+'</b></div>';
-    const kindLabel=r.boost?'Ouro + Elixir':r.gold?'Ouro':r.pack?(r.count===5?'Lote de pacotes':'Pacote'):r.finish==='full'?'Full Art':'Brilhante';
-    return '<article class="bpReward bp-'+kind+' '+(n%chapterSize===0?'bpMilestone ':'')+(claimed?'claimed':locked?'locked':'available')+'"><div class="bpLevel"><small>Nível '+n+(n%chapterSize===0?' · ✦':'')+'</small><small>'+n*step+' pts</small></div><div class="bpShowcase">'+icon+'</div><div class="bpRewardName"><span>'+kindLabel+'</span><strong>'+escDeck(name(r))+'</strong></div><button type="button" class="bpClaim" '+(claimed||locked||SAVE.blocked?'disabled ':'')+'data-bp-claim="'+n+'">'+(claimed?'✓ Resgatado':locked?'Bloqueado':'Resgatar')+'</button></article>';
-  }).join('')+'</div><button class="bpNav" data-bp-next aria-label="Próximas recompensas">›</button></div>';
+ const p=state(),level=Math.min(levels.length,Math.floor(p.points/step)),within=level===levels.length?step:p.points%step;
+ const claimedCount=levels.filter((r,i)=>p.claimed[i+1]).length,available=levels.filter((r,i)=>!p.claimed[i+1]&&p.points>=(i+1)*step).length;
+ if(initial){const first=levels.findIndex((r,i)=>!p.claimed[i+1]&&p.points>=(i+1)*step);chapter=Math.min(chapters.length-1,Math.floor((first>=0?first:level)/chapterSize));}
+ const start=chapter*chapterSize,end=Math.min(start+chapterSize,levels.length),panel=$('#battlePassPage'),previous=panel.querySelector('.bp2Track')?.scrollLeft||0;
+ panel.classList.add('bpV2');
+ const active=coinBoostMultiplier(D)===3,stock=D.coinBoostItems||0;
+ panel.innerHTML='<header class="bp2Header"><button type="button" class="bp2Back" data-bp-back>‹ Voltar</button><div class="bp2Heading">'+bpIcon('crown')+'<div><h2>Passe de Batalha</h2><small>Temporada 1 · '+levels.length+' níveis</small></div></div><div class="bp2Elixir">'+bpIcon('potion')+'<div><b>Elixir da Fortuna · 5h</b><small>'+escDeck(active?coinBoostStatus():'Inativo')+' · Estoque: '+stock+'</small></div><button type="button" data-bp-elixir '+(!stock||SAVE.blocked||D.purchase?'disabled':'')+'>'+(active?'+5h':'Ativar 5h')+'</button></div></header>'+
+ '<section class="bp2Progress"><div class="bp2Badge"><small>Nível</small><b>'+level+'</b></div><div class="bp2ProgressMain"><div><b>'+bpNum(p.points)+' / '+bpNum(max)+' pts</b><small>'+(level===levels.length?'Concluído':(step-within)+' pts para o próximo nível')+'</small></div><progress max="'+max+'" value="'+Math.min(p.points,max)+'" aria-label="Progresso do passe"></progress></div><div class="bp2Available">'+bpIcon('chest')+'<div><b>'+available+' disponíveis</b><small>'+claimedCount+' / '+levels.length+' resgatadas</small></div></div></section>'+
+ '<nav class="bp2Chapters" aria-label="Capítulos">'+chapters.map((label,i)=>'<button type="button" data-bp-chapter="'+i+'" aria-pressed="'+(chapter===i)+'"><b>'+label+'</b><small>'+(i*chapterSize+1)+'–'+Math.min((i+1)*chapterSize,levels.length)+'</small></button>').join('')+'</nav>'+
+ '<div class="bp2Board"><aside class="bp2Lanes"><div class="bp2Lane bp2LanePremium">'+bpIcon('crown')+'<b>Passe<br>Premium</b><small>Prévia · Em breve</small><span class="bp2Inactive">'+bpIcon('lock')+' Inativo</span></div><div class="bp2LaneCenter">Nível</div><div class="bp2Lane bp2LaneFree">'+bpIcon('ticket')+'<b>Passe<br>Gratuito</b><small>Trilha disponível</small></div></aside><div class="bp2Viewport"><div class="bp2Track" tabindex="0" role="region" aria-label="Trilhas do passe">'+levels.slice(start,end).map((r,i)=>{
+ const n=start+i+1;return '<div class="bp2Column">'+bpTile(premiumPreview(r),n,true,p)+'<div class="bp2Milestone '+(p.claimed[n]?'isClaimed':n<=level?'isAvailable':'isLocked')+'"><b>'+n+'</b><small>'+bpNum(n*step)+' pts</small></div>'+bpTile(r,n,false,p)+'</div>';
+ }).join('')+'</div><button type="button" class="bp2Nav bp2Prev" data-bp-prev aria-label="Recompensas anteriores">‹</button><button type="button" class="bp2Nav bp2Next" data-bp-next aria-label="Próximas recompensas">›</button></div></div>';
  panel.querySelector('[data-bp-back]').onclick=()=>menuPage('home');
- const go=(i,edge=false)=>{chapter=Math.max(0,Math.min(chapters.length-1,i));render(false,true);const t=panel.querySelector('.bpRewards');t.scrollLeft=edge?t.scrollWidth:0;t.dispatchEvent(new Event('scroll'));};
+ panel.querySelector('[data-bp-elixir]').onclick=()=>activateCoinBoost();
+ const track=panel.querySelector('.bp2Track'),prev=panel.querySelector('[data-bp-prev]'),next=panel.querySelector('[data-bp-next]');
+ const atStart=()=>track.scrollLeft<=1,atEnd=()=>track.scrollLeft+track.clientWidth>=track.scrollWidth-2;
+ const update=()=>{prev.disabled=chapter===0&&atStart();next.disabled=chapter===chapters.length-1&&atEnd();};
+ const go=(i,edge=false)=>{chapter=Math.max(0,Math.min(chapters.length-1,i));render(false,true);const t=panel.querySelector('.bp2Track');t.scrollLeft=edge?t.scrollWidth:0;t.dispatchEvent(new Event('scroll'));};
  for(const button of panel.querySelectorAll('[data-bp-chapter]'))button.onclick=()=>go(Number(button.dataset.bpChapter));
  for(const b of panel.querySelectorAll('[data-bp-claim]'))b.onclick=()=>claim(Number(b.dataset.bpClaim));
- const track=panel.querySelector('.bpRewards'),prev=panel.querySelector('[data-bp-prev]'),next=panel.querySelector('[data-bp-next]');
- const atStart=()=>track.scrollLeft<=1,atEnd=()=>track.scrollLeft+track.clientWidth>=track.scrollWidth-1;
- const update=()=>{prev.disabled=chapter===0&&atStart();next.disabled=chapter===chapters.length-1&&atEnd();};
- prev.onclick=()=>atStart()?go(chapter-1,true):track.scrollBy({left:-Math.max(100,track.clientWidth*.8),behavior:'smooth'});
- next.onclick=()=>atEnd()?go(chapter+1):track.scrollBy({left:Math.max(100,track.clientWidth*.8),behavior:'smooth'});
+ prev.onclick=()=>atStart()?go(chapter-1,true):track.scrollBy({left:-Math.max(90,track.clientWidth*.8),behavior:'smooth'});
+ next.onclick=()=>atEnd()?go(chapter+1):track.scrollBy({left:Math.max(90,track.clientWidth*.8),behavior:'smooth'});
  track.addEventListener('scroll',update,{passive:true});
  track.addEventListener('wheel',e=>{if(!e.ctrlKey&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){const before=track.scrollLeft;track.scrollLeft+=e.deltaY;if(before!==track.scrollLeft)e.preventDefault();}},{passive:false});
- if(initial){
-  const target=track.querySelector('.available')||track.querySelector('.locked');
-  if(target)track.scrollLeft+=target.getBoundingClientRect().left-track.getBoundingClientRect().left-2;
- }else track.scrollLeft=reset?0:previous;
+ if(initial){const target=track.querySelector('.bp2Free.isAvailable')||track.querySelector('.bp2Free.isLocked');if(target)track.scrollLeft=Math.max(0,target.getBoundingClientRect().left-track.getBoundingClientRect().left-30);}else track.scrollLeft=reset?0:previous;
  update();
 }
 function open(){menuPage('battlePassPage');render(true);}
