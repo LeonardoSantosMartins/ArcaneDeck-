@@ -14,12 +14,50 @@ function fishOptions(p){return ['disc','deck'].flatMap(src=>p[src].flatMap((id,n
 function healSelva(i,s,n){const c=get(G.p[i],s);if(!c)return 0;const amount=Math.min(n,c.c.hp+(c.lifeAura||0)-c.hp);if(amount>0){c.hp+=amount;FXQ.push({pi:i,s,t:'+'+amount});log(c.c.name+' recupera '+amount+' HP.', i);}return amount;}
 function retreatCost(c){if(!c)return 0;const def=c.c??c;if(def.el==='mares'&&G?.p?.some(p=>p.king==='vig_19'))return 0;return Math.max(0,def.ret-(G?.scen?.id==='grande_riacho'&&def.el==='mares'?1:0));}
 function selvaUsed(c){return c.selvaRound===roundNo();}
-function selvaEntry(i,c){if(!c||!['peixes','saci','c1'].includes(c.c.id))return;if(c.c.id==='saci'&&G.p[i].saciRound===roundNo())return;(G.selvaPending??=[]).push({i,id:c.c.id,round:roundNo()});}
+function selvaEntry(i,c){if(!c||!['peixes','saci','c1','nuvens_correio'].includes(c.c.id))return;if(c.c.id==='saci'&&G.p[i].saciRound===roundNo())return;(G.selvaPending??=[]).push({i,id:c.c.id,round:roundNo()});}
 function selvaAttack(i){const d=G.p[1-i];for(const s of crs(d)){const c=get(d,s);if(c.c.id==='curupira'&&!selvaUsed(c))(G.selvaPending??=[]).push({i:1-i,id:'curupira',unit:c,round:roundNo()});}}
 function selvaOptions(e){const p=G.p[e.i],op=G.p[1-e.i];if(e.id==='coral'){const u=get(op,e.lane);return u&&!u.poison?[{...fieldChoice(op,e.lane,e.i),tag:'Envenenar criatura à frente'}]:[];}if(e.id==='c1')return expZone(p,'deck',c=>c.type==='trap');if(e.id==='saci'){if(p.saciRound===e.round)return [];return crs(op).flatMap(s=>get(op,s).en.map((v,n)=>({id:'e_'+v,ref:{s,n},tag:(concealedField(1-e.i,s,e.i)?'Criatura submersa · Coluna '+(+s[1]+1):get(op,s).c.name)+' · '+(n+1)})));}return p.deck.flatMap((id,n)=>(e.id==='peixes'?id==='peixes':CARDS[id].type==='energy')?[{id,ref:n,tag:'Deck'}]:[]);}
 function applySelvaEntry(e,ref){const p=G.p[e.i];if(e.id==='coral')return applyCondition(get(G.p[1-e.i],e.lane),'poison');if(e.id==='c1'&&CARDS[p.deck[ref]]?.type==='trap'){expTake(p,'deck',[ref],'hand',true);return true;}if(e.id==='saci'){if(p.saciRound===e.round)return false;const c=get(G.p[1-e.i],ref.s);if(!c||!Number.isInteger(ref.n)||ref.n<0||ref.n>=c.en.length)return false;G.p[1-e.i].disc.push('e_'+c.en.splice(ref.n,1)[0]);p.saciRound=e.round;log('Travessura • Saci descartou uma Energia de '+c.c.name+'.', e.i);return true;}if(e.id==='curupira'&&e.unit.selvaRound===e.round)return false;const id=p.deck[ref];if(!Number.isInteger(ref)||!id||(e.id==='peixes'?id!=='peixes':CARDS[id].type!=='energy'))return false;p.hand.push(p.deck.splice(ref,1)[0]);shuf(p.deck);if(e.id==='curupira')e.unit.selvaRound=e.round;log((e.id==='curupira'?'Caminhos Invertidos':'Cardume')+' • '+CARDS[id].name+' foi revelada e adicionada à mão.', e.i);return true;}
 function optionalSelvaChoice(title,list){return new Promise(resolve=>{const finish=ref=>{closeChoice();resolve(ref);};openChoice(`<h2>${title}</h2><p>Escolha uma carta ou ignore a habilidade.</p><div class="row pick" style="flex-wrap:wrap;max-height:55vh;overflow:auto">${list.map((x,i)=>`<button class="cardChoice" data-selva-pick="${i}">${choiceCardHTML(x)}<span>${escDeck(x.tag)}</span></button>`).join('')}</div><button id="skipSelva">Não usar</button>`,()=>finish(null));for(const b of modal.querySelectorAll('[data-selva-pick]'))b.onclick=()=>finish(list[+b.dataset.selvaPick].ref);$('#skipSelva').onclick=()=>finish(null);});}
-async function resolveSelva(){const match=G;while(G===match&&!G.over&&G.selvaPending?.length){const e=G.selvaPending.shift(),list=selvaOptions(e);if(!list.length)continue;const ref=e.i===1&&!window.referee?list[0].ref:await onlineChoice(e.i,()=>optionalSelvaChoice({coral:'Veneno Compartilhado',c1:'Rastro Lunar',curupira:'Caminhos Invertidos',peixes:'Cardume',saci:'Travessura'}[e.id],list));if(G!==match||G.over)return;if(ref!==null)applySelvaEntry(e,ref);render();}}
+// Mensageiro: reveal the top two, attach every Energy to the same allied unit.
+function windDeliveryOptions(p){
+ return p.deck.slice(0,2).map((id,ref)=>({id,ref,energy:CARDS[id]?.type==='energy'}));
+}
+function windDeliveryApply(i,top,slot){
+ const p=G.p[i],u=get(p,slot);
+ if(G.over||!u||!Array.isArray(top)||!top.length||top.length!==Math.min(2,p.deck.length)||top.some((x,k)=>x.ref!==k||p.deck[k]!==x.id))return false;
+ const energies=top.filter(x=>CARDS[x.id]?.type==='energy');
+ if(!energies.length)return false;
+ for(const x of energies.slice().reverse())p.deck.splice(x.ref,1);
+ u.en.push(...energies.map(x=>CARDS[x.id].e));
+ ANIMQ.push({t:'skill',pi:i,s:slot,id:'nuvens_correio'});
+ sfx('energy');log('Entrega dos Ventos • '+u.c.name+' recebeu '+energies.length+' Energia(s).',i);
+ return true;
+}
+function windDeliveryAI(i,top,slots){
+ const p=G.p[i],energies=top.filter(x=>x.energy).map(x=>CARDS[x.id].e);
+ const score=s=>{const u=get(p,s);if(frozen(u))return -1000;return Math.max(0,...u.c.moves.map(m=>(energyMissing(u.en,m.cost,u.owner)-energyMissing([...u.en,...energies],m.cost,u.owner))*30+(energyMissing([...u.en,...energies],m.cost,u.owner)===0&&energyMissing(u.en,m.cost,u.owner)>0?25:0)))+energies.reduce((n,e)=>n+archetypeEnergyBonus(p,u,e),0)-u.en.length;};
+ return slots.slice().sort((x,y)=>score(y)-score(x))[0];
+}
+function askWindDelivery(i,top,slots){
+ return new Promise(resolve=>{
+   const found=top.filter(x=>x.energy).length;
+   let chosen=null,closed=false;
+   const finish=ref=>{if(closed)return;closed=true;closeChoice();resolve(ref);};
+   openChoice('<small>Mensageiro dos Ventos</small><h2>Entrega dos Ventos</h2><p>'+(!top.length?'O deck está vazio.':found?'Foram reveladas '+found+' Energia(s). Escolha uma criatura sua para receber todas.':'Nenhuma Energia nas cartas reveladas.')+'</p><div class="row pick foxTop">'+top.map(x=>'<button class="cardChoice" disabled>'+cardHTML(CARDS[x.id])+'<span>Topo '+(x.ref+1)+' · '+(x.energy?'Energia':'Permanece no deck')+'</span></button>').join('')+'</div>'+(found&&slots.length?'<h3>Escolha a criatura</h3><div class="row pick expPick">'+slots.map(s=>'<button class="cardChoice" data-wind-target="'+s+'" aria-pressed="false">'+cardHTML(get(G.p[i],s).c,get(G.p[i],s),i)+'<span>Coluna '+(+s[1]+1)+'</span></button>').join('')+'</div>':'')+'<button id="windDeliveryDone" '+(found&&slots.length?'disabled':'')+'>'+(found&&slots.length?'Anexar energias':'Concluir')+'</button>',()=>finish(null));
+   for(const b of modal.querySelectorAll('[data-wind-target]'))b.onclick=()=>{chosen=b.dataset.windTarget;for(const x of modal.querySelectorAll('[data-wind-target]'))x.setAttribute('aria-pressed',String(x===b));$('#windDeliveryDone').disabled=false;};
+   $('#windDeliveryDone').onclick=()=>{if(!$('#windDeliveryDone').disabled)finish(chosen);};
+ });
+}
+async function resolveWindDelivery(i,match){
+ const p=G.p[i],top=windDeliveryOptions(p),slots=crs(p);
+ const slot=i===1&&!window.referee?(top.some(x=>x.energy)?windDeliveryAI(i,top,slots):null):await onlineChoice(i,()=>askWindDelivery(i,top,slots));
+ if(G!==match||G.over)return;
+ if(slot!=null)windDeliveryApply(i,top,slot);
+ render();
+}
+
+async function resolveSelva(){const match=G;while(G===match&&!G.over&&G.selvaPending?.length){const e=G.selvaPending.shift();if(e.id==='nuvens_correio'){await resolveWindDelivery(e.i,match);continue;}const list=selvaOptions(e);if(!list.length)continue;const ref=e.i===1&&!window.referee?list[0].ref:await onlineChoice(e.i,()=>optionalSelvaChoice({coral:'Veneno Compartilhado',c1:'Rastro Lunar',curupira:'Caminhos Invertidos',peixes:'Cardume',saci:'Travessura'}[e.id],list));if(G!==match||G.over)return;if(ref!==null)applySelvaEntry(e,ref);render();}}
 function activeSelva(i,s,pick){const p=G.p[i],c=get(p,s),op=G.p[1-i];if(!c||selvaUsed(c))return no('Habilidade já usada nesta rodada.');if(c.c.id==='boto_cardume'){if(!crs(p).some(s=>get(p,s).c.id==='peixes'))return no('Você precisa controlar Peixes.');const n=p.disc.indexOf('e_mares');if(n<0)return no('Sem Energia Mares no descarte.');p.hand.push(p.disc.splice(n,1)[0]);c.selvaRound=roundNo();log('Companheiro do Cardume • Energia Mares recuperada.', i);return ok;}const groups=[expGroup('Canto Hipnótico · escolha duas criaturas adversárias',expUnits(op,()=>true,i),2,2)];
  if(groups[0].list.length<2)return no('São necessárias duas criaturas adversárias.');
  if(i===0&&pick===undefined)return {multi:{title:'Canto Hipnótico',groups}};

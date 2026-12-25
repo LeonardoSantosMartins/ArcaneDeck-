@@ -620,7 +620,7 @@ expCr('caveirinho','Caveirinho','arcana',4,1,[M('Pancada de Osso',1,'arcana')],{
 expCr('caveira_guerreira','Caveira Guerreira','arcana',8,2,[M('Corte Sepulcral',4,'arcana,arcana')],{classifications:['Submundo','Guerreiro'],rar:'raro',expansionKey:'rubra',titles:['Defensor']});
 // Nimbélia — Reino das Nuvens.
 expCard('nimbelia','Nimbélia','king','Asas das Nuvens · Uma vez por rodada, conceda o título Voar a todas as suas criaturas Terrestres que já estão em campo, enquanto permanecerem em campo.',{hp:30,rar:'ultra raro',royalTitle:'Rainha das Nuvens',kingSkill:'Asas das Nuvens',expansionKey:'nuvens'});
-expCr('nuvens_correio','Mensageiro dos Ventos','terra',6,1,[M('Rasante',2,'terra')],{classifications:['Fera','Pessoa Animal'],rar:'comum',expansionKey:'nuvens'});
+expCr('nuvens_correio','Mensageiro dos Ventos','terra',6,1,[M('Rasante',2,'terra')],{classifications:['Fera','Pessoa Animal'],rar:'comum',expansionKey:'nuvens',ab:{n:'Entrega dos Ventos',d:'Ao entrar em campo, revele as 2 cartas do topo do seu deck. Anexe todas as Energias reveladas a uma única criatura sua em campo. As demais cartas permanecem no topo, na mesma ordem.'}});
 expCard('nuvens_condutor','Condutor das Dunas','tool','Efeito de Ferramenta em definição.',{tgt:1,pendingEffect:true,rar:'raro',expansionKey:'nuvens'});
 expCr('nuvens_escorpiao','Escorpião Errante','terra',8,2,[M('Golpe de Ferrão',4,'terra,terra')],{classifications:['Fera','Pessoa Animal','Guerreiro'],rar:'raro',expansionKey:'nuvens'});
 expCard('nuvens_batedora','Caçada Noturna','spell','Se Nira, Guardiã do Desfiladeiro estiver em seu campo, escolha qualquer carta do seu deck, adicione à mão e embaralhe.',{rar:'comum',expansionKey:'nuvens'});
