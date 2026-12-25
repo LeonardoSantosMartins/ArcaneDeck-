@@ -2031,7 +2031,7 @@ html #map{background:var(--wood-surface);background-size:cover}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.2.18 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.2.19 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -3408,6 +3408,40 @@ function returnHandToDeck(p){
 }
 function expTake(p,zone,refs,dest='hand',shuffle=false){if(zone==='hand'&&dest==='deck')queueHandReturn(p,refs);const cards=refs.map(k=>p[zone][k]);[...refs].sort((a,b)=>b-a).forEach(k=>p[zone].splice(k,1));p[dest].push(...cards);if(shuffle)shuf(p.deck);}
 function expDiscard(p,refs,k){expTake(p,'hand',refs.map(n=>n>k?n-1:n),'disc');}
+// Orbes Extraviados: one card per energy type, then a separate target for each.
+function orbesPlan(i){
+ const p=G.p[i],targets=expUnits(p),seen=new Set();
+ const energies=expZone(p,'deck',c=>c.type==='energy').filter(x=>{const type=CARDS[x.id].e;if(seen.has(type))return false;seen.add(type);return true;});
+ if(!targets.length||!energies.length)return null;
+ const max=Math.min(3,energies.length);
+ const groups=[expGroup('Escolha até 3 Energias de tipos diferentes',energies,1,max),...Array.from({length:max},(_,n)=>({...expGroup('Escolha a criatura',targets,0,1),assignEnergy:n}))];
+ const check=([refs,...assignments])=>new Set(refs.map(n=>CARDS[p.deck[n]]?.e)).size===refs.length&&assignments.every((slots,n)=>slots.length===(n<refs.length?1:0)&&slots.every(s=>!!get(p,s)));
+ const run=([refs,...assignments])=>{
+   const selected=refs.map(n=>CARDS[p.deck[n]]);
+   refs.slice().sort((x,y)=>y-x).forEach(n=>p.deck.splice(n,1));
+   selected.forEach((c,n)=>{const s=assignments[n][0],u=get(p,s);u.en.push(c.e);log('Orbes Extraviados • '+u.c.name+' recebeu '+c.name+'.',i);ANIMQ.push({t:'skill',pi:i,s,id:'nuvens_orbes'});});
+   shuf(p.deck);sfx('energy');
+ };
+ return {groups,check,run};
+}
+function orbesAuto(i,groups){
+ const p=G.p[i],slots=groups[1].list.map(x=>x.ref),sim=new Map(slots.map(s=>[s,get(p,s).en.slice()]));
+ const remaining=groups[0].list.slice(),refs=[],assignments=[];
+ while(remaining.length&&refs.length<groups[0].max){
+   let best=null;
+   for(const x of remaining)for(const s of slots){
+     const u=get(p,s),en=sim.get(s),e=CARDS[x.id].e;
+     const gain=Math.max(0,...u.c.moves.map(m=>{const before=energyMissing(en,m.cost,u.owner),after=energyMissing([...en,e],m.cost,u.owner);return (before-after)*30+(before>0&&after===0?25:0);}));
+     const score=(frozen(u)?-100:0)+gain+archetypeEnergyBonus(p,u,e)-en.length;
+     if(!best||score>best.score)best={x,s,e,score};
+   }
+   if(!best)break;
+   refs.push(best.x.ref);assignments.push([best.s]);sim.get(best.s).push(best.e);remaining.splice(remaining.indexOf(best.x),1);
+ }
+ while(assignments.length<groups.length-1)assignments.push([]);
+ return [refs,...assignments];
+}
+
 function expPlan(i,k,s){
  const p=G.p[i],op=G.p[1-i],id=p.hand[k],D=fn=>expZone(p,'deck',fn),H=()=>expZone(p,'hand').filter(x=>x.ref!==k),C=fn=>expZone(p,'disc',fn),U=fn=>expUnits(p,fn),V=fn=>expUnits(op,fn,i);
  const search=(fn,label)=>({groups:[expGroup(label,D(fn))],run:([a])=>expTake(p,'deck',a,'hand',true)}),plan=(groups,run,check)=>({groups,run,check}),creature=c=>c.type==='creature';
@@ -3417,6 +3451,7 @@ function expPlan(i,k,s){
  case 'troca_estrategica':return plan([expGroup('Escolha duas criaturas para trocar de coluna',U(),2,2)],([[from,to]])=>{const old=get(p,from);put(p,from,get(p,to));put(p,to,old);sfx('move');});
  case 'troca_suprimentos':return plan([expGroup('Descarte 3 cartas',H(),3,3),expGroup('Escolha uma criatura',D(creature)),expGroup('Escolha um item',D(c=>c.type==='item')),expGroup('Escolha uma Energia Básica',D(isBasicEnergy))],([hand,a,b,c])=>{expDiscard(p,hand,k);expTake(p,'deck',[...a,...b,...c],'hand',true);});
  case 'reserva_energetica':return plan([expGroup('Devolva 5 energias ao deck',C(c=>c.type==='energy'),5,5)],([a])=>expTake(p,'disc',a,'deck',true));
+ case 'nuvens_orbes':return orbesPlan(i);
  case 'nuvens_vila':return plan([],()=>dunesArrival(i));
  case 'nuvens_reprimenda':return G.scen?.id==='nuvens_vila'&&G.p.some(p=>liveUnits(p).some(u=>u.c.el==='terra'))?plan([],()=>dunesReprimand(i)):null;
  case 'nuvens_batedora':return liveUnits(p).some(u=>u.c.id==='nuvens_protetora')?search(()=>true,'Escolha qualquer carta do deck'):null;
@@ -3480,7 +3515,7 @@ function playExpansion(i,k,s,pick,c,fr,bench){
  const p=G.p[i];if(c.type==='spell'&&p.spell)return no('Limite de Magias atingido.');
  const plan=expPlan(i,k,s);if(!plan||plan.groups.some(g=>g.list.filter(x=>x.ok!==false).length<g.min))return no('Não há cartas ou alvos suficientes para este efeito.');
  if(i===0&&pick===undefined&&plan.groups.length)return {multi:{title:c.name,groups:plan.groups}};
- let picks=pick??(idForFairy(c)?[plan.groups[0].list.slice(0,1).map(x=>x.ref),plan.groups[1].list.slice(0,1).map(x=>x.ref)]:expAuto(plan.groups));
+ let picks=pick??(c.id==='nuvens_orbes'?orbesAuto(i,plan.groups):idForFairy(c)?[plan.groups[0].list.slice(0,1).map(x=>x.ref),plan.groups[1].list.slice(0,1).map(x=>x.ref)]:expAuto(plan.groups));
  if(!expChoicesValid(plan.groups,picks)||plan.check&&!plan.check(picks))return no('Escolha cartas ou alvos válidos.');
  p.hand.splice(k,1);plan.run(picks);
  if(c.type==='spell'){countSpell(p);p.disc.push(c.id);}else if(c.type==='item')p.disc.push(c.id);
@@ -3490,7 +3525,9 @@ function playExpansion(i,k,s,pick,c,fr,bench){
 function expansionChoice(o,finish,onCancel){
  const match=G,chosen=[],groups=o.groups;let stage=0;const cancel=()=>{closeChoice();if(onCancel)onCancel();else if(G===match)render();};
  function page(){if(G!==match||G.over)return cancel();if(stage===groups.length){closeChoice();return finish(chosen);}
-  const base=groups[stage],g=base.countFrom==null?base:{...base,min:chosen[base.countFrom].length,max:chosen[base.countFrom].length},selected=new Set();
+  const base=groups[stage];
+  if(base.assignEnergy!=null&&base.assignEnergy>=chosen[0].length){chosen.push([]);stage++;return page();}
+  const g=base.assignEnergy!=null?{...base,min:1,max:1,label:'Anexar '+CARDS[G.p[0].deck[chosen[0][base.assignEnergy]]].name+' a qual criatura?'}:base.countFrom==null?base:{...base,min:chosen[base.countFrom].length,max:chosen[base.countFrom].length},selected=new Set();
   if(g.summonSlot)return chooseSummonSlot(g.list.map(x=>x.ref),ref=>{chosen.push([ref]);stage++;page()},cancel);
   if(g.fieldEnergy)return chooseFieldEnergy(g.list,ref=>{chosen.push([ref]);stage++;page()},cancel);
   const fromHand=g.list.some(x=>x.tag==='Mão');
@@ -3556,6 +3593,10 @@ async function resolveDragon(){
  }
 }
 function expAI(id){const p=G.p[1],k=p.hand.indexOf(id),c=CARDS[id];if(k<0||!c)return;
+ if(id==='nuvens_orbes'){
+   const plan=orbesPlan(1);if(!plan)return;
+   const picks=orbesAuto(1,plan.groups);return play(1,k,undefined,picks);
+ }
  if(id==='nuvens_vila'){
    if(G.scen?.id===id)return;
    const enemy=liveUnits(G.p[0]).filter(u=>u.c.el!=='terra'),ally=liveUnits(p).filter(u=>u.c.el!=='terra');
@@ -5907,7 +5948,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.2.18</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.2.19</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>

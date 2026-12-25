@@ -152,6 +152,7 @@ function nimbeliaWings(i){
 }
 function cloudSearchValue(p,id){
  const c=CARDS[id],hand=p.hand;
+ if(id==='nuvens_orbes')return liveUnits(p).length&&!hand.includes(id)?95:5;
  if(id==='nuvens_vila')return G.scen?.id!=='nuvens_vila'&&!hand.includes(id)?90:5;
  if(id==='nuvens_reprimenda')return G.scen?.id==='nuvens_vila'&&!hand.includes(id)?85:12;
  if(id==='nuvens_batedora')return liveUnits(p).some(u=>u.c.id==='nuvens_protetora')&&!hand.includes(id)?75:5;
@@ -628,7 +629,7 @@ expCr('nuvens_protetora','Nira, Guardiã do Desfiladeiro','terra',8,2,[M('Golpe 
 expCr('nuvens_rato','Nira, Pequena Errante','terra',4,1,[M('Pancada Rápida',1,'terra')],{classifications:['Fera','Pessoa Animal'],rar:'comum',expansionKey:'nuvens'});
 expCr('nuvens_raposa','Vigia Raposa','terra',6,1,[M('Flecha Certeira',3,'terra,terra')],{classifications:['Fera','Pessoa Animal','Guerreiro'],rar:'raro',expansionKey:'nuvens'});
 expCard('nuvens_vila','Vila das Dunas','scenario','Ao entrar em campo, causa 2 de dano a cada criatura não Terrestre em ambos os lados do campo.',{rar:'raro',expansionKey:'nuvens'});
-expCard('nuvens_orbes','Orbes Extraviados','item','Efeito de Item em definição.',{pendingEffect:true,rar:'comum',expansionKey:'nuvens'});
+expCard('nuvens_orbes','Orbes Extraviados','spell','Busque até 3 Energias de tipos diferentes no seu deck. Anexe cada uma a uma criatura sua em campo, como desejar. Embaralhe o deck. Não conta no limite de anexação do turno.',{rar:'super raro',expansionKey:'nuvens'});
 expCard('nuvens_reprimenda','Reprimenda da Capataz','spell','Se Vila das Dunas estiver em campo, todas as criaturas Terrestres atualmente em campo, dos dois lados, recebem +4 de dano nos ataques até o fim desta rodada.',{rar:'comum',expansionKey:'nuvens'});
 // Artes 18 e 19 pertencem às expansões reais já existentes.
 expCr('elfo_aprendiz','Aprendiz de Silvavento','arcana',5,1,[M('Disco Arcano',2,'arcana')],{classifications:['Elfo','Mágica'],rar:'comum',expansionKey:'elfos',ab:{act:1,n:'Chamado de Silvavento',d:'Uma vez por rodada, descarte 2 Energias Arcanas da mão para convocar especialmente um Elfo Básico do seu deck em um espaço livre. Embaralhe o deck.'}});
@@ -892,7 +893,7 @@ const botPlans={
  vig_20:{name:'Flores · Jardim e cura',focus:'Enche o campo com Plantas Vivas, usa convocação extra e Jardim das Rosas, cura e transfere Energias.',core:['vig_5','vig_13','vig_12','vig_21'],support:['fotossintese','adubo','vig_17','vig_22']},
  elf_king:{name:'Elfos · Marcha de Silvavento',focus:'Aprendiz descarta duas Arcanas para convocar Lúmira. Mantém 1–2 suportes, energiza Patrulheiros e evolui Lúmira carregada para Vaelor. Recupera até 5 Energias na evolução e ataca duas vezes.',core:['elfo_aprendiz','vig_10','vig_23','vig_15'],support:['oferta_floral','novo_horizonte','evolucao_guiada','renascer_flora','m3']},
  vig_19:{name:'Mares · Mobilidade',focus:'Acelera Mares, prepara evolução dos Peixes e reposiciona atacantes com recuo gratuito para explorar colunas abertas.',core:['peixes','iara','boto_cardume','vig_7','mares_feiticeira'],support:['vig_6','isca_pesca','grande_riacho']},
- nimbelia:{name:'Nuvens · Pressão terrestre',focus:'Nira busca suporte, Nimbélia concede Voar e Vila das Dunas fortalece a pressão terrestre com Reprimenda da Capataz.',core:['nuvens_rato','nuvens_protetora','nuvens_escorpiao','nuvens_correio'],support:['nuvens_vila','nuvens_reprimenda','nuvens_batedora','chamado_criatura','i2','troca_estrategica']}
+ nimbelia:{name:'Nuvens · Pressão terrestre',focus:'Nira busca suporte, Nimbélia concede Voar e Vila das Dunas fortalece a pressão terrestre com Reprimenda da Capataz.',core:['nuvens_rato','nuvens_protetora','nuvens_escorpiao','nuvens_correio'],support:['nuvens_orbes','nuvens_vila','nuvens_reprimenda','nuvens_batedora','chamado_criatura','i2','troca_estrategica']}
 };
 function vaelorRecovery(p){
  const list=expZone(p,'disc',c=>c.type==='energy');
@@ -1027,5 +1028,6 @@ for(const p of ENEMY_PROFILES){
  if(p.king==='nimbelia'){
   const donors=['c2','troca_estrategica','i2','chamado_criatura','nuvens_raposa','nuvens_escorpiao','nuvens_correio'];
   for(const id of ['nuvens_vila','nuvens_reprimenda','nuvens_batedora'])ensureBotCard(p,id,2,donors);
+  ensureBotCard(p,'nuvens_orbes',1,donors);
  }
 }
