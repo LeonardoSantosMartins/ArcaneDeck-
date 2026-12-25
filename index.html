@@ -2031,7 +2031,7 @@ html #map{background:var(--wood-surface);background-size:cover}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.2.22 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.2.23 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -3451,7 +3451,7 @@ function orbesAuto(i,groups){
      const score=(frozen(u)?-100:0)+gain+archetypeEnergyBonus(p,u,e)-en.length;
      if(!best||score>best.score)best={x,s,e,score};
    }
-   if(!best)break;
+   if(!best||best.score<=0)break;
    refs.push(best.x.ref);assignments.push([best.s]);sim.get(best.s).push(best.e);remaining.splice(remaining.indexOf(best.x),1);
  }
  while(assignments.length<groups.length-1)assignments.push([]);
@@ -3608,6 +3608,130 @@ async function resolveDragon(){
  p.hand.splice(p.hand.indexOf('dragao_renascido'),1);const u=mkCr({...CARDS.dragao_renascido,moves:[{...m,cost:[...m.cost]}]},ev.i);put(p,to,u);await inheritEnergy(match,ev.i,u);if(G!==match||G.over)return;NEW.add(u.uid);sfx('evolution');log('Herança Dracônica • Dragão Renascido copia '+m.n+'.', ev.i);render();
  }
 }
+// Strategic bot policy: keep useful combinations, estimate the next opposing attack,
+// and spend a card only when it develops a board or solves a resource/tactical need.
+function botThreat(p,s){
+ const op=G.p[0];
+ let n=0;
+ for(const from of crs(op)){
+   const v=get(op,from);
+   if(!v||frozen(v)||concealedField(0,from,1))continue;
+   const attack=Math.max(0,...v.c.moves.filter(m=>strikeLanes(from,m).includes(s)&&canPay(v,m.cost)).map(m=>power(0,v,m)*(hasElfMarch(v)?2:1)));
+   n+=attack;
+ }
+ return n;
+}
+function botKingDanger(p){
+ return SIDE.reduce((n,s)=>n+(!get(p,s)?botThreat(p,s):0),0)>=p.hp;
+}
+function botComboReserved(p,id){
+ const c=CARDS[id],units=liveUnits(p),hand=p.hand;
+ if(!c)return false;
+ if(id==='ovo'||id==='ovos')return hand.includes('mamba')&&!units.some(u=>u.c.id==='ovos'||u.c.id==='mamba');
+ if(id==='escamas'&&p.king==='nagara')return !units.some(u=>u.c.id==='mamba'&&u.tool)&& (hand.includes('mamba')||units.some(u=>['ovos','mamba'].includes(u.c.id)));
+ if(id==='frasco'&&p.king==='nagara')return !units.some(u=>u.c.id==='mamba'&&u.poison)&&hand.includes('mamba');
+ if(id==='boitata'||id==='chamado'||id==='javali')return hand.includes('chamado')&&hand.includes('boitata')&&(id!=='javali'||hand.filter(x=>x===id).length<=3);
+ if(id==='dragao_renascido')return hand.includes('dragao_prisma')||units.some(u=>u.c.id==='dragao_prisma');
+ if(c.prev)return units.some(u=>u.c.id===c.prev)||hand.includes(c.prev);
+ if(c.type==='creature')return hand.some(x=>CARDS[x]?.prev===id)&&!units.some(u=>u.c.id===id);
+ return false;
+}
+function botEnergyGain(p,u,e,en=u.en){
+ if(frozen(u))return 0;
+ return Math.max(0,archetypeEnergyBonus(p,u,e),...u.c.moves.map(m=>{const before=energyMissing(en,m.cost,u.owner),after=energyMissing([...en,e],m.cost,u.owner);return (before-after)*35+(before>0&&after===0?35:0);}));
+}
+function botSafeSlot(p,id,slots){
+ const c=CARDS[id],emergency=botKingDanger(p),units=liveUnits(p);
+ const score=s=>{
+   const threat=botThreat(p,s),foe=get(G.p[0],s),ready=p.attached<p.maxAtt&&p.hand.some(e=>CARDS[e]?.type==='energy'&&c.moves.some(m=>energyMissing([CARDS[e].e],m.cost,1)===0));
+   const sacrifice=id==='dragao_prisma'&&p.hand.includes('dragao_renascido')&&threat>=c.hp;
+   const fragile=['ovos','serpente_alquimista','vig_10','elfo_aprendiz','flor_renascer','nuvens_rato'].includes(id)||p.hand.some(x=>CARDS[x]?.prev===id);
+   return (sacrifice?180:threat>=c.hp?-180:0)-threat*(fragile?7:3)+(emergency&&threat>0?240+Math.min(c.hp,threat)*3:0)+(!foe&&ready?28:!foe?10:0)+(id==='vig_7'&&threat>=c.hp?95:0)+(hasTitle(c,'Defensor')&&!units.some(u=>hasTitle(u,'Defensor'))?15:0);
+ };
+ return slots.slice().sort((x,y)=>score(y)-score(x))[0];
+}
+function botSummonPlan(p,extra=false){
+ const slots=SIDE.filter(s=>!raw(p,s)),units=liveUnits(p),emergency=botKingDanger(p);
+ if(!slots.length||(!extra&&!canNormalSummon(p)))return null;
+ const supportNeeded=p.hand.concat(p.deck).some(id=>['spell','item','trap'].includes(CARDS[id]?.type));
+ const energy=p.hand.filter(id=>CARDS[id]?.type==='energy').map(id=>CARDS[id].e);
+ const available=p.attached<p.maxAtt?energy:[];
+ let best=null;
+ for(const [k,id] of p.hand.entries()){
+   const c=CARDS[id];
+   if(!basicCreature(c)||c.reactionOnly||!!c.petalOrder!==extra)continue;
+   if(id==='javali'&&botComboReserved(p,id)&&units.length&&!emergency)continue;
+   if(slots.length===1&&supportNeeded&&!emergency&&!(id==='totem'&&crs(G.p[0]).some(s=>!concealedField(0,s,1)&&get(G.p[0],s).hp<=4)))continue;
+   if(id==='ovos'&&units.some(u=>u.c.id==='ovos')&&!p.hand.some(x=>CARDS[x]?.prev==='ovos')&&!emergency)continue;
+   const s=botSafeSlot(p,id,slots),threat=botThreat(p,s),ready=c.moves.some(m=>energyMissing([],m.cost,1)===0||available.some(e=>energyMissing([e],m.cost,1)===0));
+   const evolve=p.hand.some(x=>CARDS[x]?.prev===id),accelerator=id==='serpente_alquimista'||id==='nuvens_correio'||channels[id]&&p.king==='aureon',combo=evolve||accelerator||id==='vig_10'&&p.king==='elf_king'||id==='c6'&&p.king==='k1'&&!units.some(u=>u.c.id==='c6');
+   const support=id==='saci'&&crs(G.p[0]).some(s=>!concealedField(0,s,1)&&get(G.p[0],s).en.length)||id==='totem'&&crs(G.p[0]).some(s=>!concealedField(0,s,1)&&get(G.p[0],s).hp<=4);
+   const intentional=id==='dragao_prisma'&&p.hand.includes('dragao_renascido')||id==='vig_7';
+   if(units.length&&threat>=c.hp&&!intentional&&!emergency)continue;
+   if(units.length>=2&&!ready&&!combo&&!support&&!emergency)continue;
+   if(units.length&&p.hand.length<=2&&!ready&&!combo&&!support&&!emergency)continue;
+   if(id==='ovos'&&units.length&&!evolve&&!p.deck.some(x=>CARDS[x]?.prev==='ovos')&&!emergency)continue;
+   let value=c.hp+archetypeSummonValue(p,id)+(ready?42:0)+(evolve?65:0)+(accelerator?26:0)+(support?35:0)-threat*3+(emergency?Math.min(threat,c.hp)*8:0);
+   if(p.king==='nagara'){
+     if(id==='ovos'&&p.hand.includes('mamba'))value+=90;
+     if(id==='serpente_alquimista'&&!units.some(u=>u.c.id===id)&&units.some(u=>u.c.id==='ovos'||u.c.id==='mamba'))value+=80;
+     if(id==='ovos'&&!evolve&&units.some(u=>u.c.id==='ovos'))value-=100;
+   }
+   if(p.king==='aureon'&&id==='dragao_prisma'&&!units.some(dragonCore))value+=units.filter(u=>channels[u.c.id]).length>=2?80:-35;
+   if(!best||value>best.score)best={id,k,s,score:value};
+ }
+ return best;
+}
+function botSupportWorth(p,id){
+ const op=G.p[0],units=liveUnits(p),hand=p.hand,enemy=crs(op).filter(s=>!concealedField(0,s,1)).map(s=>get(op,s));
+ const count=t=>hand.filter(x=>CARDS[x]?.type===t).length;
+ const threatened=u=>botThreat(p,laneOf(p,u))>=u.hp;
+ const energyUseful=()=>hand.some(x=>CARDS[x]?.type==='energy'&&units.some(u=>botEnergyGain(p,u,CARDS[x].e)>0&&!threatened(u)));
+ if(id==='novo_horizonte')return botShouldRefresh(p);
+ if(id==='i2')return energyUseful()||botKingDanger(p)&&!!aiEnergy(true);
+ if(id==='m3')return count('energy')<2&&p.disc.some(x=>CARDS[x]?.type==='energy');
+ if(id==='chamas_selva')return enemy.some(u=>u.hp<=5||u.en.length>=2);
+ if(id==='redemoinho')return op.hand.length>=5&&hand.length>=3&&!botShouldRefresh(p);
+ if(id==='conhecimento_selva')return hand.length<=5&&p.deck.length>=(units.some(fireAlly)?3:2);
+ if(id==='colheita_selva')return hand.length<=4;
+ if(id==='manada')return p.disc.filter(x=>x==='javali').length>=(hand.includes('chamado')?1:2)&&hand.length<=5;
+ if(id==='cinzas')return hand.includes('boitata')&&!hand.includes('chamado')&&p.disc.includes('chamado');
+ if(id==='farejar_ferramentas')return units.some(u=>!u.tool)&&!count('tool')&&p.deck.length>=1&&hand.length<=5;
+ if(id==='escamas'){
+   if(units.some(u=>u.c.id==='mamba'&&!u.tool))return true;
+   if(p.king==='nagara'&&botComboReserved(p,id))return false;
+   return units.some(u=>!u.tool&&u.poison&&u.hp<=3);
+ }
+ if(id==='vampiricas')return enemy.some(u=>u.poison)&&units.some(u=>!u.tool&&u.hp<u.c.hp&&u.c.moves.some(m=>canPay(u,m.cost)));
+ if(id==='presa_toxica')return units.some(u=>u.poison&&!u.tool&&u.c.moves.some(m=>canPay(u,m.cost))&&!(u.c.id==='ovos'&&p.hand.includes('mamba')));
+ if(id==='frasco')return units.some(u=>u.c.id==='mamba'&&!u.poison&&u.hp>1&&u.c.moves.some(m=>canPay(u,m.cost)))||enemy.some(u=>!u.poison&&(u.hp<=2||units.some(v=>v.c.id==='nuvens_raposa'&&v.c.moves.some(m=>canPay(v,m.cost)))));
+ if(id==='transfusao_toxica')return units.some(u=>u.poison&&u.c.hp-u.hp>=2)&&enemy.length>0;
+ if(id==='nuvens_condutor')return units.some(u=>!u.tool&&(threatened(u)||u.en.length>=2||u.c.kind==='evolution')&&!(u.c.id==='ovos'&&hand.includes('mamba')&&hand.includes('escamas')&&!threatened(u)));
+ if(id==='deserto')return G.scen?.id!==id&&units.some(u=>isSnake(u)&&u.poison)&&p.disc.includes('e_arcana');
+ if(id==='ninho')return G.scen?.id!==id&&units.some(u=>isDragon(u)&&u.en.length&&threatened(u));
+ if(id==='grande_riacho')return G.scen?.id!==id&&units.some(u=>u.c.el==='mares'&&(u.hp<u.c.hp||retreatCost(u)>0));
+ if(id==='nuvens_reprimenda')return units.filter(u=>u.c.el==='terra'&&!frozen(u)&&u.c.moves.some(m=>canPay(u,m.cost))).length>enemy.filter(u=>u.c.el==='terra'&&!frozen(u)&&u.c.moves.some(m=>canPay(u,m.cost))).length;
+ if(id==='formacao'||id==='a1'||id==='armadilha_gelida')return enemy.some(u=>u.c.moves.some(m=>canPay(u,m.cost)))&&units.length>=1&&!p.bench?.some(x=>x?.trap)&&!botShouldRefresh(p);
+ if(id==='i1'||id==='vitoria_regia'||id==='seiva_ritual')return units.some(u=>u.c.hp-u.hp>=2);
+ if(id==='m2'||id==='troca_estrategica')return units.some(u=>u.c.moves.some(m=>canPay(u,m.cost)))&&enemy.length>0;
+ if(id==='grimorio_vivo')return hand.filter(x=>CARDS[x]?.type==='spell'&&x!=='grimorio_vivo').filter(x=>x!=='novo_horizonte'||botShouldRefresh(p)).length>=2&&!p.grimoire;
+ return true;
+}
+function botUseAbility(p,s){
+ const u=get(p,s);if(!u||frozen(u))return false;
+ if(u.c.id==='totem'){
+   const list=crs(G.p[0]).filter(t=>!concealedField(0,t,1)&&damagePreview(G.p[0],get(G.p[0],t),4).amount>=get(G.p[0],t).hp);
+   if(!list.length)return false;
+   return ability(1,s,list.sort((x,y)=>get(G.p[0],y).en.length-get(G.p[0],x).en.length)[0]).ok;
+ }
+ if(u.c.id==='iara')return false; // Preserve the swap until a favorable swap can be evaluated.
+ if(u.c.id==='c8'&&p.hand.length>=5)return false;
+ if(u.c.id==='vig_18'&&p.hand.length>=5)return false;
+ if(u.c.id==='elfo_aprendiz'&&p.hand.filter(id=>id==='e_arcana').length<=2&&liveUnits(p).some(v=>v.c.id==='vig_10'))return false;
+ if(u.c.id==='boto_cardume'&&p.hand.filter(id=>CARDS[id]?.type==='energy').length>=3)return false;
+ return !!ability(1,s).ok;
+}
+
 // Resource decisions use the actual hand, board and discard.
 function botEnergyNeed(p,e){
  return Math.max(0,...liveUnits(p).filter(u=>!frozen(u)).map(u=>Math.max(archetypeEnergyBonus(p,u,e),...u.c.moves.map(m=>(energyMissing(u.en,m.cost,u.owner)-energyMissing([...u.en,e],m.cost,u.owner))*35))));
@@ -3615,6 +3739,7 @@ function botEnergyNeed(p,e){
 function botDiscardValue(p,id){
  const c=CARDS[id],count=p.hand.filter(x=>x===id).length;
  if(id==='novo_horizonte')return count>1?8:100;
+ if(botComboReserved(p,id)&&count===1)return 150;
  if(c.type==='energy')return 20+botEnergyNeed(p,c.e)+(count===1?20:0);
  if(p.king==='caipora'&&['boitata','chamado','javali'].includes(id)&&p.hand.includes('chamado'))return 120;
  if(['dragao_renascido','dragao_prisma','vig_15'].includes(id))return count>1?25:100;
@@ -3640,6 +3765,7 @@ function botSearchValue(p,id){
 function botShouldRefresh(p){
  if(!p.hand.includes('novo_horizonte')||p.hand.length>=5||p.deck.length+p.hand.length-1<5)return false;
  if(p.hand.length===1)return true;
+ if(p.hand.some(id=>id!=='novo_horizonte'&&botComboReserved(p,id))&&liveUnits(p).length&&p.hand.length>=2)return false;
  if(p.hand.includes('boitata')&&p.hand.includes('chamado')&&handRefs(p,'javali').length>=2)return false;
  if(p.hand.includes('dragao_renascido')&&liveUnits(p).some(u=>u.c.id==='dragao_prisma')&&p.hand.length>=3)return false;
  if(p.hand.some(id=>CARDS[id]?.prev&&liveUnits(p).some(u=>u.c.id===CARDS[id].prev))&&p.hand.length>=3&&canNormalSummon(p))return false;
@@ -3664,14 +3790,9 @@ function botResourceOrder(p,order){
 function botResourceSummon(p){
  if(!canNormalSummon(p)||G.over)return false;
  const evo=aiEvolution(p);if(evo&&play(1,evo.k,evo.s).ok)return true;
- const slots=SIDE.filter(s=>!raw(p,s));
- if(!slots.length||slots.length===1&&liveUnits(p).length&&p.hand.concat(p.deck).some(id=>['spell','item'].includes(CARDS[id]?.type)))return false;
- const candidates=p.hand.flatMap((id,k)=>basicCreature(id)&&!CARDS[id].reactionOnly&&!CARDS[id].petalOrder&&!(id==='javali'&&p.hand.includes('chamado')&&p.hand.includes('boitata')&&handRefs(p,'javali').length<=3)?[{id,k}]:[]);
- if(!candidates.length)return false;
- candidates.sort((x,y)=>botSearchValue(p,y.id)-botSearchValue(p,x.id));
- const q=candidates[0];return !!play(1,q.k,archetypeSlot(p,q.id,slots)).ok;
+ const q=botSummonPlan(p);
+ return !!(q&&play(1,q.k,q.s).ok);
 }
-
 function expAI(id){const p=G.p[1],k=p.hand.indexOf(id),c=CARDS[id];if(k<0||!c||c.type==='spell'&&p.spell)return;
  if(id==='novo_horizonte')return botShouldRefresh(p)?play(1,k):undefined;
  if(id==='grimorio_vivo')return !p.grimoire&&p.hand.filter(x=>CARDS[x]?.type==='spell').length>=2?play(1,k):undefined;
@@ -3699,7 +3820,7 @@ function expAI(id){const p=G.p[1],k=p.hand.indexOf(id),c=CARDS[id];if(k<0||!c||c
  }
  if(id==='nuvens_orbes'){
    const plan=orbesPlan(1);if(!plan)return;
-   const picks=orbesAuto(1,plan.groups);return play(1,k,undefined,picks);
+   const picks=orbesAuto(1,plan.groups);return picks[0].length?play(1,k,undefined,picks):undefined;
  }
  if(id==='nuvens_vila'){
    if(G.scen?.id===id)return;
@@ -3767,10 +3888,15 @@ function expAI(id){const p=G.p[1],k=p.hand.indexOf(id),c=CARDS[id];if(k<0||!c||c
    const score=s=>{const u=get(p,s),v=get(G.p[0],s),threat=v?Math.max(0,...v.c.moves.filter(m=>canPay(v,m.cost)).map(m=>power(0,v,m))):0;return (threat>=u.hp?80:0)+u.en.length*4+retreatCost(u)*6+(u.c.kind==='evolution'?15:0);};
    if(slots.length)return play(1,k,slots.sort((x,y)=>score(y)-score(x))[0]);return;
  }
+ if(['escamas','vampiricas','presa_toxica'].includes(id)){
+   const slots=crs(p).filter(s=>{const u=get(p,s);return !u.tool&&(id==='escamas'?(u.c.id==='mamba'||u.poison&&u.hp<=3):id==='presa_toxica'?u.poison&&u.c.moves.some(m=>canPay(u,m.cost))&&u.c.id!=='ovos':u.hp<u.c.hp&&u.c.moves.some(m=>canPay(u,m.cost)));});
+   const score=s=>{const u=get(p,s);return (u.c.id==='mamba'?100:0)+u.en.length*8+(u.poison?10:0);};
+   if(slots.length)return play(1,k,slots.sort((x,y)=>score(y)-score(x))[0]);return;
+ }
  if(id==='seiva_ritual'||id==='antidoto'||c.type==='tool'){const s=crs(p).find(s=>{const u=get(p,s);return id==='seiva_ritual'?['ritual','evolution'].includes(u.c.kind)&&u.hp<u.c.hp:id==='antidoto'?u.ice||u.poison&&!isSnake(u):!u.tool&&(u.poison||isSnake(u));});if(!s)return;return play(1,k,s);}
  if(p.king==='nagara'&&id==='frasco'){
    const groups=expPlan(1,k)?.groups;if(!groups?.[0].list.length)return;
-   const preferred=groups[0].list.find(x=>x.ref.startsWith('0')&&x.id==='mamba')||groups[0].list.find(x=>x.ref.startsWith('1'));
+   const preferred=groups[0].list.find(x=>x.ref.startsWith('0')&&x.id==='mamba'&&get(p,x.ref.slice(1)).hp>1&&get(p,x.ref.slice(1)).c.moves.some(m=>canPay(get(p,x.ref.slice(1)),m.cost)))||groups[0].list.find(x=>x.ref.startsWith('1')&&!x.hidden&&get(G.p[0],x.ref.slice(1)).hp<=2);
    if(!preferred)return;
    return play(1,k,undefined,[[preferred.ref]]);
  }
@@ -4063,11 +4189,7 @@ function invokeAlpha(i, k, pick, to) {
 }
 // ---------- IA
 async function aiPetalOrder(p,step){
- let slot,index;
- while((slot=freeSlot(p))&&(index=p.hand.findIndex(id=>CARDS[id].petalOrder))>=0){
-   if(!play(1,index,slot).ok)return;
-   await step();
- }
+ for(let n=0;n<5&&!G.over;n++){const q=botSummonPlan(p,true);if(!q||!play(1,q.k,q.s).ok)return;await step();}
 }
 async function weakEnemyTurn(me,step,wait,match){
  const choose=list=>list.length?list[Math.floor(Math.random()*list.length)]:null;
@@ -4160,46 +4282,8 @@ async function runAI() {
         await step();
         continue;
       }
-      const wantsRitual = ['chamado', 'boitata'].every((id) => H(id) >= 0 || me.deck.includes(id));
-      const saveBoars =
-        wantsRitual &&
-        crs(me).length &&
-        crs(me).some((s) => fireAlly(get(me, s))) &&
-        handRefs(me, 'javali').length <= 3;
-      let s=SIDE.filter(x=>!raw(me,x)).sort((a,b)=>{
-        const priority=x=>{const enemy=get(G.p[0],x);return enemy?(readyMove(0,enemy)>=0?10:1):3};
-        return priority(b)-priority(a);
-      })[0];
-      if(!s)break;
-      const candidates=me.hand.map((id,k)=>({id,k,c:CARDS[id]})).filter(x=>basicCreature(x.id)&&!x.c.reactionOnly&&!x.c.petalOrder&&!(saveBoars&&x.id==='javali'));
-      if(!candidates.length)break;
-      const lastBench=SIDE.filter(x=>!raw(me,x)).length===1;
-      const needsSupport=me.hand.concat(me.deck).some(id=>['spell','item','trap'].includes(CARDS[id]?.type));
-      if(lastBench&&(wantsRitual||needsSupport)&&!candidates.some(x=>x.id==='totem'&&crs(G.p[0]).length))break;
-      const protectedKing=crs(me).some(x=>hasTitle(get(me,x),'Defensor'));
-      const score=x=>{
-        const energy=me.hand.filter(id=>CARDS[id].type==='energy').map(id=>CARDS[id].e);
-        const canAttack=x.c.moves.some(m=>missingEnergy(energy.slice(0,1),m.cost)===0);
-        let value=x.c.hp+(x.c.moves.length?8:0)+(canAttack?12:0)+archetypeSummonValue(me,x.id);
-
-        if(me.king==='aureon'){
-          const count=liveUnits(me).filter(u=>channels[u.c.id]).length;
-          const hasCore=liveUnits(me).some(dragonCore);
-          if(x.id==='dragao_prisma')value+=hasCore?-35:count>=2?100:10;
-          if(channels[x.id])value+=(count<2?100:count<3?45:10)+(!liveUnits(me).some(u=>u.c.id===x.id)?20:0);
-        }else if(x.id==='dragao_prisma')value+=60;
-        if(hasTitle(x.id,'Defensor')&&!protectedKing)value+=24;
-        if(x.id==='c6'&&!crs(me).some(t=>get(me,t).c.id==='c6'))value+=G.aiRank===5?40:20;
-        if(G.aiRank===5&&isB(x.id)&&!crs(me).some(t=>get(me,t).c.name===x.c.name)&&crs(me).some(t=>get(me,t).c.id==='c6'))value+=15;
-        if(x.id==='peixes'&&me.hand.includes('iara'))value+=14;
-        if(me.hand.some(id=>CARDS[id].prev===x.id))value+=12;
-        if(x.id==='saci'&&crs(G.p[0]).some(t=>get(G.p[0],t).en.length))value+=12;
-        if(x.id==='totem'&&crs(G.p[0]).length)value+=lastBench?70:18;
-        return value;
-      };
-      const chosen=candidates.sort((a,b)=>score(b)-score(a))[0],k=chosen.k;
-      s=archetypeSlot(me,chosen.id,SIDE.filter(x=>!raw(me,x)));
-      if(!play(1,k,s).ok)break;
+      const chosen=botSummonPlan(me);
+      if(!chosen||!play(1,chosen.k,chosen.s).ok)break;
       await step();
     }
     await aiPetalOrder(me,step);
@@ -4209,30 +4293,31 @@ async function runAI() {
     if ((!crs(me).length || SIDE.filter(x=>!raw(me,x)).length>1 || !me.hand.concat(me.deck).some(id=>['spell','item','trap'].includes(CARDS[id]?.type))) && aiHowl()) await step();
     for (const s of crs(me))
       if ((get(me,s).c.id==='c8'&&!get(me,s).ab)||(['iara','boto_cardume'].includes(get(me,s).c.id)&&!selvaUsed(get(me,s)))) {
-        if(ability(1,s).ok)await step();
+        if(botUseAbility(me,s))await step();
       }
     for(const id of ['elfo_aprendiz','vig_4']){
-      for(const s of crs(me))if(get(me,s)?.c.id===id&&ability(1,s).ok)await step();
+      for(const s of crs(me))if(get(me,s)?.c.id===id&&botUseAbility(me,s))await step();
     }
     for(const s of crs(me)){
       const id=get(me,s)?.c.id;
-      if(id!=='elfo_aprendiz'&&id!=='vig_4'&&activePowers.includes(id)&&ability(1,s).ok)await step();
+      if(id!=='elfo_aprendiz'&&id!=='vig_4'&&activePowers.includes(id)&&botUseAbility(me,s))await step();
     }
     // A IA também usa o Totem, priorizando criaturas que pode derrotar.
-    for (const s of crs(me)) if(get(me,s)?.c.id==='totem' && crs(G.p[0]).length && ability(1,s).ok) await step();
+    for (const s of crs(me)) if(get(me,s)?.c.id==='totem' && crs(G.p[0]).length && botUseAbility(me,s)) await step();
     const attach = async () => {
       const pick = aiEnergy();
       if (pick && play(1, pick.k, pick.s).ok) await step();
     };
     await attach();
 
-    let supportBudget=G.aiRank===0?2:G.aiRank===1?3:8;
+    let supportBudget=G.aiRank===0?2:G.aiRank===1?3:6;
     const order=[...new Set([...(botPlans[me.king]?.support||[]),'grande_riacho','s1','s2','chamas_selva','redemoinho','isca_pesca','vitoria_regia','m3','i2','m1','i1','f1','m2','a1',...EXP_IDS])];
     const nativeSupport=new Set(['grande_riacho','s1','s2','chamas_selva','redemoinho','isca_pesca','vitoria_regia','m3','i2','m1','i1','f1','m2','a1']);
     while(supportBudget&&!G.over){
       let played=false;
       for(const id of botResourceOrder(me,order)){
-        if(['creature','energy','king'].includes(CARDS[id]?.type)||CARDS[id]?.type==='spell'&&me.spell)continue;
+        if(['creature','energy','king'].includes(CARDS[id]?.type)||CARDS[id]?.type==='spell'&&me.spell||!botSupportWorth(me,id))continue;
+        if(me.hand.length<=2&&liveUnits(me).length>=2&&!['novo_horizonte','renascer_flora','m3','conhecimento_selva','i2','nuvens_orbes','vig_6','fotossintese','adubo','evolucao_guiada','nuvens_batedora','escamas','nuvens_condutor','vento_gelido'].includes(id)&&!botKingDanger(me))continue;
         const r=nativeSupport.has(id)?aiSupport(id):expAI(id);
         if(r?.ok){supportBudget--;played=true;await step();if(botResourceSummon(me))await step();await attach();break;}
       }
@@ -6064,7 +6149,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.2.22</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.2.23</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -6359,6 +6444,7 @@ function aiEnergy(drink = false) {
       }
 
       value+=archetypeEnergyBonus(p,a,e);
+      if(botThreat(p,s)>=a.hp&&a.tool!=='nuvens_condutor'&&!plan&&!(a.c.id==='dragao_prisma'&&p.hand.includes('dragao_renascido')))value-=80;
       if(a.c.id==='cerberos'&&now&&a.en.length<6)value+=a.en.length%2===1?24:12;
       if (value <= 0) continue;
       if (now && a.c.id === 'cuca' && gain <= 0) continue;
@@ -6372,7 +6458,7 @@ function aiEnergy(drink = false) {
 }
 function aiDiscard(p) {
   const value = (id) => {
-    if(id==='novo_horizonte'||CARDS[id]?.type==='energy')return botDiscardValue(p,id);
+    if(id==='novo_horizonte'||CARDS[id]?.type==='energy'||botComboReserved(p,id))return botDiscardValue(p,id);
     if(p.king==='aureon')return dragonDiscardValue(p,id);
     if(p.king==='elf_king')return elfDiscardValue(p,id);
     if (p.hand.filter((v) => v === id).length > 1 && id !== 'javali') return 0;
@@ -6389,7 +6475,7 @@ function aiHowl() {
     return false;
   const k = aiDiscard(p);
   if (crs(p).length && ((G.aiRank??G.level)<2 || p.hand.length <= 2 || crs(p).length>=3)) return false;
-  if(p.hand[k]==='novo_horizonte'&&p.hand.filter(id=>id==='novo_horizonte').length===1)return false;
+  if(botDiscardValue(p,p.hand[k])>=90)return false;
   const options = ['disc', 'deck'].flatMap((src) =>
     p[src].flatMap((id, n) =>
       isB(id)
@@ -6421,8 +6507,12 @@ function aiEvolution(p) {
       const a = get(p, s);
       if (a.c.id !== c.prev) continue;
       if(id==='vig_15'&&a.en.filter(e=>e==='arcana').length<5)continue;
-      const en = a.en.concat(p.hand.filter((x) => x.startsWith('e_')).map((x) => CARDS[x].e));
-      const ready = c.moves.some((m) => canPay({ en,owner:a.owner }, m.cost));
+      if(p.king==='nagara'&&a.c.id==='ovos'&&id!=='mamba'&&p.hand.includes('mamba'))continue;
+      const available=p.attached<p.maxAtt?p.hand.filter(x=>CARDS[x]?.type==='energy').map(x=>CARDS[x].e):[];
+      const ready=c.moves.some(m=>canPay(a,m.cost)||available.some(e=>canPay({en:[...a.en,e],owner:a.owner},m.cost)));
+      const threatened=botThreat(p,s),survives=c.hp+(a.lifeAura||0)>threatened;
+      if(!survives&&a.tool!=='nuvens_condutor'&&!ready&&!botKingDanger(p))continue;
+      if(p.king==='nagara'&&id==='mamba'&&!ready&&a.en.length<2&&!p.hand.includes('escamas')&&threatened<a.hp)continue;
       if (!ready && aiAttack(a)&&!c.plantStage) continue;
       if (
         G.level >= 2 &&
@@ -6432,7 +6522,7 @@ function aiEvolution(p) {
       )
         continue;
       const score =
-        (ready ? 30 : 0) +
+        (ready ? 30 : 0) +(survives?20:-30)+
 
         c.hp + (c.plantStage?25+c.plantStage*4:0) + (id==='vig_15'?120:id==='mamba'?60:0) +
         (c.id === 'rasga' && targets(1, a).indexOf('k') < 0 ? 12 : 0);

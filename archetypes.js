@@ -122,8 +122,11 @@ function royalChoice(i,pick){
  if(groups.some(g=>g.list.length<g.min))return no('Sem alvos ou energias suficientes.');
  if(!i&&pick===undefined)return {multi:{title:kingSkillName(p.king),groups}};
  if(i&&pick===undefined){
-   targets.sort((a,b)=>Number(b.id==='mamba')-Number(a.id==='mamba'));
-   pick=expAuto(groups);
+   if(!forest){
+     const ranked=targets.map(x=>{const u=get(p,x.ref),threat=botThreat(p,x.ref);const score=u.c.id==='ovos'?-1000:u.hp<=1?-1000:u.c.id==='mamba'?(u.tool==='escamas'?200:90)+(u.c.moves.some(m=>canPay(u,m.cost))?50:0):u.tool==='escamas'?70:p.hand.length<=3&&u.hp>2&&threat<u.hp-1?15:-100;return {...x,score};}).sort((x,y)=>y.score-x.score);
+     if(!ranked.length||ranked[0].score<=0||!p.deck.length)return no('Aguarde uma Serpente segura para o Pacto Venenoso.');
+     pick=[[ranked[0].ref]];
+   }else pick=expAuto(groups);
    if(forest)pick[1]=pick[1].slice(-2);
  }
  if(!expChoicesValid(groups,pick)||forest&&pick[1].length%2)return no('Escolha um alvo válido e descarte pares completos.');
@@ -241,13 +244,21 @@ function channel(i,s,pick){
  if(!swap)groups.push(expGroup('Escolha uma energia',expZone(p,'deck',c=>c.type==='energy'&&(!el||c.e===el))));
  if(groups.some(g=>!g.list.length))return no('Sem alvos ou energias disponíveis.');
  if(!i&&pick===undefined)return {multi:{title:u.c.ab.n,groups}};
- if(i&&swap&&!targets.some(x=>x.id==='mamba'))return no('Aguarde a Mamba.');
+ if(i&&swap){
+   const m=targets.find(x=>x.id==='mamba'&&!get(p,x.ref).poison&&get(p,x.ref).hp>1);
+   if(!m||botThreat(p,s)>=get(p,m.ref).hp-1||botThreat(p,m.ref)>=u.hp)return no('Aguarde uma troca segura para envenenar a Mamba.');
+   pick=[[m.ref]];
+ }
  targets.sort((a,b)=>['mamba','dragao_prisma','dragao_renascido'].includes(b.id)-['mamba','dragao_prisma','dragao_renascido'].includes(a.id));
  let picks=pick??expAuto(groups);
  if(i===1&&pick===undefined&&el&&p.king==='aureon'){
    const ranked=targets.map(t=>({ref:t.ref,score:dragonEnergyPriority(get(p,t.ref),el)})).sort((a,b)=>b.score-a.score);
    if(!ranked[0]?.score)return no('Sem energia útil.');
    picks=[[ranked[0].ref],[groups[1].list[0].ref]];
+ }
+ if(i===1&&pick===undefined&&!swap&&!el){
+   let best=null;for(const t of targets)for(const e of groups[1].list){const v=get(p,t.ref),gain=botEnergyGain(p,v,CARDS[e.id].e)-(botThreat(p,t.ref)>=v.hp?80:0)+(v.c.id==='ovos'&&p.hand.includes('mamba')&&v.en.length<3?40:0);if(!best||gain>best.gain)best={gain,t:t.ref,e:e.ref};}
+   if(!best||best.gain<=0)return no('Aguarde uma Energia útil para as Serpentes.');picks=[[best.t],[best.e]];
  }
  if(!expChoicesValid(groups,picks))return no('Escolha inválida.');
  const to=picks[0][0],v=get(p,to);
