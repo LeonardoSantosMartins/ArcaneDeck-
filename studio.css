@@ -415,3 +415,10 @@ html.mobileDevice #col .finish-preview.lock{opacity:1}
 .bundleRewards{max-height:55dvh;overflow-y:auto;overscroll-behavior:contain;width:100%;padding:4px;box-sizing:border-box}
 .bundleRewards section{border-bottom:1px solid #ae926744;padding-bottom:8px}.bundleRewards h3{font-size:13px;margin:4px;color:#eac687}
 @media(max-width:600px){#menu #battlePassPage .bpChapters{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}#battlePassPage .bpChapters button{padding:3px;font-size:10px}}
+
+/* Mandatory account gate and cloud save status. */
+#accountGate[hidden],#accountNotice[hidden]{display:none!important}
+#accountGate{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:16px;box-sizing:border-box;overflow:auto;background:radial-gradient(ellipse at 50% 22%,#4a315e,#171122 72%);color:#f4e2bc}
+#accountGate article{width:min(420px,100%);box-sizing:border-box;padding:clamp(18px,4vw,36px);text-align:center;border:1px solid #b69563;border-radius:16px;background:#21182ee8;box-shadow:0 8px 44px #0008}
+#accountGate h1{font-size:clamp(30px,7vw,46px);margin:6px 0 14px;color:#ffe2a1}#accountGate p{line-height:1.45}#accountGate button{display:block;width:100%;margin:10px auto;padding:12px;min-height:44px}#accountGate button[hidden]{display:none}#accountGate #googleLogin{background:#fff;color:#242424;border:1px solid #ddd;font:600 16px system-ui}#accountGate #googleLogin b{color:#4285f4;margin-right:8px;font-size:20px}#accountGate small{display:block;color:#c3b2cc;font:12px/1.4 system-ui}
+.accountSettings{display:grid;gap:4px;text-align:center;padding:10px;border:1px solid #7e6685;border-radius:8px}.accountSettings small{overflow-wrap:anywhere}.accountError{color:#ffc3a2}#accountNotice{position:fixed;bottom:5px;left:50%;transform:translateX(-50%);z-index:2000;max-width:90vw;display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:7px;background:#492c26;color:#fff0d3;font:11px system-ui}#accountNotice button{font:11px system-ui;margin:0;padding:4px 6px}

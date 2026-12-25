@@ -2007,7 +2007,9 @@ html #map{background:var(--wood-surface);background-size:cover}
 
 </style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><script src="./stage.js"></script><script src="./card-finishes.js"></script><script src="./full-art-framing.js"></script></head>
   <body>
-    <div id="menu" class="screen on">
+    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Seu progresso será vinculado à sua conta. É necessária uma conexão com a internet.</small></article></section>
+    <div id="accountNotice" hidden><span></span><button id="accountRetrySync">Sincronizar</button></div>
+    <div id="menu" class="screen" inert>
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
       <div class="menuPanel" id="home">
         <p class="sub">Reino das Cartas · BETA</p>
@@ -2031,7 +2033,7 @@ html #map{background:var(--wood-surface);background-size:cover}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.3.0 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 5.0.0 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -2044,6 +2046,7 @@ html #map{background:var(--wood-surface);background-size:cover}
           ><span aria-hidden="true">›</span>
         </button>
         <small>A coleção, os decks e as moedas ficam salvos neste navegador.</small>
+        <section class="accountSettings"><strong id="accountName"></strong><small id="accountEmail"></small><small id="accountSync" role="status"></small><button id="accountLogout">Sair da conta Google</button></section>
         <button id="erase" onclick="resetSave()">Apagar progresso</button>
         <button data-page="preferences">‹ Voltar</button>
       </div>
@@ -2835,6 +2838,8 @@ const SAVE = {
   },
   store(data) {
     if (this.blocked) return false;
+    if(window.ArcaneAccount)return window.ArcaneAccount.store(data);
+    if(window===top)return false;
     try {
       // Não substituir um resultado confirmado por uma aba desatualizada.
       if (this.last !== undefined && localStorage.getItem(this.k) !== this.last) {
@@ -2971,6 +2976,10 @@ function toMenu() {
 function resetSave() {
   if (!confirm('Apagar todo o progresso deste perfil, incluindo coleção, decks e Modo Rogue (run, cartas e moedas)? Esta ação é irreversível.') || prompt('Digite APAGAR para confirmar.')!=='APAGAR') return;
   const fresh=normalizeDecks(SAVE.def());
+  if(window.ArcaneAccount){
+    for(const key of ['onlineProfile','rankedSeason','rankedHistory','onlineNickname'])fresh[key]=D[key];
+    if(!SAVE.store(fresh))return;D=fresh;toMenu();toast('Progresso da conta reiniciado.');return;
+  }
   SAVE.blocked=false;
   if(!SAVE.store(fresh))return;
   D=fresh;
@@ -6283,7 +6292,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.3.0</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 5.0.0</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -7669,11 +7678,8 @@ function endGame(w, why) {
 }
 if (window !== top && location.search==='?referee') {
   D = {trainingDecks:[],rogueDecks:[]};
-} else {
-  D = SAVE.load();
-  initDeck();
-  toMenu();
 }
+// The authenticated account bootstrap loads and migrates the save before opening the menu.
 
 </script>
     <script>
@@ -7871,6 +7877,6 @@ if (window !== top && location.search==='?referee') {
 
 </script>
   <section hidden id="net"><article></article></section>
-    <script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js"></script><script src="./battle-pass.js"></script><script src="./beta.js"></script>
+    <script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js"></script><script src="./battle-pass.js"></script><script src="./account.js"></script>
 </body>
 </html>

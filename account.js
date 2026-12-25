@@ -1,0 +1,217 @@
+// One account document, optimistic revision checks and a durable local outbox.
+const ACCOUNT_MAX_BYTES=900000;
+const accountUuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function cloudEnvelope(doc){
+ if(!doc||!Number.isSafeInteger(doc.revision)||doc.revision<1||typeof doc.payload!=='string'||typeof doc.writer!=='string'||!Number.isSafeInteger(doc.seq)||doc.seq<0)throw Error('Save da nuvem inválido.');
+ return doc;
+}
+function cloudDecision(current,entry){
+ const revision=current?.revision||0;
+ if(current&&current.writer===entry.writer&&current.seq===entry.seq){
+   if(current.payload!==entry.payload)throw Error('Identificador de gravação inconsistente.');
+   return 'already';
+ }
+ if(revision===entry.base||current&&current.writer===entry.writer&&current.seq<entry.seq)return 'write';
+ return 'conflict';
+}
+function accountPayload(data){
+ const text=JSON.stringify(data);
+ if(new Blob([text]).size>ACCOUNT_MAX_BYTES)throw Error('O save chegou ao limite de tamanho da nuvem. Preserve uma cópia e contate o suporte.');
+ return text;
+}
+function accountRank(value){
+ return value&&Number.isSafeInteger(value.points)&&value.points>=0&&value.results&&typeof value.results==='object'&&!Array.isArray(value.results)?{points:Math.min(999999,value.points),results:value.results}:{points:0,results:{}};
+}
+
+(()=>{
+'use strict';
+const gate=document.querySelector('#accountGate');
+const isReferee=window!==top&&location.search==='?referee';
+const screens=()=>document.querySelectorAll('.screen,#net');
+function lock(locked){for(const s of screens())s.inert=locked;gate.hidden=!locked;}
+if(isReferee){lock(false);return;}
+lock(true);
+let auth,db,api,user=null,ref=null,ready=false,starting=false,signingOut=false,revision=0,seq=0,writer=crypto.randomUUID(),pending=null,pendingRaw=null,lastPayload='',timer=null,inflight=null,conflict=false;
+const status=()=>document.querySelector('#accountSync'),message=()=>gate.querySelector('#accountMessage'),login=()=>gate.querySelector('#googleLogin'),retry=()=>gate.querySelector('#accountRetry');
+const outbox=uid=>'arcane.account.outbox.v1.'+uid;
+const legacyClaim='arcane.account.legacy.owner.v1';
+function describe(e){
+ const code=e?.code||'';
+ if(code==='auth/unauthorized-domain')return 'Domínio não autorizado no Firebase.';
+ if(code==='auth/operation-not-allowed')return 'O provedor Google ainda não está habilitado.';
+ if(code==='auth/popup-blocked')return 'Permita a abertura da janela de login no Chrome.';
+ if(code==='auth/popup-closed-by-user'||code==='auth/cancelled-popup-request')return 'Login cancelado. Tente novamente.';
+ if(code==='permission-denied')return 'Sem permissão no Firestore. Confira as regras publicadas.';
+ if(code==='unavailable'||code==='auth/network-request-failed')return 'Conexão indisponível. Confira sua internet.';
+ return e?.message||'Não foi possível conectar à conta.';
+}
+function syncLabel(text,error=false){
+ const n=status();if(n){n.textContent=text;n.classList.toggle('accountError',error);}
+ const s=document.querySelector('#accountNotice');if(s){s.hidden=!error;s.querySelector('span').textContent=text;}
+}
+function fail(e){console.error('Arcane account:',e);message().textContent=describe(e);login().disabled=!!auth?.currentUser;retry().hidden=false;}
+function getPending(uid){
+ const raw=localStorage.getItem(outbox(uid));if(raw===null)return null;
+ const e=JSON.parse(raw);
+ if(!e||typeof e.payload!=='string'||!Number.isSafeInteger(e.base)||e.base<0||typeof e.writer!=='string'||!Number.isSafeInteger(e.seq)||e.seq<1)throw Error('Cópia local de recuperação inválida.');
+ return {raw,entry:e};
+}
+function persistPending(entry){
+ const key=outbox(user.uid);
+ if(localStorage.getItem(key)!==pendingRaw)throw Error('Outra aba alterou este progresso. Reabra o jogo.');
+ const raw=JSON.stringify(entry);localStorage.setItem(key,raw);
+ pendingRaw=raw;pending=entry;
+}
+function clearPending(entry){
+ if(pending!==entry)return;
+ const key=outbox(user.uid);
+ if(localStorage.getItem(key)!==pendingRaw)throw Error('Outra aba alterou este progresso.');
+ localStorage.removeItem(key);pending=null;pendingRaw=null;
+}
+async function readRemote(){const snap=await api.getDocFromServer(ref);return snap.exists()?cloudEnvelope(snap.data()):null;}
+async function commit(entry){
+ const destination=ref,uid=user.uid;
+ return api.runTransaction(db,async tx=>{
+   if(auth.currentUser?.uid!==uid)throw Error('Sessão alterada.');
+   const snap=await tx.get(destination),current=snap.exists()?cloudEnvelope(snap.data()):null;
+   const decision=cloudDecision(current,entry);
+   if(decision==='already')return current.revision;
+   if(decision==='conflict'){const error=Error('Existe um progresso mais recente em outro dispositivo. Sua cópia local foi preservada.');error.conflict=true;throw error;}
+   const next=(current?.revision||0)+1;
+   tx.set(destination,{revision:next,writer:entry.writer,seq:entry.seq,payload:entry.payload,updatedAt:api.serverTimestamp()});
+   return next;
+ });
+}
+function conflictStop(e){
+ conflict=true;SAVE.blocked=true;lock(true);
+ message().textContent=describe(e)+' Reabra para escolher o progresso da nuvem.';
+ login().disabled=true;retry().hidden=false;syncLabel('Conflito de progresso · cópia local preservada',true);
+}
+function schedule(){
+ if(!ready||conflict)return;
+ clearTimeout(timer);timer=setTimeout(()=>{flush().catch(()=>{});},600);
+}
+async function flush(){
+ clearTimeout(timer);
+ if(conflict)throw Error('Resolva o conflito antes de sair.');
+ if(inflight)return inflight;
+ if(!pending)return;
+ const job=(async()=>{
+   while(pending){
+     const entry=pending;revision=await commit(entry);
+     if(pending===entry)clearPending(entry);
+     // Newer snapshots from this same writer are safe even if their base predates this commit.
+   }
+   syncLabel('Progresso salvo na nuvem ✓');
+ })();
+ inflight=job;
+ try{await job;}
+ catch(e){if(e.conflict||/Outra aba/.test(e.message))conflictStop(e);else syncLabel('Progresso local pendente · reconecte para sincronizar',true);throw e;}
+ finally{inflight=null;}
+}
+function store(data){
+ if(!ready||conflict||auth.currentUser?.uid!==user?.uid)return false;
+ try{
+   const text=accountPayload(data);
+   if(text===lastPayload)return true;
+   const entry={base:revision,writer,seq:++seq,payload:text};
+   persistPending(entry);lastPayload=text;syncLabel('Sincronizando progresso…');schedule();return true;
+ }catch(e){SAVE.blocked=true;syncLabel(describe(e),true);if(/Outra aba/.test(e.message))conflictStop(e);return false;}
+}
+function migrateLegacy(uid){
+ const owner=localStorage.getItem(legacyClaim);
+ const raw=localStorage.getItem(SAVE.k)??localStorage.getItem(SAVE.previous)??localStorage.getItem(SAVE.legacy);
+ if(!raw||owner&&owner!==uid)return SAVE.def();
+ if(owner!==uid&&!confirm('Encontramos progresso antigo neste navegador. Vincular este progresso à conta '+(user.email||'Google')+'? Se cancelar, sua conta começará do zero e o save antigo permanecerá no navegador.'))return SAVE.def();
+ const data=SAVE.migrate(JSON.parse(raw));
+ const profile=localStorage.getItem('arcane.beta.profile');
+ if(accountUuid.test(profile||'')){
+   data.onlineProfile=profile;
+   try{data.rankedSeason=accountRank(JSON.parse(localStorage.getItem('arcane.beta.season.1.'+profile)||'null'));}catch{}
+ }
+ try{const history=JSON.parse(localStorage.getItem('arcane.beta.opponents')||'null');if(history&&typeof history==='object'&&!Array.isArray(history))data.rankedHistory=history;}catch{}
+ data.onlineNickname=(localStorage.getItem('arcane.beta.nickname')||'').slice(0,40);
+ // Reserve the legacy import for this UID; keep original keys untouched.
+ localStorage.setItem(legacyClaim,uid);
+ return data;
+}
+function prepare(data){
+ data=normalizeDecks(SAVE.migrate(data));
+ if(!accountUuid.test(data.onlineProfile||''))data.onlineProfile=crypto.randomUUID();
+ data.rankedSeason=accountRank(data.rankedSeason);
+ if(!data.rankedHistory||typeof data.rankedHistory!=='object'||Array.isArray(data.rankedHistory))data.rankedHistory={};
+ return data;
+}
+async function bootstrap(u){
+ if(starting)return;starting=true;login().disabled=true;retry().hidden=true;
+ message().textContent='Carregando seu progresso…';
+ try{
+   user=u;ref=api.doc(db,'players',u.uid);
+   let remote=await readRemote(),cached=getPending(u.uid);
+   if(cached){
+     pendingRaw=cached.raw;pending=cached.entry;
+     // Validate the local save before uploading it.
+     prepare(JSON.parse(pending.payload));
+     if(cloudDecision(remote,pending)==='conflict'){
+       const backupKey='arcane.account.conflict.'+u.uid+'.'+Date.now();
+       localStorage.setItem(backupKey,pendingRaw);
+       if(!confirm('Há progresso diferente em outro dispositivo. Uma cópia local foi preservada. Carregar a versão da nuvem? Cancele para não alterar nenhum save.'))throw Error('Conflito preservado. Você pode tentar novamente.');
+       clearPending(pending);
+     }else{
+       await commit(pending);clearPending(pending);remote=await readRemote();
+     }
+   }
+   let data=prepare(remote?JSON.parse(remote.payload):migrateLegacy(u.uid));
+   revision=remote?.revision||0;
+   const payload=accountPayload(data);
+   if(!remote||payload!==remote.payload){
+     const entry={base:revision,writer,seq:++seq,payload};
+     persistPending(entry);revision=await commit(entry);clearPending(entry);
+   }
+   if(auth.currentUser?.uid!==u.uid)throw Error('Sessão alterada.');
+   D=data;lastPayload=payload;SAVE.blocked=false;ready=true;
+   // Network/presence is initialized only after the authenticated save is available.
+   await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./beta.js';s.onload=resolve;s.onerror=()=>reject(Error('Não foi possível carregar o multiplayer.'));document.body.append(s);});
+   if(auth.currentUser?.uid!==u.uid)throw Error('Sessão alterada.');
+   document.querySelector('#accountName').textContent=u.displayName||u.email||'Conta Google';
+   document.querySelector('#accountEmail').textContent=u.email||'';
+   toMenu();syncLabel('Progresso salvo na nuvem ✓');lock(false);
+ }catch(e){ready=false;lock(true);fail(e);}
+ finally{starting=false;}
+}
+async function logout(){
+ if(!ready||signingOut)return;
+ if(G&&!G.over||!document.querySelector('#net').hidden){toast('Volte ao menu antes de sair da conta.');return;}
+ signingOut=true;lock(true);message().textContent='Salvando antes de sair…';
+ try{await flush();await api.signOut(auth);location.reload();}
+ catch(e){signingOut=false;if(!conflict){lock(false);toast('Ainda há progresso pendente. Reconecte e tente novamente.');}}
+}
+window.ArcaneAccount={store,flush,logout,ready:()=>ready,uid:()=>user?.uid||'',retry:()=>flush().catch(()=>{})};
+window.addEventListener('online',()=>{if(ready&&pending)flush().catch(()=>{});});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&ready&&pending)flush().catch(()=>{});});
+document.querySelector('#accountLogout').onclick=logout;
+document.querySelector('#accountRetrySync').onclick=()=>flush().catch(()=>{});
+retry().onclick=()=>location.reload();
+async function start(){
+ try{
+   const sdk='https://www.gstatic.com/firebasejs/13.5.1/';
+   const [appSDK,authSDK,firestoreSDK]=await Promise.all([import(sdk+'firebase-app.js'),import(sdk+'firebase-auth.js'),import(sdk+'firebase-firestore.js')]);
+   api={...authSDK,...firestoreSDK};
+   const app=appSDK.initializeApp({apiKey:"AIzaSyAeovRg3xfs8qBvtHI7KMOzpRmZfc3iP1M",authDomain:"arcaedeck.firebaseapp.com",projectId:"arcaedeck",storageBucket:"arcaedeck.firebasestorage.app",messagingSenderId:"677123165759",appId:"1:677123165759:web:388e3fff75c1ce4016728a"});
+   auth=api.getAuth(app);db=api.getFirestore(app);
+   await api.setPersistence(auth,api.browserLocalPersistence);
+   login().onclick=async()=>{
+     login().disabled=true;retry().hidden=true;message().textContent='Escolha sua conta Google…';
+     try{const provider=new api.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});await api.signInWithPopup(auth,provider);}
+     catch(e){fail(e);if(!auth.currentUser)login().disabled=false;}
+   };
+   api.onAuthStateChanged(auth,u=>{
+     if(ready||signingOut){if(u?.uid!==user?.uid){ready=false;lock(true);location.reload();}return;}
+     if(!u){login().disabled=false;message().textContent='Entre com sua conta Google para jogar e salvar seu progresso.';return;}
+     if(!u.providerData.some(p=>p.providerId==='google.com')){message().textContent='Entre usando uma conta Google.';api.signOut(auth).catch(fail);return;}
+     bootstrap(u);
+   },fail);
+ }catch(e){fail(e);}
+}
+start();
+})();

@@ -1,18 +1,17 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-4.3.0',net=$('#net'),panel=net.firstElementChild;
-const key='arcane.beta.nickname';let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
+const version='beta-5.0.0',net=$('#net'),panel=net.firstElementChild;
+const key='arcane.beta.nickname.'+window.ArcaneAccount.uid();let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
 let nick='',deferred,loading=false,ranked=false;
 let queueSlot=0,queueTimer,queueSession=0,rankSearching=false,rankStatus='';
 let presence,presenceCount=null,rankDirectory=false,rankAssigned=null,rankStarted=0;
 const abandonMs=60000;
 let pauseUntil=0,pauseTimer,pauseTicker,pauseSeat=null,voluntaryPause=false,resumeRoom=null,reconnectAttempt=null,matchStarted=0;
-try{nick=localStorage.getItem(key)||''}catch{}
-const profileKey='arcane.beta.profile',historyKey='arcane.beta.opponents';
+nick=typeof D.onlineNickname==='string'?D.onlineNickname:'';
+const historyKey='arcane.beta.opponents.'+window.ArcaneAccount.uid();
 const uuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-let profile=crypto.randomUUID(),historyCache={};
-try{const saved=localStorage.getItem(profileKey);if(uuidPattern.test(saved||''))profile=saved;else localStorage.setItem(profileKey,profile)}catch{}
+let profile=D.onlineProfile,historyCache={};
 const seasonRanks=[['Júnior',0],['Pleno',100],['Sênior',225],['Técnico',375],['Pro',550],['Elite',750],['Master',1000]];
 const seasonKey='arcane.beta.season.1.'+profile;
 const botJournalKey='arcane.beta.bot.'+profile;
@@ -29,14 +28,7 @@ function rankDelta(points,opponentPoints,outcome){
 }
 function rankedMatchDelta(delta,bot){return !bot?delta:delta<0?delta*2:Math.trunc(delta/2);}
 let rankCache={points:0,results:{}};
-function readSeason(){
-  try{
-    const data=JSON.parse(localStorage.getItem(seasonKey)||'null');
-    if(data&&data.results&&typeof data.results==='object'&&!Array.isArray(data.results))
-      rankCache={points:rankedPoints(data.points),results:data.results};
-  }catch{}
-  return rankCache;
-}
+function readSeason(){rankCache=accountRank(D.rankedSeason);return rankCache;}
 // Distinct vector crests, rendered locally; no external art or downloads.
 const rankCrests=[
  ['#c28b59','#5a392c','<path d="M32 16 46 23v13c0 10-14 17-14 17S18 46 18 36V23Z"/><path d="M32 26v16m-8-8h16"/>'],
@@ -71,8 +63,8 @@ function recordRank(ctx={ranked,match,result,roster,seat}){
   const delta=rankDelta(current.points,opponentPoints,outcomeFor(result.winner,seat));
   const next=rankedPoints(Math.max(0,current.points+rankedMatchDelta(delta,botRank!==null)));
   const saved={points:next,results:{...current.results,[match]:next-current.points}};
-  try{localStorage.setItem(seasonKey,JSON.stringify(saved));rankCache=saved;}
-  catch{return 'Não foi possível salvar o resultado ranqueado neste navegador.';}
+  const previous=D.rankedSeason;D.rankedSeason=saved;
+  if(!save()){D.rankedSeason=previous;return 'Não foi possível salvar o resultado ranqueado.';}rankCache=saved;
   return '';
 }
 function passResult(id){const n=BattlePass.pointsFor(id);return n?'<p>Passe de Batalha · +'+n+' pontos</p>':'';}
@@ -103,10 +95,7 @@ function awardRankGold(id,outcome,bot,forfeited,random=Math.random){
 const queueVersion=version.replace(/\./g,'-');
 const roomId=()=> resumeRoom||(ranked?(rankAssigned?.room||'arcane-queue-'+queueVersion+'-s1-'+queueSlot):'arcane-private-'+code);
 const roomTitle=()=>ranked?'Ranqueada · Temporada 1':'Casual Privado';
-function readHistory(){
-  try{const h=JSON.parse(localStorage.getItem(historyKey)||'{}');if(h&&typeof h==='object'&&!Array.isArray(h))historyCache=h}catch{}
-  return historyCache;
-}
+function readHistory(){return D.rankedHistory||{};}
 function score(id){
   const r=readHistory()[id];
   return 'Vitórias '+(r?.wins||0)+' / Derrotas '+(r?.losses||0)+' / Empates '+(r?.draws||0);
@@ -115,12 +104,12 @@ function recordResult(ctx={roster,seat,match,result}){
   const {roster,seat,match,result}=ctx;
   const opponent=roster?.[1-seat];
   if(!opponent||!uuidPattern.test(opponent.profile||'')||!uuidPattern.test(match||'')||!rankOutcome(result?.winner))return;
-  const h=readHistory(),r=h[opponent.profile]||{name:opponent.name,wins:0,losses:0,matches:[]};
+  const h=structuredClone(readHistory()),r=h[opponent.profile]||{name:opponent.name,wins:0,losses:0,matches:[]};
   if(r.matches.includes(match))return;
   r.name=opponent.name;r.matches.push(match);
   if(result.winner===-1)r.draws=(r.draws||0)+1;else if(result.winner===seat)r.wins++;else r.losses++;
   r.updated=Date.now();h[opponent.profile]=r;historyCache=h;
-  try{localStorage.setItem(historyKey,JSON.stringify(h))}catch{toast('Histórico indisponível para salvar neste navegador.')}
+  const previous=D.rankedHistory;D.rankedHistory=h;if(!save()){D.rankedHistory=previous;toast('Histórico indisponível para salvar.');}
 }
 function history(){
   const rows=Object.values(readHistory()).sort((a,b)=>(b.updated||0)-(a.updated||0));
@@ -208,7 +197,7 @@ function readNickname(){
   const fail=msg=>{$('#error').textContent=msg;return false;};
   nick=$('#nick').value.trim();
   if(!/^[\p{L}\p{N} ._-]{1,22}$/u.test(nick))return fail('Use um apelido válido de até 22 caracteres.');
-  try{localStorage.setItem(key,nick)}catch{}
+  {const previous=D.onlineNickname;D.onlineNickname=nick;if(!save())D.onlineNickname=previous;}
   return true;
 }
 let peerLoad;
@@ -415,7 +404,7 @@ async function connect(create){
   if(!navigator.onLine)return fail('A sala privada precisa de conexão com a internet.');
   code=create?Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join(''):$('#code').value.trim().toUpperCase();
   if(!/^[A-Z2-9]{6}$/.test(code))return fail('Código inválido. Confira os seis caracteres.');
-  try{localStorage.setItem(key,nick)}catch{}
+  {const previous=D.onlineNickname;D.onlineNickname=nick;if(!save())D.onlineNickname=previous;}
   const choices=onlineDecks(),active=activeDeck('rogue');
   if(!choices.length)return fail('Monte um deck da coleção válido de 40 a 60 cartas com seu Rei e cartas desbloqueados.');
   host=create;seat=host?0:1;deck=snapshot(choices.find(d=>d.id===active?.id)||choices[0]);nonce=received=0;
@@ -824,7 +813,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e}
 window.addEventListener('appinstalled',()=>install.hidden=true);
 install.onclick=async()=>{
   if(deferred){const event=deferred;deferred=null;await event.prompt();return;}
-  display('Instalar Arcane Deck','<p>No iPhone, abra no Safari, toque em Compartilhar e escolha Adicionar à Tela de Início.</p><p>No Android ou computador, procure Instalar aplicativo no menu do Chrome ou Edge. Aguarde o primeiro carregamento completo.</p><p>O progresso fica neste navegador e pode ser separado no aplicativo. Mantenha os dados originais.</p>'+button('done','Voltar'),{done:()=>net.hidden=true});
+  display('Instalar Arcane Deck','<p>No iPhone, abra no Safari, toque em Compartilhar e escolha Adicionar à Tela de Início.</p><p>No Android ou computador, procure Instalar aplicativo no menu do Chrome ou Edge. Aguarde o primeiro carregamento completo.</p><p>Entre com a mesma conta Google para recuperar seu progresso sincronizado.</p>'+button('done','Voltar'),{done:()=>net.hidden=true});
 };
 document.addEventListener('click',e=>{
   if(e.target.closest('#online')&&window.arcaneMobile.enabled&&document.fullscreenEnabled&&!document.fullscreenElement)
@@ -842,7 +831,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
         !$('#menu').classList.contains('on')||$('#modal').classList.contains('on')||document.querySelector('dialog[open]'))return;
       loading=true;
       notice.textContent='Aplicando atualização…';
-      reg.waiting.postMessage('activate');
+      window.ArcaneAccount.flush().then(()=>reg.waiting?.postMessage('activate')).catch(()=>{loading=false;notice.textContent='Sincronize seu progresso antes de atualizar.';});
     }
     function offer(){
       if(!reg.waiting||!navigator.serviceWorker.controller)return;
@@ -866,7 +855,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
       try{
         await reg.update();
         if(reg.waiting)offer();
-        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 4.3.0 · Versão atual';
+        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 5.0.0 · Versão atual';
       }catch{notice.textContent='Não foi possível verificar. Confira sua conexão.'}
     };
     document.addEventListener('visibilitychange',()=>{
