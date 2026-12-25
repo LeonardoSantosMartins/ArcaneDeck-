@@ -75,13 +75,16 @@ function accountIdentity(data,u){
  const googleName=u.providerData.find(p=>p.providerId==='google.com')?.displayName||'';
  return {email:u.email||'',nickname,displayName:nickname||googleName||u.displayName||''};
 }
-async function syncAuthNickname(identity,u){
+let profileJob=Promise.resolve();
+function syncAuthNickname(identity,u){
  if(auth.currentUser?.uid!==u.uid)return;
  const label=document.querySelector('#accountName');
  if(label)label.textContent=identity.displayName||u.email||'Conta Google';
- if(!identity.nickname||u.displayName===identity.nickname)return;
- try{await api.updateProfile(u,{displayName:identity.nickname});}
- catch(e){console.warn('Arcane: apelido salvo no Firestore; perfil Auth será sincronizado no próximo login.',e);}
+ if(!identity.nickname)return;
+ profileJob=profileJob.then(async()=>{
+   if(auth.currentUser?.uid!==u.uid||auth.currentUser.displayName===identity.nickname)return;
+   await api.updateProfile(auth.currentUser,{displayName:identity.nickname});
+ }).catch(e=>console.warn('Arcane: apelido salvo no Firestore; perfil Auth será sincronizado no próximo login.',e));
 }
 async function commit(entry){
  const destination=ref,uid=user.uid,identity=accountIdentity(JSON.parse(entry.payload),user);
@@ -117,7 +120,7 @@ async function flush(){
      // Newer snapshots from this same writer are safe even if their base predates this commit.
    }
    syncLabel('Progresso salvo na nuvem ✓');
-   await syncAuthNickname(accountIdentity(JSON.parse(lastPayload),user),user);
+   syncAuthNickname(accountIdentity(JSON.parse(lastPayload),user),user);
  })();
  inflight=job;
  try{await job;}
@@ -189,7 +192,7 @@ async function bootstrap(u){
    // Network/presence is initialized only after the authenticated save is available.
    await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./beta.js';s.onload=resolve;s.onerror=()=>reject(Error('Não foi possível carregar o multiplayer.'));document.body.append(s);});
    if(auth.currentUser?.uid!==u.uid)throw Error('Sessão alterada.');
-   await syncAuthNickname(identity,u);
+   syncAuthNickname(identity,u);
    if(auth.currentUser?.uid!==u.uid)throw Error('Sessão alterada.');
    document.querySelector('#accountEmail').textContent=u.email||'';
    toMenu();syncLabel('Progresso salvo na nuvem ✓');lock(false);
