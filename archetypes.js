@@ -2,10 +2,10 @@
 const starter={c3:4,c5:4,c6:2,c8:2,c9:2,c2:2,c7:2,m1:2,i1:2,i2:2,a1:2,f1:2,e_inc:8,e_terra:4};
 const crowns={howl:'k1',wild:'caipora',flora:'sylvara',serpentes:'nagara',dragoes:'aureon'};
 const channels={dragao_brasa:'chama',dragao_ventos:'ar',dragao_guardiao:'mares',dragao_montanha:'terra',dragao_arcano:'arcana'};
-const activePowers=[...Object.keys(channels),'serpente_venenosa','serpente_alquimista','vig_12','vig_2','vig_4','vig_18','vig_3','vig_10','elfo_aprendiz','vig_16','vig_21'];
+const activePowers=[...Object.keys(channels),'serpente_venenosa','serpente_alquimista','vig_12','vig_2','vig_4','vig_18','vig_3','vig_10','elfo_aprendiz','vig_16','vig_21','nuvens_protetora'];
 const crystalCost=['chama','arcana','mares','terra','ar'];
 const isLive=c=>hasClass(c,'Planta Viva');
-const activePowerUsed=u=>u.c.id==='vig_21'?u.expTurn===G.tn:u.expRound===roundNo();
+const activePowerUsed=u=>['vig_21','nuvens_protetora'].includes(u.c.id)?u.expTurn===G.tn:u.expRound===roundNo();
 const isSnake=c=>hasClass(c,'Serpente');
 const isDragon=c=>hasClass(c,'Dragão');
 const isUnderworld=c=>hasClass(c,'Submundo');
@@ -137,9 +137,65 @@ function royalChoice(i,pick){
  }else{applyCondition(u,'poison');draw(i)}
  sfx('skillForest');return ok;
 }
+// Reino das Nuvens: effects stored on the individual field unit, not the card definition.
+function cloudWingTargets(p){return liveUnits(p).filter(u=>u.c.el==='terra'&&!hasTitle(u,'Voar'));}
+function cloudWingUsed(p){return p.nimbeliaRound===roundNo();}
+function nimbeliaWings(i){
+ const p=G.p[i];
+ if(G.over||G.cur!==i||G.followUp||p.king!=='nimbelia'||cloudWingUsed(p))return no('Asas das Nuvens indisponível.');
+ const units=cloudWingTargets(p);
+ if(!units.length)return no('Nenhuma criatura Terrestre sem Voar em seu campo.');
+ for(const u of units)u.cloudFlight=true;
+ p.nimbeliaRound=roundNo();p.alfa=true;
+ sfx('skillForest');log('Asas das Nuvens • '+units.length+' criatura(s) Terrestre(s) receberam Voar.',i);
+ return ok;
+}
+function cloudSearchValue(p,id){
+ const c=CARDS[id],hand=p.hand;
+ if(id==='nuvens_vila')return G.scen?.id!=='nuvens_vila'&&!hand.includes(id)?90:5;
+ if(id==='nuvens_reprimenda')return G.scen?.id==='nuvens_vila'&&!hand.includes(id)?85:12;
+ if(id==='nuvens_batedora')return liveUnits(p).some(u=>u.c.id==='nuvens_protetora')&&!hand.includes(id)?75:5;
+ if(c.type==='energy')return liveUnits(p).some(u=>u.c.moves.some(m=>energyMissing(u.en,m.cost,u.owner)>energyMissing([...u.en,c.e],m.cost,u.owner)))?70:10;
+ return archetypeSearchValue(p,id)+(c.type==='item'&&!hand.includes(id)?15:0);
+}
+function niraVision(i,u,pick){
+ const p=G.p[i],list=expZone(p,'deck',c=>c.type==='item'||c.type==='spell');
+ if(!list.length)return no('Sem Itens ou Magias no deck.');
+ if(i===1)list.sort((x,y)=>cloudSearchValue(p,y.id)-cloudSearchValue(p,x.id));
+ const groups=[expGroup('Escolha um Item ou uma Magia',list)];
+ if(i===0&&pick===undefined)return {multi:{title:u.c.ab.n,groups}};
+ const picks=pick??expAuto(groups);
+ if(!expChoicesValid(groups,picks))return no('Escolha inválida.');
+ expTake(p,'deck',picks[0],'hand',true);u.expTurn=G.tn;
+ ANIMQ.push({t:'skill',pi:i,s:laneOf(p,u),id:u.c.id},{t:'draw',pi:i});
+ log('Visão Além do Alcance • '+p.name+' buscou um Item ou Magia.',i);sfx('skillSearch');
+ return ok;
+}
+function dunesArrival(i){
+ if(G.scen)G.p[G.scen.o].disc.push(G.scen.id);
+ G.scen={id:'nuvens_vila',o:i};
+ const targets=G.p.flatMap((p,pi)=>crs(p).map(s=>({pi,s,u:get(p,s)}))).filter(x=>x.u.c.el!=='terra');
+ // This is damage from a Local, not an attack: exactly two per affected creature.
+ for(const {pi,s,u} of targets){
+   if(get(G.p[pi],s)!==u)continue;
+   u.hp-=2;FXQ.push({pi,s,t:'-2'});log('Vila das Dunas • '+u.c.name+' perdeu 2 HP.',i);
+ }
+ for(const {pi,s,u} of targets)if(get(G.p[pi],s)===u&&u.hp<=0)leaveField(pi,s,'destroy',i);
+}
+function dunesAttackBonus(u){
+ return u?.c.el==='terra'&&u.dunesRound===roundNo()?(u.dunesDamage||0):0;
+}
+function dunesReprimand(i){
+ for(const p of G.p)for(const u of liveUnits(p))if(u.c.el==='terra'){
+   const previous=dunesAttackBonus(u);u.dunesRound=roundNo();u.dunesDamage=previous+4;
+ }
+ log('Reprimenda da Capataz • Criaturas Terrestres em campo receberam +4 de dano nesta rodada.',i);
+}
+
 function channel(i,s,pick){
  const p=G.p[i],u=get(p,s),id=u.c.id,el=channels[id],swap=id==='serpente_venenosa';
  if(activePowerUsed(u)||G.followUp)return no('Habilidade indisponível.');
+ if(id==='nuvens_protetora')return niraVision(i,u,pick);
  if(id==='vig_12')return groveTransfer(i,s,pick);
  if(id==='vig_16')return solarGarden(i,u,pick);
  if(id==='vig_21')return hiddenRoots(i,u,pick);
@@ -562,18 +618,18 @@ ENEMY_PROFILES.sort((a,b)=>a.rank-b.rank);
 expCr('cerberos','Cerberos, o Cão Protetor','arcana',15,3,[M('Mordida Tríplice',5,'inc,arcana')],{prev:'c9',classifications:['Fera','Submundo'],rar:'ultra raro',expansionKey:'rubra',ab:{n:'Guardião das Almas',d:'Recebe +1 HP máximo por criatura Fera ou Submundo no seu descarte (cada carta conta uma vez).'},extraAbilities:[{n:'Fúria Tríplice',d:'Após atacar, pode descartar 2 Energias anexadas para atacar novamente, mantendo o custo do golpe. Até 3 ataques por turno.'}]});
 expCr('caveirinho','Caveirinho','arcana',4,1,[M('Pancada de Osso',1,'arcana')],{classifications:['Submundo'],rar:'comum',expansionKey:'rubra'});
 expCr('caveira_guerreira','Caveira Guerreira','arcana',8,2,[M('Corte Sepulcral',4,'arcana,arcana')],{classifications:['Submundo','Guerreiro'],rar:'raro',expansionKey:'rubra',titles:['Defensor']});
-// Nimbélia — Reino das Nuvens; cartas de ataque simples, sem efeitos individuais.
-expCard('nimbelia','Nimbélia','king','Rainha das Nuvens. Sem habilidade por enquanto.',{hp:30,rar:'ultra raro',royalTitle:'Rainha das Nuvens',kingSkill:'Sem habilidade',expansionKey:'nuvens'});
+// Nimbélia — Reino das Nuvens.
+expCard('nimbelia','Nimbélia','king','Asas das Nuvens · Uma vez por rodada, conceda o título Voar a todas as suas criaturas Terrestres que já estão em campo, enquanto permanecerem em campo.',{hp:30,rar:'ultra raro',royalTitle:'Rainha das Nuvens',kingSkill:'Asas das Nuvens',expansionKey:'nuvens'});
 expCr('nuvens_correio','Mensageiro dos Ventos','terra',6,1,[M('Rasante',2,'terra')],{classifications:['Fera','Pessoa Animal'],rar:'comum',expansionKey:'nuvens'});
 expCard('nuvens_condutor','Condutor das Dunas','tool','Efeito de Ferramenta em definição.',{tgt:1,pendingEffect:true,rar:'raro',expansionKey:'nuvens'});
 expCr('nuvens_escorpiao','Escorpião Errante','terra',8,2,[M('Golpe de Ferrão',4,'terra,terra')],{classifications:['Fera','Pessoa Animal','Guerreiro'],rar:'raro',expansionKey:'nuvens'});
-expCard('nuvens_batedora','Caçada Noturna','spell','Efeito de Magia em definição.',{pendingEffect:true,rar:'comum',expansionKey:'nuvens'});
-expCr('nuvens_protetora','Nira, Guardiã do Desfiladeiro','terra',8,2,[M('Golpe de Proteção',3,'terra,terra')],{prev:'nuvens_rato',classifications:['Fera','Pessoa Animal','Guerreiro'],rar:'raro',expansionKey:'nuvens'});
+expCard('nuvens_batedora','Caçada Noturna','spell','Se Nira, Guardiã do Desfiladeiro estiver em seu campo, escolha qualquer carta do seu deck, adicione à mão e embaralhe.',{rar:'comum',expansionKey:'nuvens'});
+expCr('nuvens_protetora','Nira, Guardiã do Desfiladeiro','terra',8,2,[M('Golpe de Proteção',3,'terra,terra')],{prev:'nuvens_rato',classifications:['Fera','Pessoa Animal','Guerreiro'],rar:'raro',expansionKey:'nuvens',ab:{act:1,n:'Visão Além do Alcance',d:'Uma vez por turno, escolha 1 Item ou Magia do seu deck, adicione à mão e embaralhe.'}});
 expCr('nuvens_rato','Nira, Pequena Errante','terra',4,1,[M('Pancada Rápida',1,'terra')],{classifications:['Fera','Pessoa Animal'],rar:'comum',expansionKey:'nuvens'});
 expCr('nuvens_raposa','Vigia Raposa','terra',6,1,[M('Flecha Certeira',3,'terra,terra')],{classifications:['Fera','Pessoa Animal','Guerreiro'],rar:'raro',expansionKey:'nuvens'});
-expCard('nuvens_vila','Vila das Dunas','scenario','Efeito de Local em definição.',{pendingEffect:true,rar:'raro',expansionKey:'nuvens'});
+expCard('nuvens_vila','Vila das Dunas','scenario','Ao entrar em campo, causa 2 de dano a cada criatura não Terrestre em ambos os lados do campo.',{rar:'raro',expansionKey:'nuvens'});
 expCard('nuvens_orbes','Orbes Extraviados','item','Efeito de Item em definição.',{pendingEffect:true,rar:'comum',expansionKey:'nuvens'});
-expCard('nuvens_reprimenda','Reprimenda da Capataz','spell','Efeito de Magia em definição.',{pendingEffect:true,rar:'comum',expansionKey:'nuvens'});
+expCard('nuvens_reprimenda','Reprimenda da Capataz','spell','Se Vila das Dunas estiver em campo, todas as criaturas Terrestres atualmente em campo, dos dois lados, recebem +4 de dano nos ataques até o fim desta rodada.',{rar:'comum',expansionKey:'nuvens'});
 // Artes 18 e 19 pertencem às expansões reais já existentes.
 expCr('elfo_aprendiz','Aprendiz de Silvavento','arcana',5,1,[M('Disco Arcano',2,'arcana')],{classifications:['Elfo','Mágica'],rar:'comum',expansionKey:'elfos',ab:{act:1,n:'Chamado de Silvavento',d:'Uma vez por rodada, descarte 2 Energias Arcanas da mão para convocar especialmente um Elfo Básico do seu deck em um espaço livre. Embaralhe o deck.'}});
 expCr('mares_feiticeira','Nerissa, Druida das Marés','mares',7,2,[M('Onda Mágica',4,'mares,mares')],{classifications:['Mágica'],rar:'raro',expansionKey:'mares'});
@@ -836,7 +892,7 @@ const botPlans={
  vig_20:{name:'Flores · Jardim e cura',focus:'Enche o campo com Plantas Vivas, usa convocação extra e Jardim das Rosas, cura e transfere Energias.',core:['vig_5','vig_13','vig_12','vig_21'],support:['fotossintese','adubo','vig_17','vig_22']},
  elf_king:{name:'Elfos · Marcha de Silvavento',focus:'Aprendiz descarta duas Arcanas para convocar Lúmira. Mantém 1–2 suportes, energiza Patrulheiros e evolui Lúmira carregada para Vaelor. Recupera até 5 Energias na evolução e ataca duas vezes.',core:['elfo_aprendiz','vig_10','vig_23','vig_15'],support:['oferta_floral','novo_horizonte','evolucao_guiada','renascer_flora','m3']},
  vig_19:{name:'Mares · Mobilidade',focus:'Acelera Mares, prepara evolução dos Peixes e reposiciona atacantes com recuo gratuito para explorar colunas abertas.',core:['peixes','iara','boto_cardume','vig_7','mares_feiticeira'],support:['vig_6','isca_pesca','grande_riacho']},
- nimbelia:{name:'Nuvens · Pressão terrestre',focus:'Mantém atacantes terrestres baratos, evolui Nira e usa Escorpião para pressionar colunas abertas.',core:['nuvens_rato','nuvens_protetora','nuvens_escorpiao','nuvens_correio'],support:['chamado_criatura','i2','troca_estrategica']}
+ nimbelia:{name:'Nuvens · Pressão terrestre',focus:'Nira busca suporte, Nimbélia concede Voar e Vila das Dunas fortalece a pressão terrestre com Reprimenda da Capataz.',core:['nuvens_rato','nuvens_protetora','nuvens_escorpiao','nuvens_correio'],support:['nuvens_vila','nuvens_reprimenda','nuvens_batedora','chamado_criatura','i2','troca_estrategica']}
 };
 function vaelorRecovery(p){
  const list=expZone(p,'disc',c=>c.type==='energy');
@@ -968,5 +1024,8 @@ for(const p of ENEMY_PROFILES){
  if(p.king==='vig_0')ensureBotCard(p,'chamado_criatura',2,['c4','frasco','i2']);
  if(p.king==='vig_20')ensureBotCard(p,'fotossintese',2,['vig_1','vig_8','vig_18']);
  if(p.king==='vig_19')ensureBotCard(p,'i2',2,['boto_cardume','vig_11','peixes']);
- if(p.king==='nimbelia')ensureBotCard(p,'chamado_criatura',3,['c2','troca_estrategica','i2']);
+ if(p.king==='nimbelia'){
+  const donors=['c2','troca_estrategica','i2','chamado_criatura','nuvens_raposa','nuvens_escorpiao','nuvens_correio'];
+  for(const id of ['nuvens_vila','nuvens_reprimenda','nuvens_batedora'])ensureBotCard(p,id,2,donors);
+ }
 }

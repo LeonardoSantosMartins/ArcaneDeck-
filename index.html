@@ -2031,7 +2031,7 @@ html #map{background:var(--wood-surface);background-size:cover}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.2.16 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.2.17 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -2159,7 +2159,8 @@ function traits(card) {
 const hasClass = (card, name) => !!traits(card)?.classifications.includes(name);
 const hasAny = (card, names) => names.some((name) => hasClass(card, name));
 const hasAll = (card, names) => names.every((name) => hasClass(card, name));
-const hasTitle = (card, title) => !!traits(card)?.titles.includes(title);
+function unitTitles(card){const c=traits(card);return c?[...new Set([...c.titles,...(card?.cloudFlight&&c.el==='terra'?['Voar']:[])])]:[];}
+const hasTitle = (card, title) => unitTitles(card).includes(title);
 const basicCreature = (card) => traits(card)?.kind === 'basic';
 const forestBasic = (card) => basicCreature(card) && fireAlly(card);
 const fireAlly = (card) => hasAll(card, ['Fera', 'Mágica']) && traits(card).classifications.length===2;
@@ -3148,7 +3149,7 @@ function forestEnergyCards(p){const owner=G.p.indexOf(p);return crs(p).reduce((n
 function power(i, a, m) {
   const p = G.p[i];
   let d = m.perForest ? m.perForest*forestEnergyCards(p) : m.perHand ? p.hand.length : m.d;
-  d += fireBonus(i, a);
+  d += fireBonus(i, a)+dunesAttackBonus(a);
   if(i===1 && G.bossAura && G.bossAura.element===a.c.el)d+=G.bossAura.attack;
   if(a.tool==='f1'&&!a.hit)d+=2;
   if(a.tool==='presa_toxica'&&a.poison)d+=2;
@@ -3416,6 +3417,9 @@ function expPlan(i,k,s){
  case 'troca_estrategica':return plan([expGroup('Escolha duas criaturas para trocar de coluna',U(),2,2)],([[from,to]])=>{const old=get(p,from);put(p,from,get(p,to));put(p,to,old);sfx('move');});
  case 'troca_suprimentos':return plan([expGroup('Descarte 3 cartas',H(),3,3),expGroup('Escolha uma criatura',D(creature)),expGroup('Escolha um item',D(c=>c.type==='item')),expGroup('Escolha uma Energia Básica',D(isBasicEnergy))],([hand,a,b,c])=>{expDiscard(p,hand,k);expTake(p,'deck',[...a,...b,...c],'hand',true);});
  case 'reserva_energetica':return plan([expGroup('Devolva 5 energias ao deck',C(c=>c.type==='energy'),5,5)],([a])=>expTake(p,'disc',a,'deck',true));
+ case 'nuvens_vila':return plan([],()=>dunesArrival(i));
+ case 'nuvens_reprimenda':return G.scen?.id==='nuvens_vila'&&G.p.some(p=>liveUnits(p).some(u=>u.c.el==='terra'))?plan([],()=>dunesReprimand(i)):null;
+ case 'nuvens_batedora':return liveUnits(p).some(u=>u.c.id==='nuvens_protetora')?search(()=>true,'Escolha qualquer carta do deck'):null;
  case 'evolucao_guiada':return search(c=>c.kind==='evolution','Escolha uma evolução');
  case 'chamado_criatura':return search(c=>c.kind==='basic','Escolha uma criatura Básica');
  case 'vig_1':{
@@ -3552,6 +3556,20 @@ async function resolveDragon(){
  }
 }
 function expAI(id){const p=G.p[1],k=p.hand.indexOf(id),c=CARDS[id];if(k<0||!c)return;
+ if(id==='nuvens_vila'){
+   if(G.scen?.id===id)return;
+   const enemy=liveUnits(G.p[0]).filter(u=>u.c.el!=='terra'),ally=liveUnits(p).filter(u=>u.c.el!=='terra');
+   if(enemy.length<ally.length||ally.some(u=>u.hp<=2)&&!enemy.some(u=>u.hp<=2))return;
+   if(enemy.length||p.hand.includes('nuvens_reprimenda'))return play(1,k);return;
+ }
+ if(id==='nuvens_reprimenda'){
+   if(G.scen?.id!=='nuvens_vila'||!liveUnits(p).some(u=>u.c.el==='terra'&&!frozen(u)&&u.c.moves.some(m=>canPay(u,m.cost))))return;
+   return play(1,k);
+ }
+ if(id==='nuvens_batedora'){
+   const groups=expPlan(1,k)?.groups;if(!groups?.[0].list.length)return;
+   groups[0].list.sort((x,y)=>cloudSearchValue(p,y.id)-cloudSearchValue(p,x.id));return play(1,k,undefined,expAuto(groups));
+ }
  if(id==='troca_estrategica'){const a=crs(p).find(s=>aiAttack(get(p,s))&&get(G.p[0],s)),b=crs(p).find(s=>!aiAttack(get(p,s))&&!get(G.p[0],s));if(a&&b)return play(1,k,undefined,[[a,b]]);return;}
  if(p.king==='aureon'){
    if(id==='novo_horizonte'&&(p.hand.includes('dragao_renascido')||p.hand.length>=5))return;
@@ -3714,6 +3732,8 @@ function play(i, k, s, pick) {
       const n = mkCr(c, i);
       n.en = o.en;
       n.roseLife=o.roseLife;
+      if(c.el==='terra'&&o.cloudFlight)n.cloudFlight=true;
+      if(c.el==='terra'&&dunesAttackBonus(o)){n.dunesRound=o.dunesRound;n.dunesDamage=o.dunesDamage;}
       if(c.id==='mamba'&&o.poison)n.poison=true;
       n.tool = o.tool;
       n.att = o.att;
@@ -4033,7 +4053,7 @@ async function runAI() {
       await step();
     }
     await aiPetalOrder(me,step);
-    if(['aureon','nagara','vig_0','vig_20'].includes(me.king)&&newKingAbility(1).ok)await step();
+    if(['aureon','nagara','vig_0','vig_20','nimbelia'].includes(me.king)&&newKingAbility(1).ok)await step();
     if(me.king==='vig_0'&&newKingAbility(1,undefined,'summon').ok)await step();
 
     if ((!crs(me).length || SIDE.filter(x=>!raw(me,x)).length>1 || !me.hand.concat(me.deck).some(id=>['spell','item','trap'].includes(CARDS[id]?.type))) && aiHowl()) await step();
@@ -4133,8 +4153,9 @@ function artBackground(c){
   const path=artFiles[c.id]?'referencias/Trocar Imagens das cartas/'+artFiles[c.id]+'.png':'cards/'+c.art+'.jpg';
   return `url('${arcaneAsset('assets/'+path)}')`;
 }
-function artHTML(c){
-  const badge=c.titles?.length?`<span class="titleBadge">${c.titles.join(' · ')}</span>`:'';
+function artHTML(c,unit){
+  const titles=unitTitles(unit||c);
+  const badge=titles.length?`<span class="titleBadge">${titles.join(' · ')}</span>`:'';
   return `<div class="artw" style="background-image:${artBackground(c)}">${badge}</div>`;
 }
 function syncScenarioBackdrop(){
@@ -4228,7 +4249,7 @@ function cardHTMLBase(c, cr, pi) {
  <div class="ttl ${c.name.length > 18 ? 'long' : ''}">${c.name}</div>
  ${cre || king ? `<div class="hpv hp-${hpState(hp,c.hp)}">HP ${hp}</div>` : ''}${cre ? `<span class="el">${chip(c.el)}</span>` : ''}
  ${cre ? `<div class="formLine"><b>${FORMA[c.kind]}</b>${requirement ? `<span>${requirement}</span>` : ''}</div>` : ''}
- ${artHTML(c)}
+ ${artHTML(c,cr)}
  <div class="tipo">${type}</div><div class="box ${cre ? 'b1' : 'b2'}">${detail}</div>
  ${cre ? `<div class="rec">Recuo ${((cr&&G)?retreatCost(cr):c.ret) ? Array((cr&&G)?retreatCost(cr):c.ret).fill(chip('inc')).join('') : 0}</div>` : ''}
  ${c.type === 'spell' ? '<div class="rec sp">1 Magia por rodada</div>' : ''}</div>`;
@@ -4391,7 +4412,7 @@ function render() {
   renderBattleTurns();
   window.Stage?.fieldFlips();
   $('#status').innerHTML =
-    `${encLabel()} · Rodada ${roundNo()}<br> ${G.over ? 'fim' : G.cur == 0 ? 'seu turno' : 'turno inimigo…'}<br>Energia: ${me.attached}/${me.maxAtt} · Magia: ${(me.castCount||0)+'/'+(me.grimoire?2:1)}<br>Convocações: ${me.normalSummons||0}/${NORMAL_SUMMON_LIMIT}<br>${me.king==='nimbelia'?'Sem habilidade':kingSkillName(me.king)+' · '+(['elf_king','vig_19'].includes(me.king)?'passiva':me.alfa?'usado':'livre')}${me.king==='vig_0'?' · Convocação Lunar: '+(me.lunarSummon?'usada':'livre'):''}${G.scen && G.scen.camp && G.scen.o == 0 ? ` · Campos: ${me.sc ? 'usado' : 'livre'}` : ''}<br>Mão inimiga: ${G.p[1].hand.length}`;
+    `${encLabel()} · Rodada ${roundNo()}<br> ${G.over ? 'fim' : G.cur == 0 ? 'seu turno' : 'turno inimigo…'}<br>Energia: ${me.attached}/${me.maxAtt} · Magia: ${(me.castCount||0)+'/'+(me.grimoire?2:1)}<br>Convocações: ${me.normalSummons||0}/${NORMAL_SUMMON_LIMIT}<br>${me.king==='nimbelia'?kingSkillName(me.king)+' · '+(cloudWingUsed(me)?'usado':'livre'):kingSkillName(me.king)+' · '+(['elf_king','vig_19'].includes(me.king)?'passiva':me.alfa?'usado':'livre')}${me.king==='vig_0'?' · Convocação Lunar: '+(me.lunarSummon?'usada':'livre'):''}${G.scen && G.scen.camp && G.scen.o == 0 ? ` · Campos: ${me.sc ? 'usado' : 'livre'}` : ''}<br>Mão inimiga: ${G.p[1].hand.length}`;
   refreshHandHighlights();
   pop();
   FXQ.splice(0).forEach((f) => {
@@ -4581,7 +4602,7 @@ function infoHTML(c, cr, pi) {
     if(c.id==='dragao_prisma')lines.push('Exige Chamas, Arcana, Mares, Terra e Ar. Incolor não substitui.');
     if(c.plantStage){lines.push('Linha de evolução Planta Viva · Forma '+c.plantStage+'/5');if(c.plantStage<5)lines.push('Evolui para '+PLANT_CHAIN[c.plantStage].name+'.');else lines.push('Fúria da Floresta · 2 de dano por unidade de Energia da Floresta nas criaturas aliadas, incluindo a duplicação do Bosque Energizado.');}
     if (c.id === 'cuca') lines.push('Feitiço · 1 dano por carta na mão, sem limite.');
-    for (const title of c.titles) lines.push(`<strong>${title}</strong> · ${TITULOS[title]}`);
+    for (const title of unitTitles(cr||c)) lines.push(`<strong>${title}</strong> · ${TITULOS[title]}`);
     if (cr?.c) {
       lines.push(
         `Vida · ${cr.hp}/${c.hp+(cr.lifeAura||0)} · Energias ${cr.en.map(chip).join('') || '—'}${cr.tool ? ' · '+CARDS[cr.tool].name : ''}`,
@@ -4671,7 +4692,7 @@ function pop() {
     const caipora = me.king === 'caipora';
     h =
       infoHTML(CARDS[me.king], { hp: me.hp, max: me.max }) +
-      (me.king==='nimbelia'?'<div class="hint">Sem habilidade por enquanto.</div>':me.king==='vig_19'?'<div class="hint">Correntes Livres · criaturas Mares têm recuo zero.</div>':me.king==='elf_king'?'<div class="hint">Marcha dos Elfos · cada Elfo seu pode atacar uma vez a mais por turno.</div>':me.king==='vig_20'?`<button data-king-exp ${me.alfa||!liveUnits(me).some(isLive)?'disabled':''}>★ Jardim das Rosas${me.alfa?' · Usada':''}</button>`:me.king==='vig_0'?`<button data-king-exp="search" ${me.alfa?'disabled':''}>★ Vigília Lunar${me.alfa?' · Usada':''}</button><button data-king-exp="summon" ${me.lunarSummon?'disabled':''}>★ Convocação Lunar${me.lunarSummon?' · Usada':''}</button>`:me.alfa
+      (me.king==='nimbelia'?`<button data-king-exp ${cloudWingUsed(me)||!cloudWingTargets(me).length?'disabled':''}>★ Asas das Nuvens${cloudWingUsed(me)?' · Usada':''}</button>`:me.king==='vig_19'?'<div class="hint">Correntes Livres · criaturas Mares têm recuo zero.</div>':me.king==='elf_king'?'<div class="hint">Marcha dos Elfos · cada Elfo seu pode atacar uma vez a mais por turno.</div>':me.king==='vig_20'?`<button data-king-exp ${me.alfa||!liveUnits(me).some(isLive)?'disabled':''}>★ Jardim das Rosas${me.alfa?' · Usada':''}</button>`:me.king==='vig_0'?`<button data-king-exp="search" ${me.alfa?'disabled':''}>★ Vigília Lunar${me.alfa?' · Usada':''}</button><button data-king-exp="summon" ${me.lunarSummon?'disabled':''}>★ Convocação Lunar${me.lunarSummon?' · Usada':''}</button>`:me.alfa
         ? '<div class="hint">Habilidade do Rei já usada.</div>'
         : caipora
           ? `<button data-guardian ${me.deck.some(forestBasic) ? '' : 'disabled'}>Guardiã da Floresta · ${me.deck.some(forestBasic) ? 'Buscar Básica' : 'Sem alvos'}</button>`
@@ -5461,7 +5482,7 @@ const usedRetreat = (unit) => unit.c.id === 'boto' && unit.retreated === roundNo
 
 function newKingAbility(i,pick,mode='search'){
   const source='k',id=G.p[i].king;
-  const outcome=G.p[i].king==='vig_0'?lunarKing(i,pick,mode):resolveNewKingAbility(i,pick);
+  const outcome=id==='nimbelia'?nimbeliaWings(i):id==='vig_0'?lunarKing(i,pick,mode):resolveNewKingAbility(i,pick);
   if(outcome?.ok&&id)ANIMQ.push({t:'skill',pi:i,s:source,id,...(id==='vig_0'?{skill:CARDS[id].royalSkills.find(a=>a.mode===mode)?.n}:{})});
   return outcome;
 }
@@ -5886,7 +5907,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.2.16</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.2.17</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -5962,11 +5983,13 @@ function creatureMarks(unit,pi){
    action.push('Os ataques são renovados no início do próximo turno do controlador.');
  }
  if(unit.ab||unit.gd)action.push((unit.c.ab?.n||'Habilidade')+' já utilizada. Esse uso é renovado no início do próximo turno do controlador.');
- if(activePowers.includes(unit.c.id)&&activePowerUsed(unit))action.push((unit.c.ab?.n||'Habilidade')+' já utilizada '+(unit.c.id==='vig_21'?'neste turno. Pode ser usada novamente no próximo turno do controlador.':'nesta rodada. Pode ser usada novamente na próxima rodada.'));
+ if(activePowers.includes(unit.c.id)&&activePowerUsed(unit))action.push((unit.c.ab?.n||'Habilidade')+' já utilizada '+(['vig_21','nuvens_protetora'].includes(unit.c.id)?'neste turno. Pode ser usada novamente no próximo turno do controlador.':'nesta rodada. Pode ser usada novamente na próxima rodada.'));
  if(['iara','boto_cardume','curupira'].includes(unit.c.id)&&selvaUsed(unit))action.push((unit.c.ab?.n||'Habilidade')+' já utilizada nesta rodada. Renova na próxima rodada.');
  if(action.length)add('used','Ação utilizada',action.join(' '),'Atacou');
  if(unit.tool&&CARDS[unit.tool]){const tool=CARDS[unit.tool];add('tool','Ferramenta equipada: '+tool.name,tool.d||'Esta ferramenta está anexada à criatura.','Equipado');}
  if(unit.hp>unit.c.hp)add('life','Vida aumentada','Vida atual: '+unit.hp+' HP. Vida original: '+unit.c.hp+' HP. Vida máxima atual: '+(unit.c.hp+(unit.lifeAura||0))+' HP. O bônus vem de efeitos ativos; pode desaparecer se a fonte deixar de atuar.','Saude');
+ if(unit.cloudFlight&&unit.c.el==='terra')add('cloudFlight','Asas das Nuvens','Recebeu o título Voar enquanto permanecer em campo. Ignora interceptação de Defensores.','↟');
+ const dunes=dunesAttackBonus(unit);if(dunes)add('dunesDamage','Reprimenda da Capataz','+'+dunes+' de dano nos ataques até o fim da rodada.','+'+dunes);
  const bonus=fireBonus(pi,unit);
  if(bonus)add('fire','Sopro da Cobra de Fogo','Esta criatura recebe +'+bonus+' de dano em seus ataques enquanto o efeito de Boitatá estiver ativo. O valor é somado ao dano do golpe.','+'+bonus);
  if(isSubmerged(pi,unit))add('dive','Mergulhar','Durante o turno adversário, a criatura fica virada para baixo e não pode ser alvo de ataques. Um ataque nessa coluna passa diretamente ao Rei. Ela volta a ficar visível no turno do controlador.','≈','diving');
@@ -6046,7 +6069,7 @@ function inspectCard(id, back, preview, enemyPreview=false, field=null) {
  <div class="readPanel"><div class="inspectArtwork" aria-hidden="true"></div><header><div class="origin">${cardPackName(id)} · ${rarityTag(id)}</div>
  <h2 id="inspectTitle">${escDeck(c.name)}</h2>${readOnly?'<small class="finish-label">Acabamento '+(enemyPreview?'do adversário':'da carta')+' · '+CardFinishes.labels[shown]+'</small>':CardFinishes.controls(D,id,shown,canEquip)}</header>
  <div class="readBody" tabindex="0">${!readOnly?craftingPanel(id):''}<div class="facts">${[TIPO[c.type],FORMA[c.kind],ENN[c.el||c.e],c.hp&&(field?.unit?field.unit.hp+' / '+(field.unit.max||c.hp+(field.unit.lifeAura||0))+' HP':c.hp+' HP'),c.royalTitle,c.type==='creature'&&classNames(c),c.type==='creature'&&'Recuo '+c.ret].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')}</div>
- ${c.type === 'creature' ? `<div class="cardFullRules">${c.kind==='ritual'?`<p><b>Convocação por Ritual</b> · Só pode ser convocada pela Magia de Ritual ${escDeck(Object.values(CARDS).find(m=>m.ritualTarget===c.id)?.name||'correspondente')}.</p>`:c.prev?`<p><b>Evolução</b> · Evolui de ${escDeck(CARDS[c.prev].name)}.</p>`:''}${c.moves.map(m=>`<p><b>${escDeck(m.n)} · ${dmgTxt(c,field?.unit,field?.pi,m)}</b><span class="costLine">${m.cost.map(e=>chip(e)).join('')} ${m.cost.map(e=>ENN[e]).join(' + ')}</span>${m.description||''}</p>`).join('')}${cardAbilities(c).map(ab=>`<p><b>${escDeck(ab.n)}</b> · ${escDeck(ab.d)}</p>`).join('')}${c.titles.map(t=>`<p><b>${escDeck(t)}</b> · ${escDeck(TITULOS[t])}</p>`).join('')}</div>` : c.royalSkills?.length ? `<div class="cardFullRules">${c.royalSkills.map(a=>`<p><b>${escDeck(a.n)}</b><br>${escDeck(a.d)}</p>`).join('')}</div>` : `<p class="cardFullRules">${escDeck(c.d||'')}${c.type==='scenario'?' Ao jogar este Local, envie o Local anterior ao descarte.':c.type==='trap'?' Coloque esta Armadilha virada para baixo em um espaço livre do Banco.':''}</p>`}
+ ${c.type === 'creature' ? `<div class="cardFullRules">${c.kind==='ritual'?`<p><b>Convocação por Ritual</b> · Só pode ser convocada pela Magia de Ritual ${escDeck(Object.values(CARDS).find(m=>m.ritualTarget===c.id)?.name||'correspondente')}.</p>`:c.prev?`<p><b>Evolução</b> · Evolui de ${escDeck(CARDS[c.prev].name)}.</p>`:''}${c.moves.map(m=>`<p><b>${escDeck(m.n)} · ${dmgTxt(c,field?.unit,field?.pi,m)}</b><span class="costLine">${m.cost.map(e=>chip(e)).join('')} ${m.cost.map(e=>ENN[e]).join(' + ')}</span>${m.description||''}</p>`).join('')}${cardAbilities(c).map(ab=>`<p><b>${escDeck(ab.n)}</b> · ${escDeck(ab.d)}</p>`).join('')}${unitTitles(field?.unit||c).map(t=>`<p><b>${escDeck(t)}</b> · ${escDeck(TITULOS[t])}</p>`).join('')}</div>` : c.royalSkills?.length ? `<div class="cardFullRules">${c.royalSkills.map(a=>`<p><b>${escDeck(a.n)}</b><br>${escDeck(a.d)}</p>`).join('')}</div>` : `<p class="cardFullRules">${escDeck(c.d||'')}${c.type==='scenario'?' Ao jogar este Local, envie o Local anterior ao descarte.':c.type==='trap'?' Coloque esta Armadilha virada para baixo em um espaço livre do Banco.':''}</p>`}
  </div><footer>${back ? '<button data-pile-back>Voltar à pilha</button>' : ''}${canFrame?'<button type="button" data-framing-open>Ajustar Full Art</button>':''}<button data-art-toggle aria-pressed="false" hidden>Ver arte completa</button><button data-close>Fechar</button></footer></div></section>`);
   if(field?.s&&SIDE.includes(field.s))inspectedField={pi:field.pi,s:field.s,uid:field.unit?.uid};
   inspector.scrollTop=0;
