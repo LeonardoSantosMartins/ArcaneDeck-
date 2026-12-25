@@ -176,6 +176,7 @@ async function bootstrap(u){
    document.querySelector('#accountName').textContent=u.displayName||u.email||'Conta Google';
    document.querySelector('#accountEmail').textContent=u.email||'';
    toMenu();syncLabel('Progresso salvo na nuvem ✓');lock(false);
+   setTimeout(()=>window.ArcaneFriendInvite?.show(),0);
  }catch(e){ready=false;lock(true);fail(e);}
  finally{starting=false;}
 }

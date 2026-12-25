@@ -2016,8 +2016,10 @@ html #map{background:var(--wood-surface);background-size:cover}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 5.1.0 · Verificação automática</small></div>
+        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 5.1.1 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
+        <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
+        <button id="inviteFriend" type="button">Convidar amigo</button>
         <button onclick="openShop()">Loja de pacotes</button>
         <button onclick="BattlePass.open()">Passe de Batalha</button>
         <button id="collection" onclick="openDeckManager('rogue')">Meus decks</button>
@@ -2028,7 +2030,7 @@ html #map{background:var(--wood-surface);background-size:cover}
         <header class="modeHeader"><div><small>ARCANE DECK · JOGAR</small><h2>Escolha o modo de jogo</h2></div><div class="modeHeaderActions"><button type="button" id="modeHistory">Histórico</button><button type="button" data-page="home">‹ Voltar</button></div></header>
         <div class="modeGrid" aria-label="Modos de jogo">
           <article class="modeChoice" data-mode-choice="ranked"><button type="button" class="modeCard" data-game-mode="ranked" aria-pressed="true"><span class="modeCardType">COMPETITIVO</span><span class="modeCardIcon"><svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l20 7 52 52-15 15-52-52zM82 77l15-15 9 9-15 15m-9-4 21 21m-8-8 10-10M102 15l-20 7-24 24m-13 13-17 17 15 15 15-15M38 77L23 62l-9 9 15 15m9-4-21 21m8-8-10-10"/><path d="M60 10v15M52 18h16"/></svg></span><span class="modeCardCopy"><strong>Ranqueada</strong><span>Enfrente jogadores ou bots, suba de ranque e conquiste recompensas.</span></span><small id="modeRankName">Temporada 1</small></button><div class="modeAction"><button type="button" class="primary" id="modePlay">Jogar</button></div></article>
-          <article class="modeChoice" data-mode-choice="private"><button type="button" class="modeCard" data-game-mode="private" aria-pressed="false"><span class="modeCardType">COM AMIGOS</span><span class="modeCardIcon"><svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20l42-12 42 12v39q0 30-42 50Q18 89 18 59Z"/><rect x="41" y="50" width="38" height="32" rx="5"/><path d="M48 50V39a12 12 0 0 1 24 0v11m-12 13v7"/></svg></span><span class="modeCardCopy"><strong>Casual Privado</strong><span>Crie uma sala ou entre usando o código de um amigo.</span></span></button><div class="modeAction"></div></article>
+          <article class="modeChoice" data-mode-choice="private"><button type="button" class="modeCard" data-game-mode="private" aria-pressed="false"><span class="modeCardType">COM AMIGOS</span><span class="modeCardIcon"><svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20l42-12 42 12v39q0 30-42 50Q18 89 18 59Z"/><rect x="41" y="50" width="38" height="32" rx="5"/><path d="M48 50V39a12 12 0 0 1 24 0v11m-12 13v7"/></svg></span><span class="modeCardCopy"><strong>Casual Privado</strong><span>Convide um amigo por link ou entre usando o código da sala.</span></span></button><div class="modeAction"></div></article>
           <article class="modeChoice" data-mode-choice="training"><button type="button" class="modeCard" data-game-mode="training" aria-pressed="false"><span class="modeCardType">PRÁTICA</span><span class="modeCardIcon"><svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="56" r="39"/><circle cx="60" cy="56" r="25"/><circle cx="60" cy="56" r="9"/><path d="M60 56l43-43m-19 0h19v19M35 103h50M60 95v8"/></svg></span><span class="modeCardCopy"><strong>Treinamento</strong><span>Teste seus decks contra a IA, sem recompensas nem perda de pontos.</span></span></button><div class="modeAction"></div></article>
         </div>
         <footer class="modeFooter"><small data-online-count role="status">Disponibilidade online: consultando</small><small id="modeUpdateWarning" hidden>Nova versão disponível. Atualize no menu inicial.</small></footer>
@@ -6340,7 +6342,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 5.1.0</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 5.1.1</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>

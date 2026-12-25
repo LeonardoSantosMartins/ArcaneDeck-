@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-5.1.0',net=$('#net'),panel=net.firstElementChild;
+const version='beta-5.1.1',net=$('#net'),panel=net.firstElementChild;
 const key='arcane.beta.nickname.'+window.ArcaneAccount.uid();let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
 let nick='',deferred,loading=false,ranked=false;
@@ -135,6 +135,32 @@ function display(title,html,actions={}){
 function presenceLabel(){return presenceCount===null?'Disponibilidade online: consultando ou indisponível':'Jogadores disponíveis: '+presenceCount;}
 function updatePresence(n){presenceCount=n;for(const el of document.querySelectorAll('[data-online-count]'))el.textContent=presenceLabel();for(const el of document.querySelectorAll('.rankPresence'))el.classList.toggle('hasPlayers',n>0);}
 function presenceMarkup(){return '<p data-online-count role="status">'+presenceLabel()+'</p>';}
+// Invitations use only the room code, never account IDs, emails or reconnect tokens.
+function parseFriendInvite(url){
+ try{const v=new URL(url).searchParams.get('invite')||'';return /^[A-Z2-9]{6}$/.test(v)?v:null;}catch{return null;}
+}
+function friendInviteURL(room,base=location.href){
+ if(!/^[A-Z2-9]{6}$/.test(room))throw Error('Código de sala inválido.');
+ const url=new URL(base);url.search='';url.hash='';url.searchParams.set('invite',room);return url.href;
+}
+let pendingFriendInvite=parseFriendInvite(location.href);
+function discardFriendInvite(){
+ pendingFriendInvite=null;
+ const url=new URL(location.href);url.searchParams.delete('invite');window.history.replaceState(null,'',url.href);
+ const banner=$('#friendInvitePending');if(banner)banner.hidden=true;
+}
+function openFriendInvite(){
+ if(!pendingFriendInvite||phase||G||loading||!net.hidden||!$('#menu').classList.contains('on')||$('#modal').classList.contains('on')||D.purchase)return false;
+ ranked=false;selectedMode='private';form(pendingFriendInvite);return true;
+}
+function showFriendInvite(){
+ const banner=$('#friendInvitePending');
+ if(!pendingFriendInvite)return;
+ if(banner){banner.hidden=false;banner.querySelector('span').textContent='Convite casual · Sala '+pendingFriendInvite;}
+ openFriendInvite();
+}
+window.ArcaneFriendInvite={show:showFriendInvite};
+
 // One selected mode; the same Play button follows its card.
 let selectedMode='ranked';
 function selectMode(id){
@@ -170,7 +196,7 @@ for(const button of document.querySelectorAll('#modePage [data-game-mode]')){
 }
 $('#modePlay').onclick=playSelectedMode;
 $('#modeHistory').onclick=history;
-function form(){
+function form(invite=null){
   const nameInput='<label>Apelido <input id="nick" maxlength="22" autocomplete="nickname" value="'+escDeck(nick)+'"></label>';
   if(ranked){
     const active=activeDeck('rogue');
@@ -178,9 +204,16 @@ function form(){
     display(roomTitle(),'<div class="rankForm">'+seasonBar()+'<div class="rankPresence'+(presenceCount>0?' hasPlayers':'')+'"><span class="presenceDot" aria-hidden="true"></span><span data-online-count role="status">'+presenceLabel()+'</span></div><div class="rankFields"><label class="rankField" for="nick"><span>Apelido</span><input id="nick" maxlength="22" autocomplete="nickname" value="'+escDeck(nick)+'"></label><div class="rankField rankDeck"><span>Deck ativo</span><strong title="'+deckName+'">'+deckName+'</strong></div></div><p id="error" role="status"></p><div class="rankActions">'+button('findRank','Entrar na partida')+button('back','Voltar')+'</div></div>',{findRank:startRankSearch,back:menu});
     return;
   }
-  display(roomTitle(),nameInput+button('create','Criar sala')+'<hr><label>Código <input id="code" maxlength="6" placeholder="ABC482" autocapitalize="characters"></label>'+button('join','Entrar na sala')+'<p id="error" role="status"></p><small>Sala por convite. O anfitrião processa a batalha.</small>'+button('back','Voltar'),{create:()=>connect(true),join:()=>connect(false),back:menu});
+  if(invite){
+    display('Convite de amigo', '<p>Você recebeu um convite para uma batalha casual.</p><strong class="code">'+escDeck(invite)+'</strong>'+nameInput+'<input id="code" type="hidden" value="'+escDeck(invite)+'"><p id="error" role="status"></p><small>Sem pontos de ranque ou recompensas. O anfitrião precisa estar na sala.</small>'+button('join','Aceitar convite')+button('back','Recusar'),{join:()=>connect(false),back:()=>{discardFriendInvite();menu();}});
+    return;
+  }
+  display(roomTitle(),nameInput+button('create','Criar sala e convidar amigo')+'<hr><label>Código <input id="code" maxlength="6" placeholder="ABC482" autocapitalize="characters"></label>'+button('join','Entrar na sala')+'<p id="error" role="status"></p><small>Compartilhe o link da sala com seu amigo. O anfitrião processa a batalha.</small>'+button('back','Voltar'),{create:()=>connect(true),join:()=>connect(false),back:menu});
 }
 $('#online').onclick=menu;
+$('#inviteFriend').onclick=()=>{if(loading||phase||!net.hidden||SAVE.blocked)return;ranked=false;selectedMode='private';form();};
+$('#friendInviteAccept').onclick=()=>openFriendInvite();
+$('#friendInviteDismiss').onclick=()=>discardFriendInvite();
 let boardTimer,foundTimer,humanClock=null;
 function clearBattle(){
   clearTimeout(boardTimer);clearTimeout(foundTimer);foundTimer=null;
@@ -438,6 +471,7 @@ async function connect(create){
   {const previous=D.onlineNickname;D.onlineNickname=nick;if(!save())D.onlineNickname=previous;}
   const choices=onlineDecks(),active=activeDeck('rogue');
   if(!choices.length)return fail('Monte um deck da coleção válido de 40 a 60 cartas com seu Rei e cartas desbloqueados.');
+  if(!create&&pendingFriendInvite===code)discardFriendInvite();
   host=create;seat=host?0:1;deck=snapshot(choices.find(d=>d.id===active?.id)||choices[0]);nonce=received=0;
   phase='connecting';progress('Conectando ao serviço de salas…');
   timeout=setTimeout(()=>error('Tempo de conexão esgotado. Confira sua internet e tente outra rede.'),30000);
@@ -485,9 +519,11 @@ function join(){
   setTimeout(()=>{if(reconnectAttempt===c){done();c.close();}},8000);
 }
 function waiting(){
-  display(roomTitle(),'<strong class="code">'+code+'</strong><p class="pulse">Aguardando adversário…</p>'+button('copy','Copiar código')+(navigator.share?button('share','Compartilhar'):'')+button('cancelNet','Cancelar sala'),{
+  const link=friendInviteURL(code);
+  display(roomTitle(),'<strong class="code">'+code+'</strong><p class="pulse">Aguardando seu amigo…</p><label>Link de convite<input id="inviteLink" readonly value="'+escDeck(link)+'" aria-label="Link de convite casual"></label>'+button('copy','Copiar código')+button('copyInvite','Copiar convite')+(navigator.share?button('share','Compartilhar convite'):'')+button('cancelNet','Cancelar sala'),{
     copy:async e=>{try{await navigator.clipboard.writeText(code);e.target.textContent='Copiado!'}catch{e.target.textContent='Selecione o código acima'}},
-    share:()=>navigator.share({text:'Arcane Deck · Entre na sala '+code,url:location.href}).catch(()=>{}),cancelNet:leave});
+    copyInvite:async e=>{try{await navigator.clipboard.writeText(link);e.target.textContent='Convite copiado!'}catch{$('#inviteLink').focus();$('#inviteLink').select();}},
+    share:()=>navigator.share({title:'Arcane Deck',text:'Vamos jogar uma batalha casual?',url:link}).catch(()=>{}),cancelNet:leave});
 }
 function bind(c){
   conn=c;lastSeen=Date.now();if(!rankSearching)clearTimeout(timeout);
@@ -892,7 +928,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   function watch(w){
    if(!w)return;
    w.addEventListener('statechange',()=>{
-    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!pending)notice.textContent='Beta 5.1.0 · Versão atual';},100);
+    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!pending)notice.textContent='Beta 5.1.1 · Versão atual';},100);
     if(w.state==='redundant'&&!pending)notice.textContent='Download interrompido. Tente verificar novamente.';
    });
   }
@@ -901,7 +937,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
    checking=true;checked=Date.now();notice.textContent='Verificando…';
    try{
     await reg.update();
-    if(!offer())notice.textContent=reg.installing?'Baixando atualização…':'Beta 5.1.0 · Versão atual';
+    if(!offer())notice.textContent=reg.installing?'Baixando atualização…':'Beta 5.1.1 · Versão atual';
    }catch{if(!pending)notice.textContent='Não foi possível verificar. Confira sua conexão.';}
    finally{checking=false;}
   }

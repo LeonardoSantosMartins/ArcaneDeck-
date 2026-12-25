@@ -2,21 +2,21 @@
 (()=>{
 'use strict';
 const levels=[
- {gold:50},{pack:'howl'},{card:'c9',finish:'shiny'},{gold:75},{pack:'flora'},
- {card:'cuca',finish:'shiny'},{pack:'dragoes'},{gold:125,boost:1},{card:'cuca',finish:'full'},{card:'dragao_prisma',finish:'full'},
+ {gold:50},{pack:'howl'},{card:'c2',finish:'full'},{gold:75},{pack:'flora'},
+ {card:'javali',finish:'full'},{pack:'dragoes'},{gold:125,boost:1},{card:'c3',finish:'full'},{card:'dragao_bebe',finish:'golden'},
  {pack:'mares'},{pack:'nuvens'},
  // Keep the original 12 reward IDs to preserve existing claims.
- {pack:'wild'},{card:'caveirinho',finish:'shiny'},{gold:150},{card:'coral',finish:'full'},{pack:'serpentes'},
- {card:'vig_23',finish:'shiny'},{gold:200,boost:1},{card:'nagara',finish:'full'},{pack:'rubra'},{card:'vig_10',finish:'shiny'},
- {card:'dragao_montanha',finish:'full'},{gold:250},{pack:'elfos'},{card:'vig_13',finish:'shiny'},{card:'vig_7',finish:'full'},
- {card:'mares_feiticeira',finish:'shiny'},{gold:350,boost:1},{card:'vig_19',finish:'full'},{pack:'rosas'},{card:'vig_12',finish:'full'},
- {card:'nuvens_protetora',finish:'shiny'},{card:'c6',finish:'full'},{gold:500,boost:1},{card:'mamba',finish:'full'},
- {card:'aureon',finish:'full'},{card:'vig_15',finish:'shiny'},{card:'vig_20',finish:'full'},{card:'elf_king',finish:'full'},
+ {pack:'wild'},{card:'caveirinho',finish:'full'},{gold:150},{card:'ovos',finish:'full'},{pack:'serpentes'},
+ {card:'vig_23',finish:'full'},{gold:200,boost:1},{card:'planta_broto',finish:'golden'},{pack:'rubra'},{card:'vig_10',finish:'full'},
+ {card:'c4',finish:'full'},{gold:250},{pack:'elfos'},{card:'vig_13',finish:'full'},{card:'boto_cardume',finish:'golden'},
+ {card:'vig_11',finish:'full'},{gold:350,boost:1},{card:'vig_5',finish:'full'},{pack:'rosas'},{card:'nuvens_rato',finish:'full'},
+ {card:'c5',finish:'golden'},{card:'peixes',finish:'full'},{gold:500,boost:1},{card:'elfo_aprendiz',finish:'full'},
+ {card:'i1',finish:'full'},{card:'oferta_floral',finish:'golden'},{card:'troca_suprimentos',finish:'full'},{card:'antidoto',finish:'full'},
  // New chapters: retain levels 1–40 and all already claimed rewards.
- {pack:'howl',count:5},{gold:250,boost:1},{pack:'wild',count:5},{card:'c9',finish:'full'},{pack:'flora',count:5},
- {gold:300},{pack:'serpentes',count:5},{card:'nagara',finish:'shiny'},{pack:'dragoes',count:5},{gold:400,boost:1},
- {pack:'mares',count:5},{gold:300},{pack:'nuvens',count:5},{card:'nimbelia',finish:'full'},{pack:'rubra',count:5},
- {gold:400,boost:1},{pack:'rosas',count:5},{card:'vig_21',finish:'full'},{pack:'elfos',count:5},{gold:500,boost:1}
+ {pack:'howl',count:5},{gold:250,boost:1},{pack:'wild',count:5},{card:'manada',finish:'full'},{pack:'flora',count:5},
+ {gold:300},{pack:'serpentes',count:5},{card:'isca_pesca',finish:'golden'},{pack:'dragoes',count:5},{gold:400,boost:1},
+ {pack:'mares',count:5},{gold:300},{pack:'nuvens',count:5},{card:'vitoria_regia',finish:'full'},{pack:'rubra',count:5},
+ {gold:400,boost:1},{pack:'rosas',count:5},{card:'c2',finish:'golden'},{pack:'elfos',count:5},{gold:500,boost:1}
 ];
 const step=200,max=step*levels.length;
 let passPosition=null;
@@ -38,21 +38,22 @@ function credit(id,outcome,bot){
 function pointsFor(id){return Object.hasOwn(state().matches,id)?state().matches[id]:0;}
 function name(r){
  if(r.gold)return r.gold+' moedas'+(r.boost?' + Elixir da Fortuna (5h)':'');
- if(r.pack)return (r.count===5?'Lote de 5 · ':'')+PACKS[r.pack].name+' · '+(3*(r.count||1))+' cartas';
+ if(r.pack)return (r.count===5?'Lote de 5 · ':'')+PACKS[r.pack].name+' · '+(3*(r.count||1))+' cartas · sem ultra-raras';
  return CARDS[r.card].name+' · '+CardFinishes.labels[r.finish];
 }
-// Premium is presentation-only: no purchase or claim path.
+// Premium remains locked; fixed cosmetics are rare or super rare, never ultra rare.
+const premiumCards=Object.freeze({"c2":"c9","javali":"saci","c3":"cuca","dragao_bebe":"dragao_brasa","caveirinho":"caveira_guerreira","ovos":"coral","vig_23":"vig_14","planta_broto":"mamba","vig_10":"vig_4","c4":"dragao_montanha","vig_13":"vig_2","boto_cardume":"mares_feiticeira","vig_11":"vig_18","vig_5":"vig_12","nuvens_rato":"nuvens_protetora","c5":"c6","peixes":"dragao_guardiao","elfo_aprendiz":"vig_15","i1":"vig_16","oferta_floral":"vig_21","troca_suprimentos":"gorgona_dunas","antidoto":"nuvens_correio","manada":"serpente_alquimista","isca_pesca":"planta_ancia","vitoria_regia":"vig_3"});
 function premiumPreview(r){
  if(r.gold)return {gold:r.gold*2,boost:r.boost||0};
  if(r.pack)return {pack:r.pack,count:5};
- return {card:r.card,finish:'full'};
+ return {card:premiumCards[r.card],finish:r.finish==='golden'?'golden':'full'};
 }
 function bpIcon(id){return '<svg class="bp2Icon" viewBox="0 0 128 128" aria-hidden="true"><use href="./pass-icons.svg#'+id+'"></use></svg>';}
 function bpNum(n){return n.toLocaleString('pt-BR');}
 function bpTile(r,n,premium,p){
  const claimed=!premium&&!!p.claimed[n],locked=premium||p.points<n*step;
  const status=premium?'Inativo':claimed?'Resgatado':locked?'Bloqueado':'Resgatar';
- const label=r.boost?'Moedas + Elixir':r.gold?'Moedas':r.pack?(r.count===5?'Lote de 5 pacotes':'Pacote de cartas'):r.finish==='full'?'Full Art':'Brilhante';
+ const label=r.boost?'Moedas + Elixir':r.gold?'Moedas':r.pack?(r.count===5?'Lote de 5 pacotes':'Pacote de cartas'):r.finish==='golden'?'Dourada':r.finish==='full'?'Full Art':'Brilhante';
  const title=r.pack?PACKS[r.pack].name:r.card?CARDS[r.card].name:r.boost?bpNum(r.gold)+' moedas + Elixir 5h':bpNum(r.gold)+' moedas';
  const art=r.card?'<button class="bp2Art" type="button" aria-label="Visualizar '+escDeck(name(r))+'" onclick="inspectCard(\''+r.card+'\',undefined,\''+r.finish+'\')">'+cardHTML(CARDS[r.card],null,undefined,r.finish)+'</button>':r.pack?'<div class="bp2Pack'+(r.count===5?' bp2Bundle':'')+'">'+packWrapper(r.pack)+(r.count===5?'<b class="bp2Count">×5</b>':'')+'</div>':'<div class="bp2Gold">'+bpIcon('coins')+(r.boost?'<span class="bp2Potion">'+bpIcon('potion')+'</span>':'')+'</div>';
  return '<article class="bp2Tile '+(premium?'bp2Premium':'bp2Free')+' '+(claimed?'isClaimed':locked?'isLocked':'isAvailable')+'" aria-label="'+escDeck(name(r)+' · '+status)+'"><div class="bp2Kind">'+label+'</div><div class="bp2Visual">'+art+'</div><strong class="bp2RewardTitle" title="'+escDeck(title)+'">'+escDeck(title)+'</strong>'+
@@ -125,6 +126,20 @@ function render(initial=false){
  update();
 }
 function open(){menuPage('battlePassPage');render(true);}
+// Pass packs use the normal relative weights, excluding ultra rares only here.
+function rollPassPack(key,random=Math.random){
+ const groups=PACKS[key].tiers.map(ids=>ids.filter(id=>CARDS[id]?.rar!=='ultra raro'&&CARDS[id]?.type!=='king'));
+ const weights=groups.map((ids,i)=>ids.length?(ODDS[i]||0):0),total=weights.reduce((a,b)=>a+b,0);
+ if(!total)throw Error('Pacote do passe sem cartas elegíveis.');
+ return Array.from({length:3},()=>{
+  let r=random()*total;
+  for(let i=0;i<groups.length;i++){r-=weights[i];if(r<0)return groups[i][Math.min(groups[i].length-1,Math.floor(random()*groups[i].length))];}
+  return groups.flat()[0];
+ });
+}
+function passPackFinish(id,finish){
+ return CARDS[id].rar!=='comum'&&['full','golden'].includes(finish)?'shiny':finish;
+}
 function claim(n){
  const p=state(),r=levels[n-1];
  if(!Number.isInteger(n)||!r||p.claimed[n]||p.points<n*step||SAVE.blocked)return false;
@@ -137,8 +152,8 @@ function claim(n){
   loot=[{...entry,finish:r.finish}];
  }else{
   // Free reward packs do not increment the shop's guaranteed-king counter.
-  loot=Array.from({length:r.count||1},()=>rollPack(r.pack).map(id=>{
-   const entry=acquire(id,null,r.pack),finish=CardFinishes.roll(Math.random());
+  loot=Array.from({length:r.count||1},()=>rollPassPack(r.pack).map(id=>{
+   const entry=acquire(id,null,r.pack),finish=passPackFinish(id,CardFinishes.roll(Math.random()));
    CardFinishes.grant(D,id,finish);
    return {...entry,finish};
   })).flat();
