@@ -1063,3 +1063,80 @@ for(const p of ENEMY_PROFILES){
   ensureBotCard(p,'nuvens_condutor',1,donors);
  }
 }
+
+
+// Resource packages complement each king. Preserve rank size, Energy, and evolution chains.
+const resourcePackages={
+ k1:{m3:2,i2:3,redemoinho:1,nuvens_condutor:1},
+ caipora:{conhecimento_selva:2,m3:2,i2:2,manada:2,redemoinho:1,cinzas:1},
+ sylvara:{fotossintese:2,evolucao_guiada:2,adubo:1,renascer_flora:2,grimorio_vivo:1,m3:1},
+ nagara:{evolucao_guiada:2,frasco:2,escamas:2,m3:2,i2:2,transfusao_toxica:1,farejar_ferramentas:1,vento_gelido:1},
+ aureon:{nuvens_orbes:2,chamado_dragoes:2,m3:2,i2:2,redemoinho:1,ninho:1,reserva_energetica:1},
+ vig_0:{m3:3,i2:2,evolucao_guiada:1,renascer_flora:1,grimorio_vivo:1,redemoinho:1},
+ vig_20:{fotossintese:2,adubo:1,m3:2,renascer_flora:1,grimorio_vivo:1,evolucao_guiada:1},
+ elf_king:{m3:2,evolucao_guiada:1,renascer_flora:1,oferta_floral:1,i2:2,redemoinho:1},
+ vig_19:{vig_6:3,m3:2,i2:2,evolucao_guiada:1,redemoinho:1,renascer_flora:1,grande_riacho:1},
+ nimbelia:{i2:2,m3:2,nuvens_vila:1,nuvens_reprimenda:1,nuvens_batedora:1,nuvens_condutor:1,evolucao_guiada:1}
+};
+const botResourceNotes={
+ k1:'Uivo do Alfa já convoca do deck/descarte; Novo Horizonte, Recicladora e Drink mantêm a mão e os ataques.',
+ caipora:'Conhecimento da Selva, renovação da mão e recuperação de Javalis/Energias sustentam as evoluções e rituais.',
+ sylvara:'Busca evoluções, acelera Floresta, renova a mão e recupera Básicas e Itens.',
+ nagara:'Renova a mão e recupera Arcana, preservando Veneno, Escamas e a evolução dos Ovos.',
+ aureon:'Busca Dragões, acelera elementos distintos com Orbes, Forja e canais, recicla Energias e renova a mão.',
+ vig_0:'Recupera Arcana gasta na Convocação Lunar, busca evoluções e renova a mão.',
+ vig_20:'Recupera Plantas Vivas, acelera Energias e mantém a mão para sustentar o Jardim.',
+ elf_king:'Recicla Arcana, busca Vaelor e renova a mão sem desperdiçar combinações prontas.',
+ vig_19:'Bênção das Marés, Drink e Recicladora sustentam atacantes móveis e evoluções de Peixes.',
+ nimbelia:'Mensageiro e Nira geram recursos; Vila e Reprimenda pressionam, Novo Horizonte reabastece a mão.'
+};
+function rebalanceBotResources(p){
+ const cards=p.cards,target=[40,44,48,52,56,60][p.rank],core=new Set(botPlans[p.king]?.core||[]);
+ const entries=()=>Object.entries(cards),total=()=>entries().reduce((n,[,q])=>n+q,0);
+ const basic=id=>basicCreature(id)&&!CARDS[id].reactionOnly&&CARDS[id].moves.length>0;
+ const basics=()=>entries().reduce((n,[id,q])=>n+(basic(id)?q:0),0);
+ const energy=()=>entries().reduce((n,[id,q])=>n+(isBasicEnergy(id)?q:0),0);
+ const floorEnergy=Math.max(16,Math.min(energy(),Math.round(target*.40))),locked={};
+ if(p.king==='k1')for(const id of ['chamado_matilha','chamado_criatura','m1'])delete cards[id];
+ const desired={novo_horizonte:4,...resourcePackages[p.king]};
+ if(p.king==='caipora'){if(!cards.boitata)delete desired.cinzas;if(!cards.javali)delete desired.manada;}
+ if(p.king==='nimbelia'){if(!cards.nuvens_protetora)delete desired.nuvens_batedora;if(cards.nuvens_orbes)desired.nuvens_orbes=1;}
+ if(p.king==='k1'&&cards.c9)desired.c9=Math.min(4,cards.c9+1);
+ if(p.rank<2)for(const id of Object.keys(desired))if(id!=='novo_horizonte')desired[id]=Math.min(desired[id],id==='i2'||id==='m3'?2:1);
+ function minCopies(id){
+   const c=CARDS[id],q=cards[id]||0;
+   if(isBasicEnergy(id))return Math.min(q,2);
+   if(c.type!=='creature')return id==='chamado'&&cards.boitata?Math.min(q,2):0;
+   const chain=entries().filter(([x])=>CARDS[x]?.prev===id).reduce((n,[,v])=>Math.max(n,v),0);
+   if(id==='javali'&&cards.boitata)return Math.min(q,4);
+   if(id==='dragao_prisma'&&cards.dragao_renascido)return Math.min(q,2);
+   if(id==='dragao_renascido'&&p.id==='deus_dragoes')return Math.min(q,3);
+   return Math.max(1,Math.min(q,chain),core.has(id)?Math.min(q,2):0);
+ }
+ function donor(except){
+   return entries().filter(([id,q])=>id!==except&&q>Math.max(locked[id]||0,minCopies(id))&&(!basic(id)||basics()>12)&&(!isBasicEnergy(id)||energy()>floorEnergy)).sort(([x,q],[y,r])=>{
+     const score=(id,n)=>{const c=CARDS[id];return (isBasicEnergy(id)?-70:c.type!=='creature'?70:core.has(id)?0:30)+(desired[id]?-35:0)+(n>2?8:0)+(c.expansionKey!==CARDS[p.king].expansionKey?8:0)+(id===p.icon?-20:0);};
+     return score(y,r)-score(x,q)||r-q||x.localeCompare(y);
+   })[0]?.[0];
+ }
+ const dec=id=>{if(--cards[id]===0)delete cards[id];};
+ // Two existing forest lists have fewer than 12 Basic attackers: repair before adding support.
+ while(basics()<12){
+   const c=Object.values(CARDS).filter(c=>basic(c.id)&&!c.pendingEffect&&(cards[c.id]||0)<4&&c.moves.every(m=>m.cost.every(e=>e==='inc'||cards['e_'+e]))).sort((x,y)=>Number(y.expansionKey===CARDS[p.king].expansionKey)-Number(x.expansionKey===CARDS[p.king].expansionKey)||Number(!!cards[y.id])-Number(!!cards[x.id])||x.moves[0].cost.length-y.moves[0].cost.length||x.id.localeCompare(y.id))[0];
+   if(!c)throw Error('No legal Basic: '+p.id);
+   if(total()>=target){const d=donor(c.id);if(!d)throw Error('No slot for Basic: '+p.id);dec(d);}
+   cards[c.id]=(cards[c.id]||0)+1;
+ }
+ for(const [id,n] of Object.entries(desired)){
+   if(!CARDS[id]||CARDS[id].pendingEffect)continue;
+   while((cards[id]||0)<n){
+     if(total()>=target){const d=donor(id);if(!d)break;dec(d);}
+     cards[id]=(cards[id]||0)+1;
+   }
+   locked[id]=Math.min(cards[id]||0,n);
+ }
+ while(total()>target){const d=donor();if(!d)throw Error('Cannot preserve deck size: '+p.id);dec(d);}
+ while(total()<target){const id=entries().filter(([id])=>isBasicEnergy(id)).sort((x,y)=>y[1]-x[1])[0]?.[0];if(!id)throw Error('No basic Energy: '+p.id);cards[id]++;}
+ p.strategy+=' '+(botResourceNotes[p.king]||'');
+}
+for(const p of ENEMY_PROFILES)rebalanceBotResources(p);

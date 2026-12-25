@@ -2031,7 +2031,7 @@ html #map{background:var(--wood-surface);background-size:cover}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 4.2.21 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 4.2.22 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -3608,7 +3608,95 @@ async function resolveDragon(){
  p.hand.splice(p.hand.indexOf('dragao_renascido'),1);const u=mkCr({...CARDS.dragao_renascido,moves:[{...m,cost:[...m.cost]}]},ev.i);put(p,to,u);await inheritEnergy(match,ev.i,u);if(G!==match||G.over)return;NEW.add(u.uid);sfx('evolution');log('Herança Dracônica • Dragão Renascido copia '+m.n+'.', ev.i);render();
  }
 }
-function expAI(id){const p=G.p[1],k=p.hand.indexOf(id),c=CARDS[id];if(k<0||!c)return;
+// Resource decisions use the actual hand, board and discard.
+function botEnergyNeed(p,e){
+ return Math.max(0,...liveUnits(p).filter(u=>!frozen(u)).map(u=>Math.max(archetypeEnergyBonus(p,u,e),...u.c.moves.map(m=>(energyMissing(u.en,m.cost,u.owner)-energyMissing([...u.en,e],m.cost,u.owner))*35))));
+}
+function botDiscardValue(p,id){
+ const c=CARDS[id],count=p.hand.filter(x=>x===id).length;
+ if(id==='novo_horizonte')return count>1?8:100;
+ if(c.type==='energy')return 20+botEnergyNeed(p,c.e)+(count===1?20:0);
+ if(p.king==='caipora'&&['boitata','chamado','javali'].includes(id)&&p.hand.includes('chamado'))return 120;
+ if(['dragao_renascido','dragao_prisma','vig_15'].includes(id))return count>1?25:100;
+ if(c.prev&&liveUnits(p).some(u=>u.c.id===c.prev))return 85;
+ if(count>1)return 5;
+ if(p.king==='aureon')return dragonDiscardValue(p,id);
+ if(p.king==='elf_king')return elfDiscardValue(p,id);
+ return c.type==='creature'?35:18;
+}
+function botSearchValue(p,id){
+ const c=CARDS[id];
+ if(c.type==='energy')return 15+botEnergyNeed(p,c.e);
+ if(c.type==='creature'){
+   if(c.prev)return (liveUnits(p).some(u=>u.c.id===c.prev)?95:p.hand.includes(c.prev)?45:5)-(p.hand.includes(id)?50:0);
+   return (liveUnits(p).length?20:70)+archetypeSearchValue(p,id)+(p.hand.some(x=>CARDS[x]?.prev===id)?50:0)-(p.hand.includes(id)?25:0);
+ }
+ if(id==='novo_horizonte')return p.hand.length<=3&&!p.hand.includes(id)?100:5;
+ if(id==='i2')return p.hand.some(x=>CARDS[x]?.type==='energy')&&liveUnits(p).length?55:12;
+ if(id==='nuvens_orbes')return liveUnits(p).length?70:5;
+ if(id==='m3')return p.disc.filter(x=>CARDS[x]?.type==='energy').length>=2?55:5;
+ return p.hand.includes(id)?5:25;
+}
+function botShouldRefresh(p){
+ if(!p.hand.includes('novo_horizonte')||p.hand.length>=5||p.deck.length+p.hand.length-1<5)return false;
+ if(p.hand.length===1)return true;
+ if(p.hand.includes('boitata')&&p.hand.includes('chamado')&&handRefs(p,'javali').length>=2)return false;
+ if(p.hand.includes('dragao_renascido')&&liveUnits(p).some(u=>u.c.id==='dragao_prisma')&&p.hand.length>=3)return false;
+ if(p.hand.some(id=>CARDS[id]?.prev&&liveUnits(p).some(u=>u.c.id===CARDS[id].prev))&&p.hand.length>=3&&canNormalSummon(p))return false;
+ return p.hand.length<=3||!p.hand.some(id=>CARDS[id]?.type==='energy'||basicCreature(id));
+}
+function botResourceOrder(p,order){
+ const score=id=>{
+   if(id==='novo_horizonte')return botShouldRefresh(p)?(p.hand.length<=2?150:115):-100;
+   if(id==='m3'){const en=p.disc.filter(x=>CARDS[x]?.type==='energy');return en.length&&p.hand.filter(x=>CARDS[x]?.type==='energy').length<2?95+Math.min(3,en.length)*8:10;}
+   if(id==='renascer_flora')return p.hand.length<=3&&p.disc.filter(x=>CARDS[x]?.type==='item'||basicCreature(x)).length>=2?120:25;
+   if(id==='conhecimento_selva')return p.hand.length<=3?125:45;
+   if(id==='grimorio_vivo')return !p.grimoire&&p.hand.filter(x=>CARDS[x]?.type==='spell').length>=2?180:-100;
+   if(id==='redemoinho')return G.p[0].hand.length>=5&&p.hand.length>=3?85:5;
+   if(['nuvens_orbes','vig_6','fotossintese','adubo'].includes(id))return 100;
+   if(id==='i2')return 105;
+   if(id==='nuvens_vila'&&p.hand.includes('nuvens_reprimenda'))return 110;
+   if(['chamado_criatura','chamado_dragoes','evolucao_guiada','nuvens_batedora'].includes(id))return liveUnits(p).length?50:100;
+   return 35;
+ };
+ return order.filter(id=>p.hand.includes(id)).sort((x,y)=>score(y)-score(x)||order.indexOf(x)-order.indexOf(y));
+}
+function botResourceSummon(p){
+ if(!canNormalSummon(p)||G.over)return false;
+ const evo=aiEvolution(p);if(evo&&play(1,evo.k,evo.s).ok)return true;
+ const slots=SIDE.filter(s=>!raw(p,s));
+ if(!slots.length||slots.length===1&&liveUnits(p).length&&p.hand.concat(p.deck).some(id=>['spell','item'].includes(CARDS[id]?.type)))return false;
+ const candidates=p.hand.flatMap((id,k)=>basicCreature(id)&&!CARDS[id].reactionOnly&&!CARDS[id].petalOrder&&!(id==='javali'&&p.hand.includes('chamado')&&p.hand.includes('boitata')&&handRefs(p,'javali').length<=3)?[{id,k}]:[]);
+ if(!candidates.length)return false;
+ candidates.sort((x,y)=>botSearchValue(p,y.id)-botSearchValue(p,x.id));
+ const q=candidates[0];return !!play(1,q.k,archetypeSlot(p,q.id,slots)).ok;
+}
+
+function expAI(id){const p=G.p[1],k=p.hand.indexOf(id),c=CARDS[id];if(k<0||!c||c.type==='spell'&&p.spell)return;
+ if(id==='novo_horizonte')return botShouldRefresh(p)?play(1,k):undefined;
+ if(id==='grimorio_vivo')return !p.grimoire&&p.hand.filter(x=>CARDS[x]?.type==='spell').length>=2?play(1,k):undefined;
+ if(id==='renascer_flora'||id==='reserva_energetica'){
+   const plan=expPlan(1,k);if(!plan)return;const g=plan.groups[0];if(g.list.length<g.min)return;
+   if(id==='reserva_energetica'){if(p.deck.length>12||p.hand.includes('m3')&&p.hand.filter(x=>CARDS[x]?.type==='energy').length<2)return;g.list.sort((x,y)=>botEnergyNeed(p,CARDS[y.id].e)-botEnergyNeed(p,CARDS[x.id].e));}
+   else {if(p.hand.length>=6||g.list.length<2&&liveUnits(p).length&&p.hand.length>2)return;g.list.sort((x,y)=>botSearchValue(p,y.id)-botSearchValue(p,x.id));}
+   return play(1,k,undefined,expAuto(plan.groups));
+ }
+ if(id==='vento_gelido'){const plan=expPlan(1,k);if(!plan?.groups[0].list.length)return;const g=plan.groups[0];const score=x=>{const u=get(G.p[0],x.ref);return Math.max(0,...u.c.moves.filter(m=>canPay(u,m.cost)).map(m=>power(0,u,m)))+u.en.length;};g.list.sort((x,y)=>score(y)-score(x));if(score(g.list[0])<2)return;return play(1,k,undefined,expAuto(plan.groups));}
+ if(id==='oferta_floral'||id==='troca_suprimentos'){
+   const plan=expPlan(1,k);if(!plan||plan.groups.some(g=>g.list.length<g.min))return;
+   const groups=plan.groups,g=groups[0];if(p.hand.length<(id==='oferta_floral'?4:5))return;
+   g.list.sort((x,y)=>botDiscardValue(p,x.id)-botDiscardValue(p,y.id));if(g.list.slice(0,g.min).some(x=>botDiscardValue(p,x.id)>=60))return;
+   for(const x of groups.slice(1))x.list.sort((a,b)=>botSearchValue(p,b.id)-botSearchValue(p,a.id));
+   if(botSearchValue(p,groups[1].list[0].id)<50)return;return play(1,k,undefined,expAuto(groups));
+ }
+ if(id==='chamado_matilha'||id==='chamado_criatura'||id==='evolucao_guiada'){
+   if(p.king==='k1'&&id!=='evolucao_guiada')return;
+   const plan=expPlan(1,k);if(!plan?.groups[0].list.length)return;const g=plan.groups[0];g.list.sort((x,y)=>botSearchValue(p,y.id)-botSearchValue(p,x.id));
+   if(id==='evolucao_guiada'&&botSearchValue(p,g.list[0].id)<40)return;
+   if(id!=='evolucao_guiada'&&p.hand.some(x=>basicCreature(x))&&liveUnits(p).length>=2)return;
+   const picks=expAuto(plan.groups);if(id==='chamado_matilha'){const seen=new Set();picks[0]=g.list.filter(x=>{const name=CARDS[x.id].name;if(seen.has(name))return false;seen.add(name);return true;}).slice(0,g.max).map(x=>x.ref);}
+   return play(1,k,undefined,picks);
+ }
  if(id==='nuvens_orbes'){
    const plan=orbesPlan(1);if(!plan)return;
    const picks=orbesAuto(1,plan.groups);return play(1,k,undefined,picks);
@@ -4138,14 +4226,17 @@ async function runAI() {
     };
     await attach();
 
-    let supportBudget=G.aiRank===0?1:G.aiRank===1?2:8;
+    let supportBudget=G.aiRank===0?2:G.aiRank===1?3:8;
     const order=[...new Set([...(botPlans[me.king]?.support||[]),'grande_riacho','s1','s2','chamas_selva','redemoinho','isca_pesca','vitoria_regia','m3','i2','m1','i1','f1','m2','a1',...EXP_IDS])];
     const nativeSupport=new Set(['grande_riacho','s1','s2','chamas_selva','redemoinho','isca_pesca','vitoria_regia','m3','i2','m1','i1','f1','m2','a1']);
-    for(const id of order){
-      if(!supportBudget||G.over)break;
-      if(['creature','energy','king'].includes(CARDS[id]?.type))continue;
-      const r=nativeSupport.has(id)?aiSupport(id):expAI(id);
-      if(r?.ok){supportBudget--;await step();}
+    while(supportBudget&&!G.over){
+      let played=false;
+      for(const id of botResourceOrder(me,order)){
+        if(['creature','energy','king'].includes(CARDS[id]?.type)||CARDS[id]?.type==='spell'&&me.spell)continue;
+        const r=nativeSupport.has(id)?aiSupport(id):expAI(id);
+        if(r?.ok){supportBudget--;played=true;await step();if(botResourceSummon(me))await step();await attach();break;}
+      }
+      if(!played)break;
     }
     if(desert(1).ok)await step();
     if(healRiacho(1).ok)await step();
@@ -5973,7 +6064,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 4.2.21</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 4.2.22</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -6281,6 +6372,7 @@ function aiEnergy(drink = false) {
 }
 function aiDiscard(p) {
   const value = (id) => {
+    if(id==='novo_horizonte'||CARDS[id]?.type==='energy')return botDiscardValue(p,id);
     if(p.king==='aureon')return dragonDiscardValue(p,id);
     if(p.king==='elf_king')return elfDiscardValue(p,id);
     if (p.hand.filter((v) => v === id).length > 1 && id !== 'javali') return 0;
@@ -6296,7 +6388,8 @@ function aiHowl() {
   if (p.king !== 'k1' || p.alfa || !freeSlot(p) || !p.hand.length || liveUnits(p).some(u=>u.c.id==='cuca'))
     return false;
   const k = aiDiscard(p);
-  if (crs(p).length && ((G.aiRank??G.level)<2 || p.hand.length < 2)) return false;
+  if (crs(p).length && ((G.aiRank??G.level)<2 || p.hand.length <= 2 || crs(p).length>=3)) return false;
+  if(p.hand[k]==='novo_horizonte'&&p.hand.filter(id=>id==='novo_horizonte').length===1)return false;
   const options = ['disc', 'deck'].flatMap((src) =>
     p[src].flatMap((id, n) =>
       isB(id)
@@ -6358,7 +6451,7 @@ function aiSupport(id) {
   if (now?.score >= 10000) return;
   if(id==='grande_riacho'&&G.scen?.id!=='grande_riacho'&&crs(me).some(s=>get(me,s).c.el==='mares'))return play(1,k);
   if(id==='chamas_selva'&&crs(op).length&&!me.spell)return play(1,k);
-  if(id==='redemoinho'&&op.hand.length>2&&!me.spell)return play(1,k);
+  if(id==='redemoinho'&&op.hand.length>=4&&!me.spell&&(!botShouldRefresh(me)||op.hand.length>=6&&me.hand.length>=3))return play(1,k);
   if(id==='isca_pesca'&&fishOptions(me).length)return play(1,k);
   if(id==='vitoria_regia'){const s=crs(me).find(s=>get(me,s).hp<get(me,s).c.hp);if(s)return play(1,k,s);}
   if (id === 'f1') {
@@ -6376,10 +6469,10 @@ function aiSupport(id) {
   }
   if (id === 'm3') {
     const useful = discEn(me)
-      .sort((x, y) => Number(x.id === 'e_inc') - Number(y.id === 'e_inc'))
+      .sort((x,y)=>botEnergyNeed(me,CARDS[y.id].e)-botEnergyNeed(me,CARDS[x.id].e))
       .slice(0, 3);
     if(me.king==='elf_king'&&me.disc.filter(id=>id==='e_arcana').length<=unitCount(me,'vig_10')&&me.hand.filter(id=>id==='e_arcana').length>=2)return;
-    if (useful.length && (useful.length > 1 || !now || a?.c.id === 'cuca'))
+    if (useful.length && (me.hand.filter(id=>CARDS[id]?.type==='energy').length<2||!now||a?.c.id==='cuca') && (useful.length>=2||botEnergyNeed(me,CARDS[useful[0].id].e)>0))
       return play(
         1,
         k,
