@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-5.0.3',net=$('#net'),panel=net.firstElementChild;
+const version='beta-5.0.4',net=$('#net'),panel=net.firstElementChild;
 const key='arcane.beta.nickname.'+window.ArcaneAccount.uid();let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
 let nick='',deferred,loading=false,ranked=false;
@@ -804,7 +804,7 @@ window.arcaneMobile.onlineDrop=(i,dest,id)=>{
 window.addEventListener('dragstart',e=>{
   if(RUN?.online&&e.target.closest('#hand [data-h]')){e.preventDefault();e.stopImmediatePropagation();}
 },true);
-window.addEventListener('keydown',e=>{if(RUN?.online&&e.key==='Escape'&&!document.querySelector('dialog[open]'))e.stopImmediatePropagation()},true);
+window.addEventListener('keydown',e=>{if(RUN?.online&&activeMatch()&&e.key==='Escape'&&!document.querySelector('dialog[open]')){e.preventDefault();e.stopImmediatePropagation();}},true);
 
 // Installation, fullscreen and safe activation between matches.
 const install=$('#installGame');
@@ -855,7 +855,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
       try{
         await reg.update();
         if(reg.waiting)offer();
-        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 5.0.3 · Versão atual';
+        else notice.textContent=reg.installing?'Baixando atualização…':'Beta 5.0.4 · Versão atual';
       }catch{notice.textContent='Não foi possível verificar. Confira sua conexão.'}
     };
     document.addEventListener('visibilitychange',()=>{

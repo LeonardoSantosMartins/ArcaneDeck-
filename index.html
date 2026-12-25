@@ -2033,7 +2033,7 @@ html #map{background:var(--wood-surface);background-size:cover}
         <button onclick="rules()">Manual de regras</button>
         <button id="installGame">Instalar Arcane Deck</button>
         <button id="checkVersion">Verificar atualizações</button>
-        <small id="versionInfo" role="status">Beta 5.0.3 · Atualização automática</small>
+        <small id="versionInfo" role="status">Beta 5.0.4 · Atualização automática</small>
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
@@ -5741,15 +5741,54 @@ function runAnims() {
   });
 }
 
-document.addEventListener('keydown', (e) => {
-  if ($('#inspect').open) return;
-  const m = $('#modal');
-  if (e.key === 'Escape' && m.classList.contains('on') && m.escape) return m.escape();
-  if(e.key==='Escape'&&!m.classList.contains('on')&&(UI.alfa||UI.sc)){UI.alfa=UI.sc=0;refreshHandHighlights();return;}
-  if (e.key == 'Escape' && m.classList.contains('on') && m.dataset.v) {
-    m.classList.remove('on');
-    m.dataset.v = '';
-  }
+// Escape uses existing back controls rather than resetting screens or saves.
+function escapeInterface(){
+ const gate=$('#accountGate');
+ if(window.referee||gate&&!gate.hidden)return false;
+ const dialog=document.querySelector('dialog[open]:modal')||document.querySelector('dialog[open]');
+ const click=(root,selector)=>{
+   const button=root?.querySelector(selector);
+   if(!button||button.disabled||button.hidden)return false;
+   button.click();return true;
+ };
+ if(dialog){
+   if(dialog.id==='inspect'&&click(dialog,'[data-art-toggle][aria-pressed="true"]:not([hidden]),[data-pile-back]'))return true;
+   if(dialog.id==='victoryCache'&&click(dialog,'#vcBack'))return true;
+   return false; // Keep native dialog cancellation (including mandatory orientation notice).
+ }
+ const m=$('#modal'),net=$('#net'),game=$('#game');
+ if(net&&!net.hidden){
+   if(RUN?.online&&G&&!G.over)return true;
+   click(net,'#back,#cancelNet,#return,#exit,#done');return true;
+ }
+ if(m.classList.contains('on')){
+   if(D?.purchase)return true; // Never skip a pending pack receipt or reveal.
+   if((!G||G.over)&&click(m,'button[onclick="returnTraining()"],button[onclick="showMap()"],button[onclick="toMenu()"]'))return true;
+   if(typeof m.escape==='function'){m.escape();return true;}
+   if(m.dataset.v){closeChoice();m.dataset.v='';return true;}
+   return true; // Required choices cannot be dismissed by Escape.
+ }
+ if(UI.alfa||UI.sc){UI.alfa=UI.sc=0;refreshHandHighlights();return true;}
+ if(game.classList.contains('on')){
+   // In battle, cancel local selection/preview only. Never trigger abandonRun().
+   const pop=$('#pop');
+   if(pop)pop.style.display='none';
+   if(!RUN?.online&&!busy&&UI.sel){UI.sel=null;refreshHandHighlights();}
+   return true;
+ }
+ const screen=document.querySelector('.screen.on');
+ if(!screen)return false;
+ const selectors={col:'#back',shop:'header button[onclick="toMenu()"]',deckManager:'[data-dm="menu"]',enemyCatalog:'[data-ec-menu]',map:'#mapTop button[onclick="toMenu()"]'};
+ if(screen.id==='menu'){
+   const page=screen.querySelector('.menuPanel:not([hidden])');
+   if(!page||page.id==='home')return false;
+   return click(page,'[data-bp-back],button[data-page="preferences"],button[data-page="home"]');
+ }
+ return click(screen,selectors[screen.id]||'[data-back]');
+}
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||e.defaultPrevented||e.repeat||e.isComposing)return;
+ if(escapeInterface())e.preventDefault();
 });
 
 function edBack() {
@@ -6292,7 +6331,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 5.0.3</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 5.0.4</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
