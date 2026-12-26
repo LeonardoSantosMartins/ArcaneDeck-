@@ -202,14 +202,12 @@ function claim(n){
  let loot=[];
  if(r.gold)D.gold=Math.min(Number.MAX_SAFE_INTEGER,D.gold+r.gold);
  else if(r.card){
-  const entry=acquire(r.card);
-  CardFinishes.grant(D,r.card,r.finish);
+  const entry=acquire(r.card,null,null,r.finish);
   loot=[{...entry,finish:r.finish}];
  }else{
   // Free reward packs do not increment the shop's guaranteed-king counter.
   loot=Array.from({length:r.count||1},()=>rollPassPack(r.pack).map(id=>{
-   const entry=acquire(id,null,r.pack),finish=passPackFinish(id,CardFinishes.roll(Math.random()));
-   CardFinishes.grant(D,id,finish);
+   const finish=passPackFinish(id,CardFinishes.roll(Math.random())),entry=acquire(id,null,r.pack,finish);
    return {...entry,finish};
   })).flat();
  }

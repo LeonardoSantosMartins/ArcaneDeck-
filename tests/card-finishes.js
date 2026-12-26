@@ -59,3 +59,24 @@ delete gold.col.wolf;assert.equal(f.unlocked(gold,'wolf','golden'),true);
 assert.equal(f.equip(gold,'wolf','shiny'),true);
 assert.equal(f.preferred(gold,'wolf'),'shiny');
 console.log('Golden finish: OK');
+
+const inventory={col:{wolf:4},cardFinishCounts:{}};
+function receive(data,finish){f.recordCopy(data,'wolf',finish);data.col.wolf=(data.col.wolf||0)+1;f.grant(data,'wolf',finish);}
+receive(inventory,'shiny');receive(inventory,'full');
+assert.deepEqual(f.copyCounts(inventory,'wolf'),{normal:4,shiny:1,full:1,golden:0});
+receive(inventory,'shiny');
+assert.deepEqual(f.copyCounts(inventory,'wolf'),{normal:4,shiny:2,full:1,golden:0});
+assert.equal(f.removeCopy(inventory,'wolf'),'normal');inventory.col.wolf--;
+assert.deepEqual(f.copyCounts(inventory,'wolf'),{normal:3,shiny:2,full:1,golden:0});
+const rare={col:{wolf:1},cardFinishCounts:{wolf:{full:1}}};
+assert.equal(f.removeCopy(rare,'wolf'),'full');delete rare.col.wolf;
+assert.deepEqual(f.copyCounts(rare,'wolf'),{normal:0,shiny:0,full:0,golden:0});
+const legacy={col:{wolf:6},cardFinishes:{wolf:3}};
+f.initializeCounts(legacy);
+assert.deepEqual(f.copyCounts(legacy,'wolf'),{normal:4,shiny:1,full:1,golden:0});
+receive(legacy,'normal');
+assert.deepEqual(f.copyCounts(legacy,'wolf'),{normal:5,shiny:1,full:1,golden:0});
+const run={loot:[{id:'wolf',converted:false,finish:'shiny'},{id:'wolf',converted:false,finish:'full'},{id:'wolf',converted:true,finish:'golden'}]};
+assert.deepEqual(f.collectionCounts(inventory,'wolf',run),{normal:3,shiny:3,full:2,golden:0});
+assert.deepEqual(f.runEntries({cardFinishes:{wolf:3},loot:[{id:'wolf',converted:false},{id:'wolf',converted:false}]}).map(x=>x.finish),['full','shiny']);
+console.log('Individual finish quantities: OK');

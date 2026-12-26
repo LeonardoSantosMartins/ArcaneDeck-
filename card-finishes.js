@@ -1,4 +1,4 @@
-/* Cosmetic unlocks; regular collection counts and the four-copy rule are untouched. */
+/* Cosmetic unlocks and individual collection quantities; the four-copy rule is shared across finishes. */
 (() => {
 'use strict';
 const labels={normal:'Normal',shiny:'Brilhante',full:'Full Art',golden:'Dourada'};
@@ -23,6 +23,77 @@ function merge(target,source){
 function unlocked(data,id,finish){
  return finish==='normal'||(Object.hasOwn(finishBits,finish)&&!!(mask(data?.cardFinishes?.[id])&finishBits[finish]));
 }
+
+// Collection quantities are independent of the legacy cosmetic-unlock bitmask.
+// Normal copies are the remainder of col[id]; special copies are stored explicitly.
+const copyOrder=['golden','full','shiny'];
+function copyCounts(data,id){
+ const total=Number.isSafeInteger(data?.col?.[id])&&data.col[id]>0?data.col[id]:0;
+ const out={normal:total,shiny:0,full:0,golden:0};
+ const saved=data?.cardFinishCounts;
+ const selected=data?.cardFinishSelected?.[id];
+ const order=copyOrder.includes(selected)?[selected,...copyOrder.filter(v=>v!==selected)]:copyOrder;
+ for(const v of order){
+   const raw=saved===undefined?(unlocked(data,id,v)?1:0):saved?.[id]?.[v];
+   const n=Number.isSafeInteger(raw)&&raw>0?Math.min(raw,out.normal):0;
+   out[v]=n;out.normal-=n;
+ }
+ return out;
+}
+function initializeCounts(data){
+ const map={};
+ for(const id of Object.keys(data.col||{})){
+   if(!Object.hasOwn(CARDS,id))continue;
+   const counts=copyCounts(data,id),special={};
+   for(const v of copyOrder)if(counts[v])special[v]=counts[v];
+   if(Object.keys(special).length)map[id]=special;
+ }
+ data.cardFinishCounts=map;return data;
+}
+// Called before col[id] is incremented, so migration never treats a new copy as legacy.
+function recordCopy(data,id,finish='normal'){
+ if(!Object.hasOwn(CARDS,id)||!known(finish))return false;
+ if(data.cardFinishCounts===undefined)initializeCounts(data);
+ if(finish!=='normal'){
+   const copies=(data.cardFinishCounts[id]??={});
+   copies[finish]=(copies[finish]||0)+1;
+ }
+ return true;
+}
+// Existing dismantling consumes normal copies first; the actual finish is disclosed.
+function removeCopy(data,id){
+ if(data.cardFinishCounts===undefined)initializeCounts(data);
+ const counts=copyCounts(data,id);
+ const finish=['normal','shiny','full','golden'].find(v=>counts[v]>0);
+ if(!finish)return null;
+ if(finish!=='normal'){
+   const copies=data.cardFinishCounts[id];
+   if(--copies[finish]===0)delete copies[finish];
+   if(!Object.keys(copies).length)delete data.cardFinishCounts[id];
+ }
+ return finish;
+}
+// Older pending loot did not save per-copy finishes. Recover at most one of each
+// known unlock for unlabelled entries; new loot records the exact finish.
+function runEntries(run){
+ const loot=Array.isArray(run?.loot)?run.loot:[];
+ const seen={};
+ for(const item of loot)if(!item.converted&&known(item.finish)&&item.finish!=='normal')
+   (seen[item.id]??=new Set()).add(item.finish);
+ return loot.map(item=>{
+   if(known(item.finish))return item;
+   const used=(seen[item.id]??=new Set());
+   const finish=!item.converted?copyOrder.find(v=>unlocked(run,item.id,v)&&!used.has(v))||'normal':'normal';
+   used.add(finish);
+   return {...item,finish};
+ });
+}
+function collectionCounts(data,id,run=null){
+ const counts=copyCounts(data,id);
+ for(const item of runEntries(run))if(!item.converted&&item.id===id)counts[item.finish]++;
+ return counts;
+}
+
 function preferred(data,id){
  const v=data?.cardFinishSelected?.[id];if(known(v)&&unlocked(data,id,v))return v;
  return unlocked(data,id,'golden')?'golden':unlocked(data,id,'full')?'full':unlocked(data,id,'shiny')?'shiny':'normal';
@@ -84,5 +155,5 @@ function controls(data,id,preview=preferred(data,id),canEquip=true){
  const status=selected?'Equipada':available?'Desbloqueada':!canEquip?(unlocked(data,id,preview)?'Desbloqueada · obtenha uma cópia para jogar':'Bloqueada · carta não disponível na coleção'):preview==='shiny'?'Bloqueada · 9% por carta de um pacote':preview==='full'?'Bloqueada · 1% por carta de um pacote':preview==='golden'?'Bloqueada · 0,001% por carta de um pacote':'Bloqueada';
  return '<div class="finish-controls"><small>Variantes colecionáveis · mesmas regras</small>'+Object.keys(labels).map(v=>'<button type="button" data-finish="'+v+'" aria-pressed="'+(preview===v)+'">'+(v!=='normal'&&(!unlocked(data,id,v))?'🔒 ':'')+labels[v]+'</button>').join('')+'<small class="finish-label">'+status+'</small>'+(available&&!selected?'<button type="button" data-equip-finish>Equipar '+labels[preview]+'</button>':'')+'</div>';
 }
-globalThis.CardFinishes={labels,roll,grant,merge,unlocked,preferred,equip,decorate,snapshot,safeMap,enemyFinishes,controls};
+globalThis.CardFinishes={labels,roll,grant,merge,unlocked,preferred,equip,decorate,snapshot,safeMap,enemyFinishes,controls,copyCounts,initializeCounts,recordCopy,removeCopy,runEntries,collectionCounts};
 })();

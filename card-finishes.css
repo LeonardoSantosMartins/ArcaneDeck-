@@ -118,3 +118,13 @@ html.mobileDevice :is(#game,#col,#enemyCatalog,#deckManager,#menu,#victoryCache,
 html.mobileDevice :is(#game,#col,#enemyCatalog,#deckManager,#menu,#victoryCache,#shop) .card.finish-golden>.goldenStars::before,
 html.mobileDevice :is(#game,#col,#enemyCatalog,#deckManager,#menu,#victoryCache,#shop) .card.finish-golden>.goldenStars::after{animation:none!important;filter:none;opacity:.35}
 html.mobileDevice :is(#game,#col,#enemyCatalog,#deckManager,#menu,#victoryCache,#shop) .card.finish-golden :is(.ttl,.energyName){animation:none!important}
+
+/* Compact per-finish stock below each collection card. */
+#col .finish-inventory{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;width:var(--cw);max-width:100%;margin-top:5px}
+#col .finish-inventory .finish-stock{display:flex;align-items:center;justify-content:space-between;gap:2px;min-height:20px;padding:2px 4px;margin:0;font-size:clamp(9px,.8vw,12px);line-height:1.15;text-align:left;background:#23192f;color:#f3ede7;border:1px solid #61536c;border-radius:4px;white-space:nowrap}
+#col .finish-stock b{font-variant-numeric:tabular-nums}
+#col .finish-stock.shiny{color:#8ce9ff;border-color:#4e9bad}
+#col .finish-stock.full{color:#d2b1ff;border-color:#8b66be}
+#col .finish-stock.golden{color:#ffdb76;border-color:#b6964c}
+#col .finish-stock.empty{opacity:.55}
+#col .finish-inventory-basic{display:block;margin-top:4px;text-align:center;font-size:11px}
