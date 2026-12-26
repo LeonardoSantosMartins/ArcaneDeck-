@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-5.1.9',net=$('#net'),panel=net.firstElementChild;
+const version='beta-5.2.0',net=$('#net'),panel=net.firstElementChild;
 const key='arcane.beta.nickname.'+window.ArcaneAccount.uid();let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
 let nick='',deferred,loading=false,ranked=false;
@@ -67,14 +67,23 @@ function recordRank(ctx={ranked,match,result,roster,seat}){
   if(!save()){D.rankedSeason=previous;return 'Não foi possível salvar o resultado ranqueado.';}rankCache=saved;
   return '';
 }
-function passResult(id){const n=BattlePass.pointsFor(id);return n?'<p>Passe de Batalha · +'+n+' pontos</p>':'';}
+function passResult(id){
+ const points=BattlePass.pointsFor(id),cache=victoryCaches().find(x=>x.id===id);
+ let html=points?'<p>Passe de Batalha · +'+points+' pontos</p>':'';
+ if(cache){
+  const loot=cache.packs.flatMap(p=>p.loot);
+  const converted=loot.filter(x=>x.converted).reduce((n,x)=>n+rewardConversionGold(x),0);
+  html+='<p>Baú de vitória · '+cardCountLabel({loot})+(converted?' · Reis repetidos '+coin('+'+converted):'')+'</p>';
+ }
+ return html;
+}
 function rankGoldBase(outcome,bot){
   return ({win:25,draw:10,loss:5}[outcome]||0)*(bot?1:2);
 }
 function rankGoldResult(gold,outcome,bot){
   if(!gold)return '';
   const multiplier=gold/rankGoldBase(outcome,bot);
-  return '<p>Moedas ganhas '+coin('+'+gold)+(multiplier===9?' · Elixir + bônus de sorte ×9!':multiplier===3?' · Bônus ×3!':'')+'</p>';
+  return '<h3>Recompensas da partida</h3><p>Moedas · '+coin('+'+gold)+(multiplier===9?' · Elixir + bônus de sorte ×9!':multiplier===3?' · Bônus ×3!':'')+'</p>';
 }
 function awardRankGold(id,outcome,bot,forfeited,random=Math.random){
   const credits=D.onlineGoldMatches??={};
@@ -82,9 +91,10 @@ function awardRankGold(id,outcome,bot,forfeited,random=Math.random){
   const base=forfeited&&outcome==='loss'?0:rankGoldBase(outcome,bot);
   const gain=base*coinBoostMultiplier(D)*((outcome==='win'||outcome==='draw')&&base&&random()<0.05?3:1);
   if(!gain)return 0;
-  const before=structuredClone(D),previous=D.gold;
+  const before=structuredClone(D);
   BattlePass.credit(id,outcome,bot);
-  if(outcome==='win')rollVictoryCache(id);
+  if(outcome==='win')rollVictoryCache(id,random);
+  const previous=D.gold;
   D.gold=Math.min(Number.MAX_SAFE_INTEGER,previous+gain);
   credits[id]=D.gold-previous;
   if(save())return credits[id];
@@ -927,7 +937,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   function watch(w){
    if(!w)return;
    w.addEventListener('statechange',()=>{
-    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!pending)notice.textContent='Beta 5.1.9 · Versão atual';},100);
+    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!pending)notice.textContent='Beta 5.2.0 · Versão atual';},100);
     if(w.state==='redundant'&&!pending)notice.textContent='Download interrompido. Tente verificar novamente.';
    });
   }
@@ -936,7 +946,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
    checking=true;checked=Date.now();notice.textContent='Verificando…';
    try{
     await reg.update();
-    if(!offer())notice.textContent=reg.installing?'Baixando atualização…':'Beta 5.1.9 · Versão atual';
+    if(!offer())notice.textContent=reg.installing?'Baixando atualização…':'Beta 5.2.0 · Versão atual';
    }catch{if(!pending)notice.textContent='Não foi possível verificar. Confira sua conexão.';}
    finally{checking=false;}
   }

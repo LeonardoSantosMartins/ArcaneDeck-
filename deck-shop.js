@@ -4,7 +4,7 @@ const shopDecks=[
   "key": "howl",
   "king": "k1",
   "name": "Alcateia da Lua",
-  "price": 12400,
+  "price": 10000,
   "cards": {
    "c6": 4,
    "c7": 2,
@@ -29,7 +29,7 @@ const shopDecks=[
   "key": "wild",
   "king": "caipora",
   "name": "Guardiões Selvagens",
-  "price": 10200,
+  "price": 9000,
   "cards": {
    "peixes": 4,
    "iara": 2,
@@ -52,7 +52,7 @@ const shopDecks=[
   "key": "flora",
   "king": "sylvara",
   "name": "Bosque Primordial",
-  "price": 11700,
+  "price": 10000,
   "cards": {
    "planta_broto": 4,
    "planta_muda": 2,
@@ -75,7 +75,7 @@ const shopDecks=[
   "key": "serpentes",
   "king": "nagara",
   "name": "Presas Venenosas",
-  "price": 16500,
+  "price": 15000,
   "cards": {
    "ovos": 4,
    "mamba": 2,
@@ -98,7 +98,7 @@ const shopDecks=[
   "key": "dragoes",
   "king": "aureon",
   "name": "Ascensão Dracônica",
-  "price": 16600,
+  "price": 15000,
   "cards": {
    "dragao_bebe": 1,
    "dragao_brasa": 2,
@@ -127,7 +127,7 @@ const shopDecks=[
   "key": "rubra",
   "king": "vig_0",
   "name": "Vigília Lunar",
-  "price": 11300,
+  "price": 10000,
   "cards": {
    "caveirinho": 4,
    "caveira_guerreira": 4,
@@ -150,7 +150,7 @@ const shopDecks=[
   "key": "elfos",
   "king": "elf_king",
   "name": "Silvavento",
-  "price": 7700,
+  "price": 7000,
   "cards": {
    "elfo_aprendiz": 4,
    "vig_14": 2,
@@ -172,7 +172,7 @@ const shopDecks=[
   "key": "mares",
   "king": "vig_19",
   "name": "Corte das Marés",
-  "price": 11400,
+  "price": 9000,
   "cards": {
    "vig_7": 3,
    "vig_11": 1,
@@ -196,7 +196,7 @@ const shopDecks=[
   "key": "rosas",
   "king": "vig_20",
   "name": "Reino das Flores",
-  "price": 7600,
+  "price": 7000,
   "cards": {
    "vig_12": 2,
    "vig_3": 2,
@@ -221,7 +221,7 @@ const shopDecks=[
   "key": "nuvens",
   "king": "nimbelia",
   "name": "Reino das Nuvens",
-  "price": 13100,
+  "price": 12000,
   "cards": {
    "nuvens_correio": 4,
    "nuvens_rato": 4,
@@ -243,18 +243,35 @@ const shopDecks=[
  }
 ];
 function deckShelf(){
- return '<p>Cartas na versão normal, Rei incluído e deck pronto no editor. Energias básicas são ilimitadas.</p><div class="boxShelf">'+shopDecks.map((d,i)=>
- '<article><button type="button" onclick="previewBox('+i+')"><img loading="lazy" width="760" height="1040" src="./deck-boxes/'+d.key+'.webp" alt="'+d.name+'"><strong>'+d.name+'</strong><small>'+dsize(d.cards)+' cartas + Rei</small><span>'+coin(d.price)+'</span><b>Ver deck ›</b></button></article>'
+ return '<p>Inclui o Rei e as cartas normais. O deck fica salvo em <b>Meus decks</b>.</p><div class="boxNav"><button type="button" aria-label="Decks anteriores" id="boxPrev">‹</button><span id="boxRange" aria-live="polite"></span><button type="button" aria-label="Próximos decks" id="boxNext">›</button></div><div class="boxShelf" role="region" aria-label="Decks pré-montados" tabindex="0">'+shopDecks.map((d,i)=>
+ '<article><button type="button" onclick="previewBox('+i+')"><img class="boxCover" draggable="false" loading="lazy" width="760" height="1040" src="./deck-boxes/'+d.key+'.webp" alt="'+d.name+'"><strong>'+d.name+'</strong><small>'+dsize(d.cards)+' cartas + Rei</small><span>'+coin(d.price)+'</span><b>Ver deck ›</b></button></article>'
  ).join('')+'</div>';
+}
+function bindBoxShelf(page=0){
+ const shelf=$('.boxShelf'),prev=$('#boxPrev'),next=$('#boxNext'),range=$('#boxRange');
+ const size=shopDecks.length,last=Math.ceil(size/2)-1;
+ const stride=()=>shelf.children[2].offsetLeft-shelf.children[0].offsetLeft;
+ const current=()=>Math.min(last,Math.max(0,Math.round(shelf.scrollLeft/(stride()||1))));
+ const update=()=>{
+  if(!shelf.isConnected)return;
+  const i=current();
+  prev.disabled=i===0;next.disabled=i===last;
+  range.textContent='Decks '+(i*2+1)+'–'+Math.min(i*2+2,size)+' de '+size;
+ };
+ const move=step=>shelf.scrollTo({left:stride()*Math.max(0,Math.min(last,current()+step)),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+ prev.onclick=()=>move(-1);next.onclick=()=>move(1);
+ shelf.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}};
+ shelf.onscroll=update;
+ shelf.scrollLeft=page*stride();update();
 }
 function previewBox(i){
  const d=shopDecks[i];
  if(!d||D.purchase||modal.classList.contains('on'))return;
  const extra=D.col[d.king]?PACKS[d.key].price:0;
  const ok=!SAVE.blocked&&D.gold>=d.price;
- openChoice('<h2>'+d.name+'</h2><p>'+CARDS[d.king].name+' · '+dsize(d.cards)+' cartas normais</p>'+
+ openChoice('<h2>'+d.name+'</h2><p>'+CARDS[d.king].name+' · '+dsize(d.cards)+' cartas · versão normal</p>'+
  '<div class="boxList">'+Object.entries(d.cards).map(([id,n])=>'<div><span>'+escDeck(CARDS[id].name)+'</span><b>×'+n+'</b></div>').join('')+'</div>'+
- '<p>'+(extra?'Rei repetido · devolução de '+coin(extra)+'. ':'')+'O deck será salvo no editor.</p>'+
+ '<p>'+(extra?'Rei repetido · devolução de '+coin(extra)+'. ':'')+'Salvo em Meus decks após a compra.</p>'+
  '<button type="button" id="boxConfirm" '+(ok?'':'disabled')+'>'+(SAVE.blocked?'Gravação indisponível':ok?'Comprar por '+coin(d.price):'Faltam '+coin(d.price-D.gold))+'</button>'+
  '<button type="button" onclick="closeChoice()">Voltar</button>',closeChoice);
  const btn=$('#boxConfirm');
@@ -263,7 +280,7 @@ function previewBox(i){
   btn.disabled=true;
   const result=buyBox(i);
   closeChoice();
-  openShop(null,true);
+  openShop(null,true,Math.floor(i/2));
   toast(result?d.name+' salvo no editor!':'Compra não realizada. Confira o saldo e a sincronização.');
  };
 }

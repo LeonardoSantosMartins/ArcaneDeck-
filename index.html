@@ -2010,13 +2010,32 @@ html #map{background:var(--wood-surface);background-size:cover}
 .boxTabs{grid-template-columns:1fr 1.5fr;max-width:480px;gap:6px}
 .boxTabs button,.boxShelf button{color:#ffedc9;background:linear-gradient(#30223f,#140f20);border:1px solid #9b764e;border-radius:10px;padding:10px;cursor:pointer;font:bold 15px Georgia}
 .boxTabs [aria-pressed=true],.boxShelf button:hover{border-color:#ffd999;background:#463050}
-.boxShelf button{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:7px}
-.boxShelf img{width:100%;max-width:198px;height:auto;object-fit:contain}
+.boxShelf button{margin:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:7px}
+.boxShelf .boxCover{object-fit:contain}
 .boxShelf small{margin-top:auto;color:#dfd4ed}
 .boxShelf b{background:#f2ce88;color:#291c30;border-radius:6px;padding:8px;width:100%}
 .boxList{overflow-y:auto;max-height:36dvh;touch-action:pan-y;min-width:min(68vw,310px)}
 .boxList div{display:flex;justify-content:space-between;gap:10px;text-align:left;border-bottom:1px solid #ffffff20;padding:6px}
-@media(max-width:420px){.boxShelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.boxShelf button{font-size:14px;padding:7px}}
+.boxShelf,.boxNav{width:min(100%,760px);margin:10px auto}
+.boxShelf{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 12px)/2);overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:thin;scrollbar-color:#b28a55 #1c1226;padding:2px 0 9px}
+.boxShelf article{min-width:0}
+.boxShelf article:nth-child(odd){scroll-snap-align:start;scroll-snap-stop:always}
+.boxShelf article:nth-child(even){scroll-snap-align:end}
+.boxShelf .boxCover{width:min(96%,32dvh,230px);height:auto;aspect-ratio:760/1040}
+.boxShelf .coin img,.boxList .coin img,.shopWrap .coin img,.rewardSummary .coin img,.decision .coin img{width:1.35em;height:1.35em;max-width:1.35em;flex:none;object-fit:contain}
+.boxShelf .coin{font-size:18px;white-space:nowrap}
+.boxNav{display:flex;align-items:center;justify-content:center;gap:18px;color:#ffe2a8;font-weight:bold}
+.boxNav button{font:24px Georgia;width:44px;height:40px;padding:0}
+.boxNav button:disabled{opacity:.35}
+@media(max-width:480px){.boxShelf button{font-size:14px;padding:7px;gap:6px}.boxShelf .coin{font-size:16px}.boxShelf strong{min-height:2.3em;display:grid;align-items:center}.boxTabs button{font-size:14px;padding:9px 3px}}
+.rewardRows{overflow:auto;max-height:43dvh;width:min(76vw,500px);margin:10px auto;touch-action:pan-y;text-align:left}
+.rewardRows>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px;border-bottom:1px solid #ffffff28;overflow-wrap:anywhere}
+.rewardRows b{color:#ffda93;white-space:nowrap}
+.rewardRows small{display:block}
+.bundleRewards{max-height:53dvh;overflow:auto;touch-action:pan-y}
+.bundleRewards .received{max-height:none;overflow:visible}
+@media(min-height:520px){#menu #battlePassPage .bp2RewardTitle{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}}
+
 </style></head>
   <body>
     <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Seu progresso será vinculado à sua conta. É necessária uma conexão com a internet.</small></article></section>
@@ -2028,10 +2047,10 @@ html #map{background:var(--wood-surface);background-size:cover}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 5.1.9 · Verificação automática</small></div>
+        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 5.2.0 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
-        <button onclick="openShop()">Loja de pacotes</button>
+        <button onclick="openShop()">Loja de cartas</button>
         <button onclick="BattlePass.open()">Passe de Batalha</button>
         <button id="collection" onclick="openDeckManager('rogue')">Meus decks</button>
         <button data-page="preferences">Configurações</button>
@@ -2061,7 +2080,7 @@ html #map{background:var(--wood-surface);background-size:cover}
       <div class="menuPanel" id="progressPage" hidden>
         <h2>Meu progresso</h2>
         <p id="stats"></p><button id="victoryCacheMenu" hidden onclick="showVictoryCache()">Baús de todas as coleções</button>
-        <button id="kingSwitch" onclick="openDeckManager('rogue')" title="Gerenciar deck ativo do Online">
+        <button id="kingSwitch" onclick="openDeckManager('rogue')" title="Gerenciar deck ativo">
           <span id="activeKingArt"></span
           ><span
             ><small>Rei equipado</small><strong id="activeKing"></strong><em id="kingAbility"></em></span
@@ -5251,10 +5270,10 @@ function renderEnemies(index=0,filter='Todos'){
 
 function renderDeckManager(){
   const mode=EDM,training=mode==='training',list=deckList(mode),active=activeDeck(mode),wrap=$('#deckManager');
-  wrap.innerHTML=`<div class="dmHead"><div><h2>${training?'Modo de treinamento':'Meus decks'}</h2><p>${training?'Todas as cartas desbloqueadas · sem recompensas':'Prepare seu deck online com as cartas da coleção.'}</p></div><button data-dm="menu">${training?'Voltar às configurações':'Menu'}</button></div>
-  <div class="dmNote">Deck ativo: <b>${escDeck(active.name)}</b> · ${list.length} deck(s) · Clique na arte para ativar ou em ⋯ para editar. ${training?'Nenhum ouro, carta, ponto do passe ou ranque será ganho.':'Volte ao menu principal para jogar.'}</div>
+  wrap.innerHTML=`<div class="dmHead"><div><h2>${training?'Modo de treinamento':'Meus decks'}</h2><p>${training?'Todas as cartas desbloqueadas · sem recompensas':'Monte decks para o Rogue e as partidas online.'}</p></div><button data-dm="menu">${training?'Voltar às configurações':'Menu'}</button></div>
+  <div class="dmNote">Deck ativo: <b>${escDeck(active.name)}</b> · ${list.length} ${list.length===1?'deck':'decks'} · Selecione a capa para ativar ou ⋯ para editar. ${training?'Nenhum ouro, carta, ponto do passe ou ranque será ganho.':'Volte ao menu principal para jogar.'}</div>
   ${training?'<div class="dmActions"><button class="primary" data-dm="train">Escolher adversário e jogar</button></div>':''}
-  <div class="dmGrid">${list.map((d,i)=>`<article class="dmTile ${d===active?'active':''}"><button class="dmCover" data-dm="select" data-i="${i}" title="${escDeck(d.name)}" aria-pressed="${d===active}" aria-label="Ativar ${escDeck(d.name)}">${deckIconArt(d.icon)}<span class="dmTitle"><strong>${escDeck(d.name)}</strong><small>${dsize(d.cards)}/60 cartas · ${deckIssues(d.cards,training).length?'Incompleto':'Pronto'}</small></span></button>${d===active?'<span class="dmActiveFlag">✓ ATIVO</span>':''}<button class="dmOptions" data-dm="options" data-i="${i}" title="Opções do deck" aria-label="Opções de ${escDeck(d.name)}">⋯</button></article>`).join('')}<button class="dmNew" data-dm="new"><span aria-hidden="true">+</span>Criar deck</button></div>`;
+  <div class="dmGrid">${list.map((d,i)=>`<article class="dmTile ${d===active?'active':''}"><button class="dmCover" data-dm="select" data-i="${i}" title="${escDeck(d.name)}" aria-pressed="${d===active}" aria-label="Ativar ${escDeck(d.name)}">${deckIconArt(d.icon)}<span class="dmTitle"><strong>${escDeck(d.name)}</strong><small>${dsize(d.cards)}/60 cartas · ${!training&&!D.col[d.king]?'Rei indisponível':deckIssues(d.cards,training).length?'Incompleto':'Pronto'}</small></span></button>${d===active?'<span class="dmActiveFlag">✓ ATIVO</span>':''}<button class="dmOptions" data-dm="options" data-i="${i}" title="Opções do deck" aria-label="Opções de ${escDeck(d.name)}">⋯</button></article>`).join('')}<button class="dmNew" data-dm="new"><span aria-hidden="true">+</span>Criar deck</button></div>`;
   function dispatch(a,d){
     if(a==='menu'){toMenu();if(training)menuPage('preferences');return;}
     if(a==='train')return chooseTrainingEnemy();
@@ -5270,7 +5289,13 @@ function renderDeckManager(){
     if(a==='edit'){EDID=d.id;return showCol();}
     if(a==='icon'){EDID=d.id;return chooseDeckIcon();}
     if(a==='rename')return deckNameDialog(d);
-    if(a==='select'){D[activeField(mode)]=d.id;if(!training)D.deck=d;SAVE.store(D);return renderDeckManager();}
+    if(a==='select'){
+      if(!training&&!D.col[d.king])return toast('Desbloqueie este Rei antes de ativar o deck.');
+      const field=activeField(mode),old=D[field],prior=D.deck;
+      D[field]=d.id;if(!training)D.deck=d;
+      if(!SAVE.store(D)){D[field]=old;D.deck=prior;toast('Não foi possível salvar o deck ativo.');}
+      return renderDeckManager();
+    }
     if(a==='delete'){if(!confirm('Excluir o deck "'+d.name+'"? A coleção e a run atual serão preservadas.'))return;list.splice(list.indexOf(d),1);if(!list.length)list.push(freshDeck(training?'Treino Livre':'Novo deck'));if(!list.some(x=>x.id===D[activeField(mode)]))D[activeField(mode)]=list[0].id;if(!training)D.deck=activeDeck(mode);SAVE.store(D);renderDeckManager();}
   }
   wrap.onclick=e=>{const button=e.target.closest('[data-dm]');if(button)dispatch(button.dataset.dm,list[+button.dataset.i]);};
@@ -6408,7 +6433,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 5.1.9</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 5.2.0</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -7016,9 +7041,11 @@ function showBossPrize(){
   for(const button of modal.querySelectorAll('[data-boss-prize]')){
     button.onclick=()=>{
       if(RUN!==run||run.bossPrizes!==ids||inspector.open)return;
+      if(SAVE.blocked)return;
+      const snapshot=structuredClone(D);
       gainRogueCard(button.dataset.bossPrize);
       delete run.bossPrizes;
-      save();
+      if(!save()){D=snapshot;RUN=D.run;showBossPrize();toast("Não foi possível salvar a escolha.");return;}
       showMap();
     };
   }
@@ -7028,7 +7055,7 @@ function cardCountLabel(run) {
   return n === 1 ? '1 carta' : n + ' cartas';
 }
 function coin(value) {
-  return `<span class="coin"><img src="${arcaneAsset('assets/referencias/Icones/Moeda.png')}" alt="Ouro">${value}</span>`;
+  return `<span class="coin"><img src="${arcaneAsset('assets/referencias/Icones/Moeda.png')}" alt="Moedas">${typeof value==='number'?value.toLocaleString('pt-BR'):value}</span>`;
 }
 function rarityTag(id) {
   if(CARDS[id]?.rar==='super raro')return '<span class="tier tSuper">Super Raro</span>';
@@ -7038,7 +7065,7 @@ function rarityTag(id) {
 function rewardTile(item, n, label = '+1 cópia') {
   const {id,converted,finish='normal'}=item;
   return `<div class="rewardTile">${rarityTag(id)}
- <button class="viewCard" aria-label="Ampliar ${CARDS[id].name}" style="--delay:${n * 100}ms" onclick="inspectCard('${id}',undefined,'${Object.hasOwn(CardFinishes.labels,finish)?finish:'normal'}')">${cardHTML(CARDS[id],null,undefined,finish)}</button>
+ <button class="viewCard" aria-label="Ampliar ${CARDS[id].name}" style="--delay:${Math.min(n,5) * 100}ms" onclick="inspectCard('${id}',undefined,'${Object.hasOwn(CardFinishes.labels,finish)?finish:'normal'}')">${cardHTML(CARDS[id],null,undefined,finish)}</button>
  <strong>${CARDS[id].name}${finish!=='normal'?' · '+(CardFinishes.labels[finish]||''):''}</strong>
  ${converted ? `<span class="exchange">Convertida · ${coin('+'+rewardConversionGold(item))}</span>` : `<span>${label}</span>`}</div>`;
 }
@@ -7195,11 +7222,11 @@ function returnFromShop(){
  shopEditorReturn=false;shopTargetPack=null;
  show('col');edRender();
 }
-function openShop(focusKey=shopEditorReturn?shopTargetPack:null,boxes=false) {
+function openShop(focusKey=shopEditorReturn?shopTargetPack:null,boxes=false,boxPage=0) {
   show('shop');
   $('#pop').style.display = 'none';
   $('#shop').innerHTML = `<div class="shopWrap">
- <header><button type="button" onclick="returnFromShop()">‹ &nbsp; ${shopEditorReturn?'Editor de decks':'Menu'}</button><div class="purse">Carteira ${coin(D.gold)}</div></header>
+ <header><button type="button" onclick="returnFromShop()">‹ &nbsp; ${shopEditorReturn?'Editor de decks':'Menu'}</button><div class="purse">Saldo ${coin(D.gold)}</div></header>
  <nav class="boxTabs" aria-label="Loja"><button aria-pressed="${!boxes}" onclick="openShop(null)">Pacotes</button><button aria-pressed="${boxes}" onclick="openShop(null,true)">Decks pré-montados</button></nav>
  ${boxes?deckShelf():`<div class="shopIntro"><small>Arcane Deck</small><h1>Loja de pacotes</h1>
  <p>Cada pacote contém 3 cartas. Nos pacotes duplos, cada compra avança as duas garantias de Rei. Cada Rei repetido devolve o valor integral do pacote em moedas. Ganhe moedas ao jogar a Ranqueada.</p></div>
@@ -7218,6 +7245,8 @@ function openShop(focusKey=shopEditorReturn?shopTargetPack:null,boxes=false) {
    })
    .join('')}</div>
  <p>Veja as chances de cada raridade em <b>Ver cartas</b>.</p>`}</div>`;
+  $('#shop').scrollTop=0;
+  if(boxes)bindBoxShelf(boxPage);
   if (D.purchase) showPurchase();
   else if(focusKey&&Object.hasOwn(PACKS,focusKey))requestAnimationFrame(()=>{
     if(!$('#shop').classList.contains('on')||D.purchase)return;
@@ -7299,11 +7328,28 @@ function showPurchase() {
     openShop();
   };
 }
+function runRewardRows(items){
+ const grouped=new Map();
+ for(const item of items){
+  const {id,finish='normal',converted}=item,key=[id,finish,!!converted].join('/');
+  const row=grouped.get(key)||{id,finish,count:0,converted,gold:0};
+  row.count++;
+  if(converted)row.gold+=rewardConversionGold(item);
+  grouped.set(key,row);
+ }
+ return '<div class="rewardRows">'+([...grouped.values()].map(row=>
+  '<div><span>'+escDeck(CARDS[row.id].name)+'<small>'+escDeck(CardFinishes.labels[row.finish]||'Normal')+(row.converted?' · Convertida em moedas':'')+'</small></span><b>×'+row.count+(row.converted?' · '+coin('+'+row.gold):'')+'</b></div>'
+ ).join('')||'<p>Nenhuma carta coletada.</p>')+'</div>';
+}
+function reviewRunRewards(){
+ if(!RUN||RUN.free||RUN.bossPrizes?.length)return;
+ openChoice('<h2>Recompensas do Rogue</h2><p>'+cardCountLabel(RUN)+' · '+coin(RUN.gold)+'</p>'+runRewardRows(RUN.loot)+'<p>Resgate após vencer um chefe. Se perder antes, as recompensas temporárias serão perdidas.</p><button onclick="closeChoice()">Voltar ao mapa</button>',closeChoice);
+}
 function showRogueLoss(run) {
   modal.dataset.v = '';
   modal.classList.add('on');
-  modal.innerHTML = `<section class="rewardSummary"><h1>Fim da run</h1><p>${run.lvl} vitórias · ${cardCountLabel(run)} e ${coin(run.gold)} perdidas</p>
-    <div><button class="primary" id="retryRogue">Nova run</button><button onclick="toMenu()">Menu</button></div></section>`;
+  modal.innerHTML = `<section class="rewardSummary"><h1>Fim da exploração</h1><p>Recompensas perdidas · ${cardCountLabel(run)} e ${coin(run.gold)}</p>${runRewardRows(run.loot)}
+    <div><button class="primary" id="retryRogue">Jogar novamente</button><button onclick="toMenu()">Menu</button></div></section>`;
   $('#retryRogue').onclick = () => { toMenu(); startRun(); };
 }
 
@@ -7430,15 +7476,17 @@ function finishEndlessRun(){
   if(!confirm('Encerrar a exploração e guardar todas as cartas e moedas conquistadas?'))return;
   const before=structuredClone(D),run=RUN;
   D.wins++;D.gold+=run.gold;
-  for(const x of CardFinishes.runEntries(run))if(!x.converted){
+  const items=CardFinishes.runEntries(run);
+  for(const x of items)if(!x.converted){
     // Preserve the original pack value if the king has since been acquired elsewhere.
-    if(CARDS[x.id].type==='king'&&D.col[x.id]&&x.packValue!==undefined)convertDuplicateReward({...x},D);
+    if(CARDS[x.id].type==='king'&&D.col[x.id])convertDuplicateReward(x,D);
     else acquire(x.id,null,null,x.finish);
   }
   CardFinishes.merge(D,run.cardFinishes);
   D.best=Math.max(D.best,run.lvl);D.run=null;
   if(!save()){D=before;RUN=D.run;return;}
-  sfx('gold');toMenu();toast('Exploração concluída! Recompensas guardadas.');
+  const report='<h2>Recompensas guardadas</h2><p>'+cardCountLabel({loot:items})+' na coleção · '+coin('+'+(D.gold-before.gold))+'</p>'+runRewardRows(items)+'<button onclick="closeChoice()">Voltar ao menu</button>';
+  sfx('gold');toMenu();openChoice(report,closeChoice);
 }
 
 // ---------- controle da run
@@ -7537,7 +7585,7 @@ function showMap() {
   if(fog){head+=`<div class="routeRegion unknown" style="left:${X(last+1)}%;width:${100/columns}%"><small>Área desconhecida</small><strong>???</strong></div>`;nd+=`<div class="routeFog" style="left:${X(last+1)}%;width:${100/columns}%"><div>?</div><small>Avance para revelar</small></div>`;ln+=`<path class="dim unknownPath" d="M ${X(last)+100/columns*.24} 49 L ${X(last+1)-100/columns*.22} 49"/>`;}
   const upcoming=enemyById(RUN.enemyRoute[RUN.lvl]);
   const tr=RUN.endless?`<span class="mn next">⚔ ${RUN.lvl} vitórias · ${upcoming?.role==="Boss"?"Boss · ":""}${upcoming?.difficulty}</span><span class="mp">◆</span><span class="mn">👑 Master na região ${(Math.floor(RUN.lvl/DIVINE_INTERVAL)+1)*DIVINE_INTERVAL}</span>`:[0,1,2,3].map(i=>`<span class="mn ${i<RUN.lvl?'done':i===RUN.lvl?'next':''}">${i===3?'👑':'⚔'} ${i>RUN.lvl?'?':i===3?'Boss / Master':(enemyById(RUN.enemyRoute?.[i])?.role||'Batalha')+' '+(i+1)}${i<RUN.lvl?' ✔':''}</span>`).join('<span class="mp">◆</span>');
-  $('#map').innerHTML=`<div id="mapTop"><div class="kh"><b>❤ ${CARDS[RUN.king].name} · ${RUN.kingHp}/${RUN.kingMax}</b><div class="hpb"><i style="width:${hp}%"></i></div></div><div class="track">${tr}</div><div><button onclick="editRunDeck()">📜 Editar deck</button>${canExtract(RUN)?`<button class="extractRun" onclick="finishEndlessRun()">Resgatar e encerrar</button>`: ""}<button onclick="toMenu()">Menu</button></div></div><div class="routeBar"><div><strong>Mapa de exploração</strong><small> · ${RUN.endless?RUN.lvl+' batalhas vencidas':RUN.lvl+'/4 batalhas vencidas'}</small></div><div class="routeControls"><button type="button" aria-label="Rolar mapa para a esquerda" onclick="scrollRunMap(-1)">‹</button><button type="button" aria-label="Rolar mapa para a direita" onclick="scrollRunMap(1)">›</button></div></div><div id="mapViewport" tabindex="0" aria-label="Mapa horizontal da Run"><div id="mapBox" style="--route-columns:${columns}">${head}<div class="routePlot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ln}</svg>${nd}</div></div></div><p id="mapHint"><b>Na Run · ${coin(RUN.gold)} · ${cardCountLabel(RUN)}</b> &nbsp; Arraste o mapa para explorar. Novas regiões surgem após cada vitória.</p>`;
+  $('#map').innerHTML=`<div id="mapTop"><div class="kh"><b>❤ ${CARDS[RUN.king].name} · ${RUN.kingHp}/${RUN.kingMax}</b><div class="hpb"><i style="width:${hp}%"></i></div></div><div class="track">${tr}</div><div><button onclick="reviewRunRewards()">Recompensas</button><button onclick="editRunDeck()">Editar deck</button>${canExtract(RUN)?`<button class="extractRun" onclick="finishEndlessRun()">Resgatar e encerrar</button>`: ""}<button onclick="toMenu()">Menu</button></div></div><div class="routeBar"><div><strong>Mapa de exploração</strong><small> · ${RUN.endless?RUN.lvl+' batalhas vencidas':RUN.lvl+'/4 batalhas vencidas'}</small></div><div class="routeControls"><button type="button" aria-label="Rolar mapa para a esquerda" onclick="scrollRunMap(-1)">‹</button><button type="button" aria-label="Rolar mapa para a direita" onclick="scrollRunMap(1)">›</button></div></div><div id="mapViewport" tabindex="0" aria-label="Mapa horizontal da Run"><div id="mapBox" style="--route-columns:${columns}">${head}<div class="routePlot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ln}</svg>${nd}</div></div></div><p id="mapHint"><b>Na Run · ${coin(RUN.gold)} · ${cardCountLabel(RUN)}</b> &nbsp; Arraste o mapa para explorar. Novas regiões surgem após cada vitória.</p>`;
   show('map');
   const view=$('#mapViewport'),box=$('#mapBox');
   bindMapDrag(view);
@@ -7671,7 +7719,7 @@ function showReceipt() {
  ${
    t === 'heal'
      ? `<div class="healInfo">+${gain} HP</div><p>${CARDS[RUN.king].name} · ${RUN.kingHp} / ${RUN.kingMax} HP</p>`
-     : `<p>${start === undefined ? 'Recompensa já registrada na versão anterior.' : 'Recompensas temporárias da Run. Edite o deck para equipar as cartas.'}</p>
+     : `<p>${start === undefined ? 'Recompensa já registrada na versão anterior.' : 'Recompensas temporárias do Rogue. Edite o deck para usar as cartas.'}</p>
  <div class="received">${entries.map((x, i) => rewardTile(x, i)).join('')}</div>`
  }
  <div><button id="editReward" onclick="editRunDeck()">Editar deck</button><button id="continueReward">Continuar</button></div></section>`;
@@ -7797,7 +7845,7 @@ function endGame(w, why) {
       return;
     }
     if (!win) return showRogueLoss(r);
-    if(r.endless){showMap();if(!r.bossPrizes?.length)toast('Vitória · '+CARDS[r.king].name+' '+r.kingHp+'/'+r.kingMax+' HP');return;}
+    if(r.endless){showMap();if(!r.bossPrizes?.length)toast('Vitória · +'+earned+' moedas no Rogue · '+r.kingHp+'/'+r.kingMax+' HP');return;}
     if (r.lvl === 4) {
       m.innerHTML = `<section class="rewardSummary lootPanel"><h1>Vitória!</h1><h2>Run completa</h2>
       <p>${G.profile?.enemy||G.p[1].name} foi derrotado. Bônus do chefe ${coin('+' + earned)}</p>
