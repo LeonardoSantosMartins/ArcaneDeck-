@@ -2016,7 +2016,7 @@ html #map{background:var(--wood-surface);background-size:cover}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 5.1.7 · Verificação automática</small></div>
+        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 5.1.8 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
         <button onclick="openShop()">Loja de pacotes</button>
@@ -5384,7 +5384,7 @@ function cardPackName(id){const key=cardPackKey(id);return royalExpansions[key]?
 // Use the actual pack contents (or guaranteed king), never a misleading expansion-only link.
 function cardPackForSale(id){
  const preferred=cardPackKey(id),contains=key=>Object.hasOwn(PACKS,key)&&(crowns[key]===id||PACKS[key].tiers.some(t=>t.includes(id)));
- if(contains(preferred))return preferred;
+ if(contains(preferred))return PACKS[preferred].sources?.[0].id||preferred;
  return Object.keys(PACKS).find(contains)||null;
 }
 function cardAttackValue(c){
@@ -6396,7 +6396,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 5.1.7</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 5.1.8</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -7030,7 +7030,7 @@ function rewardTile(item, n, label = '+1 cópia') {
  <strong>${CARDS[id].name}${finish!=='normal'?' · '+(CardFinishes.labels[finish]||''):''}</strong>
  ${converted ? `<span class="exchange">Convertida · ${coin('+'+rewardConversionGold(item))}</span>` : `<span>${label}</span>`}</div>`;
 }
-function packWrapper(key){const p=PACKS[key];return `<div class="packArt ${key}" role="img" aria-label="${p.name}" style="--portrait:url('${kingArtURL(CARDS[crowns[key]])}')"><i></i><b>Arcane Deck</b><strong>${p.name.replace(/^Pacote d[ao]s? /,'')}</strong></div>`;}
+function packWrapper(key){const p=PACKS[key];return `<div class="packArt ${key}" role="img" aria-label="${p.name}" style="--portrait:url('${kingArtURL(CARDS[crowns[key]])}')"><i></i><b>Arcane Deck</b><strong style="font-size:${p.sources?'8.2':'11'}cqw">${p.name.replace(/^Pacote (?:d[ao]s?|·) /,'')}</strong></div>`;}
 
 // Rare victory cache: all collection packs, rolled once and saved with the victory.
 const VICTORY_CACHE_CHANCE=.01;
@@ -7102,7 +7102,7 @@ function showVictoryCache(id,automatic=false){
  }
  function menu(){
    const count=receipt.packs.filter(p=>p.opened).length;
-   shell('Tesouro das Coleções','<p class="vcNote">Você ganhou um pacote de cada coleção! '+count+'/'+receipt.packs.length+' abertos · '+allLoot().length+' cartas no total.</p><div class="vcPacks">'+receipt.packs.map((p,i)=>'<button class="pack '+p.key+'" data-vc-pack="'+i+'">'+packWrapper(p.key)+'<span>'+(p.opened?'Ver cartas':'Abrir pacote')+'</span></button>').join('')+'</div>',
+   shell('Tesouro das Coleções','<p class="vcNote">Você ganhou um de cada pacote! '+count+'/'+receipt.packs.length+' abertos · '+allLoot().length+' cartas no total.</p><div class="vcPacks">'+receipt.packs.map((p,i)=>'<button class="pack '+p.key+'" data-vc-pack="'+i+'">'+packWrapper(p.key)+'<span>'+(p.opened?'Ver cartas':'Abrir pacote')+'</span></button>').join('')+'</div>',
     '<button id="vcLater">Abrir depois</button><button class="vcPrimary" id="vcAll">'+(count===receipt.packs.length?'Ver todas as cartas':'Pegar tudo')+'</button>');
    for(const button of dialog.querySelectorAll('[data-vc-pack]'))button.onclick=()=>openOne(receipt.packs[+button.dataset.vcPack]);
    $('#vcLater').onclick=escape;
@@ -7189,7 +7189,7 @@ function openShop(focusKey=shopEditorReturn?shopTargetPack:null) {
   $('#shop').innerHTML = `<div class="shopWrap">
  <header><button type="button" onclick="returnFromShop()">‹ &nbsp; ${shopEditorReturn?'Editor de decks':'Menu'}</button><div class="purse">Carteira ${coin(D.gold)}</div></header>
  <div class="shopIntro"><small>Arcane Deck</small><h1>Loja de pacotes</h1>
- <p>Cada pacote contém 3 cartas. Só compras na loja contam para garantir o primeiro Rei de cada expansão. Cada Rei repetido devolve o valor integral do pacote em moedas. Ganhe moedas ao jogar a Ranqueada.</p></div>
+ <p>Cada pacote contém 3 cartas. Nos pacotes duplos, cada compra avança as duas garantias de Rei. Cada Rei repetido devolve o valor integral do pacote em moedas. Ganhe moedas ao jogar a Ranqueada.</p></div>
  <section class="dailyPack"><div class="dailyPackIcon" aria-hidden="true">✦<span>?</span>✦</div><div class="dailyPackCopy"><small>RECOMPENSA DIÁRIA</small><h2>Pacote misterioso</h2><p>Uma coleção aleatória · 3 cartas · grátis</p><small>${dailyPackAvailable(D)?'Disponível hoje':'Resgatado hoje · volte amanhã'}</small></div><button type="button" id="dailyPackClaim" ${!dailyPackAvailable(D)||D.purchase||SAVE.blocked?'disabled':''} onclick="claimDailyPack()">${dailyPackAvailable(D)?'Abrir grátis':'Já resgatado'}</button></section>
  ${coinBoostControls(true)}
  <div class="shopShelf">${Object.entries(PACKS)
@@ -7197,7 +7197,7 @@ function openShop(focusKey=shopEditorReturn?shopTargetPack:null) {
      const deficit = p.price - D.gold;
      return `<article class="pack ${key}${focusKey===key?' focusedPack':''}" data-shop-pack="${key}">
  ${packWrapper(key)}
- <div class="packInfo"><span class="packStars" role="img" aria-label="Força do pacote ${p.stars} de 5">${'★'.repeat(p.stars)}<span>${'☆'.repeat(5-p.stars)}</span></span><small>${D.col[crowns[key]]?'Rei desbloqueado':'Rei · '+Math.min(p.guarantee,D.kingPacks[key]||0)+'/'+p.guarantee+' compras'}</small><button class="catalog" onclick="contents('${key}')">Ver as ${p.tiers.flat().length} cartas ›</button>
+ <div class="packInfo"><span class="packStars" role="img" aria-label="Força do pacote ${p.stars} de 5">${'★'.repeat(p.stars)}<span>${'☆'.repeat(5-p.stars)}</span></span><small>${packProgress(key)}</small><button class="catalog" onclick="contents('${key}')">Ver as ${p.tiers.flat().length} cartas ›</button>
  <button class="buy" data-buy="${key}" ${deficit > 0 || SAVE.blocked ? 'disabled' : ''} onclick="buyPack('${key}')">Comprar · ${coin(p.price)}</button>
  <button class="buy bundleBuy" ${D.gold<Math.floor(p.price*5*.95)||SAVE.blocked?'disabled':''} onclick="buyPack('${key}',false,5)">5 pacotes · ${coin(Math.floor(p.price*5*.95))}<small>5% de desconto</small></button>
  <span>${SAVE.blocked ? 'Gravação indisponível' : deficit > 0 ? `${deficit === 1 ? 'Falta 1 moeda' : 'Faltam ' + deficit + ' moedas'}` : 'Saldo suficiente'}</span></div>
@@ -7301,11 +7301,11 @@ const NODES = {
   card: ['🃏', 'Coletar carta', 'Escolha 1 entre 3 cartas.'],
   item: ['🧪', 'Coletar item', 'Escolha 1 entre 3 itens ou ferramentas.'],
   beast: ['🐺', 'Coletar criatura', 'Escolha 1 entre 3 feras.'],
-  howl: ['🌕', PACKS.howl.name, '3 cartas da Lua Cheia.'],
+  howl: ['🌕', PACKS.howl.name,'3 cartas das duas coleções.'],
   wild: ['🌿', PACKS.wild.name, '3 cartas dos Guardiões Selvagens.'],
-  flora:['🌱',PACKS.flora.name,'3 cartas do Bosque Primordial.'],
-  serpentes:['🐍',PACKS.serpentes.name,'3 cartas das Presas Venenosas.'],
-  dragoes:['🐉',PACKS.dragoes.name,'3 cartas da Ascensão Dracônica.'],
+  flora:['🌱',PACKS.flora.name,'3 cartas das duas coleções.'],
+  serpentes:['🐍',PACKS.serpentes.name,'3 cartas das duas coleções.'],
+  dragoes:['🐉',PACKS.dragoes.name,'3 cartas das duas coleções.'],
   encantos:['🌿',PACKS.wild.name,'Recibo da expansão anterior.'],
   arcane: ['✨', 'Pacote Arcano', 'Recibo da versão anterior.'],
   heal: ['🔥', 'Fogueira da Alcateia', 'Seu Rei recupera 10 de vida.'],

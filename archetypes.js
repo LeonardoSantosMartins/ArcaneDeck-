@@ -470,10 +470,19 @@ function lunarKing(i,pick,mode='search'){
 const copyLimit=id=>CARDS[id].type==='king'?1:4;
 const exchange=id=>({'comum':1,'raro':3,'super raro':7,'ultra raro':15})[CARDS[id]?.rar]||1;
 function packDraw(key,run=null){
- const ids=rollPack(key),king=crowns[key];
- if(!run&&!D.col[king]){
-   const counts=D.kingPacks??={};counts[key]=(counts[key]||0)+1;
-   if(counts[key]>=PACKS[key].guarantee&&!ids.includes(king))ids[2]=king;
+ const ids=rollPack(key);
+ if(run)return ids;
+ const counts=D.kingPacks??={},sources=packSources(key);
+ const due=sources.filter(({id,king,limit})=>{
+  if(D.col[king])return false;
+  counts[id]=(counts[id]||0)+1;
+  return counts[id]>=limit;
+ });
+ for(const {king} of due){
+  if(ids.includes(king))continue;
+  // Never overwrite the other king's only copy, even if both guarantees coincide.
+  const slot=ids.findLastIndex((id,i)=>!sources.some(s=>s.king===id)||ids.indexOf(id)!==i);
+  ids[slot]=king;
  }
  return ids;
 }
@@ -724,6 +733,26 @@ for(const [key,[name,price,stars,guarantee]] of Object.entries(newShopPacks)){
   const cards=Object.values(CARDS).filter(c=>c.expansionKey===key&&!isBasicEnergy(c)&&!c.pendingEffect);
   PACKS[key]={name:'Pacote · '+name,price,stars,guarantee,
     tiers:rarityLevels.map(rarity=>cards.filter(c=>c.rar===rarity).map(c=>c.id))};
+}
+
+// Only canonical packs are enumerable. Old save, map and pass IDs remain readable.
+for(const [key,other,label] of [["howl","rubra","Lua Cheia + Vigília Lunar"],["flora","rosas","Bosque Primordial + Reino das Flores"],["serpentes","nuvens","Presas Venenosas + Reino das Nuvens"],["dragoes","elfos","Ascensão Dracônica + Silvavento"]]){
+ const p=PACKS[key],q=PACKS[other];
+ p.sources=[key,other].map(id=>({id,king:crowns[id],limit:PACKS[id].guarantee}));
+ p.name='Pacote · '+label;
+ p.price=Math.max(p.price,q.price);
+ p.stars=Math.max(p.stars,q.stars);
+ p.tiers=p.tiers.map((ids,i)=>[...new Set([...ids,...q.tiers[i]])]);
+ Object.defineProperty(PACKS,other,{value:p,enumerable:false});
+}
+function packSources(key){
+ return PACKS[key].sources||[{id:key,king:crowns[key],limit:PACKS[key].guarantee}];
+}
+function packProgress(key){
+ return packSources(key).map(({id,king,limit})=>{
+  const name=escDeck(CARDS[king].name);
+  return name+' · '+(D.col[king]?'✓':Math.min(limit,D.kingPacks?.[id]||0)+'/'+limit);
+ }).join('<br>');
 }
 function rarityRewardWeight(id){return ({'comum':70,'raro':23,'super raro':6,'ultra raro':1})[CARDS[id]?.rar]||0;}
 // Roll rarity first, then choose uniformly within that rarity. No artificial guaranteed rare if a pool contains none.
