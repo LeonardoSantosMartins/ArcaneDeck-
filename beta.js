@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-5.2.2',net=$('#net'),panel=net.firstElementChild;
+const version='beta-5.2.3',net=$('#net'),panel=net.firstElementChild;
 const key='arcane.beta.nickname.'+window.ArcaneAccount.uid();let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
 let nick='',deferred,loading=false,ranked=false;
@@ -207,11 +207,11 @@ for(const button of document.querySelectorAll('#modePage [data-game-mode]')){
 $('#modePlay').onclick=playSelectedMode;
 $('#modeHistory').onclick=history;
 function form(invite=null){
-  const nameInput='<label>Apelido <input id="nick" maxlength="22" autocomplete="nickname" value="'+escDeck(nick)+'"></label>';
+  const nameInput='<label>Jogador <input id="nick" readonly value="'+escDeck(nick)+'"></label>';
   if(ranked){
     const active=activeDeck('rogue');
     const deckName=escDeck(active?.name||'Nenhum deck ativo');
-    display(roomTitle(),'<div class="rankForm">'+seasonBar()+'<div class="rankPresence'+(presenceCount>0?' hasPlayers':'')+'"><span class="presenceDot" aria-hidden="true"></span><span data-online-count role="status">'+presenceLabel()+'</span></div><div class="rankFields"><label class="rankField" for="nick"><span>Apelido</span><input id="nick" maxlength="22" autocomplete="nickname" value="'+escDeck(nick)+'"></label><div class="rankField rankDeck"><span>Deck ativo</span><strong title="'+deckName+'">'+deckName+'</strong></div></div><p id="error" role="status"></p><div class="rankActions">'+button('findRank','Entrar na partida')+button('back','Voltar')+'</div></div>',{findRank:startRankSearch,back:menu});
+    display(roomTitle(),'<div class="rankForm">'+seasonBar()+'<div class="rankPresence'+(presenceCount>0?' hasPlayers':'')+'"><span class="presenceDot" aria-hidden="true"></span><span data-online-count role="status">'+presenceLabel()+'</span></div><div class="rankFields"><label class="rankField" for="nick"><span>Jogador</span><input id="nick" readonly value="'+escDeck(nick)+'"></label><div class="rankField rankDeck"><span>Deck ativo</span><strong title="'+deckName+'">'+deckName+'</strong></div></div><p id="error" role="status"></p><div class="rankActions">'+button('findRank','Entrar na partida')+button('back','Voltar')+'</div></div>',{findRank:startRankSearch,back:menu});
     return;
   }
   if(invite){
@@ -268,9 +268,9 @@ function foundMatch(name,bot=false){
 }
 function readNickname(){
   const fail=msg=>{$('#error').textContent=msg;return false;};
-  nick=$('#nick').value.trim();
+  nick=D.onlineNickname;
   if(!/^[\p{L}\p{N} ._-]{1,22}$/u.test(nick))return fail('Use um apelido válido de até 22 caracteres.');
-  {const previous=D.onlineNickname;D.onlineNickname=nick;if(!save())D.onlineNickname=previous;}
+  
   return true;
 }
 let peerLoad;
@@ -472,12 +472,12 @@ function joinRankSlot(session){
 }
 async function connect(create){
   const fail=m=>$('#error').textContent=m;
-  nick=$('#nick').value.trim();
+  nick=D.onlineNickname;
   if(!/^[\p{L}\p{N} ._-]{1,22}$/u.test(nick))return fail('Use letras, números, espaços, ponto, hífen ou _ no apelido.');
   if(!navigator.onLine)return fail('A sala privada precisa de conexão com a internet.');
   code=create?Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join(''):$('#code').value.trim().toUpperCase();
   if(!/^[A-Z2-9]{6}$/.test(code))return fail('Código inválido. Confira os seis caracteres.');
-  {const previous=D.onlineNickname;D.onlineNickname=nick;if(!save())D.onlineNickname=previous;}
+  
   const choices=onlineDecks(),active=activeDeck('rogue');
   if(!choices.length)return fail('Monte um deck da coleção válido de 40 a 60 cartas com seu Rei e cartas desbloqueados.');
   if(!create&&pendingFriendInvite===code)discardFriendInvite();
@@ -649,7 +649,7 @@ function recoverJournal(){
  // A guest can rejoin a surviving host using the saved room and token.
  // The host's in-memory referee cannot be restored after closing/reloading its tab.
  ranked=!!j.ranked;match=j.match;seat=j.seat;host=!!j.host;roster=j.roster;matchStarted=Number.isFinite(j.started)?j.started:Date.now();
- nick=j.nick||nick;token=j.token||token;resumeRoom=j.room;phase='playing';
+ nick=D.onlineNickname;token=j.token||token;resumeRoom=j.room;phase='playing';
  startPause(seat,false,Math.min(j.until,Date.now()+abandonMs));
  if(!host&&j.version===version&&Date.now()<pauseUntil)reconnectPaused();
 }
@@ -937,7 +937,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   function watch(w){
    if(!w)return;
    w.addEventListener('statechange',()=>{
-    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!pending)notice.textContent='Beta 5.2.2 · Versão atual';},100);
+    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!pending)notice.textContent='Beta 5.2.3 · Versão atual';},100);
     if(w.state==='redundant'&&!pending)notice.textContent='Download interrompido. Tente verificar novamente.';
    });
   }
@@ -946,7 +946,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
    checking=true;checked=Date.now();notice.textContent='Verificando…';
    try{
     await reg.update();
-    if(!offer())notice.textContent=reg.installing?'Baixando atualização…':'Beta 5.2.2 · Versão atual';
+    if(!offer())notice.textContent=reg.installing?'Baixando atualização…':'Beta 5.2.3 · Versão atual';
    }catch{if(!pending)notice.textContent='Não foi possível verificar. Confira sua conexão.';}
    finally{checking=false;}
   }

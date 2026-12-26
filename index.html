@@ -2034,9 +2034,9 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
 .bundleRewards .received{max-height:none;overflow:visible}
 @media(min-height:520px){#menu #battlePassPage .bp2RewardTitle{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}}
 
-</style></head>
+</style><style>#chooseName:not([hidden]){display:grid;gap:10px;text-align:left}#chooseName input{padding:12px;width:100%;min-width:0;border-radius:8px;background:#181126;color:white;border:1px solid #ddba72;font-size:16px}#chooseName [role=status]{color:#ffcb94}#accountGate article:has(#chooseName:not([hidden])){max-height:92dvh;overflow:auto}#accountGate [hidden]{display:none!important}</style></head>
   <body>
-    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Seu progresso será vinculado à sua conta. É necessária uma conexão com a internet.</small></article></section>
+    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Seu progresso será vinculado à sua conta. É necessária uma conexão com a internet.</small></article></section>
     <div id="accountNotice" hidden><span></span><button id="accountRetrySync">Sincronizar</button></div>
     <div id="menu" class="screen" inert>
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
@@ -2045,7 +2045,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 5.2.2 · Verificação automática</small></div>
+        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 5.2.3 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
         <button onclick="openShop()">Loja de cartas</button>
@@ -5603,7 +5603,7 @@ function edRender() {
       .join('') || '<p>Deck vazio. Clique ou arraste cartas da coleção.</p>';
   const onlyAvailable = $('#onlyAvailable').checked, finishMode=$('#finishView').value;
   $('#col').classList.toggle('defaultFinishView',finishMode==='equipped');
-  $('#finishHint').textContent=finishMode==='full'?'Abra uma carta e selecione Ajustar Full Art para editar o enquadramento.':finishMode==='equipped'?'Toque no botão abaixo da carta para alternar suas variantes. Ao adicionar, a maior variante disponível tem prioridade.':'Prévia '+CardFinishes.labels[finishMode]+' · versões bloqueadas também são exibidas. Clique na carta para inspecionar e equipar se disponível.';
+  $('#finishHint').textContent=(['full','golden'].includes(finishMode)&&window.ArcaneAccount?.canFrameArt?.())?'Abra uma carta e selecione Ajustar imagem. O enquadramento vale para Full Art e Dourada.':finishMode==='equipped'?'Toque no botão abaixo da carta para alternar suas variantes. Ao adicionar, a maior variante disponível tem prioridade.':'Prévia '+CardFinishes.labels[finishMode]+' · versões bloqueadas também são exibidas. Clique na carta para inspecionar e equipar se disponível.';
   $('#grid').innerHTML = Object.keys(CARDS)
     .filter((id) => {
       const c = CARDS[id];
@@ -6432,7 +6432,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 5.2.2</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 5.2.3</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -6589,13 +6589,13 @@ function inspectCard(id, back, preview, enemyPreview=false, field=null) {
   if(!c)return;
   const shown=Object.hasOwn(CardFinishes.labels,preview)?preview:collectionFinish(id), canEquip=canEquipFinish(id);
   const readOnly=enemyPreview||!!field;
-  const canFrame=shown==='full'&&!readOnly&&$('#col').classList.contains('on');
+  const canFrame=['full','golden'].includes(shown)&&window.ArcaneAccount?.canFrameArt?.()&&!readOnly&&$('#col').classList.contains('on');
   displayInspection(`<section class="folio"><div class="printView">${cardHTML(c,field?.unit,field?.pi,shown)}</div>
  <div class="readPanel"><div class="inspectArtwork" aria-hidden="true"></div><header><div class="origin">${cardPackName(id)} · ${rarityTag(id)}</div>
  <h2 id="inspectTitle">${escDeck(c.name)}</h2>${readOnly?'<small class="finish-label">Acabamento '+(enemyPreview?'do adversário':'da carta')+' · '+CardFinishes.labels[shown]+'</small>':CardFinishes.controls(D,id,shown,canEquip,EDR&&$('#col').classList.contains('on')?RUN:null,isBasicEnergy(id))}</header>
  <div class="readBody" tabindex="0">${!readOnly?craftingPanel(id):''}<div class="facts">${[TIPO[c.type],FORMA[c.kind],ENN[c.el||c.e],c.hp&&(field?.unit?field.unit.hp+' / '+(field.unit.max||c.hp+(field.unit.lifeAura||0))+' HP':c.hp+' HP'),c.royalTitle,c.type==='creature'&&classNames(c),c.type==='creature'&&'Recuo '+(field?.unit?retreatCost(field.unit):c.ret)].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')}</div>
  ${c.type === 'creature' ? `<div class="cardFullRules">${c.kind==='ritual'?`<p><b>Convocação por Ritual</b> · Só pode ser convocada pela Magia de Ritual ${escDeck(Object.values(CARDS).find(m=>m.ritualTarget===c.id)?.name||'correspondente')}.</p>`:c.prev?`<p><b>Evolução</b> · Evolui de ${escDeck(CARDS[c.prev].name)}.</p>`:''}${c.moves.map(m=>`<p><b>${escDeck(m.n)} · ${dmgTxt(c,field?.unit,field?.pi,m)}</b><span class="costLine">${m.cost.map(e=>chip(e)).join('')} ${m.cost.map(e=>ENN[e]).join(' + ')}</span>${m.description||''}</p>`).join('')}${cardAbilities(c).map(ab=>`<p><b>${escDeck(ab.n)}</b> · ${escDeck(ab.d)}</p>`).join('')}${unitTitles(field?.unit||c).map(t=>`<p><b>${escDeck(t)}</b> · ${escDeck(TITULOS[t])}</p>`).join('')}</div>` : c.royalSkills?.length ? `<div class="cardFullRules">${c.royalSkills.map(a=>`<p><b>${escDeck(a.n)}</b><br>${escDeck(a.d)}</p>`).join('')}</div>` : `<p class="cardFullRules">${escDeck(c.d||'')}${c.type==='scenario'?' Ao jogar este Local, envie o Local anterior ao descarte.':c.type==='trap'?' Coloque esta Armadilha virada para baixo em um espaço livre do Banco.':''}</p>`}
- </div><footer>${back ? '<button data-pile-back>Voltar à pilha</button>' : ''}${canFrame?'<button type="button" data-framing-open>Ajustar Full Art</button>':''}<button data-art-toggle aria-pressed="false" hidden>Ver arte completa</button><button data-close>Fechar</button></footer></div></section>`);
+ </div><footer>${back ? '<button data-pile-back>Voltar à pilha</button>' : ''}${canFrame?'<button type="button" data-framing-open>Ajustar imagem</button>':''}<button data-art-toggle aria-pressed="false" hidden>Ver arte completa</button><button data-close>Fechar</button></footer></div></section>`);
   if(field?.s&&SIDE.includes(field.s))inspectedField={pi:field.pi,s:field.s,uid:field.unit?.uid};
   inspector.scrollTop=0;
   const folio=inspector.querySelector('.folio'),art=folio.querySelector('.printView .artw'),canvas=folio.querySelector('.inspectArtwork'),toggle=folio.querySelector('[data-art-toggle]');
@@ -6605,7 +6605,7 @@ function inspectCard(id, back, preview, enemyPreview=false, field=null) {
     toggle.onclick=()=>{const expanded=folio.classList.toggle('fullArtwork');toggle.setAttribute('aria-pressed',String(expanded));toggle.textContent=expanded?'Voltar aos detalhes':'Ver arte completa';};
   }
   for(const btn of inspector.querySelectorAll('[data-finish]'))btn.onclick=()=>inspectCard(id,back,btn.dataset.finish);
-  if(canFrame)inspector.querySelector('[data-framing-open]').onclick=()=>FullArtFraming.open(c,()=>inspectCard(id,back,'full'));
+  if(canFrame)inspector.querySelector('[data-framing-open]').onclick=()=>FullArtFraming.open(c,()=>inspectCard(id,back,shown),shown);
   const equipBtn=inspector.querySelector('[data-equip-finish]');
   if(equipBtn)equipBtn.onclick=()=>{
     if(!canEquipFinish(id))return;

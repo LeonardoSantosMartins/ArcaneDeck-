@@ -1,9 +1,44 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function own(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function validName(n) {
+      return n is string && n.size() >= 1 && n.size() <= 22
+        && n.matches('^[A-Za-z0-9À-ÖØ-öø-ÿ._ -]+$')
+        && n.matches('.*[A-Za-z0-9À-ÖØ-öø-ÿ].*')
+        && !n.matches('^ .*|.* $|.*  .*');
+    }
+    function linked(uid, n) {
+      let key = 'n-' + n.lower();
+      return validName(n) && getAfter(/databases/$(database)/documents/usernames/$(key)).data.uid == uid;
+    }
     match /players/{userId} {
-      allow read, create, update: if request.auth != null && request.auth.uid == userId;
+      function validUpdate() {
+        let changed = request.resource.data.diff(resource.data).affectedKeys();
+        let next = request.resource.data;
+        return !changed.hasAny(['artDeveloper'])
+          && (('permanentName' in resource.data)
+            ? !changed.hasAny(['permanentName', 'nickname', 'displayName'])
+            : (!('permanentName' in next)
+              || (next.nickname == next.permanentName && next.displayName == next.permanentName
+                && linked(userId, next.permanentName))));
+      }
+      allow read: if own(userId);
+      allow create: if own(userId) && !request.resource.data.keys().hasAny(['artDeveloper','permanentName']);
+      allow update: if own(userId) && validUpdate();
       allow delete: if false;
+    }
+    match /usernames/{key} {
+      function paired(uid) {
+        let player = /databases/$(database)/documents/players/$(uid);
+        let n = getAfter(player).data.permanentName;
+        return !('permanentName' in get(player).data) && validName(n) && key == 'n-' + n.lower();
+      }
+      allow create: if request.auth != null && request.resource.data.keys().hasOnly(['uid'])
+        && own(request.resource.data.uid) && paired(request.auth.uid);
+      allow read, update, delete: if false;
     }
   }
 }

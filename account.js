@@ -71,11 +71,33 @@ async function enterSession(u,interactive){
  });
  return remote;
 }
+let artOwner=false,artEnabled=false;
+async function isArtOwner(u){
+ if(!u.emailVerified||!u.providerData.some(p=>p.providerId==='google.com'))return false;
+ try{
+  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(u.uid));
+  return Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('')==='acf20178ce8acf6cd1fbb6a21b45c2c6086d758c7e98f8da27ef6ceb9434bec3';
+ }catch{return false;}
+}
+function canFrameArt(){
+ return ready&&!conflict&&!signingOut&&!displaced&&artOwner&&artEnabled&&auth.currentUser?.uid===user.uid;
+}
+function setArtAccess(profile){
+ const enabled=artOwner&&profile?.artDeveloper===true;
+ if(artEnabled===enabled)return;
+ artEnabled=enabled;
+ if(!enabled){
+  inspector.querySelector('[data-framing-open]')?.remove();
+  if(inspector.querySelector('.framing-workspace')){inspector.close();inspector.replaceChildren();}
+ }
+ if(ready&&document.querySelector('#col').classList.contains('on'))edRender();
+}
 function watchSession(){
  watch?.();
  watch=api.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
   if(displaced||signingOut||snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
-  if(!snap.exists()||snap.data().activeSession!==sessionId)loseSession();
+  if(!snap.exists()||snap.data().activeSession!==sessionId)return loseSession();
+  setArtAccess(snap.data());
  },e=>{
   if(displaced||signingOut)return;
   watchFailed=true;ready=false;SAVE.blocked=true;lock(true);fail(e);
@@ -162,6 +184,7 @@ async function commit(entry){
    if(displaced||auth.currentUser?.uid!==uid)throw Error('Sessão alterada.');
    const snap=await tx.get(destination),current=snap.exists()?cloudEnvelope(snap.data()):null;
    verifySession(current);
+   if(current?.permanentName)identity.nickname=identity.displayName=current.permanentName;
    const decision=cloudDecision(current,entry);
    if(decision==='already')return current.revision;
    if(decision==='conflict'){const error=Error('Existe um progresso mais recente em outro dispositivo. Sua cópia local foi preservada.');error.conflict=true;throw error;}
@@ -232,6 +255,56 @@ function prepare(data){
  if(!data.rankedHistory||typeof data.rankedHistory!=='object'||Array.isArray(data.rankedHistory))data.rankedHistory={};
  return data;
 }
+function cleanName(value){
+ const n=String(value||'').normalize('NFC').trim().replace(/\s+/gu,' ');
+ return /^[A-Za-z0-9À-ÖØ-öø-ÿ._ -]{1,22}$/.test(n)&&/[A-Za-z0-9À-ÖØ-öø-ÿ]/.test(n)?n:'';
+}
+async function reserveName(u,n){
+ if(!n||cleanName(n)!==n)throw Error('Nome inválido.');
+ const slot=api.doc(db,'usernames','n-'+n.toLowerCase());
+ return api.runTransaction(db,async tx=>{
+  const snapshot=await tx.get(ref),profile=snapshot.data();
+  if(auth.currentUser?.uid!==u.uid||!profile||displaced)throw Error('Sessão alterada.');
+  verifySession(profile);
+  if(profile.permanentName)return profile.permanentName;
+  // Creation and profile binding must succeed together. No reads of other players.
+  tx.set(slot,{uid:u.uid});
+  tx.update(ref,{permanentName:n,nickname:n,displayName:n});
+  return n;
+ });
+}
+async function chooseName(u,existing){
+ const initial=cleanName(existing);
+ if(initial){
+  try{return await reserveName(u,initial)}
+  catch(e){if(e.code!=='permission-denied')throw e;}
+ }
+ const form=gate.querySelector('#chooseName'),input=form.querySelector('input'),submit=form.querySelector('button');
+ const notice=form.querySelector('[role=status]');
+ message().textContent='Escolha seu nome de jogador';
+ login().hidden=true;form.hidden=false;
+ notice.textContent=initial?'Esse nome já está em uso. Escolha outro.':'';
+ input.focus();
+ try{
+  return await new Promise((resolve,reject)=>{
+   form.onsubmit=async e=>{
+    e.preventDefault();
+    if(submit.disabled)return;
+    const n=cleanName(input.value);
+    if(!n){notice.textContent='Use de 1 a 22 caracteres, com pelo menos uma letra ou número.';return;}
+    input.value=n;
+    if(!confirm('Usar “'+n+'” como nome permanente? Não será possível alterá-lo depois.'))return;
+    submit.disabled=true;input.disabled=true;notice.textContent='Reservando nome…';
+    try{resolve(await reserveName(u,n))}
+    catch(error){
+     if(error.displaced||auth.currentUser?.uid!==u.uid){reject(error);return;}
+     notice.textContent=error.code==='permission-denied'?'Nome indisponível. Escolha outro.':describe(error);
+     submit.disabled=false;input.disabled=false;input.focus();
+    }
+   };
+  });
+ }finally{form.hidden=true;form.onsubmit=null;login().hidden=false;}
+}
 async function bootstrap(u,interactive=false){
  if(starting)return;starting=true;login().disabled=true;retry().hidden=true;
  message().textContent='Carregando seu progresso…';
@@ -252,6 +325,7 @@ async function bootstrap(u,interactive=false){
      }
    }
    let data=prepare(remote?JSON.parse(remote.payload):migrateLegacy(u.uid));
+   if(remote?.permanentName)data.onlineNickname=remote.permanentName;
    revision=remote?.revision||0;
    const payload=accountPayload(data);
    const identity=accountIdentity(data,u);
@@ -264,7 +338,13 @@ async function bootstrap(u,interactive=false){
    if(Object.keys(loginDatePatch(remote,u)).length)await syncLoginDates(u);
    if(auth.currentUser?.uid!==u.uid)throw Error('Sessão alterada.');
    if(displaced)return;
-   watchSession();D=data;lastPayload=payload;SAVE.blocked=false;ready=true;
+   const permanent=remote?.permanentName||await chooseName(u,remote?(data.onlineNickname||remote.nickname):'');
+   if(auth.currentUser?.uid!==u.uid||displaced)return;
+   data.onlineNickname=permanent;
+   identity.nickname=identity.displayName=permanent;
+   artOwner=await isArtOwner(u);
+   setArtAccess(remote);
+   watchSession();D=data;lastPayload=accountPayload(data);SAVE.blocked=false;ready=true;
    // Network/presence is initialized only after the authenticated save is available.
    await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./beta.js';s.onload=resolve;s.onerror=()=>reject(Error('Não foi possível carregar o multiplayer.'));document.body.append(s);});
    if(auth.currentUser?.uid!==u.uid)throw Error('Sessão alterada.');
@@ -284,7 +364,7 @@ async function logout(){
  try{await flush();if(displaced)return;await api.signOut(auth);location.reload();}
  catch(e){if(displaced)return;signingOut=false;if(!conflict){lock(false);toast('Ainda há progresso pendente. Reconecte e tente novamente.');}}
 }
-window.ArcaneAccount={store,flush,logout,ready:()=>ready,uid:()=>user?.uid||'',retry:()=>flush().catch(()=>{})};
+window.ArcaneAccount={store,flush,logout,canFrameArt,ready:()=>ready,uid:()=>user?.uid||'',retry:()=>flush().catch(()=>{})};
 window.addEventListener('online',()=>{if(ready&&pending)flush().catch(()=>{});});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&ready&&pending)flush().catch(()=>{});});
 document.querySelector('#accountLogout').onclick=logout;

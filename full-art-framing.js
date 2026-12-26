@@ -140,15 +140,17 @@ function exportDrafts(){
   }).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')||a.id.localeCompare(b.id));
   return {version:1,finish:'full',cards};
 }
-function open(c,back){
+function open(c,back,finish='full'){
+  const allowed=()=>window.ArcaneAccount?.canFrameArt?.()===true&&document.querySelector('#col')?.classList.contains('on');
+  if(!allowed()||!['full','golden'].includes(finish))return false;
   const saved=readDrafts();
   let initialFit=!Object.hasOwn(drafts,c.id)&&!Object.hasOwn(saved,c.id)&&!Object.hasOwn(presets,c.id);
   let current=normalize(drafts[c.id]??saved[c.id]??presets[c.id]);
   displayInspection(`<section class="framing-workspace">
-  <div class="framing-preview" aria-label="Prévia da carta Full Art">${withArtLayer(cardHTML(c,null,undefined,'full'))}</div>
+  <div class="framing-preview" aria-label="Prévia da carta ${CardFinishes.labels[finish]}">${withArtLayer(cardHTML(c,null,undefined,finish))}</div>
   <div class="framing-controls">
     <h2 id="inspectTitle">${escDeck(c.name)}</h2>
-    <p>Ajuste a arte original sem recorte prévio. Arraste para mover e use a roda do mouse, a pinça ou o zoom para preencher a carta.</p>
+    <p>O ajuste vale para Full Art e Dourada. Arraste para mover e use a roda do mouse, a pinça ou o zoom para preencher a carta.</p>
     ${fields.map(({key,label,min,max,step})=>`<label><span>${label}<output data-framing-value="${key}"></output></span><input data-framing-key="${key}" type="range" min="${min}" max="${max}" step="${step}"></label>`).join('')}
     <div class="framing-actions">
       <button type="button" data-framing-export>Copiar todos os ajustes</button>
@@ -157,7 +159,7 @@ function open(c,back){
       <button type="button" data-close>Voltar à carta</button>
     </div>
     <p class="framing-status" role="status"></p>
-    <textarea class="framing-export" aria-label="Texto com todos os ajustes de Full Art" readonly hidden></textarea>
+    <textarea class="framing-export" aria-label="Ajustes de Full Art e Dourada" readonly hidden></textarea>
   </div>
  </section>`);
   const card=inspector.querySelector('.framing-preview .card');
@@ -176,6 +178,7 @@ function open(c,back){
     }
   }
   function saveDraft(){
+    if(!allowed())return;
     drafts[c.id]=current;
     try{
       localStorage.setItem(storageKey,JSON.stringify({...readDrafts(),...drafts}));
@@ -183,6 +186,7 @@ function open(c,back){
     }catch{status.textContent='Rascunho disponível nesta sessão. Copie os ajustes para conservar os valores.';}
   }
   function adjust(changes,save=false){
+    if(!allowed())return;
     initialFit=false;
     current=normalize({...current,...changes});
     draw();
@@ -248,6 +252,7 @@ function open(c,back){
     saveDraft();
   };
   inspector.querySelector('[data-framing-export]').onclick=async()=>{
+    if(!allowed())return;
     if(initialFit&&source&&!source.naturalWidth){status.textContent='A arte ainda não está disponível.';return;}
     saveDraft();
     const batch=exportDrafts();
