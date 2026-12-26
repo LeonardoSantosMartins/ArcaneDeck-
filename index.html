@@ -2016,7 +2016,7 @@ html #map{background:var(--wood-surface);background-size:cover}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 5.1.5 · Verificação automática</small></div>
+        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 5.1.6 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
         <button onclick="openShop()">Loja de pacotes</button>
@@ -2865,7 +2865,7 @@ let G = null,
 const FXQ = [],
   NEW = new Set(),
   ANIMQ = [];
-const deckObj = () => EDR ? {king:RUN.king,cards:RUN.deck} : (deckList(EDM).find(d=>d.id===EDID)||activeDeck(EDM));
+const deckObj = () => EDR ? {king:RUN.king,cards:RUN.deck,finishCopies:(RUN.finishCopies??={})} : (deckList(EDM).find(d=>d.id===EDID)||activeDeck(EDM));
 const $ = (s) => document.querySelector(s),
   sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let uid = 1;
@@ -4566,21 +4566,25 @@ function ownFinish(id,pi=0){
  if(RUN?.online&&RUN.finishes)return RUN.finishes[pi]?.[id]||'normal';
  if(pi===1)return G?.enemyFinishes?.[id]||'normal';
  if(pi!==0||window.referee)return 'normal';
- return CardFinishes.preferred(D,id);
+ return RUN?.deck?CardFinishes.representative(D,{king:RUN.king,cards:RUN.deck,finishCopies:RUN.finishCopies},id,RUN.free?null:RUN,!!RUN.training):CardFinishes.preferred(D,id);
 }
 function canEquipFinish(id){
- return !!(CARDS[id]&&(isBasicEnergy(CARDS[id])||D.col[id]));
+ return !!(CARDS[id]&&CardFinishes.priority.some(v=>CardFinishes.hasCopy(D,id,v,editorRun())));
 }
-function collectionFinish(id){
- return CardFinishes.preferred(D,id);
+function editorRun(){return EDR&&$('#col').classList.contains('on')?RUN:null;}
+function collectionFinish(id){return CardFinishes.preferred(D,id,editorRun());}
+function editorAllocation(id,d=deckObj()){return CardFinishes.allocation(D,id,d.cards[id]||0,d.finishCopies?.[id],editorRun(),!EDR&&EDM==='training');}
+function editorNextFinish(id,d=deckObj()){
+ if(CARDS[id].type==='king')return CardFinishes.best(D,id,editorRun());
+ return CardFinishes.nextCopy(D,id,editorAllocation(id,d),editorRun(),!EDR&&EDM==='training')||CardFinishes.best(D,id,editorRun());
 }
 function editorFinish(id){
  const mode=$('#finishView').value;
- return mode==='equipped'?collectionFinish(id):mode;
+ return mode==='equipped'?editorNextFinish(id):mode;
 }
 function finishEditorButton(id,finish){
  const name=CardFinishes.labels[finish];
- const locked=finish!=='normal'&&(!canEquipFinish(id)||!CardFinishes.unlocked(D,id,finish));
+ const locked=!CardFinishes.hasCopy(D,id,finish,editorRun());
  return '<button type="button" draggable="false" class="finish-editor-button" data-ed-finish="'+finish+'" title="Consultar variantes">'+(locked?'🔒 ':'')+name+' · Variantes</button>';
 }
 function cardHTML(c,cr,pi,finish='normal'){
@@ -5160,14 +5164,17 @@ function available(id, d = deckObj()) {
 const deckList = mode=>mode==='training'?D.trainingDecks:D.rogueDecks;
 const activeField = mode=>mode==='training'?'activeTrainingDeck':'activeRogueDeck';
 function activeDeck(mode){const l=deckList(mode);return l.find(d=>d.id===D[activeField(mode)])||l[0];}
-function freshDeck(name,king='k1',cards={}){return {id:globalThis.crypto?.randomUUID?.()||'deck-'+Date.now()+'-'+Math.random().toString(36).slice(2),name,king,cards:{...cards},icon:king};}
+function freshDeck(name,king='k1',cards={}){return {id:globalThis.crypto?.randomUUID?.()||'deck-'+Date.now()+'-'+Math.random().toString(36).slice(2),name,king,cards:{...cards},icon:king,finishCopies:{}};}
 function normalizeDecks(data){
-  function clean(list){const seen=new Set();return (Array.isArray(list)?list:[]).filter(d=>d&&typeof d.id==='string'&&!seen.has(d.id)&&seen.add(d.id)&&CARDS[d.king]?.type==='king'&&d.cards&&typeof d.cards==='object'&&!Array.isArray(d.cards)).map(d=>({id:d.id,name:typeof d.name==='string'&&d.name.trim()?d.name.trim().slice(0,40):'Deck sem nome',king:d.king,icon:Object.hasOwn(CARDS,d.icon)?d.icon:d.king,cards:Object.fromEntries(Object.entries(d.cards).filter(([id,n])=>Object.hasOwn(CARDS,id)&&CARDS[id].type!=='king'&&Number.isSafeInteger(n)&&n>0&&n<=60))}));}
+  function clean(list){const seen=new Set();return (Array.isArray(list)?list:[]).filter(d=>d&&typeof d.id==='string'&&!seen.has(d.id)&&seen.add(d.id)&&CARDS[d.king]?.type==='king'&&d.cards&&typeof d.cards==='object'&&!Array.isArray(d.cards)).map(d=>({id:d.id,name:typeof d.name==='string'&&d.name.trim()?d.name.trim().slice(0,40):'Deck sem nome',king:d.king,icon:Object.hasOwn(CARDS,d.icon)?d.icon:d.king,finishCopies:d.finishCopies&&typeof d.finishCopies==='object'&&!Array.isArray(d.finishCopies)?d.finishCopies:{},cards:Object.fromEntries(Object.entries(d.cards).filter(([id,n])=>Object.hasOwn(CARDS,id)&&CARDS[id].type!=='king'&&Number.isSafeInteger(n)&&n>0&&n<=60))}));}
   const legacy=data.deck?.cards&&CARDS[data.deck.king]?.type==='king'?data.deck:{king:'k1',cards:{}};
   data.rogueDecks=clean(data.rogueDecks);data.trainingDecks=clean(data.trainingDecks);
   if(!data.rogueDecks.length)data.rogueDecks.push(freshDeck('Selvagem',legacy.king,legacy.cards));
   if(!data.trainingDecks.length)data.trainingDecks.push(freshDeck('Treino Livre','k1',{c3:4,c5:4,c6:4,c8:4,c9:4,i2:2,m1:2,e_inc:12,e_terra:4}));
   for(const [l,k] of [[data.rogueDecks,'activeRogueDeck'],[data.trainingDecks,'activeTrainingDeck']])if(!l.some(d=>d.id===data[k]))data[k]=l[0].id;
+  for(const d of data.rogueDecks)d.finishCopies=CardFinishes.deckAllocation(data,d);
+  for(const d of data.trainingDecks)d.finishCopies=CardFinishes.deckAllocation(data,d,null,true);
+  if(data.run)data.run.finishCopies=CardFinishes.deckAllocation(data,{cards:data.run.deck,finishCopies:data.run.finishCopies},data.run);
   data.deck=data.rogueDecks.find(d=>d.id===data.activeRogueDeck);return data;
 }
 function initDeck(){normalizeDecks(D);SAVE.store(D);}
@@ -5240,7 +5247,7 @@ function startTrainingBattle(id){
  const d=activeDeck('training'),p=enemyById(id),k=CARDS[d?.king];
  if(!p||k?.type!=='king'||!validDeck(d.cards,true))return false;
  closeChoice();
- RUN={free:true,training:true,freeEnemy:p.id,king:k.id,kingHp:k.hp,kingMax:k.hp,deck:{...d.cards},lvl:0};
+ RUN={free:true,training:true,freeEnemy:p.id,king:k.id,kingHp:k.hp,kingMax:k.hp,deck:{...d.cards},finishCopies:CardFinishes.deckAllocation(D,d,null,true),lvl:0};
  battle();return true;
 }
 function returnTraining(){toMenu();openDeckManager('training');}
@@ -5253,7 +5260,7 @@ function clearDeck() {
     dsize(d.cards) &&
     confirm('Retirar todas as cartas do deck? Elas ficarão disponíveis no inventário.')
   ) {
-    for (const id of Object.keys(d.cards)) delete d.cards[id];
+    for (const id of Object.keys(d.cards)){delete d.cards[id];if(d.finishCopies)delete d.finishCopies[id];}
     SAVE.store(D);
     edRender();
   }
@@ -5406,8 +5413,10 @@ function craftChange(data,id,operation,qty){
      if(old>limit){removed+=old-limit;if(limit)d.cards[id]=limit;else delete d.cards[id];}
    }
    const active=(next.rogueDecks||[]).find(d=>d.id===next.activeRogueDeck);
+   for(const d of next.rogueDecks||[])d.finishCopies=CardFinishes.deckAllocation(next,d);
    if(active)next.deck=active;
    else if(next.deck?.cards?.[id]>remaining){if(remaining)next.deck.cards[id]=remaining;else delete next.deck.cards[id];}
+   if(next.deck&&!active)next.deck.finishCopies=CardFinishes.deckAllocation(next,next.deck);
  }
  return {ok:true,next,removed,amount,removedFinish};
 }
@@ -5430,7 +5439,7 @@ function craftingPanel(id){
  const [gain,cost]=craftValues[c.rar],copies=D.col[id]||0,balance=craftBalance(D,key),capacity=craftCapacity(D,id);
  return '<section class="craftPanel"><h3>Criação de cartas</h3><div class="craftStats"><span>Na coleção <b>'+copies+'</b></span><span>'+craftIcon(key)+' '+escDeck(craftName(key))+' <b>'+balance+'</b></span></div>'+
  '<div class="craftActions"><button data-craft-op="craft" '+(balance<cost||SAVE.blocked?'disabled':'')+'>Montar 1 · −<span data-craft-cost>'+cost+'</span></button><button data-craft-op="dismantle" '+(!capacity||SAVE.blocked?'disabled':'')+'>Desmontar 1 · +<span data-craft-gain>'+gain+'</span></button></div>'+
- '<small>Essência por cópia: '+gain+' ao desmontar / '+cost+' para montar. '+(copies>capacity?'Reservadas na Run: '+(copies-capacity)+'. ':'')+'Variantes desbloqueadas são permanentes, mas exigem uma cópia para jogar.</small><div data-craft-message role="status"></div></section>';
+ '<small>Essência por cópia: '+gain+' ao desmontar / '+cost+' para montar. '+(copies>capacity?'Reservadas na Run: '+(copies-capacity)+'. ':'')+'Cada variante exige uma cópia própria para jogar.</small><div data-craft-message role="status"></div></section>';
 }
 function bindCrafting(id,back,shown){
  const panel=inspector.querySelector('.craftPanel'),key=craftKind(CARDS[id]);
@@ -5440,7 +5449,7 @@ function bindCrafting(id,back,shown){
    if(!craftingAllowed()||SAVE.blocked)return;
    const operation=button.dataset.craftOp,n=1,result=craftChange(D,id,operation,n);
    if(!result.ok){msg.textContent=result.msg;return;}
-   if(operation==='dismantle'&&!confirm('Desmontar '+n+' × '+CARDS[id].name+' ('+CardFinishes.labels[result.removedFinish]+') por '+result.amount+' de essência '+craftName(key)+'? '+(result.removed?'Cópias excedentes serão removidas dos decks salvos. ':'')+'As variantes desbloqueadas serão preservadas.'))return;
+   if(operation==='dismantle'&&!confirm('Desmontar '+n+' × '+CARDS[id].name+' ('+CardFinishes.labels[result.removedFinish]+') por '+result.amount+' de essência '+craftName(key)+'? '+(result.removed?'Cópias excedentes serão removidas dos decks salvos. ':'')+'A quantidade da variante desmontada será reduzida.'))return;
    if(!SAVE.store(result.next)){msg.textContent='Não foi possível salvar.';return;}
    D=result.next;edRender();inspectCard(id,back,shown);
    const feedback=inspector.querySelector('[data-craft-message]');
@@ -5501,19 +5510,24 @@ function edRender() {
     `${EDR ? 'Deck da Run' : escDeck(d.name)}: <b style="color:${n < 40 || n > 60 ? '#f66' : '#7f7'}">${n}</b>/60 <small>(mín. 40)</small>`;
   $('#mobileDeckCount').innerHTML=$('#dcount').innerHTML;
   $('#kslot').innerHTML =
-    `<div class="ci" data-ed="king" data-id="${d.king}" title="Botão direito: inspecionar o Rei">${cardHTML(CARDS[d.king],null,undefined,collectionFinish(d.king))}${finishEditorButton(d.king,collectionFinish(d.king))}</div><div><b>Carta de Rei</b><br><small>Fica fora do deck.<br>${EDR ? `Vida ${RUN.kingHp}/${RUN.kingMax} · Escolha outro Rei do inventário. O dano sofrido é mantido.` : 'Clique num Rei da coleção para trocar.'}</small></div>`;
+    `<div class="ci" data-ed="king" data-id="${d.king}" title="Botão direito: inspecionar o Rei">${cardHTML(CARDS[d.king],null,undefined,CardFinishes.best(D,d.king,editorRun()))}${finishEditorButton(d.king,CardFinishes.best(D,d.king,editorRun()))}</div><div><b>Carta de Rei</b><br><small>Fica fora do deck.<br>${EDR ? `Vida ${RUN.kingHp}/${RUN.kingMax} · Escolha outro Rei do inventário. O dano sofrido é mantido.` : 'Clique num Rei da coleção para trocar.'}</small></div>`;
   const srt=(a,b)=>cardOrder(a,b,sortMode,cardSortReverse);
   $('#dgrid').innerHTML =
     Object.keys(d.cards)
       .sort(srt)
-      .map(
-        (id) =>
-          `<div class="ci" draggable="true" data-ed="deck" data-id="${id}" title="Botão esquerdo: remover · Botão direito: inspecionar">${cardHTML(CARDS[id],null,undefined,collectionFinish(id))}<span class="bdg">×${d.cards[id]}</span>${finishEditorButton(id,collectionFinish(id))}</div>`,
-      )
+      .flatMap(id=>{
+        const copies=editorAllocation(id,d),rows=CardFinishes.priority.filter(v=>copies[v]).map(v=>[v,copies[v]]);
+        const missing=d.cards[id]-Object.values(copies).reduce((sum,n)=>sum+n,0);
+        if(missing>0)rows.push(['missing',missing]);
+        return rows.map(([v,qty])=>{
+          const finish=v==='missing'?'normal':v;
+          return `<div class="ci ${v==='missing'?'lock':''}" draggable="true" data-ed="deck" data-id="${id}" data-copy-finish="${v}" title="Remover ${v==='missing'?'cópia indisponível':CardFinishes.labels[v]}">${cardHTML(CARDS[id],null,undefined,finish)}<span class="bdg">×${qty}</span>${finishEditorButton(id,finish)}</div>`;
+        });
+      })
       .join('') || '<p>Deck vazio. Clique ou arraste cartas da coleção.</p>';
   const onlyAvailable = $('#onlyAvailable').checked, finishMode=$('#finishView').value;
   $('#col').classList.toggle('defaultFinishView',finishMode==='equipped');
-  $('#finishHint').textContent=finishMode==='full'?'Abra uma carta e selecione Ajustar Full Art para editar o enquadramento.':finishMode==='equipped'?'Abra Variantes para consultar as quantidades de cada acabamento.':'Prévia '+CardFinishes.labels[finishMode]+' · versões bloqueadas também são exibidas. Clique na carta para inspecionar e equipar se disponível.';
+  $('#finishHint').textContent=finishMode==='full'?'Abra uma carta e selecione Ajustar Full Art para editar o enquadramento.':finishMode==='equipped'?'A adição usa automaticamente a maior variante disponível. Abra Variantes para consultar as quantidades.':'Prévia '+CardFinishes.labels[finishMode]+' · versões bloqueadas também são exibidas. Clique na carta para inspecionar e equipar se disponível.';
   $('#grid').innerHTML = Object.keys(CARDS)
     .filter((id) => {
       const c = CARDS[id];
@@ -5572,15 +5586,25 @@ function edAdd(id) {
   } else {
     if (dsize(d.cards) >= 60) return toast('Deck cheio: máximo de 60 cartas.');
     if (!available(id, d)) return toast('Você não tem mais cópias desta carta.');
+    const copies=editorAllocation(id,d),finish=CardFinishes.nextCopy(D,id,copies,editorRun(),!EDR&&EDM==='training');
+    if(!finish)return toast('Você não tem cópias disponíveis desta carta.');
+    copies[finish]=(copies[finish]||0)+1;
+    (d.finishCopies??={})[id]=copies;
     d.cards[id] = (d.cards[id] || 0) + 1;
   }
   SAVE.store(D);
   edRender();
 }
-function edRem(id) {
+function edRem(id,finish) {
   const d = deckObj();
   if (!d.cards[id]) return;
-  if (--d.cards[id] <= 0) delete d.cards[id];
+  const copies=editorAllocation(id,d);
+  if(finish!=='missing'){
+    const v=CardFinishes.priority.includes(finish)&&copies[finish]?finish:[...CardFinishes.priority].reverse().find(v=>copies[v]);
+    if(v&&--copies[v]<=0)delete copies[v];
+  }
+  if (--d.cards[id] <= 0){delete d.cards[id];if(d.finishCopies)delete d.finishCopies[id];}
+  else (d.finishCopies??={})[id]=copies;
   SAVE.store(D);
   edRender();
 }
@@ -5592,18 +5616,18 @@ document.addEventListener('click', (e) => {
   if(c.dataset.ed==='col'&&$('#finishView').value!=='equipped'){inspectCard(c.dataset.id,undefined,editorFinish(c.dataset.id));return;}
   if (c.dataset.ed === 'col' && !available(c.dataset.id)) inspectCard(c.dataset.id);
   else if (c.dataset.ed == 'col') edAdd(c.dataset.id);
-  else if (c.dataset.ed == 'deck') edRem(c.dataset.id);
+  else if (c.dataset.ed == 'deck') edRem(c.dataset.id,c.dataset.copyFinish);
 });
 document.addEventListener('contextmenu', e => {
   const card=e.target.closest?.('[data-ed]');
   if(!card||!$('#col').classList.contains('on')||!CARDS[card.dataset.id])return;
   e.preventDefault();
   if(e.pointerType==='touch'||$('#inspect').open)return;
-  inspectCard(card.dataset.id,undefined,card.dataset.ed==='col'?editorFinish(card.dataset.id):collectionFinish(card.dataset.id));
+  inspectCard(card.dataset.id,undefined,card.dataset.ed==='col'?editorFinish(card.dataset.id):card.dataset.copyFinish==='missing'?'normal':card.dataset.copyFinish||collectionFinish(card.dataset.id));
 });
 document.addEventListener('dragstart', (e) => {
   const c = e.target.closest && e.target.closest('[data-ed]');
-  if (c && c.dataset.ed != 'king') e.dataTransfer.setData('text', c.dataset.ed + '|' + c.dataset.id);
+  if (c && c.dataset.ed != 'king') e.dataTransfer.setData('text', c.dataset.ed + '|' + c.dataset.id + '|' + (c.dataset.copyFinish||''));
 });
 document.addEventListener('dragover', (e) => {
   if (e.target.closest && e.target.closest('#dpane,#cpane')) e.preventDefault();
@@ -5612,9 +5636,9 @@ document.addEventListener('drop', (e) => {
   const z = e.target.closest && e.target.closest('#dpane,#cpane');
   if (!z) return;
   e.preventDefault();
-  const [a, id] = (e.dataTransfer.getData('text') || '').split('|');
+  const [a, id, finish] = (e.dataTransfer.getData('text') || '').split('|');
   if (z.id == 'dpane' && a == 'col') edAdd(id);
-  if (z.id == 'cpane' && a == 'deck') edRem(id);
+  if (z.id == 'cpane' && a == 'deck') edRem(id,finish);
 });
 
 function go(fn) {
@@ -6327,7 +6351,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 5.1.5</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 5.1.6</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -6505,7 +6529,7 @@ function inspectCard(id, back, preview, enemyPreview=false, field=null) {
   if(equipBtn)equipBtn.onclick=()=>{
     if(!canEquipFinish(id))return;
     const old=D.cardFinishSelected?{...D.cardFinishSelected}:undefined;
-    if(!CardFinishes.equip(D,id,shown))return;
+    if(!CardFinishes.equip(D,id,shown,editorRun()))return;
     if(!SAVE.store(D)){if(old)D.cardFinishSelected=old;else delete D.cardFinishSelected;return;}
     if($('#col').classList.contains('on'))edRender();
     if($('#game').classList.contains('on')&&G&&!RUN?.online)render();
@@ -7359,6 +7383,7 @@ function startRun(){
     kingHp: k,
     kingMax: k,
     deck: { ...D.deck.cards },
+    finishCopies:CardFinishes.deckAllocation(D,D.deck),
     lvl: 0,
     endless: true,
     enemyRoute: [],

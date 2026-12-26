@@ -94,13 +94,60 @@ function collectionCounts(data,id,run=null){
  return counts;
 }
 
-function preferred(data,id){
- const v=data?.cardFinishSelected?.[id];if(known(v)&&unlocked(data,id,v))return v;
- return unlocked(data,id,'golden')?'golden':unlocked(data,id,'full')?'full':unlocked(data,id,'shiny')?'shiny':'normal';
+const priority=['golden','full','shiny','normal'];
+const basic=id=>CARDS[id]?.type==='energy'&&!CARDS[id].special;
+function stock(data,id,run=null,expanded=false){
+ const counts=collectionCounts(data,id,run);
+ if(basic(id)||expanded)counts.normal=Infinity;
+ return counts;
 }
-function equip(data,id,v){
- if(!Object.hasOwn(CARDS,id)||!known(v)||!unlocked(data,id,v))return false;
+function hasCopy(data,id,v,run=null){
+ return known(v)&&Object.hasOwn(CARDS,id)&&stock(data,id,run)[v]>0;
+}
+function best(data,id,run=null){
+ const counts=stock(data,id,run);
+ return priority.find(v=>counts[v]>0)||'normal';
+}
+function preferred(data,id,run=null){
+ const v=data?.cardFinishSelected?.[id];
+ return hasCopy(data,id,v,run)?v:best(data,id,run);
+}
+function equip(data,id,v,run=null){
+ if(!hasCopy(data,id,v,run))return false;
  (data.cardFinishSelected??={})[id]=v;return true;
+}
+// Preserve physical copies in the deck, then fill remaining slots by rarity.
+function allocation(data,id,n,existing,run=null,expanded=false){
+ const counts=stock(data,id,run,expanded);
+ const out={};let left=Number.isSafeInteger(n)&&n>0?n:0;
+ for(const v of priority){
+   const saved=existing?.[v];
+   const qty=Number.isSafeInteger(saved)&&saved>0?Math.min(saved,counts[v],left):0;
+   if(qty){out[v]=qty;left-=qty;}
+ }
+ for(const v of priority){
+   const qty=Math.min(left,Math.max(0,counts[v]-(out[v]||0)));
+   if(qty){out[v]=(out[v]||0)+qty;left-=qty;}
+ }
+ return out;
+}
+function nextCopy(data,id,existing,run=null,expanded=false){
+ const counts=stock(data,id,run,expanded);
+ return priority.find(v=>counts[v]>(existing?.[v]||0))||null;
+}
+function deckAllocation(data,deck,run=null,expanded=false){
+ const out={};
+ for(const [id,n] of Object.entries(deck?.cards||{})){
+   if(!Object.hasOwn(CARDS,id))continue;
+   const copies=allocation(data,id,n,deck.finishCopies?.[id],run,expanded);
+   if(Object.keys(copies).length)out[id]=copies;
+ }
+ return out;
+}
+function representative(data,deck,id,run=null,expanded=false){
+ if(id===deck.king)return best(data,id,run);
+ const copies=allocation(data,id,deck.cards?.[id]||0,deck.finishCopies?.[id],run,expanded);
+ return priority.find(v=>copies[v]>0)||'normal';
 }
 function decorate(html,finish){
  if(!Object.hasOwn(finishBits,finish))return html;
@@ -109,7 +156,7 @@ function decorate(html,finish){
 function snapshot(data,deck){
  const out={};for(const id of new Set([deck.king,...Object.keys(deck.cards||{})])){
   if(!Object.hasOwn(CARDS,id))continue;
-  const v=preferred(data,id);if(v!=='normal')out[id]=v;
+  const v=representative(data,deck,id);if(v!=='normal')out[id]=v;
  }return out;
 }
 function safeMap(input){
@@ -153,9 +200,9 @@ function controls(data,id,preview=preferred(data,id),canEquip=true,run=null,basi
  const counts=collectionCounts(data,id,run);
  if(basicEnergy)counts.normal='∞';
  if(!known(preview))preview='normal';
- const available=canEquip&&unlocked(data,id,preview),selected=available&&preferred(data,id)===preview;
- const status=selected?'Equipada':available?'Desbloqueada':!canEquip?(unlocked(data,id,preview)?'Desbloqueada · obtenha uma cópia para jogar':'Bloqueada · carta não disponível na coleção'):preview==='shiny'?'Bloqueada · 9% por carta de um pacote':preview==='full'?'Bloqueada · 1% por carta de um pacote':preview==='golden'?'Bloqueada · 0,001% por carta de um pacote':'Bloqueada';
- return '<div class="finish-controls"><small>Variantes colecionáveis · mesmas regras</small>'+Object.keys(labels).map(v=>'<button type="button" data-finish="'+v+'" aria-pressed="'+(preview===v)+'">'+(v!=='normal'&&(!unlocked(data,id,v))?'🔒 ':'') +labels[v]+' <span class="finish-copy-count" aria-label="'+(counts[v]==='∞'?'cópias ilimitadas':counts[v]+' cópia(s)')+'">×'+counts[v]+'</span></button>').join('')+'<small class="finish-label">'+status+'</small>'+(available&&!selected?'<button type="button" data-equip-finish>Equipar '+labels[preview]+'</button>':'')+'</div>';
+ const available=canEquip&&hasCopy(data,id,preview,run),selected=available&&preferred(data,id,run)===preview;
+ const status=selected?'Visual selecionado · cópia disponível':available?'Disponível na coleção':'Sem cópias · somente prévia'+(preview==='shiny'?' · 9% por carta de um pacote':preview==='full'?' · 1% por carta de um pacote':preview==='golden'?' · 0,001% por carta de um pacote':'');
+ return '<div class="finish-controls"><small>Variantes colecionáveis · mesmas regras</small>'+Object.keys(labels).map(v=>'<button type="button" data-finish="'+v+'" aria-pressed="'+(preview===v)+'">'+(!hasCopy(data,id,v,run)?'🔒 ':'') +labels[v]+' <span class="finish-copy-count" aria-label="'+(counts[v]==='∞'?'cópias ilimitadas':counts[v]+' cópia(s)')+'">×'+counts[v]+'</span></button>').join('')+'<small class="finish-label">'+status+'</small>'+(available&&!selected?'<button type="button" data-equip-finish>Equipar '+labels[preview]+'</button>':'')+'</div>';
 }
-globalThis.CardFinishes={labels,roll,grant,merge,unlocked,preferred,equip,decorate,snapshot,safeMap,enemyFinishes,controls,copyCounts,initializeCounts,recordCopy,removeCopy,runEntries,collectionCounts};
+globalThis.CardFinishes={labels,roll,grant,merge,unlocked,preferred,equip,decorate,snapshot,safeMap,enemyFinishes,controls,copyCounts,initializeCounts,recordCopy,removeCopy,runEntries,collectionCounts,priority,hasCopy,best,allocation,nextCopy,deckAllocation,representative};
 })();

@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-5.1.5',net=$('#net'),panel=net.firstElementChild;
+const version='beta-5.1.6',net=$('#net'),panel=net.firstElementChild;
 const key='arcane.beta.nickname.'+window.ArcaneAccount.uid();let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
 let nick='',deferred,loading=false,ranked=false;
@@ -119,7 +119,7 @@ function eligible(d){
   return !!d&&CARDS[d.king]?.type==='king'&&!!D.col[d.king]&&!deckIssues(d.cards).length;
 }
 function onlineDecks(){return D.rogueDecks.filter(eligible)}
-function snapshot(d){return d?{id:d.id,name:d.name,king:d.king,cards:{...d.cards}}:null}
+function snapshot(d){return d?{id:d.id,name:d.name,king:d.king,cards:{...d.cards},finishCopies:CardFinishes.deckAllocation(D,d)}:null}
 function rankedActiveDeck(){const d=activeDeck('rogue');return eligible(d)?snapshot(d):null;}
 
 const button=(id,label,disabled=false)=>'<button id="'+id+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
@@ -324,7 +324,7 @@ function launchRankedBot(opponent){
   phase='bot';match=crypto.randomUUID();
   const botMatch=match;
   const k=CARDS[deck.king];
-  const botRun={free:true,rankedBot:true,freeEnemy:opponent.id,king:k.id,kingHp:k.hp,kingMax:k.hp,deck:{...deck.cards},lvl:0,
+  const botRun={free:true,rankedBot:true,freeEnemy:opponent.id,king:k.id,kingHp:k.hp,kingMax:k.hp,deck:{...deck.cards},finishCopies:CardFinishes.deckAllocation(D,deck),lvl:0,
     onResult:(winner,why,forfeited)=>finishRankedBot(botRun,botMatch,opponent,winner,why,forfeited)};
   try{localStorage.setItem(botJournalKey,JSON.stringify({match:botMatch,rank:opponent.rank}));}catch{}
   RUN=botRun;net.hidden=true;presence?.refresh();
@@ -927,7 +927,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   function watch(w){
    if(!w)return;
    w.addEventListener('statechange',()=>{
-    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!pending)notice.textContent='Beta 5.1.5 · Versão atual';},100);
+    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!pending)notice.textContent='Beta 5.1.6 · Versão atual';},100);
     if(w.state==='redundant'&&!pending)notice.textContent='Download interrompido. Tente verificar novamente.';
    });
   }
@@ -936,7 +936,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
    checking=true;checked=Date.now();notice.textContent='Verificando…';
    try{
     await reg.update();
-    if(!offer())notice.textContent=reg.installing?'Baixando atualização…':'Beta 5.1.5 · Versão atual';
+    if(!offer())notice.textContent=reg.installing?'Baixando atualização…':'Beta 5.1.6 · Versão atual';
    }catch{if(!pending)notice.textContent='Não foi possível verificar. Confira sua conexão.';}
    finally{checking=false;}
   }
