@@ -639,7 +639,7 @@ ENEMY_PROFILES.push({id:'elite_rosas',enemy:'Rosélia',name:'Jardim das Rosas',r
 ENEMY_PROFILES.sort((a,b)=>a.rank-b.rank);
 
 const newStoryKings=['vig_0','vig_20','elf_king','vig_19','nimbelia'];
-expCard('elf_king','Aelthar','king','Marcha dos Elfos • Cada criatura Elfo sua pode atacar uma vez a mais por turno. Os custos de Energia e as regras de alvo continuam valendo.',{hp:30,rar:'ultra raro',kingSkill:'Marcha dos Elfos',family:1,expansion:storyFamilies[1],storyArt:23,customArt:'./story/rei-dos-elfos.webp',customArtReady:true});
+expCard('elf_king','Aelthar','king','Marcha dos Elfos • Cada criatura Elfo sua pode atacar uma vez a mais por turno. Os custos de Energia e as regras de alvo continuam valendo.',{hp:30,rar:'ultra raro',kingSkill:'Marcha dos Elfos',family:1,expansion:storyFamilies[1],storyArt:23,customArt:'./ilustracoes/rei-dos-elfos.webp',customArtReady:true});
 
 
 function botanicalRefuge(i,pick){

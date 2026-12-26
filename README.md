@@ -10,6 +10,10 @@ Em **Jogar online → Casual Privado**, crie uma sala ou entre pelo código de s
 
 A Ranqueada rende moedas. Cada perfil recebe 60 moedas uma vez na atualização. A loja vende pacotes de três cartas, incluindo Vigília Lunar, Silvavento, Corte das Marés, Reino das Flores e Reino das Nuvens. O catálogo mostra as chances e a garantia do primeiro Rei de cada pacote. Use as cartas da coleção para montar decks de 40 a 60 cartas, com até quatro cópias por carta, exceto Energias Básicas.
 
+## Editor de decks · Beta 5.1.5
+
+A grade de cartas mantém a quantidade total. Abra Variantes para consultar as cópias Normal, Brilhante, Full Art e Dourada individualmente. O limite de quatro cópias por carta continua compartilhado entre os acabamentos.
+
 ## Manutenção
 
 - Antes de publicar mudanças, incremente a versão do cache em sw.js e a versão do protocolo em beta.js. Inclua novos recursos locais no cache.
@@ -49,21 +53,6 @@ Um save ilegível bloqueia a gravação automática para preservar o original. S
 Use o mesmo navegador, perfil e origem da versão antiga. A disponibilidade de dados em arquivos locais depende das permissões do navegador. Um endereço web e o arquivo local usam armazenamentos separados.
 
 
-## Beta 3.2.4
-
-No evento da mochila do Modo História, você pode virar as cartas e escolher uma enquanto a narração toca.
-
-
-## Beta 3.2.5
-
-Corrige um erro ao mostrar cartas em encontros, recompensas e batalhas do Modo História. Jornadas já salvas podem ser retomadas.
-
-
-## Beta 3.2.6
-
-A Mestre apresenta a coroa inimiga e criaturas do deck adversário antes do duelo. A Matilha Saqueadora serve ao Rei Lobisomem, e os servos das catacumbas lutam por Vespera.
-
-
 ## Beta 3.2.7
 
 Criaturas com Mergulhar ficam viradas para baixo no turno adversário. Os golpes da coluna atingem o Rei. A carta reaparece no turno do dono.
@@ -82,13 +71,9 @@ A Temporada 1 começa em salas ranqueadas privadas por código. Vitória vale 25
 A Beta 3.3.1 identifica a Temporada 1 também no tabuleiro da partida ranqueada.
 
 
-## Beta 3.4.0
-
-A Ranqueada da Temporada 1 usa busca automática, a barra de progresso e o grimório da História com cópias conquistadas.
-
 ## Beta 3.4.1
 
-A Ranqueada usa automaticamente o deck ativo salvo em Aventura · Meus decks, validado contra a coleção permanente. Não é necessário manter uma campanha em andamento. Decks do Expandido não são permitidos.
+A Ranqueada usa automaticamente o deck ativo salvo em Aventura · Meus decks, validado contra a coleção permanente. Decks do Expandido não são permitidos.
 
 ## Beta 3.4.2
 
@@ -122,7 +107,7 @@ Abandono de partida online: pausa de até 60 segundos com contagem regressiva, r
 
 ## Beta 3.4.9
 
-Nova expansão Nimbélia — Reino das Nuvens: Rainha sem habilidade e sete criaturas básicas com um golpe simples cada. Aprendiz de Silvavento pertence a Aelthar e Feiticeira das Marés a Maressa. As dez artes originais são armazenadas em ilustracoes/ e incluídas no cache offline. Novas criaturas disponíveis no Livre · Expandido e em recompensas de chefes da Aventura; Nimbélia segue o desbloqueio de Reis pela história. Sem habilidades, títulos ou efeitos individuais novos.
+Nova expansão Nimbélia — Reino das Nuvens: Rainha sem habilidade e sete criaturas básicas com um golpe simples cada. Aprendiz de Silvavento pertence a Aelthar e Feiticeira das Marés a Maressa. As dez artes originais são armazenadas em ilustracoes/ e incluídas no cache offline. Novas criaturas disponíveis no Livre · Expandido e em recompensas de chefes do Rogue; Nimbélia segue as regras de desbloqueio dos Reis. Sem habilidades, títulos ou efeitos individuais novos.
 
 
 ## Beta 3.4.10

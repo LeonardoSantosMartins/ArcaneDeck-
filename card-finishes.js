@@ -149,11 +149,13 @@ function enemyFinishes(profile,rank=profile?.rank,cards=profile?.cards){
  if(CARDS[profile.king]?.type==='king'&&n>=3)out[profile.king]=n>=4?'full':'shiny';
  return out;
 }
-function controls(data,id,preview=preferred(data,id),canEquip=true){
+function controls(data,id,preview=preferred(data,id),canEquip=true,run=null,basicEnergy=false){
+ const counts=collectionCounts(data,id,run);
+ if(basicEnergy)counts.normal='∞';
  if(!known(preview))preview='normal';
  const available=canEquip&&unlocked(data,id,preview),selected=available&&preferred(data,id)===preview;
  const status=selected?'Equipada':available?'Desbloqueada':!canEquip?(unlocked(data,id,preview)?'Desbloqueada · obtenha uma cópia para jogar':'Bloqueada · carta não disponível na coleção'):preview==='shiny'?'Bloqueada · 9% por carta de um pacote':preview==='full'?'Bloqueada · 1% por carta de um pacote':preview==='golden'?'Bloqueada · 0,001% por carta de um pacote':'Bloqueada';
- return '<div class="finish-controls"><small>Variantes colecionáveis · mesmas regras</small>'+Object.keys(labels).map(v=>'<button type="button" data-finish="'+v+'" aria-pressed="'+(preview===v)+'">'+(v!=='normal'&&(!unlocked(data,id,v))?'🔒 ':'')+labels[v]+'</button>').join('')+'<small class="finish-label">'+status+'</small>'+(available&&!selected?'<button type="button" data-equip-finish>Equipar '+labels[preview]+'</button>':'')+'</div>';
+ return '<div class="finish-controls"><small>Variantes colecionáveis · mesmas regras</small>'+Object.keys(labels).map(v=>'<button type="button" data-finish="'+v+'" aria-pressed="'+(preview===v)+'">'+(v!=='normal'&&(!unlocked(data,id,v))?'🔒 ':'') +labels[v]+' <span class="finish-copy-count" aria-label="'+(counts[v]==='∞'?'cópias ilimitadas':counts[v]+' cópia(s)')+'">×'+counts[v]+'</span></button>').join('')+'<small class="finish-label">'+status+'</small>'+(available&&!selected?'<button type="button" data-equip-finish>Equipar '+labels[preview]+'</button>':'')+'</div>';
 }
 globalThis.CardFinishes={labels,roll,grant,merge,unlocked,preferred,equip,decorate,snapshot,safeMap,enemyFinishes,controls,copyCounts,initializeCounts,recordCopy,removeCopy,runEntries,collectionCounts};
 })();

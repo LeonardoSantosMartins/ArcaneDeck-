@@ -80,3 +80,12 @@ const run={loot:[{id:'wolf',converted:false,finish:'shiny'},{id:'wolf',converted
 assert.deepEqual(f.collectionCounts(inventory,'wolf',run),{normal:3,shiny:3,full:2,golden:0});
 assert.deepEqual(f.runEntries({cardFinishes:{wolf:3},loot:[{id:'wolf',converted:false},{id:'wolf',converted:false}]}).map(x=>x.finish),['full','shiny']);
 console.log('Individual finish quantities: OK');
+
+const detail=f.controls(inventory,'wolf','full',true);
+for(const [v,n] of Object.entries({normal:3,shiny:2,full:1,golden:0})){
+ const button=detail.match(new RegExp('data-finish="'+v+'"[^>]*>[\\s\\S]*?</button>'))[0];
+ assert(button.includes('×'+n),'count for '+v);
+}
+assert(f.controls(inventory,'wolf','normal',true,run).includes('×3'));
+assert(f.controls({},'e_inc','normal',true,null,true).includes('×∞'));
+console.log('Inspector quantities: OK');
