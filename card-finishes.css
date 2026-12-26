@@ -121,3 +121,9 @@ html.mobileDevice :is(#game,#col,#enemyCatalog,#deckManager,#menu,#victoryCache,
 /* Per-finish counts belong to the expanded card inspector, not the grid. */
 #inspect .finish-controls [data-finish]{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 #inspect .finish-copy-count{display:inline-block;min-width:1.5em;padding:1px 5px;border-radius:8px;background:#130f1d;color:#f9e4b8;font-size:.85em;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* Compact source link in place of a finish selector for cards with no owned copy. */
+#col .finish-pack-link span,#col .finish-pack-link small{display:block;overflow-wrap:anywhere}
+#col .finish-pack-link small{margin-top:3px;color:#f4cc7c;text-decoration:underline;font-size:.95em}
+#col .finish-pack-unavailable{display:block;width:var(--cw);margin-top:7px;text-align:center;color:#c4b6ca;font-size:10px;line-height:1.2}
+#shop .focusedPack{outline:3px solid #f4cd80;outline-offset:3px;box-shadow:0 0 22px #d3a45366}

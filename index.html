@@ -2016,7 +2016,7 @@ html #map{background:var(--wood-surface);background-size:cover}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 5.1.6 · Verificação automática</small></div>
+        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 5.1.7 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
         <button onclick="openShop()">Loja de pacotes</button>
@@ -2120,7 +2120,7 @@ html #map{background:var(--wood-surface);background-size:cover}
           </select>
           <button id="fsortDir" type="button" aria-label="Inverter ordenação" title="Inverter ordenação" onclick="invertCardOrder()">A–Z ↓</button>
           <select id="fpack" aria-label="Filtrar por expansão" onchange="showCol(1)"><option value="">Todas as expansões</option></select>
-          <select id="finishView" aria-label="Visualizar variantes" onchange="showCol(1)"><option value="equipped">Variantes: Equipadas</option><option value="normal">Normal</option><option value="shiny">Brilhante</option><option value="full">Full Art</option><option value="golden">Dourada</option></select>
+          <select id="finishView" aria-label="Visualizar variantes" onchange="changeFinishView()"><option value="equipped">Variantes: Automáticas</option><option value="normal">Normal</option><option value="shiny">Brilhante</option><option value="full">Full Art</option><option value="golden">Dourada</option></select>
         </div>
         <span id="dcount"></span><button id="deckIcon" onclick="chooseDeckIcon()">Ícone do deck</button><button id="clearDeck" onclick="clearDeck()">Esvaziar deck</button>
         <button id="back" onclick="edBack()">Voltar</button>
@@ -2948,6 +2948,7 @@ function menuPage(id){
 }
 for(const b of document.querySelectorAll('#menu [data-page]'))b.onclick=()=>menuPage(b.dataset.page);
 function toMenu() {
+  shopEditorReturn=false;shopTargetPack=null;
   menuPage('home');
   RUN?.turnClock?.stop();
   window.showTurnClock?.();
@@ -4578,9 +4579,41 @@ function editorNextFinish(id,d=deckObj()){
  if(CARDS[id].type==='king')return CardFinishes.best(D,id,editorRun());
  return CardFinishes.nextCopy(D,id,editorAllocation(id,d),editorRun(),!EDR&&EDM==='training')||CardFinishes.best(D,id,editorRun());
 }
+const editorFinishPreviews=new Map();
+function editorOwnedFinishes(id){
+ return CardFinishes.priority.filter(v=>CardFinishes.hasCopy(D,id,v,editorRun()));
+}
+function nextEditorPreview(variants,current){
+ if(!variants.length)return null;
+ return variants[(variants.indexOf(current)+1)%variants.length];
+}
 function editorFinish(id){
- const mode=$('#finishView').value;
+ const mode=$('#finishView').value,preview=editorFinishPreviews.get(id);
+ if(preview&&editorOwnedFinishes(id).includes(preview))return preview;
  return mode==='equipped'?editorNextFinish(id):mode;
+}
+function changeFinishView(){
+ editorFinishPreviews.clear();showCol(1);
+}
+function collectionFinishButton(id,finish){
+ const variants=editorOwnedFinishes(id);
+ if(!variants.length){
+   const key=cardPackForSale(id);
+   if(!key)return '<small class="finish-pack-unavailable">Sem pacote disponível</small>';
+   return '<button type="button" draggable="false" class="finish-editor-button finish-pack-link" data-ed-pack="'+key+'" title="Abrir este pacote na loja"><span>'+escDeck(PACKS[key].name)+'</span><small>Abrir loja ›</small></button>';
+ }
+ const label=CardFinishes.labels[finish];
+ return '<button type="button" draggable="false" class="finish-editor-button" data-ed-cycle="'+finish+'" title="'+(variants.length>1?'Alternar entre suas variantes':'Inspecionar carta')+'">'+label+(variants.length>1?' · ↻':' · Detalhes')+'</button>';
+}
+function cycleEditorFinish(tile,button){
+ const id=tile.dataset.id,variants=editorOwnedFinishes(id),current=button.dataset.edCycle;
+ const finish=nextEditorPreview(variants,current);
+ if(!finish)return;
+ if(finish===current){inspectCard(id,undefined,current);return;}
+ editorFinishPreviews.set(id,finish);
+ const card=tile.querySelector('.card');
+ if(card)card.outerHTML=cardHTML(CARDS[id],null,undefined,finish);
+ button.outerHTML=collectionFinishButton(id,finish);
 }
 function finishEditorButton(id,finish){
  const name=CardFinishes.labels[finish];
@@ -5334,6 +5367,7 @@ function menuKing() {
 }
 function showCol(f) {
   if (!f) {
+    editorFinishPreviews.clear();
     $('#pop').style.display = 'none';
     show('col');
   }
@@ -5347,6 +5381,12 @@ function cardPackKey(id){
  return c.expansionKey||'other';
 }
 function cardPackName(id){const key=cardPackKey(id);return royalExpansions[key]?.name||(key==='basic_energy'?'Energias básicas':'Sem expansão');}
+// Use the actual pack contents (or guaranteed king), never a misleading expansion-only link.
+function cardPackForSale(id){
+ const preferred=cardPackKey(id),contains=key=>Object.hasOwn(PACKS,key)&&(crowns[key]===id||PACKS[key].tiers.some(t=>t.includes(id)));
+ if(contains(preferred))return preferred;
+ return Object.keys(PACKS).find(contains)||null;
+}
 function cardAttackValue(c){
  const attacks=(c.moves||[]).filter(m=>!m.perHand&&!m.perForest&&Number.isFinite(m.d));
  return attacks.length?Math.max(...attacks.map(m=>m.d)):null;
@@ -5487,7 +5527,7 @@ function openDeckFilters(){
 }
 function resetDeckFilters(){
  for(const id of ['ft','fr','fpack'])$('#'+id).value='';
- $('#fsort').value='type';$('#finishView').value='equipped';$('#onlyAvailable').checked=true;cardSortReverse=false;
+ $('#fsort').value='type';$('#finishView').value='equipped';editorFinishPreviews.clear();$('#onlyAvailable').checked=true;cardSortReverse=false;
  showCol(1);
 }
 $('#deckFiltersDialog').addEventListener('close',()=>{if(!$('#deckFiltersDialog').open)restoreDeckFilters();});
@@ -5527,7 +5567,7 @@ function edRender() {
       .join('') || '<p>Deck vazio. Clique ou arraste cartas da coleção.</p>';
   const onlyAvailable = $('#onlyAvailable').checked, finishMode=$('#finishView').value;
   $('#col').classList.toggle('defaultFinishView',finishMode==='equipped');
-  $('#finishHint').textContent=finishMode==='full'?'Abra uma carta e selecione Ajustar Full Art para editar o enquadramento.':finishMode==='equipped'?'A adição usa automaticamente a maior variante disponível. Abra Variantes para consultar as quantidades.':'Prévia '+CardFinishes.labels[finishMode]+' · versões bloqueadas também são exibidas. Clique na carta para inspecionar e equipar se disponível.';
+  $('#finishHint').textContent=finishMode==='full'?'Abra uma carta e selecione Ajustar Full Art para editar o enquadramento.':finishMode==='equipped'?'Toque no botão abaixo da carta para alternar suas variantes. Ao adicionar, a maior variante disponível tem prioridade.':'Prévia '+CardFinishes.labels[finishMode]+' · versões bloqueadas também são exibidas. Clique na carta para inspecionar e equipar se disponível.';
   $('#grid').innerHTML = Object.keys(CARDS)
     .filter((id) => {
       const c = CARDS[id];
@@ -5551,7 +5591,7 @@ function edRender() {
         o = owned(id),
         av = available(id, d);
       const finish=editorFinish(id);
-      return `<div class="ci ${av <= 0 ? 'lock' : ''} ${finishMode!=='equipped'?'finish-preview':''}" draggable="${av > 0 && finishMode==='equipped'}" data-ed="col" data-id="${id}" title="${c.name} · Botão esquerdo: ${av ? (c.type==='king'?'equipar':'adicionar') : 'inspecionar'} · Botão direito: inspecionar${o > 4 && Number.isFinite(o) ? ' · Máximo de 4 no deck' : ''}">${cardHTML(c,null,undefined,finish)}<span class="bdg">${isBasicEnergy(c) ? '∞' : c.type == 'king' ? (d.king == id ? 'equipado' : o?'Rei':'Bloqueado') : !o ? 'Bloqueada' : o===Infinity?'∞':av + '/' + o}</span>${finishEditorButton(id,finish)}</div>`;
+      return `<div class="ci ${av <= 0 ? 'lock' : ''} ${finishMode!=='equipped'?'finish-preview':''}" draggable="${av > 0 && finishMode==='equipped'}" data-ed="col" data-id="${id}" title="${c.name} · Botão esquerdo: ${av ? (c.type==='king'?'equipar':'adicionar') : 'inspecionar'} · Botão direito: inspecionar${o > 4 && Number.isFinite(o) ? ' · Máximo de 4 no deck' : ''}">${cardHTML(c,null,undefined,finish)}<span class="bdg">${isBasicEnergy(c) ? '∞' : c.type == 'king' ? (d.king == id ? 'equipado' : o?'Rei':'Bloqueado') : !o ? 'Bloqueada' : o===Infinity?'∞':av + '/' + o}</span>${collectionFinishButton(id,finish)}</div>`;
     })
     .join('') || (onlyAvailable && n >= 60
       ? '<p class="emptyCards">Deck cheio. Retire uma carta para adicionar outra.</p>'
@@ -5592,6 +5632,7 @@ function edAdd(id) {
     (d.finishCopies??={})[id]=copies;
     d.cards[id] = (d.cards[id] || 0) + 1;
   }
+  editorFinishPreviews.delete(id);
   SAVE.store(D);
   edRender();
 }
@@ -5611,6 +5652,10 @@ function edRem(id,finish) {
 document.addEventListener('click', (e) => {
   const c = e.target.closest('[data-ed]');
   if (e.button !== 0 || !c || !$('#col').classList.contains('on')) return;
+  const packButton=e.target.closest('[data-ed-pack]');
+  if(packButton){openCardPack(c.dataset.id,packButton.dataset.edPack);return;}
+  const cycleButton=e.target.closest('[data-ed-cycle]');
+  if(cycleButton){cycleEditorFinish(c,cycleButton);return;}
   const finishButton=e.target.closest('[data-ed-finish]');
   if(finishButton){inspectCard(c.dataset.id,undefined,finishButton.dataset.edFinish);return;}
   if(c.dataset.ed==='col'&&$('#finishView').value!=='equipped'){inspectCard(c.dataset.id,undefined,editorFinish(c.dataset.id));return;}
@@ -5798,7 +5843,7 @@ function escapeInterface(){
  }
  const screen=document.querySelector('.screen.on');
  if(!screen)return false;
- const selectors={col:'#back',shop:'header button[onclick="toMenu()"]',deckManager:'[data-dm="menu"]',enemyCatalog:'[data-ec-menu]',map:'#mapTop button[onclick="toMenu()"]'};
+ const selectors={col:'#back',shop:'header button[onclick="returnFromShop()"]',deckManager:'[data-dm="menu"]',enemyCatalog:'[data-ec-menu]',map:'#mapTop button[onclick="toMenu()"]'};
  if(screen.id==='menu'){
    const page=screen.querySelector('.menuPanel:not([hidden])');
    if(!page||page.id==='home')return false;
@@ -6351,7 +6396,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 5.1.6</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 5.1.7</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -7126,11 +7171,23 @@ function claimDailyPack(){
  buyPack(randomDailyPack(),true);
 }
 
-function openShop() {
+let shopEditorReturn=false,shopTargetPack=null;
+function openCardPack(id,key){
+ if(!$('#col').classList.contains('on')||cardPackForSale(id)!==key)return;
+ shopEditorReturn=true;shopTargetPack=key;
+ openShop(key);
+}
+function returnFromShop(){
+ if(D.purchase)return;
+ if(!shopEditorReturn){toMenu();return;}
+ shopEditorReturn=false;shopTargetPack=null;
+ show('col');edRender();
+}
+function openShop(focusKey=shopEditorReturn?shopTargetPack:null) {
   show('shop');
   $('#pop').style.display = 'none';
   $('#shop').innerHTML = `<div class="shopWrap">
- <header><button onclick="toMenu()">‹ &nbsp; Menu</button><div class="purse">Carteira ${coin(D.gold)}</div></header>
+ <header><button type="button" onclick="returnFromShop()">‹ &nbsp; ${shopEditorReturn?'Editor de decks':'Menu'}</button><div class="purse">Carteira ${coin(D.gold)}</div></header>
  <div class="shopIntro"><small>Arcane Deck</small><h1>Loja de pacotes</h1>
  <p>Cada pacote contém 3 cartas. Só compras na loja contam para garantir o primeiro Rei de cada expansão. Cada Rei repetido devolve o valor integral do pacote em moedas. Ganhe moedas ao jogar a Ranqueada.</p></div>
  <section class="dailyPack"><div class="dailyPackIcon" aria-hidden="true">✦<span>?</span>✦</div><div class="dailyPackCopy"><small>RECOMPENSA DIÁRIA</small><h2>Pacote misterioso</h2><p>Uma coleção aleatória · 3 cartas · grátis</p><small>${dailyPackAvailable(D)?'Disponível hoje':'Resgatado hoje · volte amanhã'}</small></div><button type="button" id="dailyPackClaim" ${!dailyPackAvailable(D)||D.purchase||SAVE.blocked?'disabled':''} onclick="claimDailyPack()">${dailyPackAvailable(D)?'Abrir grátis':'Já resgatado'}</button></section>
@@ -7138,7 +7195,7 @@ function openShop() {
  <div class="shopShelf">${Object.entries(PACKS)
    .map(([key, p]) => {
      const deficit = p.price - D.gold;
-     return `<article class="pack ${key}">
+     return `<article class="pack ${key}${focusKey===key?' focusedPack':''}" data-shop-pack="${key}">
  ${packWrapper(key)}
  <div class="packInfo"><span class="packStars" role="img" aria-label="Força do pacote ${p.stars} de 5">${'★'.repeat(p.stars)}<span>${'☆'.repeat(5-p.stars)}</span></span><small>${D.col[crowns[key]]?'Rei desbloqueado':'Rei · '+Math.min(p.guarantee,D.kingPacks[key]||0)+'/'+p.guarantee+' compras'}</small><button class="catalog" onclick="contents('${key}')">Ver as ${p.tiers.flat().length} cartas ›</button>
  <button class="buy" data-buy="${key}" ${deficit > 0 || SAVE.blocked ? 'disabled' : ''} onclick="buyPack('${key}')">Comprar · ${coin(p.price)}</button>
@@ -7149,6 +7206,11 @@ function openShop() {
    .join('')}</div>
  <p>Veja as chances de cada raridade em <b>Ver cartas</b>.</p></div>`;
   if (D.purchase) showPurchase();
+  else if(focusKey&&Object.hasOwn(PACKS,focusKey))requestAnimationFrame(()=>{
+    if(!$('#shop').classList.contains('on')||D.purchase)return;
+    const target=$('#shop').querySelector('[data-shop-pack="'+focusKey+'"]');
+    target?.scrollIntoView({block:'center',inline:'nearest',behavior:'auto'});
+  });
 }
 function contents(key) {
   const pack = PACKS[key];

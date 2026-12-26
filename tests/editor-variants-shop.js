@@ -1,0 +1,20 @@
+// Tests for owned-finish cycling, actual pack lookup and the collection button.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i+a.length);if(i<0||j<0)throw Error('missing test source');return html.slice(i,j);};
+const logic=cut('function nextEditorPreview(','function editorFinish(')+cut('function collectionFinishButton(','function cycleEditorFinish(')+cut('function cardPackForSale(','function cardAttackValue(');
+const fixtures="const CARDS={wolf:{expansionKey:'a'},fish:{expansionKey:'b'},king:{expansionKey:'a'},missing:{expansionKey:'b'}};const PACKS={a:{name:'Pack A',tiers:[['wolf','fish']]},b:{name:'Pack B',tiers:[[]]}};const crowns={a:'king'};const cardPackKey=id=>CARDS[id]?.expansionKey;const escDeck=x=>x;const CardFinishes={labels:{normal:'Normal',full:'Full Art',shiny:'Brilhante'}};let owned=[];const editorOwnedFinishes=()=>owned;";
+const h=new Function(fixtures+logic+'return {nextEditorPreview,cardPackForSale,collectionFinishButton,setOwned:x=>owned=x};')();
+assert.equal(h.nextEditorPreview(['full','shiny','normal'],'full'),'shiny');
+assert.equal(h.nextEditorPreview(['full','shiny','normal'],'normal'),'full');
+assert.equal(h.nextEditorPreview(['full'],'normal'),'full');
+assert.equal(h.nextEditorPreview([], 'normal'),null);
+assert.equal(h.cardPackForSale('wolf'),'a');assert.equal(h.cardPackForSale('fish'),'a');assert.equal(h.cardPackForSale('king'),'a');assert.equal(h.cardPackForSale('missing'),null);
+assert(h.collectionFinishButton('wolf','normal').includes('data-ed-pack="a"'));
+assert(h.collectionFinishButton('wolf','normal').includes('Pack A'));
+assert(!h.collectionFinishButton('missing','normal').includes('data-ed-pack'));
+h.setOwned(['full','normal']);
+assert(h.collectionFinishButton('wolf','full').includes('data-ed-cycle="full"'));
+assert(!h.collectionFinishButton('wolf','full').includes('data-ed-pack'));
+h.setOwned(['full']);assert(h.collectionFinishButton('wolf','full').includes('Detalhes'));
+console.log('Editor variants and pack navigation: OK');
