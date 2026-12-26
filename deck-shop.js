@@ -243,26 +243,9 @@ const shopDecks=[
  }
 ];
 function deckShelf(){
- return '<p>Inclui o Rei e as cartas normais. O deck fica salvo em <b>Meus decks</b>.</p><div class="boxNav"><button type="button" aria-label="Decks anteriores" id="boxPrev">‹</button><span id="boxRange" aria-live="polite"></span><button type="button" aria-label="Próximos decks" id="boxNext">›</button></div><div class="boxShelf" role="region" aria-label="Decks pré-montados" tabindex="0">'+shopDecks.map((d,i)=>
+ return '<p>Inclui o Rei e as cartas normais. O deck fica salvo em <b>Meus decks</b>.</p><div class="boxShelf" role="region" aria-label="Decks pré-montados" tabindex="0">'+shopDecks.map((d,i)=>
  '<article><button type="button" onclick="previewBox('+i+')"><img class="boxCover" draggable="false" loading="lazy" width="760" height="1040" src="./deck-boxes/'+d.key+'.webp" alt="'+d.name+'"><strong>'+d.name+'</strong><small>'+dsize(d.cards)+' cartas + Rei</small><span>'+coin(d.price)+'</span><b>Ver deck ›</b></button></article>'
  ).join('')+'</div>';
-}
-function bindBoxShelf(page=0){
- const shelf=$('.boxShelf'),prev=$('#boxPrev'),next=$('#boxNext'),range=$('#boxRange');
- const size=shopDecks.length,last=Math.ceil(size/2)-1;
- const stride=()=>shelf.children[2].offsetLeft-shelf.children[0].offsetLeft;
- const current=()=>Math.min(last,Math.max(0,Math.round(shelf.scrollLeft/(stride()||1))));
- const update=()=>{
-  if(!shelf.isConnected)return;
-  const i=current();
-  prev.disabled=i===0;next.disabled=i===last;
-  range.textContent='Decks '+(i*2+1)+'–'+Math.min(i*2+2,size)+' de '+size;
- };
- const move=step=>shelf.scrollTo({left:stride()*Math.max(0,Math.min(last,current()+step)),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
- prev.onclick=()=>move(-1);next.onclick=()=>move(1);
- shelf.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}};
- shelf.onscroll=update;
- shelf.scrollLeft=page*stride();update();
 }
 function previewBox(i){
  const d=shopDecks[i];
@@ -280,7 +263,7 @@ function previewBox(i){
   btn.disabled=true;
   const result=buyBox(i);
   closeChoice();
-  openShop(null,true,Math.floor(i/2));
+  openShop(null,true,$('#shop').scrollTop);
   toast(result?d.name+' salvo no editor!':'Compra não realizada. Confira o saldo e a sincronização.');
  };
 }

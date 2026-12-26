@@ -2006,7 +2006,7 @@ html #map{background:var(--wood-surface);background-size:cover}
 @media(prefers-reduced-motion:reduce){#victoryCache .vcFlip{transition:none}#victoryCache .vcTorn{animation:none}}
 
 </style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js"></script><script src="./full-art-framing.js"></script><style>
-.boxTabs,.boxShelf{display:grid;gap:12px;margin:14px auto;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))}
+.boxTabs,.boxShelf{display:grid;gap:12px;margin:14px auto}
 .boxTabs{grid-template-columns:1fr 1.5fr;max-width:480px;gap:6px}
 .boxTabs button,.boxShelf button{color:#ffedc9;background:linear-gradient(#30223f,#140f20);border:1px solid #9b764e;border-radius:10px;padding:10px;cursor:pointer;font:bold 15px Georgia}
 .boxTabs [aria-pressed=true],.boxShelf button:hover{border-color:#ffd999;background:#463050}
@@ -2016,17 +2016,15 @@ html #map{background:var(--wood-surface);background-size:cover}
 .boxShelf b{background:#f2ce88;color:#291c30;border-radius:6px;padding:8px;width:100%}
 .boxList{overflow-y:auto;max-height:36dvh;touch-action:pan-y;min-width:min(68vw,310px)}
 .boxList div{display:flex;justify-content:space-between;gap:10px;text-align:left;border-bottom:1px solid #ffffff20;padding:6px}
-.boxShelf,.boxNav{width:min(100%,760px);margin:10px auto}
-.boxShelf{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 12px)/2);overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:thin;scrollbar-color:#b28a55 #1c1226;padding:2px 0 9px}
+.shopWrap.deckShop{width:94%;max-width:2400px}
+.boxShelf{margin:12px auto;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))}
 .boxShelf article{min-width:0}
-.boxShelf article:nth-child(odd){scroll-snap-align:start;scroll-snap-stop:always}
-.boxShelf article:nth-child(even){scroll-snap-align:end}
+html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){.boxShelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+@media(max-width:310px){html .boxShelf,html.mobileDevice .boxShelf{grid-template-columns:1fr}}
 .boxShelf .boxCover{width:min(96%,32dvh,230px);height:auto;aspect-ratio:760/1040}
 .boxShelf .coin img,.boxList .coin img,.shopWrap .coin img,.rewardSummary .coin img,.decision .coin img{width:1.35em;height:1.35em;max-width:1.35em;flex:none;object-fit:contain}
 .boxShelf .coin{font-size:18px;white-space:nowrap}
-.boxNav{display:flex;align-items:center;justify-content:center;gap:18px;color:#ffe2a8;font-weight:bold}
-.boxNav button{font:24px Georgia;width:44px;height:40px;padding:0}
-.boxNav button:disabled{opacity:.35}
 @media(max-width:480px){.boxShelf button{font-size:14px;padding:7px;gap:6px}.boxShelf .coin{font-size:16px}.boxShelf strong{min-height:2.3em;display:grid;align-items:center}.boxTabs button{font-size:14px;padding:9px 3px}}
 .rewardRows{overflow:auto;max-height:43dvh;width:min(76vw,500px);margin:10px auto;touch-action:pan-y;text-align:left}
 .rewardRows>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px;border-bottom:1px solid #ffffff28;overflow-wrap:anywhere}
@@ -2047,7 +2045,7 @@ html #map{background:var(--wood-surface);background-size:cover}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 5.2.0 · Verificação automática</small></div>
+        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 5.2.1 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
         <button onclick="openShop()">Loja de cartas</button>
@@ -6433,7 +6431,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 5.2.0</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 5.2.1</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -7222,10 +7220,10 @@ function returnFromShop(){
  shopEditorReturn=false;shopTargetPack=null;
  show('col');edRender();
 }
-function openShop(focusKey=shopEditorReturn?shopTargetPack:null,boxes=false,boxPage=0) {
+function openShop(focusKey=shopEditorReturn?shopTargetPack:null,boxes=false,scrollTop=0) {
   show('shop');
   $('#pop').style.display = 'none';
-  $('#shop').innerHTML = `<div class="shopWrap">
+  $('#shop').innerHTML = `<div class="shopWrap${boxes?' deckShop':''}">
  <header><button type="button" onclick="returnFromShop()">‹ &nbsp; ${shopEditorReturn?'Editor de decks':'Menu'}</button><div class="purse">Saldo ${coin(D.gold)}</div></header>
  <nav class="boxTabs" aria-label="Loja"><button aria-pressed="${!boxes}" onclick="openShop(null)">Pacotes</button><button aria-pressed="${boxes}" onclick="openShop(null,true)">Decks pré-montados</button></nav>
  ${boxes?deckShelf():`<div class="shopIntro"><small>Arcane Deck</small><h1>Loja de pacotes</h1>
@@ -7245,8 +7243,7 @@ function openShop(focusKey=shopEditorReturn?shopTargetPack:null,boxes=false,boxP
    })
    .join('')}</div>
  <p>Veja as chances de cada raridade em <b>Ver cartas</b>.</p>`}</div>`;
-  $('#shop').scrollTop=0;
-  if(boxes)bindBoxShelf(boxPage);
+  $('#shop').scrollTop=boxes?scrollTop:0;
   if (D.purchase) showPurchase();
   else if(focusKey&&Object.hasOwn(PACKS,focusKey))requestAnimationFrame(()=>{
     if(!$('#shop').classList.contains('on')||D.purchase)return;
