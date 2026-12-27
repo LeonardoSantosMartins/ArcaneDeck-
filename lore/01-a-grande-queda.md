@@ -8,6 +8,12 @@ Os primeiros meteoritos foram confundidos com estrelas cadentes. Em algumas regi
 
 Então caiu o grande meteoro. Era diferente de todos os anteriores. Seu impacto fez a terra tremer, destruiu cidades e lançou tanta poeira aos céus que o dia perdeu a sua claridade. A noite pareceu não terminar. As colheitas fracassaram, a fome se espalhou, e os humanos passaram a medir a passagem do tempo pelas poucas lenhas que ainda conseguiam queimar.
 
+Na estalagem da Ponte Baixa, a dona da casa arrancou a porta das dobradiças. Deitou a madeira sobre dois barris e, à luz do último lampião, riscou no verniz o nome de cada pessoa que entrou para se abrigar. Havia tanta gente que precisou escrever até no ferro da fechadura.
+
+Na manhã em que o rio levou a ponte, a estalajadeira virou a porta para fazer a conta dos que ainda faltavam. Do outro lado, alguém já tinha feito a lista.
+
+O primeiro nome era o dela.
+
 Foi a Noite Eterna. Não há uma contagem confiável dos mortos, nem um registro completo dos antigos reinos. Muitos documentos foram perdidos; os que sobreviveram discordam sobre a aparência e a origem do astro. Uns diziam que era uma pedra. Outros juravam que, antes da queda, haviam visto luzes se moverem dentro dele.
 
 Os fragmentos permaneceram no mundo depois que os incêndios cessaram. Algumas rochas guardavam um calor impossível; outras pareciam responder à água ou à vegetação. Ninguém conhecia ainda os nomes dessas energias. A relação entre os cristais, as mudanças dos seres vivos e os acontecimentos sobrenaturais seria investigada pelas gerações seguintes, sem uma resposta única.

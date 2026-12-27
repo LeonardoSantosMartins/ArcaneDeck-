@@ -14,9 +14,15 @@ Nas matas, falava-se de Caipora, a Guardiã da Floresta, que reunia feras e cria
 
 Os relatos sobre a Cuca atribuíam a ela feitiços que se tornavam mais perigosos quanto maior era seu conhecimento. Rasga Mortal era descrita como uma sombra capaz de passar por cima das defesas, e Boitatá, a Cobra de Fogo, como uma força que só atendia a um chamado custoso. Os guardiões da selva discutiam se invocar tamanha força justificava o sacrifício exigido.
 
-Entre as histórias menos assustadoras estava a Vitória-Régia: para alguns, uma flor capaz de curar; para outros, uma criatura sob a luz da lua cuja perda anunciava o renascimento de outra vida. A existência de uma carta com seu nome não resolve qual versão é verdadeira.
+As curandeiras da margem usavam a Vitória-Régia para tratar feridas. Na curva mais funda do rio, uma barqueira jurava ter visto uma Vitória-Régia morrer sob a lua. A folha afundou com um filhote de anta em cima. Quando a mulher meteu os braços na água para salvá-lo, outra criatura já o empurrava para a margem. A barqueira nunca conseguiu descrevê-la. Lembrava apenas do cheiro de terra seca que ficou nas mãos.
 
 Assim se formou a Era das Lendas. Não havia uma fronteira clara entre a experiência, o exagero e a invenção. Mesmo em 470, os viajantes continuam contando essas histórias. Alguns as colecionam como advertências; outros, como esperança.
+
+Havia uma regra para quem contratava a barqueira. Ao passar sob o arco de raízes onde brilhavam os fogos de Caipora, cada passageiro dizia o próprio nome. Na outra margem ela chamava um por um, até o último responder.
+
+Um mercador quis saber se alguma vez tinha faltado alguém.
+
+— Faltar, nunca. O susto é quando sobra.
 
 ---
 

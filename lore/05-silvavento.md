@@ -20,6 +20,12 @@ Kael do Entardecer caminha entre a cultura élfica e a das Plantas Vivas. A sua 
 
 Lúmira prefere explorar a enfrentar inimigos. Carrega uma mochila quase do seu tamanho e entra em cavernas iluminadas por cristais. Seu Resgate Arcano permite que energias abandonadas voltem a servir aos elfos. Quando precisa evitar um confronto, desaparece entre as águas e as pedras.
 
+Foi assim que Lúmira encontrou, no fundo de uma galeria inundada, a lanterna de um patrulheiro. Resgatou a energia de um cristal gasto e passou-a ao elfo que segurava sua corda. Quando a luz voltou, ele deu um puxão tão forte que quase lhe arrancou o braço.
+
+Na parede havia uma planta de Silvavento vista de baixo. Cada ponte pendia do galho certo. Até a escada nova, que os dois tinham ajudado a amarrar na véspera, estava ali. Só uma coisa sobrava. Entre as raízes, bem debaixo da casa do rei, alguém desenhara uma porta.
+
+Lúmira tirou uma cópia a carvão. Ao dobrar o papel, percebeu que a porta tinha uma fechadura dos dois lados.
+
 Os registros sobre Vaelor, Caçador Exilado, são mais sombrios. Nas ruínas iluminadas pela lua, ele reúne forças esquecidas por meio do Retorno Arcano e emprega o Corte Lunar. Uma tradição de Silvavento liga sua técnica à descoberta de Lúmira, embora não esclareça por que os dois são associados. Alguns dizem que ele lhe ensinou a sobreviver; outros afirmam que aprendeu com os seus achados.
 
 ![Vaelor — marcas arcanas, garras e ruínas sob a lua.](../ilustracoes/vig_15.jpg)

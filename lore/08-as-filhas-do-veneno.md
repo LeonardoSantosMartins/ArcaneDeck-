@@ -20,9 +20,17 @@ Objetos e técnicas como Escamas Renovadas, Transfusão Tóxica, Presas Vampíri
 
 Durante anos, os demais povos souberam pouco sobre a civilização. Isso mudou quando traficantes começaram a negociar pessoas capturadas. Na região do futuro Reino das Nuvens, as serpentes tornaram-se as principais compradoras. Algumas procuravam alimento; outras buscavam prazer no sofrimento ou simplesmente satisfaziam uma sede de sangue.
 
-O comércio criou uma dependência cruel: cada captura enriquecia um caçador e alimentava o poder de uma sociedade que já não precisava esconder sua existência. Os rumores de guerra eram ainda distantes para muitos reinos. Para os pequenos mamíferos do deserto, a violência já fazia parte do presente.
+O comércio criou uma dependência cruel: cada captura enriquecia um caçador e alimentava o poder de uma sociedade que já não precisava esconder sua existência. Nas feiras do deserto, mães passaram a chamar os filhos por apelidos que mudavam a cada parada.
 
-Nagara emerge como uma ameaça concreta à liberdade daqueles que fugiram. Ainda não se sabe se pretende expandir suas fronteiras por meio de uma guerra declarada ou se continuará a exercer domínio através dos traficantes.
+Um carregador que escapou das Presas Venenosas contou como se fechava um negócio à sombra das duas serpentes de pedra. O vendedor entregava uma lasca de madeira com um nome. Uma Serpente Alquimista passava sobre ela uma gota de líquido leitoso. Se as letras escurecessem, o pagamento era feito ali mesmo.
+
+Uma vez, o carregador viu as letras sumirem. A Alquimista recuou tão depressa que derrubou a balança. Mandou abrir a jaula e soltou a prisioneira com água, comida e dinheiro para a viagem.
+
+— E se a rainha perguntar por ela? — quis saber o vendedor.
+
+— Diga a Nagara que alguém já pagou do outro lado.
+
+Nos degraus do templo de Nagara, os mercadores ainda deixam uma tigela de água para a prisioneira. Nenhum deles admite ter visto quem vem beber.
 
 ---
 

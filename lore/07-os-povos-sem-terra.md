@@ -12,13 +12,17 @@ Nem todos conseguiram escapar. Os que conseguiram recorreram às próprias capac
 
 *Nira, Pequena Errante — uma vida moldada pela necessidade de se esconder.*
 
-Nira, a Pequena Errante, aprendeu desde cedo a identificar passos e a procurar abrigo atrás das pedras. Uma Pancada Rápida podia ganhar alguns instantes para fugir, não vencer uma guerra. Na memória de sua família, sobreviver significava regressar ao entardecer e encontrar todos os seus parentes ainda vivos.
+Nira, a Pequena Errante, aprendeu desde cedo a identificar passos e a procurar abrigo atrás das pedras. Com uma Pancada Rápida, conseguia ganhar tempo para fugir. Na memória de sua família, sobreviver significava regressar ao entardecer e encontrar todos os seus parentes ainda vivos.
 
 Entretanto, a travessia do deserto revelou outro perigo. Entre as próprias Pessoas Animais surgiram caçadores e traficantes que capturavam indivíduos semelhantes a eles, principalmente pequenos mamíferos. Vendiam-nos como escravos, alimento ou para outros fins exigidos pelos compradores. A ameaça já não vinha apenas de fora da comunidade.
 
 Também nas estradas das matas cresciam bandos de saqueadores. Os nomes das feras que os acompanhavam — Raposa Lunar, Cão de Caça, Chacal Selvagem e lobos — passaram a ser associados a rotas perigosas. Não eram todos inimigos: alguns animais protegiam viajantes e outros serviam ao Rei Lobisomem. As pessoas que atravessavam essas terras aprenderam a não confundir uma aparência com uma intenção.
 
 Antes que um reino nascesse entre as dunas, muitas famílias já haviam descoberto o que significava viver sem um lugar a que pudessem chamar de seu.
+
+Na última noite da travessia, um menino chamado Bento ensinou a Nira o assobio que usava para chamar o irmão. Duas notas curtas e uma comprida, com uma falha no meio porque lhe faltava um dente. Nira tentou até ficar tonta.
+
+Pela manhã, no lugar onde Bento dormira, sobrava a marca funda de um joelho adulto. Na pedra ao lado, alguém riscara o nome dele.
 
 ---
 

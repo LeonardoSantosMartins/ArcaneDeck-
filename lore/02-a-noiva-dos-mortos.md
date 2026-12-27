@@ -6,6 +6,14 @@ Na vila em que cresceu, Elária não era conhecida por possuir poderes. Era uma 
 
 Chamava-se Dárian. Ele lhe contou pequenas coisas sobre a vida que havia perdido, e Elária começou a conversar também com outras almas. As pessoas da vila inicialmente atribuíram aquelas histórias à tristeza. A inquietação cresceu quando ela repetiu palavras que só os falecidos e seus familiares poderiam conhecer.
 
+Certa noite, Dárian lhe pediu que fosse até a antiga estalagem. Debaixo da soleira havia uma meia de lã com três moedas de cobre. Elária encontrou a meia, o dinheiro e um dentinho de leite.
+
+— Você tinha um filho?
+
+— Uma irmã. Ela achava que, se plantasse o dente, ia nascer outra menina pra brincar com ela.
+
+Foi a primeira vez que Elária ouviu um morto rir. Na volta, enterrou o dentinho no quintal e deixou as moedas para a menina.
+
 Elária passou a esperar pelo anoitecer. A presença de Dárian tornou-se o que ainda lhe dava vontade de acordar. Ele não podia acompanhá-la pela praça como os outros homens, mas a escutava. Quando decidiram se casar, os moradores consideraram sua união uma ofensa aos costumes da vila.
 
 Após a cerimônia, os dons de Elária deixaram de ser apenas uma conversa secreta. Vozes respondiam a seu chamado, e manifestações dos mortos tornaram-se visíveis. O medo dos vizinhos transformou-se em ódio. Elária foi embora, levando consigo a lembrança de um lar que já não a aceitava.

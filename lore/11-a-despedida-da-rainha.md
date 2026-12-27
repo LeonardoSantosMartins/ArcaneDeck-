@@ -28,6 +28,24 @@ Nem todas as criaturas do Submundo são poderosas ou terríveis. Caveirinho, um 
 
 Vespera, agora longe do trono, atravessa florestas durante a noite. Seu cajado violeta ilumina cogumelos e galhos retorcidos; algumas criaturas a seguem pelas sombras. Ela procura seres malignos e observa povos que nunca conheceu. Não promete tornar-se sua salvadora. Procura compreender por que vale a pena continuar vivendo quando a pessoa que lhe ensinou a amar já não está ali.
 
+Na primeira noite longe do castelo, Vespera voltou pelo mesmo caminho. Queria perguntar à mãe, como tantas vezes prometera a si mesma, se alguma coisa tinha nascido no quintal onde ela plantara o dente. Só percebeu o que estava fazendo quando Cerberos lhe lambeu a mão pelo vão do portão.
+
+Sentou-se na neve. Caveirinho veio se sentar ao lado dela. Ficaram assim até a manhã, quando ele lhe ofereceu a pá.
+
+— Pra quê?
+
+— Pra plantar esse aqui também.
+
+Na palma de osso havia um dentinho de leite, com uma raiz verde nascendo da ponta.
+
+Vespera guardou a raiz num frasco e saiu à procura do quintal. No lugar da estalagem encontrou o leito seco do rio. Uma moça de luvas pretas já escavava a soleira com uma colher.
+
+— A pá é sua? — perguntou a moça.
+
+— Emprestada.
+
+— Ótimo. Eu também tenho que devolver a colher.
+
 ---
 
 [Índice das crônicas](README.md)

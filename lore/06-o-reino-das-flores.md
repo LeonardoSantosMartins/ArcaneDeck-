@@ -24,7 +24,15 @@ Mas o fogo é motivo de disputa. Tulipa de Âmbar conhece o Jardim Solar, uma pr
 
 *Morghélia — criaturas de fogo avançam diante da arquitetura das flores.*
 
-Um relato de incêndio no reino menciona Morghélia e seres flamejantes nas ruas. O motivo da ofensiva não é conhecido. Teria sido uma revolta, uma vingança ou o resultado de um experimento que saiu do controle? Não há consenso. A carta da Esporomante preserva a imagem da ameaça, não uma explicação definitiva.
+Na noite em que as criaturas de fogo avançaram pelas barracas, Vinhara viu Morghélia do outro lado da fonte. A Esporomante apontava para a fileira de casas pobres. Vinhara largou a vassoura e correu para lá.
+
+Encontrou Solária de joelhos junto a uma vendedora que mal respirava. A Flor de Fogo puxou a última chama que trazia presa ao corpo e a consumiu na palma da mão. Quando a mulher voltou a respirar, Solária tremia de frio. Vinhara cobriu as duas com a lona de uma barraca.
+
+Só ao amanhecer viu o que o fogo deixara à mostra. Sob o reboco de cada casa havia um nome gravado na pedra. A vendedora reconheceu o seu e pediu a Vinhara que o cobrisse depressa.
+
+— Eu paguei muito caro pra eles pensarem que eu morri.
+
+Diante da guarda, Vinhara contou o que viu na fonte. Guardou para si o que ouviu debaixo da lona. Até hoje ignora o que Morghélia procurava naquela rua.
 
 O Cavaleiro Lebre integra a Ordem da Pétala: uma Pessoa Animal que encontrou um lugar entre os defensores. Sua Investida auxilia o Guarda da Íris, cuja Escolta reúne guerreiros. A presença da Lebre não apaga o preconceito do mundo, mas demonstra que fronteiras podem ter exceções.
 

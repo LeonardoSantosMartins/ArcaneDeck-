@@ -1,4 +1,4 @@
-# Capítulo 12 — O Ano 470 — À Beira da Guerra
+# Capítulo 12 — O Ano 470 — O preço de um nome
 
 *Ano 470 · início de Arcane Deck*
 
@@ -20,9 +20,19 @@ Também há notícias de Alcateias que obedecem ao Rei Lobisomem. Seus capangas 
 
 *Chamado da Matilha — a força coletiva associada às alcateias.*
 
-Os governantes não se dão bem. Correm rumores de que os cristais, as rotas comerciais e o controle dos territórios podem conduzir os reinos a uma guerra. Não há registro de uma guerra geral declarada em 470. Existem conflitos locais, suspeitas e ameaças crescentes, mas ninguém sabe quem cruzará primeiro a fronteira.
+Na terceira manhã do reinado de Maressa, Corvan pousou no cais com uma lasca de madeira enrolada num lenço. Rúvia queria saber de que árvore vinha. Nadir reconheceu o verniz antes mesmo de ler o nome. Arrancou o degrau da escada da guarda e encaixou a lasca na beirada. Até o veio mais fino coincidiu.
 
-Os céus já mudaram o mundo uma vez. Agora são seus habitantes que ameaçam mudá-lo novamente. É neste momento que começa Arcane Deck.
+— Faz quanto tempo que levaram esse pedaço? — perguntou Maressa.
+
+Nadir mostrou os pregos enferrujados. Ele próprio os batera quando ainda era rapaz. Jurava que a tábua estava inteira na véspera.
+
+O conselho queria guardar a lasca no cofre e interrogar o mensageiro. Maressa perguntou a Corvan o que fariam na vila se ele demorasse a voltar.
+
+— Vão mandar outro atrás de mim. E depois outro. Somos poucos, majestade.
+
+Antes da maré cheia, Corvan já voava para casa com a lasca e uma carta de próprio punho da rainha. No porto, os conselheiros viram dois mergulhadores da corte sumirem sob o cais. Maressa lhes pedira que descobrissem quem, lá embaixo, andava usando uma serra.
+
+É o ano de 470. Na Vila das Dunas, Bento ensina Nira a assobiar de novo. Nasceu o dente que faltava.
 
 ---
 

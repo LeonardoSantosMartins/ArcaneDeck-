@@ -16,6 +16,14 @@ Arven conseguiu trabalhar os pequenos fragmentos de energia em uma pedra arcana:
 
 Já no reino consolidado, Nadir, Guarda das Marés, conhece cada barraca e passagem da praia. Sua arma é o arpão, mas seu trabalho começa muito antes de um combate: ele verifica cargas, escuta reclamações de comerciantes e investiga o desaparecimento de fragmentos. Nem todos que visitam o reino pretendem comprar pescado.
 
+Na primeira semana de Nadir no cais, um pescador vendeu a mesma porta a dois compradores. Um queria a madeira para consertar o casco. O outro, um velho sem dentes, pagava o dobro por um pedacinho do ferro da fechadura.
+
+Nadir mandou raspar as cracas. O velho passou o polegar por uma fileira de letras miúdas e começou a chorar.
+
+— Minha mãe dizia que meu avô tinha conseguido entrar.
+
+Nadir devolveu ao velho o dinheiro da compra. Até hoje, quem sobe a escada da guarda pisa numa tábua cheia de nomes, com a face escrita virada para baixo.
+
 Nerissa, Druida das Marés, estuda a maneira como a energia circula entre água e criaturas. Sua Onda Mágica é conhecida nos relatos dos aprendizes; a Bênção das Marés representa o uso da mesma força para auxiliar outros seres. Ela aconselha que a abundância do litoral não seja tratada como inesgotável.
 
 O legado dos fundadores chegaria à sua filha, Maressa. A data de nascimento dela não foi estabelecida nos registros. O que se sabe é que, em 470, o cajado com a esfera azul estaria em suas mãos, e a responsabilidade de proteger o reino seria sua.

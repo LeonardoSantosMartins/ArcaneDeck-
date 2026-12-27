@@ -16,13 +16,21 @@ Entre eles, o Dragão Prismático seria capaz de reunir cinco energias em uma ú
 
 *Dragão Prismático — o encontro das cinco energias nos contos dracônicos.*
 
-Não há uma data segura para a fundação de um domínio de Aureon, nem para a existência de um círculo dos cinco dragões. As cartas permitem imaginar esses seres, mas a crônica não os coloca em uma guerra ou aliança que ainda não foi estabelecida.
+Os pastores da cordilheira juram que cinco dragões fazem a ronda dos ninhos ao entardecer. Quando a névoa desce, contam as sombras que passam sobre a neve. Há anos em que contam seis.
 
 Outros relatos falam das regiões de Sylvara, do Bosque Energizado, da Flor do Renascimento e de raízes que impedem a influência de lugares estrangeiros. Alguns descrevem os colossos como árvores antigas despertadas; outros, como o último estágio de um crescimento extraordinário. Em todos eles, a natureza é capaz de acumular uma força que os viajantes subestimam.
 
 Os contos também guardam um lugar para o cotidiano: pescadores do Grande Riacho, aprendizes que não dominam seus primeiros feitiços, trabalhadores que cuidam das flores, guardas que atravessam as dunas e famílias que esperam o regresso de alguém. O mundo não é feito apenas dos reis que aparecem em seus mapas.
 
-Estas histórias permanecem abertas. Algumas serão confirmadas quando novos acontecimentos forem registrados; outras talvez permaneçam para sempre como lendas. A existência de uma carta não é, por si só, uma prova de que todos os seus contos ocorreram exatamente como são narrados.
+Nas pousadas da cordilheira, quem termina o conto do Dragão Renascido costuma deixar uma casca de ovo sobre a mesa. Cabe ao viajante seguinte contar de quem a criatura herdou a sua primeira lembrança.
+
+Certa vez, uma moça de luvas pretas virou a casca de boca para baixo.
+
+— De uma mulher que passou a noite em pé, escrevendo numa porta.
+
+O estalajadeiro conhecia uma centena de finais. Foi a primeira vez que deu hospedagem de graça para ouvir o resto.
+
+De manhã, encontrou sobre a mesa a casca de ovo e, dentro dela, um bilhete de Lúmira. A exploradora pedia que entregasse à hóspede o desenho que deixara com ele no inverno. A moça já o levara.
 
 ---
 

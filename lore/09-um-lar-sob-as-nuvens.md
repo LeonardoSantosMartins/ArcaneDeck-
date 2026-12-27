@@ -30,6 +30,14 @@ Orbes Extraviados tornaram-se recursos valiosos para as famílias. Um artesão e
 
 Nimbélia não resolveu a pobreza com um gesto. As suas Asas das Nuvens permitem que criaturas Terrestres tenham acesso ao voo, mas nenhuma magia pode substituir a construção diária de um lar. A vila continua dependente de trabalhadores, vigias, guardas e das pessoas que escolhem permanecer ali.
 
+Tavren tinha o hábito de escrever por dentro da carroceria os nomes de quem voltava com ele. Um dia Nira lhe pediu o carvão emprestado. Escreveu Bento junto à janela e desenhou uma boca banguela ao lado.
+
+— Mas esse ainda não veio comigo.
+
+— Agora o lugar é dele.
+
+Daí em diante, por mais cheio que o carro saísse da vila, Tavren fazia a primeira curva com um banco vazio.
+
 ---
 
 [Índice das crônicas](README.md)

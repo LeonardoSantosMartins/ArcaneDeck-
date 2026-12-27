@@ -1,6 +1,6 @@
 # Arcane Deck — Crônicas de um Mundo Fragmentado
 
-Edição narrativa inicial • ano atual: 470
+Edição ampliada • ano atual: 470
 
 1. [A Grande Queda](01-a-grande-queda.md) — Antes do ano 386 · data exata perdida
 2. [A Noiva dos Mortos](02-a-noiva-dos-mortos.md) — Era da Noite Eterna · antes do ano 467
@@ -13,8 +13,9 @@ Edição narrativa inicial • ano atual: 470
 9. [Um Lar Sob as Nuvens](09-um-lar-sob-as-nuvens.md) — Tempos recentes · antes de 470
 10. [A Caçada Noturna](10-a-cacada-noturna.md) — Tempos recentes · o perigo às portas da Caatinga
 11. [A Despedida da Rainha](11-a-despedida-da-rainha.md) — Ano 467 · três anos antes da atualidade
-12. [O Ano 470 — À Beira da Guerra](12-os-reinos-em-470.md) — Ano 470 · início de Arcane Deck
+12. [O Ano 470 — O preço de um nome](12-os-reinos-em-470.md) — Ano 470 · início de Arcane Deck
 13. [Contos Além das Fronteiras](13-contos-alem-das-fronteiras.md) — Tradições e relatos sem data · apêndice narrativo
+14. [A moça do outro lado](14-a-moca-do-outro-lado.md) — Epílogo · ano 470 · Baía do Meteoro
 
 ## Notas editoriais (fora da narrativa)
 - Datas do autor: expansão humana e descoberta costeira por volta de 386; partida da primeira Rainha do Submundo por volta de 467; sucessão de Maressa e presente do jogo em 470. Datas de outros acontecimentos não foram fixadas.
@@ -33,4 +34,4 @@ Edição narrativa inicial • ano atual: 470
 - [Encantos da Selva](../encantos-selva.js)
 - [Artes originais](../ilustracoes/)
 
-Esta é uma primeira edição expandida, sujeita à aprovação do criador. Não pretende catalogar cada carta ou cada variante existente.
+A Ponte Baixa e Bento são acréscimos narrativos. A jovem de preto ainda não descobriu a Ressonância. A guerra só começa depois da descoberta, em um arco futuro. As causas e as alianças continuam em aberto.
