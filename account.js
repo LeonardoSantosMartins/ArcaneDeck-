@@ -86,6 +86,7 @@ function setArtAccess(profile){
  const enabled=artOwner&&profile?.artDeveloper===true;
  if(artEnabled===enabled)return;
  artEnabled=enabled;
+ if(ready)syncEnemyCatalogAccess();
  if(!enabled){
   inspector.querySelector('[data-framing-open]')?.remove();
   if(inspector.querySelector('.framing-workspace')){inspector.close();inspector.replaceChildren();}
@@ -345,6 +346,7 @@ async function bootstrap(u,interactive=false){
    artOwner=await isArtOwner(u);
    setArtAccess(remote);
    watchSession();D=data;lastPayload=accountPayload(data);SAVE.blocked=false;ready=true;
+   syncEnemyCatalogAccess();
    // Network/presence is initialized only after the authenticated save is available.
    await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./beta.js';s.onload=resolve;s.onerror=()=>reject(Error('Não foi possível carregar o multiplayer.'));document.body.append(s);});
    if(auth.currentUser?.uid!==u.uid)throw Error('Sessão alterada.');

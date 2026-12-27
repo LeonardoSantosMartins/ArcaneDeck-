@@ -35,6 +35,11 @@ window.Challenge=(()=>{
  const find=q=>panel.querySelector(q),audio=new Audio();
  let clock,timer,state,base,selected,session,working=false;
  const duration=n=>{const s=Math.ceil(Math.max(n,0)/1000);return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':')};
+ const week=7*24*3600000,recovery=6*3600000;
+ const eventDuration=n=>{const h=Math.floor(Math.max(0,n)/3600000);return n>=86400000?Math.floor(h/24)+'d '+String(h%24).padStart(2,'0')+'h':duration(n)};
+ const clockIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>';
+ const heartIcon='<svg class="lifeHeart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C10 19 2 13.5 2 7.5 2 1.5 9 1 12 6c3-5 10-4.5 10 1.5C22 13.5 14 19 12 21Z"/></svg>';
+ const hourglassIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14M5 21h14M7 3c0 5 2 7 5 9-3 2-5 4-5 9m10-18c0 5-2 7-5 9 3 2 5 4 5 9"/></svg>';
  async function call(body){
   const {getAuth}=await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js');
   const token=ArcaneAccount.ready()&&await getAuth().currentUser?.getIdToken();
@@ -55,7 +60,7 @@ window.Challenge=(()=>{
  });
  function shell(title){
   clearInterval(clock);panel.classList.remove('war');
-  panel.innerHTML='<header><button data-back>‹ Voltar</button><h2 id="fortressTitle"></h2><time></time></header>';
+  panel.innerHTML='<header><button data-back>‹ Voltar</button><h2 id="fortressTitle"></h2><div class="eventEnd" hidden>'+clockIcon+'<span><small data-event-time-label>Termina em:</small><time></time></span></div></header>';
   find('h2').textContent=title;find('button').onclick=()=>{stopMap();toMenu();open.focus({preventScroll:true})};
   if(!visible())show('fortress');
   find('button').focus({preventScroll:true});
@@ -74,12 +79,14 @@ window.Challenge=(()=>{
   try{saved=JSON.parse(localStorage.getItem(key()))}catch{}
   const wins=new Set(event.stages.map((s,i)=>i).filter(i=>saved?.wins?.includes(i)));
   preview={event:{...event,name:event.name+' · DEV',reward:{name:'Ressonância',classification:'Prévia DEV',description:'Efeito em definição',note:1}},
-   uid:ArcaneAccount.uid(),wins,deck:saved?.deck,step:wins.size,preview:true,ready:0};
+   uid:ArcaneAccount.uid(),wins,deck:saved?.deck,step:wins.size,preview:true,ready:0,
+   demoEnd:Number.isFinite(saved?.demoEnd)&&saved.demoEnd>Date.now()?saved.demoEnd:Date.now()+week,
+   demoReady:Number.isFinite(saved?.demoReady)?saved.demoReady:0};
   map(preview);
  }
  function remember(){
   if(!dev()||preview?.uid!==ArcaneAccount.uid())return;
-  try{localStorage.setItem(key(),JSON.stringify({wins:[...preview.wins],deck:preview.deck}))}catch{}
+  try{localStorage.setItem(key(),JSON.stringify({wins:[...preview.wins],deck:preview.deck,demoEnd:preview.demoEnd,demoReady:preview.demoReady}))}catch{}
  }
  function decks(){
   const personal=['rogue','training'].flatMap(mode=>deckList(mode).flatMap((d,i)=>
@@ -102,6 +109,7 @@ window.Challenge=(()=>{
   const i=RUN.previewStage;
   if(!preview||!dev()||preview.uid!==ArcaneAccount.uid())return;
   if(win)preview.wins.add(i);
+  else preview.demoReady=Date.now()+recovery; // Visual QA only; never gates attempts.
   preview.step=preview.wins.size;
   preview.earned=win&&i===preview.event.stages.length-1;
   preview.focus=win?preview.event.stages.findIndex((_,n)=>!preview.wins.has(n)):i;
@@ -138,25 +146,49 @@ window.Challenge=(()=>{
   const preferred=earned?n-1:data.focus;
   selected=test?(preferred??Math.max(0,e.stages.findIndex((_,i)=>!data.wins.has(i)))):Math.min(step,n-1);
   shell(e.name);
-  panel.insertAdjacentHTML('beforeend',`<main><section class="peak"><div class="route"><svg viewBox="0 0 100 100"></svg></div></section>
-  <aside><small>7 dias · Entrada gratuita</small><b></b><div class="rival"></div><h3></h3><p></p><output></output>
+  panel.insertAdjacentHTML('beforeend',`<main><section class="peak" aria-label="Mapa do desafio"><div class="mapViewport" tabindex="0" aria-label="Mapa rolável"><div class="route"><svg viewBox="0 0 100 100" aria-hidden="true"></svg></div></div>
+  <div class="eventLifeHUD" aria-label="Vida e recuperação"><span class="eventLife">${heartIcon}<strong data-event-life>Vidas: 1/1</strong></span><span class="eventRecovery">${hourglassIcon}<span><small data-recovery-label>Próxima tentativa</small><strong data-recovery-time>Disponível</strong></span></span></div></section>
+  <aside><small>7 dias · Entrada gratuita</small><b></b><div class="rival"></div><h3></h3><p></p>
   <select aria-label="Deck emprestado"></select><button class="primary challenge">Desafiar</button>
   <details><summary>Ressonância exclusiva</summary><div class="relic"><i></i><strong></strong><span></span></div></details></aside></main>`);
   const route=find('.route'),pick=find('select'),challenge=find('.challenge');
   route.style.backgroundImage='url("'+e.map+'")';
-  find('.peak').style.setProperty('--scenery',route.style.backgroundImage);
+  const viewport=find('.mapViewport');
+  find('.eventEnd').hidden=false;
+  find('[data-event-time-label]').textContent=test?'Duração · DEV':'Termina em:';
+  if(test)find('.eventLifeHUD').classList.add('devHUD');
+  const timeText=find('time'),life=find('[data-event-life]'),recoveryLabel=find('[data-recovery-label]'),recoveryTime=find('[data-recovery-time]');
+  function paintHUD(remaining,wait,devMode=false){
+   timeText.textContent=eventDuration(remaining);
+   life.textContent=devMode?'Vidas: ∞':'Vidas: '+(wait>0?'0/1':'1/1');
+   recoveryLabel.textContent=wait>0?(devMode?'Recuperação · teste':'Próxima tentativa em:'):(devMode?'Recuperação · regra':'Próxima tentativa');
+   recoveryTime.textContent=wait>0?duration(wait):devMode?'06:00:00':'Disponível';
+   find('.eventLifeHUD').classList.toggle('cooldown',wait>0&&!devMode);
+  }
+  function revealStage(i,initial=false){
+   if(!visible()||!viewport.isConnected)return;
+   const [,,x,y]=e.stages[i],w=route.offsetWidth,h=route.offsetHeight;
+   if(!w||!h||!viewport.clientWidth||!viewport.clientHeight)return;
+   const cx=w*x/100,cy=h*y/100,margin=Math.min(46,viewport.clientHeight/4);
+   let l=initial?(w-viewport.clientWidth)/2:viewport.scrollLeft;
+   let t=initial?(h-viewport.clientHeight)/2:viewport.scrollTop;
+   if(cx-l<margin)l=cx-margin;
+   if(cx-l>viewport.clientWidth-margin)l=cx-viewport.clientWidth+margin;
+   if(cy-t<margin)t=cy-margin;
+   if(cy-t>viewport.clientHeight-margin)t=cy-viewport.clientHeight+margin;
+   viewport.scrollTo({left:Math.max(0,Math.min(w-viewport.clientWidth,l)),top:Math.max(0,Math.min(h-viewport.clientHeight,t)),behavior:'auto'});
+  }
   for(const deck of test?decks():shopDecks)pick.add(new Option(deck.label||'Empréstimo · '+deck.name,deck.key));
   if(test){
    pick.setAttribute('aria-label','Deck de teste');
    if([...pick.options].some(o=>o.value===data.deck))pick.value=data.deck;
-   find('aside small').textContent='Teste local · Sem prêmios reais';
-   find('time').textContent='Todas as etapas liberadas';
+   find('aside small').textContent='Teste local · Todas as etapas liberadas · Sem prêmios reais';
    find('summary').textContent='Prévia da Ressonância';
    const reset=document.createElement('button');
    reset.textContent='Reiniciar testes';
    reset.onclick=()=>{
     if(!dev()||!confirm('Limpar apenas as vitórias desta prévia?'))return;
-    data.wins.clear();data.step=0;data.focus=0;data.earned=false;remember();map(data);
+    data.wins.clear();data.step=0;data.focus=0;data.earned=false;data.demoEnd=Date.now()+week;data.demoReady=0;remember();map(data);
    };
    find('aside').append(reset);
   }
@@ -172,7 +204,7 @@ window.Challenge=(()=>{
    if(test){
     if(!dev()||data.uid!==ArcaneAccount.uid())return unavailable('Prévia indisponível.');
     audio.volume=ARCANE_AUDIO.volume();
-    find('output').textContent='♥ Tentativas ilimitadas';
+    paintHUD(data.demoEnd-Date.now(),data.demoReady-Date.now(),true);
     challenge.textContent=data.wins.has(selected)?'Jogar novamente':'Desafiar';
     challenge.disabled=false;
     return;
@@ -180,9 +212,8 @@ window.Challenge=(()=>{
    const now=data.now+performance.now()-base,wait=data.ready-now;
    if(now>=e.end)return unavailable('O desafio terminou.');
    audio.volume=ARCANE_AUDIO.volume();
-   find('time').textContent='Termina em '+duration(e.end-now);
-   find('output').textContent=wait>0?'Vida indisponível · Próxima tentativa em '+duration(wait):'♥ Vida 1/1 · Recuperação em 6h';
-   challenge.disabled=working||selected!==step||wait>0;
+   paintHUD(e.end-now,wait);
+   challenge.disabled=working||step>=n||selected!==step||wait>0;
    challenge.textContent=data.match?'Reconectar':step===n?'Concluído':'Desafiar';
   }
   function focus(i){
@@ -200,6 +231,7 @@ window.Challenge=(()=>{
     b.setAttribute('aria-pressed',k===i);
     if(test)b.classList.toggle('next',k===i&&!data.wins.has(k));
    });
+   revealStage(i);
    tick();
   }
   e.stages.forEach(([label,id,x,y],i)=>{
@@ -226,7 +258,7 @@ window.Challenge=(()=>{
     find('.route > svg').append(path);
    }
   });
-  focus(selected);clock=setInterval(tick,500);music(earned);
+  focus(selected);requestAnimationFrame(()=>{if(visible()&&viewport.isConnected)revealStage(selected,true);});clock=setInterval(tick,500);music(earned);
   if(earned){
    find('details').open=true;
    find('details').classList.add('unlocked');

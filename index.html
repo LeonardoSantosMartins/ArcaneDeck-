@@ -2045,7 +2045,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.2.0 · Verificação automática</small></div>
+        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.2.1 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
         <button onclick="openShop()">Loja de cartas</button>
@@ -2070,7 +2070,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
         <div class="menuRow"><button data-audio-open>Som</button><button data-fullscreen hidden>Tela cheia</button></div>
         <button data-page="progressPage">Meu progresso</button>
         <button onclick="openDeckManager('training')">Modo de treinamento</button>
-        <button onclick="openEnemies()">Decks dos adversários</button>
+        <button id="openEnemyCatalog" type="button" hidden onclick="openEnemies()">Decks dos adversários</button>
         <button onclick="rules()">Manual de regras</button>
         <button type="button" id="openLore">História do Arcane Deck</button>
         <button type="button" id="openLoreVoice">Voz do narrador</button>
@@ -2978,6 +2978,7 @@ function show(id) {
   window.arcaneOrientation?.();if(id==='menu') startMenuSlideshow(); else stopMenuSlideshow();
 }
 function menuPage(id){
+  if(id==='preferences')syncEnemyCatalogAccess();
   if(id!=='battlePassPage'&&!$('#battlePassPage').hidden)window.BattlePass?.close();
   for(const panel of document.querySelectorAll('#menu .menuPanel')){
     panel.hidden=panel.id!==id;
@@ -5254,8 +5255,16 @@ function escDeck(s){return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&
 function openDeckManager(mode='rogue'){EDR=false;EDM=mode==='training'?'training':'rogue';EDID=null;closeChoice();$('#pop').style.display='none';show('deckManager');renderDeckManager();}
 function deckIconArt(id){const c=CARDS[id]||CARDS.k1;return c.type==='energy'?(energyFiles[c.e]?`<div class="artw" style="background-image:url('${arcaneAsset('assets/referencias/Cartas de energia/'+energyFiles[c.e]+' Card.png')}')"></div>`:`<div class="artw newEnergy ${c.e}">${gem(c.e)}</div>`):artHTML({...c,titles:[]});}
 
-function openEnemies(){closeChoice();$('#pop').style.display='none';show('enemyCatalog');renderEnemies(0);}
+function canViewEnemyCatalog(){return !window.referee&&window.ArcaneAccount?.canFrameArt?.()===true;}
+function syncEnemyCatalogAccess(){
+ const allowed=canViewEnemyCatalog(),button=$('#openEnemyCatalog'),catalog=$('#enemyCatalog');
+ if(button)button.hidden=!allowed;
+ if(!allowed&&catalog?.classList.contains('on')){closeChoice();catalog.replaceChildren();toMenu();menuPage('preferences');}
+ return allowed;
+}
+function openEnemies(){if(!syncEnemyCatalogAccess())return;closeChoice();$('#pop').style.display='none';show('enemyCatalog');renderEnemies(0);}
 function renderEnemies(index=0,filter='Todos'){
+  if(!syncEnemyCatalogAccess())return;
   const p=ENEMY_PROFILES[index]||ENEMY_PROFILES[0],wrap=$('#enemyCatalog'),entries=Object.entries(p.cards);
   const filters=['Todos',...levels],matches=x=>filter==='Todos'||x.difficulty===filter;
   const count=rows=>rows.reduce((n,[id,q])=>n+q,0);
@@ -5273,7 +5282,7 @@ function renderEnemies(index=0,filter='Todos'){
   const list=wrap.querySelector('.ecList'),selected=list.querySelector('[aria-pressed=true]');
   list.onwheel=e=>{if(!e.deltaX&&e.deltaY&&!e.ctrlKey){const before=list.scrollLeft;list.scrollLeft+=e.deltaY;if(before!==list.scrollLeft)e.preventDefault();}};
   if(selected)list.scrollLeft=selected.offsetLeft-list.offsetLeft-(list.clientWidth-selected.offsetWidth)/2;
-  wrap.onclick=e=>{const b=e.target.closest('[data-ec-index],[data-ec-card],[data-ec-menu],[data-ec-filter]');if(!b)return;if(b.hasAttribute('data-ec-menu')){toMenu();menuPage('preferences');return;}if(b.hasAttribute('data-ec-filter')){const f=b.dataset.ecFilter;const i=ENEMY_PROFILES.findIndex(x=>f==='Todos'||x.difficulty===f);renderEnemies(Math.max(0,i),f);return;}if(b.hasAttribute('data-ec-index')){renderEnemies(+b.dataset.ecIndex,filter);wrap.scrollTop=0;return;}if(CARDS[b.dataset.ecCard])inspectCard(b.dataset.ecCard,undefined,finishes[b.dataset.ecCard]||'normal',true);};
+  wrap.onclick=e=>{if(!syncEnemyCatalogAccess())return;const b=e.target.closest('[data-ec-index],[data-ec-card],[data-ec-menu],[data-ec-filter]');if(!b)return;if(b.hasAttribute('data-ec-menu')){toMenu();menuPage('preferences');return;}if(b.hasAttribute('data-ec-filter')){const f=b.dataset.ecFilter;const i=ENEMY_PROFILES.findIndex(x=>f==='Todos'||x.difficulty===f);renderEnemies(Math.max(0,i),f);return;}if(b.hasAttribute('data-ec-index')){renderEnemies(+b.dataset.ecIndex,filter);wrap.scrollTop=0;return;}if(CARDS[b.dataset.ecCard])inspectCard(b.dataset.ecCard,undefined,finishes[b.dataset.ecCard]||'normal',true);};
 }
 
 function renderDeckManager(){
@@ -6466,7 +6475,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 6.2.0</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 6.2.1</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
