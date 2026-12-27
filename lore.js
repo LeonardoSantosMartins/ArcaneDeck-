@@ -6,11 +6,77 @@ const entry=document.getElementById('openLore');
 if(!entry)return;
 const dialog=document.createElement('dialog');
 dialog.id='arcaneLore';dialog.setAttribute('aria-labelledby','loreBookTitle');
-dialog.innerHTML='<header class="loreHead"><div><small>ARCANE DECK · CRÔNICAS</small><h2 id="loreBookTitle">Um mundo fragmentado</h2></div><button type="button" data-lore-close aria-label="Voltar às configurações">Voltar</button></header><div class="loreLayout"><nav class="loreNav" aria-label="Capítulos"><h3>Índice</h3><div data-lore-list></div></nav><section class="loreRead"><div class="loreTools"><label class="loreSelect">Capítulo <select data-lore-select></select></label><div class="loreAudio"><button type="button" data-lore-play>Ler em voz alta</button><button type="button" data-lore-stop disabled>Parar</button></div><small data-lore-status role="status" aria-live="polite"></small></div><article data-lore-text tabindex="0"></article><footer class="loreFooter"><button type="button" data-lore-prev>‹ Anterior</button><span data-lore-count></span><button type="button" data-lore-next>Próximo ›</button></footer></section></div>';
+dialog.innerHTML='<header class="loreHead"><div><small>ARCANE DECK · CRÔNICAS</small><h2 id="loreBookTitle">Um mundo fragmentado</h2></div><button type="button" data-lore-close aria-label="Voltar às configurações">Voltar</button></header><div class="loreLayout"><nav class="loreNav" aria-label="Capítulos"><h3>Índice</h3><div data-lore-list></div></nav><section class="loreRead"><div class="loreTools"><label class="loreSelect">Capítulo <select data-lore-select></select></label><div class="loreAudio"><button type="button" data-lore-play>Ler em voz alta</button><button type="button" data-lore-stop disabled>Parar</button><button type="button" data-lore-voice>Voz do narrador</button></div><small data-lore-status role="status" aria-live="polite"></small></div><article data-lore-text tabindex="0"></article><footer class="loreFooter"><button type="button" data-lore-prev>‹ Anterior</button><span data-lore-count></span><button type="button" data-lore-next>Próximo ›</button></footer></section></div>';
 document.body.append(dialog);
 const q=s=>dialog.querySelector(s), list=q('[data-lore-list]'), select=q('[data-lore-select]'), article=q('[data-lore-text]'), play=q('[data-lore-play]'), stopBtn=q('[data-lore-stop]'), status=q('[data-lore-status]');
 const synth=window.speechSynthesis;
 const supportsSpeech=!!synth&&typeof window.SpeechSynthesisUtterance==='function';
+const supportsPack=typeof Worker==='function'&&typeof Audio==='function'&&typeof URL.createObjectURL==='function';
+const packs={'piper:pt_BR-faber-medium':'Faber','piper:pt_BR-edresson-low':'Edresson'};
+const voiceKey='arcane_voice_prefs_v1',defaults={narrator:'',rate:.91,pitch:1};
+let prefs={...defaults},fallback=false;
+const clamp=n=>Math.min(1.5,Math.max(.5,n));
+try{
+ const saved=JSON.parse(localStorage.getItem(voiceKey)||'{}')||{};
+ if(typeof saved.narrator==='string')prefs.narrator=saved.narrator;
+ for(const k of ['rate','pitch'])if(Number.isFinite(saved[k]))prefs[k]=clamp(saved[k]);
+}catch{}
+function savePrefs(){try{const old=JSON.parse(localStorage.getItem(voiceKey)||'{}')||{};localStorage.setItem(voiceKey,JSON.stringify({...old,...prefs}));}catch{}}
+function nativeVoices(){return supportsSpeech?synth.getVoices().filter(v=>/^pt(?:[-_]|$)/i.test(v.lang)).sort((a,b)=>Number(/^pt[-_]BR/i.test(b.lang))-Number(/^pt[-_]BR/i.test(a.lang))||a.name.localeCompare(b.name)):[];}
+function nativeUtterance(text){
+ const u=new SpeechSynthesisUtterance(text),voices=nativeVoices();
+ const voice=voices.find(v=>v.voiceURI===prefs.narrator)||voices[0];
+ if(voice)u.voice=voice;
+ u.lang=voice?.lang||'pt-BR';u.rate=prefs.rate;u.pitch=prefs.pitch;u.volume=1;return u;
+}
+function isPack(){return Object.hasOwn(packs,prefs.narrator);}
+function canRead(){return isPack()?supportsPack||supportsSpeech:supportsSpeech;}
+let worker=null,workerURL='',audio=null,audioURL='',packTimer=null,packJob=null;
+function clearPackAudio(){
+ clearTimeout(packTimer);packTimer=null;
+ if(audio){audio.onended=audio.onerror=null;audio.pause();audio.removeAttribute('src');audio.load();audio=null;}
+ if(audioURL){URL.revokeObjectURL(audioURL);audioURL='';}
+}
+function stopPack(){
+ packJob=null;clearPackAudio();
+ if(worker){worker.terminate();worker=null;}
+ if(workerURL){URL.revokeObjectURL(workerURL);workerURL='';}
+}
+function packSpeak(text,progress,done,failed){
+ clearPackAudio();
+ const job={done,failed,progress};packJob=job;
+ function fail(message){if(packJob!==job)return;stopPack();failed(message);}
+ try{
+  if(!supportsPack)throw Error('Este navegador não suporta os pacotes neurais.');
+  if(!worker){
+   const script=`let engine;self.onmessage=async ({data})=>{try{
+    engine ||= await import('https://esm.sh/@diffusionstudio/vits-web@1.0.3?deps=onnxruntime-web@1.18.0');
+    const wav=await engine.predict({text:data.text,voiceId:data.model},p=>self.postMessage({progress:p.total?Math.round(p.loaded*100/p.total):null}));
+    self.postMessage({wav});
+   }catch(e){self.postMessage({error:String(e?.message||e)})}};`;
+   workerURL=URL.createObjectURL(new Blob([script],{type:'text/javascript'}));
+   worker=new Worker(workerURL,{type:'module'});
+  }
+  worker.onerror=()=>fail('Falha no sintetizador neural.');
+  worker.onmessage=({data})=>{
+   if(packJob!==job)return;
+   if(data.error)return fail(data.error);
+   if(Object.hasOwn(data,'progress')){progress(data.progress===null?'Carregando pacote…':'Baixando pacote · '+data.progress+'%');return;}
+   if(!(data.wav instanceof Blob))return fail('Áudio neural inválido.');
+   clearPackAudio();audioURL=URL.createObjectURL(data.wav);audio=new Audio(audioURL);
+   audio.preservesPitch=false;audio.webkitPreservesPitch=false;
+   audio.playbackRate=Math.max(.5,Math.min(2,prefs.rate*prefs.pitch));
+   audio.onended=()=>{if(packJob!==job)return;packJob=null;clearPackAudio();done();};
+   audio.onerror=()=>fail('Falha ao reproduzir áudio neural.');
+   progress('Narrando com '+packs[prefs.narrator]+'…');
+   packTimer=setTimeout(()=>fail('Tempo limite de reprodução.'),Math.max(20000,text.length*350));
+   audio.play().catch(()=>fail('Reprodução de áudio bloqueada pelo navegador.'));
+  };
+  progress('Preparando '+packs[prefs.narrator]+'…');
+  packTimer=setTimeout(()=>fail('Tempo limite ao preparar o pacote.'),120000);
+  worker.postMessage({model:prefs.narrator.slice(6),text});
+ }catch(e){fail(e.message||'Pacote indisponível.');}
+}
 let current=0, parts=[], cursor=0, generation=0, playing=false, utterance=null;
 const storageKey='arcane.lore.chapter.v1';
 try{const saved=Number(localStorage.getItem(storageKey));if(Number.isInteger(saved)&&saved>=0&&saved<chapters.length)current=saved;}catch{}
@@ -31,13 +97,13 @@ function splitSpeech(text){
 }
 function clearHighlight(){article.querySelectorAll('.loreSpeaking').forEach(el=>el.classList.remove('loreSpeaking'));}
 function controls(message){
- play.disabled=!supportsSpeech;
+ play.disabled=!canRead();
  play.textContent=playing?'Pausar leitura':cursor>0&&cursor<parts.length?'Continuar leitura':'Ler em voz alta';
  stopBtn.disabled=!playing&&cursor===0;
- status.textContent=message||(!supportsSpeech?'A leitura em voz alta não está disponível neste navegador.':'');
+ status.textContent=message||(!canRead()?'A leitura em voz alta não está disponível neste navegador.':'');
 }
 function cancel(reset=true,message=''){
- generation++;const wasPlaying=playing;playing=false;
+ generation++;const wasPlaying=playing;playing=false;stopPack();fallback=false;
  if(supportsSpeech&&(wasPlaying||utterance))synth.cancel();
  utterance=null;clearHighlight();if(reset)cursor=0;
  controls(message);
@@ -67,24 +133,32 @@ function showChapter(i){
 }
 function nextPart(token){
  if(token!==generation||!playing||!dialog.open)return;
- if(cursor>=parts.length){playing=false;utterance=null;cursor=0;clearHighlight();controls('Capítulo concluído.');return;}
+ if(cursor>=parts.length){playing=false;utterance=null;cursor=0;stopPack();fallback=false;clearHighlight();controls('Capítulo concluído.');return;}
  const part=parts[cursor];clearHighlight();part.node.classList.add('loreSpeaking');
  part.node.scrollIntoView({block:'nearest',behavior:'auto'});
- const u=new SpeechSynthesisUtterance(part.text);
- u.lang='pt-BR';u.rate=.91;u.pitch=1;u.volume=1;
- const voices=synth.getVoices();
- const voice=voices.find(v=>v.lang.replace('_','-').toLowerCase()==='pt-br')||voices.find(v=>/^pt(?:[-_]|$)/i.test(v.lang));
- if(voice)u.voice=voice;
- u.onend=()=>{if(token!==generation||!playing)return;utterance=null;cursor++;nextPart(token);};
- u.onerror=e=>{if(token!==generation)return;playing=false;utterance=null;clearHighlight();controls('Não foi possível continuar a voz. Toque em Continuar ou tente outra voz/navegador.');};
+ const valid=()=>token===generation&&playing&&dialog.open;
+ const advance=()=>{if(!valid())return;utterance=null;cursor++;nextPart(token);};
+ const fail=message=>{if(!valid())return;playing=false;utterance=null;stopPack();clearHighlight();controls(message);};
+ if(isPack()&&!fallback&&supportsPack){
+  packSpeak(part.text,msg=>{if(valid())controls(msg);},advance,()=>{
+   if(!valid())return;
+   if(supportsSpeech){fallback=true;controls('Pacote indisponível. Continuando com a voz do dispositivo.');nextPart(token);}
+   else fail('Pacote indisponível. Abra Voz do narrador para escolher outra opção.');
+  });
+  return;
+ }
+ if(!supportsSpeech){fail('Voz indisponível neste dispositivo.');return;}
+ const u=nativeUtterance(part.text);
+ u.onend=advance;
+ u.onerror=()=>fail('Não foi possível continuar a voz. Toque em Continuar ou tente outra voz/navegador.');
  utterance=u;
- try{synth.speak(u);}catch{playing=false;utterance=null;clearHighlight();controls('Não foi possível iniciar a leitura neste dispositivo.');}
+ try{synth.speak(u);}catch{fail('Não foi possível iniciar a leitura neste dispositivo.');}
 }
 play.addEventListener('click',()=>{
- if(!supportsSpeech)return;
+ if(!canRead())return;
  if(playing){cancel(false,'Leitura pausada.');return;}
  if(cursor>=parts.length)cursor=0;
- synth.cancel();playing=true;generation++;controls('Narrando o capítulo…');nextPart(generation);
+ if(supportsSpeech)synth.cancel();fallback=false;playing=true;generation++;controls(isPack()&&!supportsPack?'Pacotes indisponíveis; usando voz do dispositivo.':'Narrando o capítulo…');nextPart(generation);
 });
 stopBtn.addEventListener('click',()=>cancel(true,'Leitura interrompida.'));
 q('[data-lore-close]').addEventListener('click',()=>dialog.close());
@@ -93,7 +167,67 @@ q('[data-lore-next]').addEventListener('click',()=>showChapter(current+1));
 select.addEventListener('change',()=>showChapter(Number(select.value)));
 dialog.addEventListener('close',()=>{cancel();entry.focus();});
 dialog.addEventListener('cancel',()=>cancel());
-window.addEventListener('pagehide',()=>cancel());
+window.addEventListener('pagehide',()=>{stopPreview();cancel();});
 entry.addEventListener('click',()=>{if(dialog.open)return;dialog.showModal();showChapter(current);q('[data-lore-close]').focus();});
+// Preferências compartilhadas com os antigos pacotes da aventura.
+const settings=document.createElement('dialog');
+settings.id='arcaneLoreVoice';settings.setAttribute('aria-labelledby','loreVoiceTitle');
+settings.innerHTML='<header><div><small>ARCANE DECK · ÁUDIO</small><h2 id="loreVoiceTitle">Voz do narrador</h2></div><button type="button" data-voice-close>Voltar</button></header><div class="loreVoiceBody"><label for="loreVoiceSelect">Escolher voz</label><select id="loreVoiceSelect" data-voice-select></select><p>Os pacotes Piper são opcionais: o primeiro uso pode baixar dezenas de MB do modelo e do motor de síntese. A voz do dispositivo não precisa desse pacote.</p><label>Velocidade <output data-voice-out-rate></output><input type="range" data-voice-rate min="0.5" max="1.5" step="0.05"></label><label>Tonalidade <output data-voice-out-pitch></output><input type="range" data-voice-pitch min="0.5" max="1.5" step="0.05"></label><p>Nos pacotes neurais, a tonalidade também altera o ritmo da voz.</p><div class="loreVoiceActions"><button type="button" data-voice-preview>Ouvir demonstração</button><button type="button" data-voice-stop disabled>Parar</button><button type="button" data-voice-reset>Restaurar padrão</button></div><p data-voice-status role="status" aria-live="polite"></p><small>Modelos: <a href="https://huggingface.co/rhasspy/piper-voices/blob/4ddc3e5fe132918785d98c0c8c7d6ca295c0034c/pt/pt_BR/faber/medium/MODEL_CARD" target="_blank" rel="noopener">Faber (CC0)</a> · <a href="https://huggingface.co/rhasspy/piper-voices/blob/3c9919bec280ce2a6f31a9de5d09108c336ddac1/pt/pt_BR/edresson/low/MODEL_CARD" target="_blank" rel="noopener">Edresson (CC BY 4.0)</a> · <a href="https://github.com/diffusionstudio/vits-web" target="_blank" rel="noopener">VITS Web (MIT)</a>.</small></div>';
+document.body.append(settings);
+const vq=s=>settings.querySelector(s),voiceSelect=vq('[data-voice-select]'),voiceStatus=vq('[data-voice-status]'),previewButton=vq('[data-voice-preview]'),previewStop=vq('[data-voice-stop]');
+let previewEpoch=0,previewUtterance=null,previewing=false,voiceOpener=null;
+function voiceNote(message=''){voiceStatus.textContent=message;}
+function stopPreview(message=''){
+ previewEpoch++;stopPack();
+ if(previewUtterance&&supportsSpeech)synth.cancel();
+ previewUtterance=null;previewing=false;previewStop.disabled=true;previewButton.disabled=!canRead();voiceNote(message);
+}
+function refreshVoices(){
+ const voices=nativeVoices();voiceSelect.replaceChildren();
+ const option=(parent,label,value)=>{const o=create('option',label);o.value=value;parent.append(o);return o;};
+ option(voiceSelect,'Automática · português','');
+ if(voices.length){const native=create('optgroup');native.label='Vozes do dispositivo';voices.forEach(v=>option(native,v.name+' · '+v.lang,v.voiceURI));voiceSelect.append(native);}
+ const neural=create('optgroup');neural.label='Pacotes neurais Piper · pt-BR';
+ for(const [id,name] of Object.entries(packs)){const o=option(neural,name+' · pt-BR'+(supportsPack?'':' (indisponível)'),id);o.disabled=!supportsPack;}
+ voiceSelect.append(neural);
+ if(prefs.narrator&&!isPack()&&!voices.some(v=>v.voiceURI===prefs.narrator))option(voiceSelect,'Voz salva · indisponível neste dispositivo',prefs.narrator);
+ voiceSelect.value=prefs.narrator;previewButton.disabled=!canRead()||previewing;
+}
+function syncNumbers(){for(const k of ['rate','pitch']){vq('[data-voice-'+k+']').value=String(prefs[k]);vq('[data-voice-out-'+k+']').textContent=prefs[k].toFixed(2)+(k==='rate'?'x':'');}}
+function openVoice(button){
+ if(settings.open)return;
+ if(dialog.open)cancel(false,'Leitura pausada para configurar a voz.');
+ voiceOpener=button;refreshVoices();syncNumbers();voiceNote('');settings.showModal();voiceSelect.focus();
+}
+function closeVoice(){stopPreview();controls();voiceOpener?.focus();}
+vq('[data-voice-close]').addEventListener('click',()=>settings.close());
+settings.addEventListener('close',closeVoice);
+settings.addEventListener('cancel',()=>stopPreview());
+q('[data-lore-voice]').addEventListener('click',()=>openVoice(q('[data-lore-voice]')));
+const voiceEntry=document.getElementById('openLoreVoice');
+voiceEntry?.addEventListener('click',()=>openVoice(voiceEntry));
+voiceSelect.addEventListener('change',()=>{stopPreview();prefs.narrator=voiceSelect.value;savePrefs();refreshVoices();controls();});
+for(const k of ['rate','pitch'])vq('[data-voice-'+k+']').addEventListener('input',()=>{stopPreview();prefs[k]=clamp(Number(vq('[data-voice-'+k+']').value));savePrefs();syncNumbers();});
+vq('[data-voice-reset]').addEventListener('click',()=>{stopPreview();prefs={...defaults};savePrefs();refreshVoices();syncNumbers();controls();});
+previewStop.addEventListener('click',()=>stopPreview('Demonstração interrompida.'));
+previewButton.addEventListener('click',()=>{
+ stopPreview();
+ const token=previewEpoch,sample='Toda carta guarda uma história. O mundo de Arcane Deck nasceu das cinzas, e seus reinos estão à beira da guerra.';
+ const valid=()=>token===previewEpoch&&settings.open;
+ const finish=message=>{if(valid())stopPreview(message);};
+ previewing=true;previewButton.disabled=true;previewStop.disabled=false;
+ if(isPack()){
+  if(!supportsPack){finish('Pacote indisponível neste navegador.');return;}
+  packSpeak(sample,msg=>{if(valid())voiceNote(msg);},()=>finish('Demonstração concluída.'),()=>finish('Não foi possível usar o pacote. Verifique a conexão ou escolha a voz do dispositivo.'));
+  return;
+ }
+ if(!supportsSpeech){finish('Voz do dispositivo indisponível.');return;}
+ const u=previewUtterance=nativeUtterance(sample);
+ u.onend=()=>finish('Demonstração concluída.');
+ u.onerror=()=>finish('Não foi possível reproduzir a voz.');
+ voiceNote('Reproduzindo demonstração…');
+ try{synth.speak(u);}catch{finish('Não foi possível reproduzir a voz.');}
+});
+synth?.addEventListener?.('voiceschanged',()=>{if(settings.open)refreshVoices();});
 controls();
 })();

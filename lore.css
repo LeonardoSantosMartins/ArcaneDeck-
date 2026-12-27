@@ -35,3 +35,24 @@
 #arcaneLore .loreFooter span{font-size:13px;color:#d8bd91}
 @media(max-width:640px){#arcaneLore{width:calc(100vw - 12px);height:calc(100dvh - 12px);border-radius:9px}#arcaneLore .loreHead{padding:9px 12px}#arcaneLore .loreHead h2{font-size:19px}#arcaneLore .loreLayout{grid-template-columns:minmax(0,1fr)}#arcaneLore .loreNav{display:none}#arcaneLore .loreSelect{display:grid;gap:3px;width:100%}#arcaneLore .loreTools{padding:8px 12px;gap:5px}#arcaneLore article{padding:18px 16px}#arcaneLore article p{font-size:17px;line-height:1.65}#arcaneLore .loreFooter{padding:8px 12px}#arcaneLore [data-lore-status]{min-width:80px}}
 @media(max-height:420px){#arcaneLore .loreHead{padding:5px 10px}#arcaneLore .loreHead small{display:none}#arcaneLore .loreTools,#arcaneLore .loreFooter{padding:5px 10px}#arcaneLore button{min-height:30px;padding:4px 8px}#arcaneLore .loreHead h2{font-size:19px}}
+
+/* Preferências de voz: mesmo tema, diálogo independente do leitor. */
+#arcaneLoreVoice{box-sizing:border-box;width:min(520px,calc(100vw - 20px));max-height:calc(100dvh - 20px);padding:0;overflow:auto;margin:auto;border:1px solid #b78d54;border-radius:12px;background:#241a30;color:#f3e6d0;font-family:Georgia,serif;box-shadow:0 15px 65px #000a;overscroll-behavior:contain}
+#arcaneLoreVoice::backdrop{background:#08050dcc}
+#arcaneLoreVoice *{box-sizing:border-box}
+#arcaneLoreVoice header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 18px;background:linear-gradient(110deg,#422c50,#251a30);border-bottom:1px solid #927147}
+#arcaneLoreVoice header small{color:#d8b17d;letter-spacing:.1em;font:10px system-ui,sans-serif}
+#arcaneLoreVoice h2{font-size:23px;margin:4px 0 0;color:#f7dfa4}
+#arcaneLoreVoice .loreVoiceBody{padding:16px 18px;display:grid;gap:10px}
+#arcaneLoreVoice label{display:block;font-size:15px;color:#f3dcb0}
+#arcaneLoreVoice select{width:100%;min-height:42px;border:1px solid #a78155;border-radius:7px;padding:8px;color:#f6e6c9;background:#30233a;font:16px Georgia,serif}
+#arcaneLoreVoice input[type=range]{display:block;width:100%;accent-color:#d5ae6b;margin:8px 0}
+#arcaneLoreVoice output{float:right;color:#f3d99b;font-variant-numeric:tabular-nums}
+#arcaneLoreVoice p,#arcaneLoreVoice small{margin:0;color:#cbbbd3;font-size:13px;line-height:1.4}
+#arcaneLoreVoice a{color:#e6c28b}
+#arcaneLoreVoice [data-voice-status]{min-height:1.4em;color:#f0d39e}
+#arcaneLoreVoice .loreVoiceActions{display:flex;flex-wrap:wrap;gap:6px}
+#arcaneLoreVoice button{margin:0;min-height:40px;padding:7px 11px;font:inherit;border:1px solid #a78155;background:#38253f;color:#f6e5bd;border-radius:7px;cursor:pointer}
+#arcaneLoreVoice button:disabled{opacity:.45;cursor:default}
+#arcaneLoreVoice button:focus-visible,#arcaneLoreVoice select:focus-visible{outline:2px solid #e6be73;outline-offset:-2px}
+@media(max-height:420px){#arcaneLoreVoice header{padding:6px 10px}#arcaneLoreVoice h2{font-size:19px}#arcaneLoreVoice .loreVoiceBody{padding:9px 12px;gap:6px}}
