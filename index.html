@@ -2045,7 +2045,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.2.1 · Verificação automática</small></div>
+        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.2.2 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
         <button onclick="openShop()">Loja de cartas</button>
@@ -2079,18 +2079,19 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
-        <h2>Meu progresso</h2>
-        <p id="stats"></p><button id="victoryCacheMenu" hidden onclick="showVictoryCache()">Baús de todas as coleções</button>
-        <button id="kingSwitch" onclick="openDeckManager('rogue')" title="Gerenciar deck ativo">
-          <span id="activeKingArt"></span
-          ><span
-            ><small>Rei equipado</small><strong id="activeKing"></strong><em id="kingAbility"></em></span
-          ><span aria-hidden="true">›</span>
-        </button>
-        <small>A coleção, os decks e as moedas ficam salvos neste navegador.</small>
-        <section class="accountSettings"><strong id="accountName"></strong><small id="accountEmail"></small><small id="accountSync" role="status"></small><button id="accountLogout">Sair da conta Google</button></section>
-        <button id="erase" onclick="resetSave()">Apagar progresso</button>
-        <button data-page="preferences">‹ Voltar</button>
+        <header class="progressHead"><div><small>ARCANE DECK · PERFIL</small><h2>Meu progresso</h2></div><button type="button" data-page="preferences">‹ Voltar</button></header>
+        <div id="stats" class="progressMetrics" aria-label="Resumo da coleção">
+          <div><small>Cartas diferentes</small><strong id="progressUnique">0</strong><span>Na coleção</span></div>
+          <div><small>Cartas no deck ativo</small><strong id="progressDeckSize">0</strong><span id="progressDeckRange">40–60 cartas</span></div>
+        </div>
+        <section class="progressSection"><h3>Deck ativo</h3>
+          <button id="kingSwitch" onclick="openDeckManager('rogue')" title="Gerenciar deck ativo">
+            <span id="activeKingArt"></span><span><small>Rei equipado</small><strong id="activeKing"></strong><em id="kingAbility"></em><span id="progressDeckName"></span></span><span aria-hidden="true">›</span>
+          </button>
+          <button id="victoryCacheMenu" hidden onclick="showVictoryCache()">Baús de todas as coleções</button>
+        </section>
+        <section class="progressSection accountSettings"><h3>Minha conta</h3><div class="progressIdentity"><span class="progressAvatar" aria-hidden="true">G</span><div><small>Conta Google</small><strong id="accountName"></strong><small id="accountEmail"></small></div></div><div id="accountSync" role="status"></div><button id="accountLogout">Sair da conta Google</button></section>
+        <details class="progressDanger"><summary>Gerenciar dados do jogo</summary><p>Apagar progresso é uma ação destrutiva. Confira a confirmação antes de continuar.</p><button id="erase" onclick="resetSave()">Apagar progresso</button></details>
       </div>
       <div class="forestCaption">
         <div class="menuExpansionTitles"><div class="menuExpansionSlide"><small>Caipora</small><h2>Guardiões Selvagens</h2></div><div class="menuExpansionSlide" aria-hidden="true"><small></small><h2></h2></div></div>
@@ -2977,8 +2978,18 @@ function show(id) {
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id == id));
   window.arcaneOrientation?.();if(id==='menu') startMenuSlideshow(); else stopMenuSlideshow();
 }
+function renderProgress(){
+  const unique=Object.keys(D.col||{}).filter(id=>CARDS[id]&&!isBasicEnergy(id)&&D.col[id]>0).length;
+  const size=dsize(D.deck?.cards||{});
+  $('#progressUnique').textContent=unique.toLocaleString('pt-BR');
+  $('#progressDeckSize').textContent=size.toLocaleString('pt-BR');
+  $('#progressDeckRange').textContent=size<40?'Mínimo: 40 cartas':size>60?'Máximo: 60 cartas':'40–60 cartas';
+  $('#progressDeckName').textContent=D.deck?.name||'Gerenciar deck';
+  victoryCacheMenu();
+}
 function menuPage(id){
   if(id==='preferences')syncEnemyCatalogAccess();
+  if(id==='progressPage'){menuKing();renderProgress();}
   if(id!=='battlePassPage'&&!$('#battlePassPage').hidden)window.BattlePass?.close();
   for(const panel of document.querySelectorAll('#menu .menuPanel')){
     panel.hidden=panel.id!==id;
@@ -3001,8 +3012,7 @@ function toMenu() {
   busy = false;
   EDR = false; EDM = 'rogue'; EDID = null;
   $('#modal').classList.remove('on');
-  $('#stats').textContent =
-    `Cartas: ${Object.keys(D.col).filter((id) => !isBasicEnergy(id) && D.col[id] > 0).length} · Deck: ${dsize(D.deck.cards)}`;
+  renderProgress();
 
   show('menu');
   victoryCacheMenu();
@@ -5481,10 +5491,17 @@ function updateCardOrderControls(){
 
 /* Crafting: permanent materials, independent of unlimited battle energies. */
 const craftValues={'comum':[1,20],'raro':[3,50],'super raro':[5,70],'ultra raro':[10,150]};
+const craftMultipliers={normal:1,shiny:2,full:4,golden:8};
+// Requested individual price; does not alter the gameplay rarity.
+const craftBaseOverrides={c9:70};
+function craftCost(c,finish='normal'){
+ if(!craftKind(c)||!Object.hasOwn(craftMultipliers,finish))return null;
+ return (craftBaseOverrides[c.id]??craftValues[c.rar][1])*craftMultipliers[finish];
+}
 const craftKinds=['inc','chama','mares','terra','ar','arcana','floresta','item','spell','scenario','trap'];
 const craftLabels={item:'Item / Ferramenta',spell:'Magia',scenario:'Cenário',trap:'Armadilha'};
 function craftKind(c){
- if(!c||c.type==='king'||isBasicEnergy(c)||c.pendingEffect||!Object.hasOwn(craftValues,c.rar))return null;
+ if(!c||c.type==='king'||c.type==='resonance'||c.eventExclusive||isBasicEnergy(c)||c.pendingEffect||!Object.hasOwn(craftValues,c.rar))return null;
  const key=c.type==='creature'?c.el:c.type==='energy'?(c.e==='tripla'?'inc':c.e):c.type==='tool'?'item':c.type;
  return craftKinds.includes(key)?key:null;
 }
@@ -5506,10 +5523,10 @@ function craftCapacity(data,id){
  const r=data.run, reserved=r?Math.max(0,(r.deck?.[id]||0)-pendingCount(r,id)):0;
  return Math.max(0,(data.col[id]||0)-reserved);
 }
-function craftChange(data,id,operation,qty){
+function craftChange(data,id,operation,qty,finish='normal'){
  const c=CARDS[id],key=craftKind(c);
- if(!key||qty!==1||!['craft','dismantle'].includes(operation))return {ok:false,msg:'Carta ou quantidade inválida.'};
- const [gain,cost]=craftValues[c.rar];
+ if(!key||qty!==1||!['craft','dismantle'].includes(operation)||!Object.hasOwn(craftMultipliers,finish))return {ok:false,msg:'Carta, versão ou quantidade inválida.'};
+ const gain=craftValues[c.rar][0],cost=craftCost(c,finish);
  const amount=operation==='dismantle'?qty*gain:devResources()?0:qty*cost;
  const balance=craftBalance(data,key),copies=data.col[id]||0;
  if(!Number.isSafeInteger(amount))return {ok:false,msg:'Quantidade inválida.'};
@@ -5519,6 +5536,10 @@ function craftChange(data,id,operation,qty){
  if(amount)(next.craftEssence??={})[key]=balance+(operation==='craft'?-amount:amount);
  CardFinishes.initializeCounts(next);
  const removedFinish=operation==='dismantle'?CardFinishes.removeCopy(next,id):null;
+ if(operation==='craft'&&finish!=='normal'){
+   if(!CardFinishes.recordCopy(next,id,finish))return {ok:false,msg:'Versão inválida.'};
+   CardFinishes.grant(next,id,finish);
+ }
  const remaining=copies+(operation==='craft'?qty:-qty);
  if(remaining)next.col[id]=remaining;else delete next.col[id];
  let removed=0;
@@ -5533,7 +5554,7 @@ function craftChange(data,id,operation,qty){
    else if(next.deck?.cards?.[id]>remaining){if(remaining)next.deck.cards[id]=remaining;else delete next.deck.cards[id];}
    if(next.deck&&!active)next.deck.finishCopies=CardFinishes.deckAllocation(next,next.deck);
  }
- return {ok:true,next,removed,amount,removedFinish};
+ return {ok:true,next,removed,amount,removedFinish,createdFinish:operation==='craft'?finish:null};
 }
 
 function craftName(key){return craftLabels[key]||ENN[key]||key;}
@@ -5550,28 +5571,34 @@ function renderCraftingWallet(){
 function craftingPanel(id){
  if(!craftingAllowed())return '';
  const c=CARDS[id],key=craftKind(c);
- if(!key)return '<section class="craftPanel"><b>Criação de cartas</b><small>Reis, energias básicas e cartas com efeitos pendentes não podem ser criados nem desmontados.</small></section>';
- const [gain,cost]=craftValues[c.rar],copies=D.col[id]||0,balance=craftBalance(D,key),capacity=craftCapacity(D,id);
- const unlimited=devResources();
- const craftLabel=unlimited?'Montar 1 · ∞ DEV':'Montar 1 · −<span data-craft-cost>'+cost+'</span>';
- return '<section class="craftPanel" data-unlimited="'+unlimited+'"><h3>Criação de cartas</h3><div class="craftStats"><span>Na coleção <b>'+copies+'</b></span><span>'+craftIcon(key)+' '+escDeck(craftName(key))+' <b>'+(unlimited?'∞':balance)+'</b></span></div>'+
- '<div class="craftActions"><button data-craft-op="craft" '+(SAVE.blocked||(!unlimited&&balance<cost)?'disabled':'')+'>'+craftLabel+'</button><button data-craft-op="dismantle" '+(!capacity||SAVE.blocked?'disabled':'')+'>Desmontar 1 · +<span data-craft-gain>'+gain+'</span></button></div>'+
- '<small>'+(unlimited?'DEV · Montagem sem gastar essência. ':'Essência por cópia: '+gain+' ao desmontar / '+cost+' para montar. ')+(copies>capacity?'Reservadas na Run: '+(copies-capacity)+'. ':'')+'Cada variante exige uma cópia própria para jogar.</small><div data-craft-message role="status"></div></section>';
+ if(!key)return '<section class="craftPanel"><b>Criação de cartas</b><small>Reis, energias básicas, cartas exclusivas de evento e cartas com efeitos pendentes não podem ser montados nem desmontados.</small></section>';
+ const gain=craftValues[c.rar][0],copies=D.col[id]||0,balance=craftBalance(D,key),capacity=craftCapacity(D,id),counts=CardFinishes.copyCounts(D,id);
+ const unlimited=devResources(),fmt=n=>n.toLocaleString('pt-BR');
+ const variants=Object.keys(craftMultipliers).map(finish=>{
+  const cost=craftCost(c,finish),available=unlimited||balance>=cost;
+  return '<button type="button" class="craftVariant craft-'+finish+'" data-craft-op="craft" data-craft-finish="'+finish+'" '+(SAVE.blocked||!available?'disabled':'')+' aria-label="Montar '+CardFinishes.labels[finish]+' por '+(unlimited?'zero essências na conta DEV':fmt(cost)+' essências')+'"><strong>'+CardFinishes.labels[finish]+'</strong><span class="craftVariantOwned">Na coleção: '+fmt(counts[finish])+'</span><span class="craftVariantCost">'+craftIcon(key)+' '+fmt(cost)+'</span><small>'+(unlimited?'Montar grátis · DEV':available?'Montar 1':'Faltam '+fmt(cost-balance))+'</small></button>';
+ }).join('');
+ const dismantled=['normal','shiny','full','golden'].find(v=>counts[v]>0);
+ return '<section class="craftPanel" data-unlimited="'+unlimited+'"><h3>Criação de cartas</h3><div class="craftStats"><span>Na coleção <b>'+copies+'</b></span><span>'+craftIcon(key)+' '+escDeck(craftName(key))+' <b>'+(unlimited?'∞':fmt(balance))+'</b></span></div>'+
+ '<div class="craftVariantGrid" aria-label="Escolha a versão para montar">'+variants+'</div>'+
+ '<div class="craftActions craftDismantle"><button type="button" data-craft-op="dismantle" '+(!capacity||SAVE.blocked?'disabled':'')+'>Desmontar 1'+(dismantled?' · '+CardFinishes.labels[dismantled]:'')+' · +<span data-craft-gain>'+gain+'</span></button></div>'+
+ '<small>'+(unlimited?'DEV · Os preços reais aparecem acima, mas a montagem não consome essência. ':'Cada montagem consome o custo indicado em essências da categoria. ')+(copies>capacity?'Reservadas na Run: '+(copies-capacity)+'. ':'')+'Desmontagem mantém o valor original da raridade e prioriza as variantes mais simples. Cada variante exige uma cópia própria para jogar.</small><div data-craft-message role="status"></div></section>';
 }
 function bindCrafting(id,back,shown){
  const panel=inspector.querySelector('.craftPanel'),key=craftKind(CARDS[id]);
  if(!panel||!key||!craftingAllowed())return;
- const craft=panel.querySelector('[data-craft-op="craft"]'),dis=panel.querySelector('[data-craft-op="dismantle"]'),msg=panel.querySelector('[data-craft-message]');
- for(const button of [craft,dis])button.onclick=()=>{
+ const msg=panel.querySelector('[data-craft-message]');
+ for(const button of panel.querySelectorAll('[data-craft-op]'))button.onclick=()=>{
    if(!craftingAllowed()||SAVE.blocked)return;
-   if(button===craft&&panel.dataset.unlimited==='true'&&!devResources()){msg.textContent='Permissão DEV encerrada. Reabra a carta.';return;}
-   const operation=button.dataset.craftOp,n=1,result=craftChange(D,id,operation,n);
+   const operation=button.dataset.craftOp,finish=button.dataset.craftFinish||'normal';
+   if(operation==='craft'&&panel.dataset.unlimited==='true'&&!devResources()){msg.textContent='Permissão DEV encerrada. Reabra a carta.';return;}
+   const result=craftChange(D,id,operation,1,finish);
    if(!result.ok){msg.textContent=result.msg;return;}
-   if(operation==='dismantle'&&!confirm('Desmontar '+n+' × '+CARDS[id].name+' ('+CardFinishes.labels[result.removedFinish]+') por '+result.amount+' de essência '+craftName(key)+'? '+(result.removed?'Cópias excedentes serão removidas dos decks salvos. ':'')+'A quantidade da variante desmontada será reduzida.'))return;
+   if(operation==='dismantle'&&!confirm('Desmontar 1 × '+CARDS[id].name+' ('+CardFinishes.labels[result.removedFinish]+') por '+result.amount+' de essência '+craftName(key)+'? '+(result.removed?'Cópias excedentes serão removidas dos decks salvos. ':'')+'A quantidade da variante desmontada será reduzida.'))return;
    if(!SAVE.store(result.next)){msg.textContent='Não foi possível salvar.';return;}
-   D=result.next;edRender();inspectCard(id,back,shown);
+   D=result.next;edRender();inspectCard(id,back,result.createdFinish||shown);
    const feedback=inspector.querySelector('[data-craft-message]');
-   if(feedback)feedback.textContent=(operation==='craft'?'Montagem concluída.':'Desmontagem concluída.')+(result.removed?' Cópias excedentes retiradas dos decks; revise a composição antes de jogar.':'');
+   if(feedback)feedback.textContent=(operation==='craft'?'Montagem concluída · '+CardFinishes.labels[result.createdFinish]+'.':'Desmontagem concluída.')+(result.removed?' Cópias excedentes retiradas dos decks; revise a composição antes de jogar.':'');
  };
 }
 
@@ -6475,7 +6502,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 6.2.1</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 6.2.2</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>

@@ -460,3 +460,17 @@ html #menu.on #modePage:not([hidden]){display:grid;width:100%;height:100%;max-wi
 @media(max-width:600px) and (orientation:portrait){html #menu.on:has(#modePage:not([hidden])){padding:8px;overflow:auto}html #menu.on #modePage:not([hidden]){height:auto;min-height:100%;grid-template-rows:auto 1fr auto}#modePage .modeGrid{grid-template-columns:1fr;gap:6px}#modePage .modeChoice{grid-template-rows:auto;gap:4px}#modePage .modeAction:empty{display:none}#menu #modePage .modeCard{grid-template-columns:66px minmax(0,1fr);grid-template-rows:auto auto auto;min-height:94px;gap:3px 8px;padding:8px}#modePage .modeCardIcon{grid-area:1/1/4/2}#modePage .modeCardType,#modePage .modeCardCopy,#modePage .modeCard small{grid-column:2}#modePage .modeCardIcon svg{max-height:66px;width:100%}#menu #modePage #modePlay{min-height:38px}#modePage .modeHeader h2{font-size:19px}#modePage .modeHeader{padding:7px}#modePage .modeHeaderActions button{padding:5px}#modePage .modeFooter{flex-wrap:wrap}}
 
 #friendInvitePending[hidden]{display:none!important}#friendInvitePending{width:82%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;padding:6px;border:1px solid #c7a268;border-radius:6px;background:#2e1f47;color:#ffedb6}#friendInvitePending span{flex:1 0 100%;font:12px system-ui}#menu #friendInvitePending button{font:11px system-ui;padding:5px;margin:0}#net #inviteLink{width:100%;box-sizing:border-box;font:12px system-ui;user-select:all}
+
+/* Crafting prices are visible even on disabled buttons and the DEV account. */
+#inspect .craftVariantGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#inspect .craftVariant{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:86px;padding:8px 4px;margin:0;white-space:normal;border:1px solid #aa8b5f;border-radius:8px;background:linear-gradient(#372747,#21192e);text-align:center;line-height:1.2}
+#inspect .craftVariant strong{font:600 14px Georgia,serif;color:#ffe0a3}
+#inspect .craftVariantOwned{font:11px system-ui;color:#d8c9e2}
+#inspect .craftVariantCost{display:flex;align-items:center;justify-content:center;gap:4px;font:700 17px Georgia,serif;color:#ffe4a8;font-variant-numeric:tabular-nums}
+#inspect .craftVariant small{font:11px system-ui;color:#e3d1ec}
+#inspect .craft-shiny{border-color:#ae91e0;background:linear-gradient(#413365,#241b3a)}
+#inspect .craft-full{border-color:#b988df;background:linear-gradient(#56315e,#261630)}
+#inspect .craft-golden{border-color:#e5bf65;background:linear-gradient(#594326,#30203c)}
+#inspect .craftVariant:disabled{opacity:.8;cursor:not-allowed}
+#inspect .craftVariant:disabled small{color:#ffc0b9}
+#inspect .craftDismantle{grid-template-columns:1fr}
