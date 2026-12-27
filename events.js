@@ -33,7 +33,16 @@ window.Challenge=(()=>{
  const visible=()=>panel.classList.contains('on');
  document.body.append(panel);
  const find=q=>panel.querySelector(q),audio=new Audio();
- let clock,timer,state,base,selected,session,working=false;
+ let clock,timer,state,base,selected,session,cameraObserver,working=false;
+ // Only the uninterrupted sequence of victories unlocks the next arena.
+ function reachedCount(wins,n){
+  let step=0;while(step<n&&wins.has(step))step++;return step;
+ }
+ function stageReached(i,step,n){return Number.isInteger(i)&&i>=0&&i<n&&i<=step;}
+ function cameraOffset(x,y,w,h,vw,vh){
+  const axis=(p,total,view)=>Math.min(0,Math.max(view-total,view/2-total*p/100));
+  return [axis(x,w,vw),axis(y,h,vh)];
+ }
  const duration=n=>{const s=Math.ceil(Math.max(n,0)/1000);return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':')};
  const week=7*24*3600000,recovery=6*3600000;
  const eventDuration=n=>{const h=Math.floor(Math.max(0,n)/3600000);return n>=86400000?Math.floor(h/24)+'d '+String(h%24).padStart(2,'0')+'h':duration(n)};
@@ -53,13 +62,13 @@ window.Challenge=(()=>{
   audio.volume=ARCANE_AUDIO.volume();audio.playbackRate=award?1:1+state.step*.022;
   audio.play().catch(()=>{});
  }
- function stopMap(){clearInterval(clock);audio.pause()}
+ function stopMap(){clearInterval(clock);cameraObserver?.disconnect();cameraObserver=null;audio.pause()}
  document.addEventListener('visibilitychange',()=>{
   if(!visible()||!state?.event)return;
   if(document.hidden)audio.pause();else if(audio.loop)audio.play().catch(()=>{});
  });
  function shell(title){
-  clearInterval(clock);panel.classList.remove('war');
+  clearInterval(clock);cameraObserver?.disconnect();cameraObserver=null;panel.classList.remove('war');
   panel.innerHTML='<header><button data-back>‹ Voltar</button><h2 id="fortressTitle"></h2><div class="eventEnd" hidden>'+clockIcon+'<span><small data-event-time-label>Termina em:</small><time></time></span></div></header>';
   find('h2').textContent=title;find('button').onclick=()=>{stopMap();toMenu();open.focus({preventScroll:true})};
   if(!visible())show('fortress');
@@ -77,9 +86,11 @@ window.Challenge=(()=>{
   if(!dev())return unavailable('Nenhum desafio disponível no momento.');
   let saved;
   try{saved=JSON.parse(localStorage.getItem(key()))}catch{}
-  const wins=new Set(event.stages.map((s,i)=>i).filter(i=>saved?.wins?.includes(i)));
+  const recorded=new Set(event.stages.map((s,i)=>i).filter(i=>saved?.wins?.includes(i)));
+  const step=reachedCount(recorded,event.stages.length);
+  const wins=new Set(Array.from({length:step},(_,i)=>i));
   preview={event:{...event,name:event.name+' · DEV',reward:{name:'Ressonância',classification:'Prévia DEV',description:'Efeito em definição',note:1}},
-   uid:ArcaneAccount.uid(),wins,deck:saved?.deck,step:wins.size,preview:true,ready:0,
+   uid:ArcaneAccount.uid(),wins,deck:saved?.deck,step,preview:true,ready:0,
    demoEnd:Number.isFinite(saved?.demoEnd)&&saved.demoEnd>Date.now()?saved.demoEnd:Date.now()+week,
    demoReady:Number.isFinite(saved?.demoReady)?saved.demoReady:0};
   map(preview);
@@ -96,6 +107,7 @@ window.Challenge=(()=>{
  }
  function startPreview(data,deckKey){
   if(data!==preview||!dev()||data.uid!==ArcaneAccount.uid())return unavailable('Prévia indisponível.');
+  if(!stageReached(selected,reachedCount(data.wins,data.event.stages.length),data.event.stages.length))return;
   const d=decks().find(x=>x.key===deckKey),enemy=enemyById(data.event.stages[selected][1]);
   if(!d||!enemy||!validDeck(d.cards,true))return;
   data.deck=deckKey;remember();
@@ -108,12 +120,14 @@ window.Challenge=(()=>{
  function finishPreview(win){
   const i=RUN.previewStage;
   if(!preview||!dev()||preview.uid!==ArcaneAccount.uid())return;
+  const n=preview.event.stages.length,before=reachedCount(preview.wins,n);
+  if(!stageReached(i,before,n))return;
   if(win)preview.wins.add(i);
   else preview.demoReady=Date.now()+recovery; // Visual QA only; never gates attempts.
-  preview.step=preview.wins.size;
-  preview.earned=win&&i===preview.event.stages.length-1;
-  preview.focus=win?preview.event.stages.findIndex((_,n)=>!preview.wins.has(n)):i;
-  if(preview.focus<0)preview.focus=i;
+  preview.step=reachedCount(preview.wins,n);
+  preview.earned=win&&before<n&&preview.step===n;
+  preview.focus=win?Math.min(preview.step,n-1):i;
+  preview.cameraFrom=i;
   remember();
  }
  function returnPreview(){
@@ -139,16 +153,17 @@ window.Challenge=(()=>{
  function map(data){
   if(!data.event)return unavailable('Nenhum desafio disponível no momento.');
   state=data;base=performance.now();
-  const {event:e,step,earned}=data,n=e.stages.length,card=e.reward;
-  const test=data.preview===true;
+  const {event:e,earned}=data,n=e.stages.length,card=e.reward;
+  const test=data.preview===true,step=test?reachedCount(data.wins,n):data.step;
+  if(test)data.step=step;
   const story=e.id==='fortaleza-01'?resonance:[];
-  const war=story.length>0&&(test?data.wins.has(n-1):step===n);
+  const war=story.length>0&&step===n;
   const preferred=earned?n-1:data.focus;
-  selected=test?(preferred??Math.max(0,e.stages.findIndex((_,i)=>!data.wins.has(i)))):Math.min(step,n-1);
+  selected=test&&stageReached(preferred,step,n)?preferred:Math.min(step,n-1);
   shell(e.name);
-  panel.insertAdjacentHTML('beforeend',`<main><section class="peak" aria-label="Mapa do desafio"><div class="mapViewport" tabindex="0" aria-label="Mapa rolável"><div class="route"><svg viewBox="0 0 100 100" aria-hidden="true"></svg></div></div>
+  panel.insertAdjacentHTML('beforeend',`<main><section class="peak" aria-label="Mapa do desafio"><div class="mapViewport" aria-label="Mapa com câmera automática"><div class="route"><svg viewBox="0 0 100 100" aria-hidden="true"></svg></div></div>
   <div class="eventLifeHUD" aria-label="Vida e recuperação"><span class="eventLife">${heartIcon}<strong data-event-life>Vidas: 1/1</strong></span><span class="eventRecovery">${hourglassIcon}<span><small data-recovery-label>Próxima tentativa</small><strong data-recovery-time>Disponível</strong></span></span></div></section>
-  <aside><small>7 dias · Entrada gratuita</small><b></b><div class="rival"></div><h3></h3><p></p>
+  <aside><small>7 dias · Entrada gratuita</small><b></b><div class="rival"></div><h3></h3><p></p><div class="stageNav" aria-label="Navegar entre casas alcançadas"><button type="button" data-stage-prev aria-label="Casa anterior">‹ Anterior</button><button type="button" data-stage-next aria-label="Próxima casa">Próxima ›</button></div>
   <select aria-label="Deck emprestado"></select><button class="primary challenge">Desafiar</button>
   <details><summary>Ressonância exclusiva</summary><div class="relic"><i></i><strong></strong><span></span></div></details></aside></main>`);
   const route=find('.route'),pick=find('select'),challenge=find('.challenge');
@@ -165,30 +180,29 @@ window.Challenge=(()=>{
    recoveryTime.textContent=wait>0?duration(wait):devMode?'06:00:00':'Disponível';
    find('.eventLifeHUD').classList.toggle('cooldown',wait>0&&!devMode);
   }
-  function revealStage(i,initial=false){
-   if(!visible()||!viewport.isConnected)return;
-   const [,,x,y]=e.stages[i],w=route.offsetWidth,h=route.offsetHeight;
-   if(!w||!h||!viewport.clientWidth||!viewport.clientHeight)return;
-   const cx=w*x/100,cy=h*y/100,margin=Math.min(46,viewport.clientHeight/4);
-   let l=initial?(w-viewport.clientWidth)/2:viewport.scrollLeft;
-   let t=initial?(h-viewport.clientHeight)/2:viewport.scrollTop;
-   if(cx-l<margin)l=cx-margin;
-   if(cx-l>viewport.clientWidth-margin)l=cx-viewport.clientWidth+margin;
-   if(cy-t<margin)t=cy-margin;
-   if(cy-t>viewport.clientHeight-margin)t=cy-viewport.clientHeight+margin;
-   viewport.scrollTo({left:Math.max(0,Math.min(w-viewport.clientWidth,l)),top:Math.max(0,Math.min(h-viewport.clientHeight,t)),behavior:'auto'});
+  function revealStage(i,immediate=false){
+   if(!visible()||!viewport.isConnected||!stageReached(i,step,n))return;
+   const [,,x,y]=e.stages[i],w=route.offsetWidth,h=route.offsetHeight,vw=viewport.clientWidth,vh=viewport.clientHeight;
+   if(!w||!h||!vw||!vh)return;
+   const [left,top]=cameraOffset(x,y,w,h,vw,vh);
+   if(immediate)route.classList.add('cameraSnap');
+   route.style.transform='translate3d('+left+'px,'+top+'px,0)';
+   if(immediate){void route.offsetWidth;route.classList.remove('cameraSnap');}
   }
+  const prev=find('[data-stage-prev]'),next=find('[data-stage-next]');
+  prev.onclick=()=>focus(selected-1);
+  next.onclick=()=>focus(selected+1);
   for(const deck of test?decks():shopDecks)pick.add(new Option(deck.label||'Empréstimo · '+deck.name,deck.key));
   if(test){
    pick.setAttribute('aria-label','Deck de teste');
    if([...pick.options].some(o=>o.value===data.deck))pick.value=data.deck;
-   find('aside small').textContent='Teste local · Todas as etapas liberadas · Sem prêmios reais';
+   find('aside small').textContent='Teste local · Progressão em ordem · Sem prêmios reais';
    find('summary').textContent='Prévia da Ressonância';
    const reset=document.createElement('button');
    reset.textContent='Reiniciar testes';
    reset.onclick=()=>{
     if(!dev()||!confirm('Limpar apenas as vitórias desta prévia?'))return;
-    data.wins.clear();data.step=0;data.focus=0;data.earned=false;data.demoEnd=Date.now()+week;data.demoReady=0;remember();map(data);
+    data.wins.clear();data.step=0;data.focus=0;data.earned=false;delete data.cameraFrom;data.demoEnd=Date.now()+week;data.demoReady=0;remember();map(data);
    };
    find('aside').append(reset);
   }
@@ -206,7 +220,7 @@ window.Challenge=(()=>{
     audio.volume=ARCANE_AUDIO.volume();
     paintHUD(data.demoEnd-Date.now(),data.demoReady-Date.now(),true);
     challenge.textContent=data.wins.has(selected)?'Jogar novamente':'Desafiar';
-    challenge.disabled=false;
+    challenge.disabled=working||!stageReached(selected,step,n);
     return;
    }
    const now=data.now+performance.now()-base,wait=data.ready-now;
@@ -214,10 +228,13 @@ window.Challenge=(()=>{
    audio.volume=ARCANE_AUDIO.volume();
    paintHUD(e.end-now,wait);
    challenge.disabled=working||step>=n||selected!==step||wait>0;
-   challenge.textContent=data.match?'Reconectar':step===n?'Concluído':'Desafiar';
+   challenge.textContent=step===n?'Concluído':selected<step?'Casa concluída':data.match?'Reconectar':'Desafiar';
   }
-  function focus(i){
+  function focus(i,immediate=false){
+   if(!stageReached(i,step,n))return;
    selected=i;
+   prev.disabled=i===0;
+   next.disabled=!stageReached(i+1,step,n);
    const [label,id,x,y]=e.stages[i],q=enemyById(id);
    const scene=story[i],final=scene&&i===n-1;
    find('aside h3').textContent=scene?(i+1)+' · '+(final&&war?'A Guerra das Ressonâncias':scene[0]):label;
@@ -226,20 +243,20 @@ window.Challenge=(()=>{
    panel.classList.toggle('war',!!final&&war);
    find('aside p').textContent=q.enemy+' · '+q.role;
    find('.rival').style.backgroundImage=artBackground(CARDS[q.king]);
-   route.style.transformOrigin=x+'% '+y+'%';
    route.querySelectorAll('button').forEach((b,k)=>{
     b.setAttribute('aria-pressed',k===i);
-    if(test)b.classList.toggle('next',k===i&&!data.wins.has(k));
+    b.classList.toggle('next',k===step&&step<n);
    });
-   revealStage(i);
+   revealStage(i,immediate);
    tick();
   }
   e.stages.forEach(([label,id,x,y],i)=>{
    const b=document.createElement('button');
-   const won=test?data.wins.has(i):i<step;
-   b.className=won?'won':i===selected?'next':test?'available':'locked';
+   const won=i<step,locked=!stageReached(i,step,n);
+   b.className=won?'won':locked?'locked':'next';
+   b.disabled=locked;
    b.style.left=x+'%';b.style.top=y+'%';
-   const scene=story[i],locked=!test&&i>step;
+   const scene=story[i];
    if(scene){
     b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+scene[2]+'"/></svg>';
     if(i===n-1)b.classList.add('warGate');
@@ -251,14 +268,29 @@ window.Challenge=(()=>{
    b.title=(i+1)+' · '+(scene?scene[0]+' · ':'')+label+' · '+enemyById(id).enemy;
    b.setAttribute('aria-label',b.title+(won?' · Vitória':locked?' · Bloqueada':''));
    b.onclick=()=>focus(i);route.append(b);
-   if(i&&(test?data.wins.has(i-1):i<=step)){
+   if(i&&i<=step){
     const [,,px,py]=e.stages[i-1],side=px<x?1:-1;
     const path=document.createElementNS('http://www.w3.org/2000/svg','path');
     path.setAttribute('d',`M${px} ${py} C${px+side*19} ${py-7} ${x-side*6} ${y+10} ${x} ${y}`);
     find('.route > svg').append(path);
    }
   });
-  focus(selected);requestAnimationFrame(()=>{if(visible()&&viewport.isConnected)revealStage(selected,true);});clock=setInterval(tick,500);music(earned);
+  const from=data.cameraFrom;
+  delete data.cameraFrom;
+  focus(selected,true);
+  if(stageReached(from,step,n)&&from!==selected){
+   revealStage(from,true);
+   requestAnimationFrame(()=>{if(visible()&&viewport.isConnected)revealStage(selected);});
+  }
+  if(typeof ResizeObserver==='function'){
+   let lastWidth=viewport.clientWidth,lastHeight=viewport.clientHeight;
+   cameraObserver=new ResizeObserver(()=>{
+    const w=viewport.clientWidth,h=viewport.clientHeight;
+    if(w===lastWidth&&h===lastHeight)return;
+    lastWidth=w;lastHeight=h;revealStage(selected,true);
+   });cameraObserver.observe(viewport);
+  }
+  clock=setInterval(tick,500);music(earned);
   if(earned){
    find('details').open=true;
    find('details').classList.add('unlocked');
@@ -273,8 +305,9 @@ window.Challenge=(()=>{
    find('summary').onclick=()=>{find('details').classList.remove('unlocked');find('.warFinale')?.replaceWith(find('.relic'));find('summary').textContent='Ressonância exclusiva';music()};
   }
   challenge.onclick=()=>{
-   if(working||challenge.disabled)return;
+   if(working||challenge.disabled||!stageReached(selected,step,n))return;
    if(test)return startPreview(data,pick.value);
+   if(selected!==step||step>=n)return;
    challenge.disabled=true;
    play(data.match?{op:'poll',match:data.match}:{op:'start',deck:pick.value,rev:data.revision});
   };
@@ -285,6 +318,7 @@ window.Challenge=(()=>{
   try{
    const data=await call({...body,event:state.event.id});
    if(!data.view){
+    if(data.event?.id===state.event.id&&data.step>state.step)data.cameraFrom=selected;
     session=null;closeChoice();toMenu();map(data);return;
    }
    if(visible())stopMap();

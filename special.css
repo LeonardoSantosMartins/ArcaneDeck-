@@ -130,8 +130,15 @@
 
 /* Sharp map, separate HUD: preserve the art and all arena coordinates. */
 #fortress .peak{display:grid;grid-template: minmax(0,1fr) auto / minmax(0,1fr);place-items:stretch;background:#160e25;container-type:normal}
-#fortress .mapViewport{position:relative;min-width:0;min-height:0;overflow:auto;container-type:size;overscroll-behavior:contain;touch-action:pan-x pan-y;scrollbar-width:thin;scrollbar-color:#a97cce #21142f}
-#fortress .route{width:max(100cqw,100cqh);min-width:100%;aspect-ratio:1;transform:none;mask-image:none}
+#fortress .mapViewport{position:relative;min-width:0;min-height:0;overflow:hidden;overflow:clip;container-type:size;overscroll-behavior:none;touch-action:none;scrollbar-width:none}
+#fortress .route{position:absolute;left:0;top:0;width:max(110cqw,110cqh);min-width:100%;aspect-ratio:1;transform:translate3d(0,0,0);mask-image:none;transition:transform .7s cubic-bezier(.22,.7,.25,1);will-change:transform}
+#fortress .route.cameraSnap{transition:none!important}
+#fortress .route button.locked{cursor:not-allowed;opacity:.72}
+#fortress .route button.locked.warGate{background:#20192e;border-color:#a49381;color:#dcccb1}
+#fortress .stageNav{display:flex;gap:8px;width:100%;justify-content:space-between;grid-column:1/-1}
+#fortress .stageNav button{flex:1;min-width:0;min-height:30px;font-size:13px;padding:5px 8px;white-space:nowrap}
+#fortress .stageNav button:disabled{opacity:.4;cursor:default}
+@media(prefers-reduced-motion:reduce){#fortress .route{transition:none!important}}
 #fortress .eventEnd[hidden]{display:none!important}
 #fortress .eventEnd{display:flex;align-items:center;justify-self:end;gap:7px;padding:6px 11px;border:1px solid #d8b36d;border-radius:20px;background:linear-gradient(#41254e,#1b1229);box-shadow:inset 0 0 0 2px #a9885330;color:#ffe6ad;white-space:nowrap;font-size:clamp(12px,1.2vw,17px)}
 #fortress .eventEnd svg,#fortress .eventLifeHUD svg{width:23px;height:23px;flex:none;fill:none;stroke:#f6d69b;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
