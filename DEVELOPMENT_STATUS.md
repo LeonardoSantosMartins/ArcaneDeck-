@@ -1,5 +1,6 @@
-# Arcane Deck Web · Beta 6.1.1
+# Arcane Deck Web · Beta 6.1.2
 
+- Conta DEV usa ouro e essências ilimitados na interface. Compras e montagens entram no save normal sem débito. O saldo permanece finito. Validação local de 132 cartas, pacotes, decks e elixir. A economia legada permanece no cliente.
 - Eventos usa uma tela própria em retrato e paisagem. Voltar e Escape retornam ao menu.
 - Editor, atalhos da loja e apresentações de evolução e ritual integrados. A opção de animações é local. Versão e cache atualizados.
 - O evento público segue fechado. Eventos oferece uma prévia local para a conta com canFrameArt(). Todas as etapas são livres para repetir, sem espera ou entrega de prêmios. As vitórias de teste ficam no navegador por UID e podem ser reiniciadas no mapa. O mapa, a trilha, as etapas e o motor do desafio estão em validação. Nenhuma Ressonância foi definida ou liberada.

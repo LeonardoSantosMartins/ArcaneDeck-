@@ -2045,7 +2045,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.1.1 · Verificação automática</small></div>
+        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.1.2 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
         <button onclick="openShop()">Loja de cartas</button>
@@ -5479,6 +5479,19 @@ function craftKind(c){
  const key=c.type==='creature'?c.el:c.type==='energy'?(c.e==='tripla'?'inc':c.e):c.type==='tool'?'item':c.type;
  return craftKinds.includes(key)?key:null;
 }
+// Developer privileges come from the current authenticated session, never from the save.
+function devResources(){
+ return !window.referee && window.ArcaneAccount?.canFrameArt?.()===true;
+}
+function shopCost(price){return devResources()?0:price}
+function shopAccessChanged(){
+ if($('#shop').dataset.dev==='true'&&!devResources()){
+  toast('Permissão DEV encerrada. Reabra a loja.');
+  return true;
+ }
+ return false;
+}
+function shopWallet(){return devResources()?coin('∞')+' · DEV':coin(D.gold)}
 function craftBalance(data,key){return data.craftEssence?.[key]||0;}
 function craftCapacity(data,id){
  const r=data.run, reserved=r?Math.max(0,(r.deck?.[id]||0)-pendingCount(r,id)):0;
@@ -5487,13 +5500,14 @@ function craftCapacity(data,id){
 function craftChange(data,id,operation,qty){
  const c=CARDS[id],key=craftKind(c);
  if(!key||qty!==1||!['craft','dismantle'].includes(operation))return {ok:false,msg:'Carta ou quantidade inválida.'};
- const [gain,cost]=craftValues[c.rar],amount=qty*(operation==='craft'?cost:gain);
+ const [gain,cost]=craftValues[c.rar];
+ const amount=operation==='dismantle'?qty*gain:devResources()?0:qty*cost;
  const balance=craftBalance(data,key),copies=data.col[id]||0;
  if(!Number.isSafeInteger(amount))return {ok:false,msg:'Quantidade inválida.'};
  if(operation==='craft'&&(balance<amount||!Number.isSafeInteger(copies+qty)))return {ok:false,msg:'Essência insuficiente.'};
  if(operation==='dismantle'&&(qty>craftCapacity(data,id)||!Number.isSafeInteger(balance+amount)))return {ok:false,msg:'Cópias insuficientes ou reservadas na Run.'};
  const next=JSON.parse(JSON.stringify(data));
- (next.craftEssence??={})[key]=balance+(operation==='craft'?-amount:amount);
+ if(amount)(next.craftEssence??={})[key]=balance+(operation==='craft'?-amount:amount);
  CardFinishes.initializeCounts(next);
  const removedFinish=operation==='dismantle'?CardFinishes.removeCopy(next,id):null;
  const remaining=copies+(operation==='craft'?qty:-qty);
@@ -5522,16 +5536,18 @@ function craftIcon(key){
 function craftingAllowed(){return !window.referee&&!EDR&&EDM==='rogue'&&$('#col').classList.contains('on')&&!G;}
 function renderCraftingWallet(){
  const el=$('#craftWallet');el.hidden=!craftingAllowed();
- if(!el.hidden)el.querySelector('.craftWalletBody').innerHTML='<div class="craftWalletGrid">'+craftKinds.map(key=>'<span>'+craftIcon(key)+'<span>'+escDeck(craftName(key))+'</span><b>'+craftBalance(D,key).toLocaleString('pt-BR')+'</b></span>').join('')+'</div>';
+ if(!el.hidden)el.querySelector('.craftWalletBody').innerHTML='<div class="craftWalletGrid">'+craftKinds.map(key=>'<span>'+craftIcon(key)+'<span>'+escDeck(craftName(key))+'</span><b>'+(devResources()?'∞':craftBalance(D,key).toLocaleString('pt-BR'))+'</b></span>').join('')+'</div>';
 }
 function craftingPanel(id){
  if(!craftingAllowed())return '';
  const c=CARDS[id],key=craftKind(c);
  if(!key)return '<section class="craftPanel"><b>Criação de cartas</b><small>Reis, energias básicas e cartas com efeitos pendentes não podem ser criados nem desmontados.</small></section>';
  const [gain,cost]=craftValues[c.rar],copies=D.col[id]||0,balance=craftBalance(D,key),capacity=craftCapacity(D,id);
- return '<section class="craftPanel"><h3>Criação de cartas</h3><div class="craftStats"><span>Na coleção <b>'+copies+'</b></span><span>'+craftIcon(key)+' '+escDeck(craftName(key))+' <b>'+balance+'</b></span></div>'+
- '<div class="craftActions"><button data-craft-op="craft" '+(balance<cost||SAVE.blocked?'disabled':'')+'>Montar 1 · −<span data-craft-cost>'+cost+'</span></button><button data-craft-op="dismantle" '+(!capacity||SAVE.blocked?'disabled':'')+'>Desmontar 1 · +<span data-craft-gain>'+gain+'</span></button></div>'+
- '<small>Essência por cópia: '+gain+' ao desmontar / '+cost+' para montar. '+(copies>capacity?'Reservadas na Run: '+(copies-capacity)+'. ':'')+'Cada variante exige uma cópia própria para jogar.</small><div data-craft-message role="status"></div></section>';
+ const unlimited=devResources();
+ const craftLabel=unlimited?'Montar 1 · ∞ DEV':'Montar 1 · −<span data-craft-cost>'+cost+'</span>';
+ return '<section class="craftPanel" data-unlimited="'+unlimited+'"><h3>Criação de cartas</h3><div class="craftStats"><span>Na coleção <b>'+copies+'</b></span><span>'+craftIcon(key)+' '+escDeck(craftName(key))+' <b>'+(unlimited?'∞':balance)+'</b></span></div>'+
+ '<div class="craftActions"><button data-craft-op="craft" '+(SAVE.blocked||(!unlimited&&balance<cost)?'disabled':'')+'>'+craftLabel+'</button><button data-craft-op="dismantle" '+(!capacity||SAVE.blocked?'disabled':'')+'>Desmontar 1 · +<span data-craft-gain>'+gain+'</span></button></div>'+
+ '<small>'+(unlimited?'DEV · Montagem sem gastar essência. ':'Essência por cópia: '+gain+' ao desmontar / '+cost+' para montar. ')+(copies>capacity?'Reservadas na Run: '+(copies-capacity)+'. ':'')+'Cada variante exige uma cópia própria para jogar.</small><div data-craft-message role="status"></div></section>';
 }
 function bindCrafting(id,back,shown){
  const panel=inspector.querySelector('.craftPanel'),key=craftKind(CARDS[id]);
@@ -5539,6 +5555,7 @@ function bindCrafting(id,back,shown){
  const craft=panel.querySelector('[data-craft-op="craft"]'),dis=panel.querySelector('[data-craft-op="dismantle"]'),msg=panel.querySelector('[data-craft-message]');
  for(const button of [craft,dis])button.onclick=()=>{
    if(!craftingAllowed()||SAVE.blocked)return;
+   if(button===craft&&panel.dataset.unlimited==='true'&&!devResources()){msg.textContent='Permissão DEV encerrada. Reabra a carta.';return;}
    const operation=button.dataset.craftOp,n=1,result=craftChange(D,id,operation,n);
    if(!result.ok){msg.textContent=result.msg;return;}
    if(operation==='dismantle'&&!confirm('Desmontar '+n+' × '+CARDS[id].name+' ('+CardFinishes.labels[result.removedFinish]+') por '+result.amount+' de essência '+craftName(key)+'? '+(result.removed?'Cópias excedentes serão removidas dos decks salvos. ':'')+'A quantidade da variante desmontada será reduzida.'))return;
@@ -6449,7 +6466,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 6.1.1</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 6.1.2</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -7011,11 +7028,11 @@ function convertDuplicateReward(item,destination){
  destination.gold+=amount;
  return amount;
 }
-function acquire(id, run = null, packKey = null, finish='normal') {
+function acquire(id, run = null, packKey = null, finish='normal', devPurchase=false) {
   if(!run&&newStoryKings.includes(id))(D.royalEarned??={})[id]=true;
   const converted = CARDS[id].type==='king' && (D.col[id] || 0) + pendingCount(run, id) >= 1;
   const item = { id, converted:false, finish };
-  if(CARDS[id].type==='king'&&packKey&&Object.hasOwn(PACKS,packKey))item.packValue=PACKS[packKey].price;
+  if(CARDS[id].type==='king'&&packKey&&Object.hasOwn(PACKS,packKey))item.packValue=devPurchase?0:PACKS[packKey].price;
   if (converted) convertDuplicateReward(item,run||D);
   else if (!run) {
     CardFinishes.recordCopy(D,id,finish);
@@ -7177,8 +7194,9 @@ function grantCoinBoost(data,n=1){
  data.coinBoostItems=Math.min(Number.MAX_SAFE_INTEGER,(data.coinBoostItems||0)+n);
 }
 function purchaseCoinBoost(data){
- if(data.gold<COIN_BOOST_PRICE||(data.coinBoostItems||0)>=Number.MAX_SAFE_INTEGER)return false;
- data.gold-=COIN_BOOST_PRICE;grantCoinBoost(data);return true;
+ const price=shopCost(COIN_BOOST_PRICE);
+ if(data.gold<price||(data.coinBoostItems||0)>=Number.MAX_SAFE_INTEGER)return false;
+ data.gold-=price;grantCoinBoost(data);return true;
 }
 function consumeCoinBoost(data,now=Date.now()){
  if(!(data.coinBoostItems>0))return false;
@@ -7190,7 +7208,7 @@ function coinBoostStatus(){
  return coinBoostMultiplier(D)===3?'Ativo até '+new Date(D.coinBoostUntil).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Inativo';
 }
 function coinBoostControls(shop=false){
- return '<section class="coinBoostPanel"><span class="coinBoostIcon" aria-hidden="true">×3</span><div class="coinBoostCopy"><strong>Elixir da Fortuna · 5 horas</strong><small>Triplica moedas de batalhas com recompensa.</small><small>Estoque: '+(D.coinBoostItems||0)+' · '+coinBoostStatus()+'</small></div><div class="coinBoostActions">'+(shop?'<button onclick="buyCoinBoost()" '+(D.gold<COIN_BOOST_PRICE||SAVE.blocked||D.purchase?'disabled':'')+'>Comprar · '+coin(COIN_BOOST_PRICE)+'</button>':'')+'<button onclick="activateCoinBoost()" '+(!(D.coinBoostItems>0)||SAVE.blocked||D.purchase?'disabled':'')+'>'+(coinBoostMultiplier(D)===3?'Adicionar 5h':'Ativar 5h')+'</button></div></section>';
+ return '<section class="coinBoostPanel"><span class="coinBoostIcon" aria-hidden="true">×3</span><div class="coinBoostCopy"><strong>Elixir da Fortuna · 5 horas</strong><small>Triplica moedas de batalhas com recompensa.</small><small>Estoque: '+(D.coinBoostItems||0)+' · '+coinBoostStatus()+'</small></div><div class="coinBoostActions">'+(shop?'<button onclick="buyCoinBoost()" '+(D.gold<shopCost(COIN_BOOST_PRICE)||SAVE.blocked||D.purchase?'disabled':'')+'>Comprar · '+coin(COIN_BOOST_PRICE)+'</button>':'')+'<button onclick="activateCoinBoost()" '+(!(D.coinBoostItems>0)||SAVE.blocked||D.purchase?'disabled':'')+'>'+(coinBoostMultiplier(D)===3?'Adicionar 5h':'Ativar 5h')+'</button></div></section>';
 }
 function refreshCoinBoostUI(){
  if($('#shop').classList.contains('on'))openShop();
@@ -7199,7 +7217,7 @@ function refreshCoinBoostUI(){
 function buyCoinBoost(){
  if(SAVE.blocked||D.purchase||!$('#shop').classList.contains('on')||modal.classList.contains('on'))return;
  const before=structuredClone(D);
- if(!purchaseCoinBoost(D))return;
+ if(shopAccessChanged()||!purchaseCoinBoost(D))return;
  if(!save()){D=before;refreshCoinBoostUI();return;}
  refreshCoinBoostUI();toast('Elixir da Fortuna guardado no estoque.');
 }
@@ -7244,23 +7262,24 @@ function returnFromShop(){
 }
 function openShop(focusKey=shopEditorReturn?shopTargetPack:null,boxes=false,scrollTop=0) {
   show('shop');
+  $('#shop').dataset.dev=String(devResources());
   $('#pop').style.display = 'none';
   $('#shop').innerHTML = `<div class="shopWrap${boxes?' deckShop':''}">
- <header><button type="button" onclick="returnFromShop()">‹ &nbsp; ${shopEditorReturn?'Editor de decks':'Menu'}</button><div class="purse">Saldo ${coin(D.gold)}</div></header>
+ <header><button type="button" onclick="returnFromShop()">‹ &nbsp; ${shopEditorReturn?'Editor de decks':'Menu'}</button><div class="purse">Saldo ${shopWallet()}</div></header>
  <nav class="boxTabs" aria-label="Loja"><button aria-pressed="${!boxes}" onclick="openShop(null)">Pacotes</button><button aria-pressed="${boxes}" onclick="openShop(null,true)">Decks pré-montados</button></nav>
  ${boxes?deckShelf():`<div class="shopIntro"><small>Arcane Deck</small><h1>Loja de pacotes</h1>
- <p>Cada pacote contém 3 cartas. Nos pacotes duplos, cada compra avança as duas garantias de Rei. Cada Rei repetido devolve o valor integral do pacote em moedas. Ganhe moedas ao jogar a Ranqueada.</p></div>
+ <p>Cada pacote contém 3 cartas. Nos pacotes duplos, cada compra avança as duas garantias de Rei. ${devResources()?'Compras DEV não gastam ouro nem geram reembolso por Reis repetidos.':'Cada Rei repetido devolve o valor integral do pacote em moedas. Ganhe moedas ao jogar a Ranqueada.'}</p></div>
  <section class="dailyPack"><div class="dailyPackIcon" aria-hidden="true">✦<span>?</span>✦</div><div class="dailyPackCopy"><small>RECOMPENSA DIÁRIA</small><h2>Pacote misterioso</h2><p>Uma coleção aleatória · 3 cartas · grátis</p><small>${dailyPackAvailable(D)?'Disponível hoje':'Resgatado hoje · volte amanhã'}</small></div><button type="button" id="dailyPackClaim" ${!dailyPackAvailable(D)||D.purchase||SAVE.blocked?'disabled':''} onclick="claimDailyPack()">${dailyPackAvailable(D)?'Abrir grátis':'Já resgatado'}</button></section>
  ${coinBoostControls(true)}
  <div class="shopShelf">${Object.entries(PACKS)
    .map(([key, p]) => {
-     const deficit = p.price - D.gold;
+     const deficit = shopCost(p.price) - D.gold;
      return `<article class="pack ${key}${focusKey===key?' focusedPack':''}" data-shop-pack="${key}">
  ${packWrapper(key)}
  <div class="packInfo"><span class="packStars" role="img" aria-label="Força do pacote ${p.stars} de 5">${'★'.repeat(p.stars)}<span>${'☆'.repeat(5-p.stars)}</span></span><small>${packProgress(key)}</small><button class="catalog" onclick="contents('${key}')">Ver as ${p.tiers.flat().length} cartas ›</button>
  <button class="buy" data-buy="${key}" ${deficit > 0 || SAVE.blocked ? 'disabled' : ''} onclick="buyPack('${key}')">Comprar · ${coin(p.price)}</button>
- <button class="buy bundleBuy" ${D.gold<Math.floor(p.price*5*.95)||SAVE.blocked?'disabled':''} onclick="buyPack('${key}',false,5)">5 pacotes · ${coin(Math.floor(p.price*5*.95))}<small>5% de desconto</small></button>
- <span>${SAVE.blocked ? 'Gravação indisponível' : deficit > 0 ? `${deficit === 1 ? 'Falta 1 moeda' : 'Faltam ' + deficit + ' moedas'}` : 'Saldo suficiente'}</span></div>
+ <button class="buy bundleBuy" ${D.gold<shopCost(Math.floor(p.price*5*.95))||SAVE.blocked?'disabled':''} onclick="buyPack('${key}',false,5)">5 pacotes · ${coin(Math.floor(p.price*5*.95))}<small>5% de desconto</small></button>
+ <span>${SAVE.blocked ? 'Gravação indisponível' : deficit > 0 ? `${deficit === 1 ? 'Falta 1 moeda' : 'Faltam ' + deficit + ' moedas'}` : devResources()?'Sem custo · DEV':'Saldo suficiente'}</span></div>
  </article>`;
    })
    .join('')}</div>
@@ -7294,14 +7313,15 @@ function buyPack(key,freeDaily=false,count=1) {
   const pack = PACKS[key];
   const day=dailyPackDay();
   if(freeDaily&&!dailyPackAvailable(D,day))return;
-  const price=freeDaily?0:count===5?Math.floor(pack.price*5*.95):pack.price;
+  const price=freeDaily?0:shopCost(count===5?Math.floor(pack.price*5*.95):pack.price);
+  if(shopAccessChanged())return;
   if (D.gold < price) return toast('Saldo insuficiente.');
   const before = structuredClone(D);
   D.gold -= price;
   if(freeDaily)D.dailyPackDay=day;
   const loot=Array.from({length:count},()=> (freeDaily?rollPack(key):packDraw(key)).map(id=>{
     const finish=CardFinishes.roll(Math.random());
-    const entry=acquire(id,null,key,finish);
+    const entry=acquire(id,null,key,finish,!freeDaily&&price===0);
     return {...entry,finish};
   })).flat();
   // Uma compra é permanente. Se preencher a última vaga, converta o excedente temporário na própria Run.
@@ -7337,7 +7357,7 @@ function showPurchase() {
  <small>${receipt.daily?'Presente diário · Pacote gratuito':receipt.count===5?'Lote de 5 pacotes · 15 cartas':'Pacote aberto'}</small><h2>${PACKS[pack].name}</h2>
  ${receipt.count===5?packBundleRewards(loot):'<div class="received">'+loot.map((x,i)=>rewardTile(x,i)).join('')+'</div>'}
  ${adjusted?.length ? `<p>Excedentes da Run convertidos em ouro temporário<br>${adjusted.map((id) => CARDS[id].name + ' +'+(receipt.adjustedGold?.[id]??exchange(id))).join(' · ')}</p>` : ''}
- <p>${receipt.daily?'Custo: grátis':'Compra '+coin('−' + (receipt.paid ?? PACKS[pack].price))} &nbsp; Carteira ${coin(D.gold)}</p>
+ <p>${receipt.daily?'Custo: grátis':receipt.paid===0?'Sem custo · DEV':'Compra '+coin('−' + (receipt.paid ?? PACKS[pack].price))} &nbsp; Carteira ${shopWallet()}</p>
  <button id="continueReward">Continuar</button></section>`;
   $('#continueReward').onclick = () => {
     if (D.purchase !== receipt || inspector.open) return;

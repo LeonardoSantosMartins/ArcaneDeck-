@@ -250,12 +250,12 @@ function deckShelf(){
 function previewBox(i){
  const d=shopDecks[i];
  if(!d||D.purchase||modal.classList.contains('on'))return;
- const extra=D.col[d.king]?PACKS[d.key].price:0;
- const ok=!SAVE.blocked&&D.gold>=d.price;
+ const price=shopCost(d.price),extra=D.col[d.king]?shopCost(PACKS[d.key].price):0;
+ const ok=!SAVE.blocked&&D.gold>=price;
  openChoice('<h2>'+d.name+'</h2><p>'+CARDS[d.king].name+' · '+dsize(d.cards)+' cartas · versão normal</p>'+
  '<div class="boxList">'+Object.entries(d.cards).map(([id,n])=>'<div><span>'+escDeck(CARDS[id].name)+'</span><b>×'+n+'</b></div>').join('')+'</div>'+
  '<p>'+(extra?'Rei repetido · devolução de '+coin(extra)+'. ':'')+'Salvo em Meus decks após a compra.</p>'+
- '<button type="button" id="boxConfirm" '+(ok?'':'disabled')+'>'+(SAVE.blocked?'Gravação indisponível':ok?'Comprar por '+coin(d.price):'Faltam '+coin(d.price-D.gold))+'</button>'+
+ '<button type="button" id="boxConfirm" '+(ok?'':'disabled')+'>'+(SAVE.blocked?'Gravação indisponível':ok?(price===0?'Comprar · ∞ DEV':'Comprar por '+coin(price)):'Faltam '+coin(d.price-D.gold))+'</button>'+
  '<button type="button" onclick="closeChoice()">Voltar</button>',closeChoice);
  const btn=$('#boxConfirm');
  btn.onclick=()=>{
@@ -269,11 +269,12 @@ function previewBox(i){
 }
 function buyBox(i){
  const d=shopDecks[i];
- if(!Number.isInteger(i)||!d||D.purchase||SAVE.blocked||!Number.isSafeInteger(D.gold)||D.gold<d.price)return false;
+ if(!Number.isInteger(i)||!d||D.purchase||SAVE.blocked||!Number.isSafeInteger(D.gold)||shopAccessChanged()||D.gold<shopCost(d.price))return false;
  const before=structuredClone(D);
  try{
-  D.gold-=d.price;
-  acquire(d.king,null,d.key,'normal');
+  const price=shopCost(d.price);
+  D.gold-=price;
+  acquire(d.king,null,d.key,'normal',price===0);
   const pending=D.run?.loot?.findLast(x=>x.id===d.king&&!x.converted);
   if(pending)convertDuplicateReward(pending,D.run);
   const deck=freshDeck(d.name,d.king,d.cards);
