@@ -26,7 +26,7 @@
 #fortress .peak{overflow:hidden;display:grid;place-items:center;grid-template:100% / 100%;container-type:size;position:relative;background:#130b21}
 #fortress .peak:before{content:'';position:absolute;inset:-20px;background:var(--scenery) center/cover;filter:blur(15px) brightness(.5)}
 #fortress .route{position:relative;width:min(108cqw,106cqh);aspect-ratio:1;background:center/cover;transform:scale(1.025);transition:transform-origin .8s;mask-image:linear-gradient(90deg,transparent,#000 6% 94%,transparent)}
-.route svg,.route:before{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.route > svg,.route:before{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .route:before{content:'';background:radial-gradient(circle,#fff7d1 1px,transparent 2px) 0 0/83px 107px;animation:drift 9s linear infinite}
 .route path{fill:none;stroke:#fff2af;stroke-width:.65;filter:drop-shadow(0 0 1px violet);stroke-dasharray:110;animation:road 1.5s ease-out}
 .route button{position:absolute;transform:translate(-50%,-50%);width:clamp(32px,6vmin,60px);aspect-ratio:1;padding:0;border:2px solid #ebbe77;border-radius:50%;background:linear-gradient(#814195,#250d42);color:ivory;font-size:clamp(16px,3vmin,30px)}
@@ -45,7 +45,7 @@
 .relic span{top:61%;font-size:12px}
 #fortress .unlocked{position:fixed;inset:0;display:grid;place-content:center;background:radial-gradient(#b07928,#451265 40%,#12081b);z-index:5}
 .unlocked .relic{animation:revealGate 1s ease-out;filter:drop-shadow(0 0 24px gold)}
-.unlocked:before{position:absolute;inset:15% 0;content:'✦　♫　✧　♪　·　♬　✦　♪　✧　♫　✦';font-size:6vmin;color:gold;animation:pulseGate 1.3s alternate infinite;pointer-events:none}
+.unlocked:before{position:absolute;inset:4% 0 auto;content:'✦　♫　✧　♪　·　♬　✦　♪　✧　♫　✦';font-size:4vmin;color:gold;animation:notesDrift 2.6s alternate infinite;pointer-events:none}
 @keyframes pulseGate{from{box-shadow:0 0 10px gold}to{box-shadow:0 0 18px 8px #db66ff,0 0 36px gold;filter:brightness(1.5)}}
 @keyframes revealGate{from{transform:perspective(600px) rotateY(-90deg) scale(.2);opacity:0}}
 @keyframes drift{to{background-position:83px -107px}}
@@ -74,8 +74,8 @@
  #fortress .rival{grid-row:1/4;grid-column:1;width:100%;max-height:14dvh}
  #fortress aside small{grid-column:2/4}
  #fortress aside h3,#fortress aside p{grid-column:2/4;margin:0 auto}
- #fortress aside b{grid-column:1;white-space:nowrap;font-size:1em}
- #fortress output{grid-column:2/4}
+ #fortress aside b{grid-column:1;grid-row:5;white-space:nowrap;font-size:1em}
+ #fortress output{grid-column:2/4;grid-row:5}
  #fortress aside select,#fortress details{grid-column:1/3}
  #fortress aside button{padding:8px}
  #fortress summary{padding:6px}
@@ -84,3 +84,46 @@
  #menu #home .arenaNav button{font-size:10px;padding-inline:1px;white-space:normal}
 }
 @media(prefers-reduced-motion:reduce){#fortress *{animation:none!important;transition:none!important}}
+#fortress .route button svg{display:block;width:71%;height:71%;margin:auto;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 1px #16071f);pointer-events:none}
+#fortress .route button{display:grid;place-items:center;color:#ffedba;box-shadow:inset 0 0 0 2px #321040,0 3px 6px #120517ac}
+#fortress .route .locked{color:#dcccb1}
+#fortress .route .warGate{background:radial-gradient(#c73532,#560e28);border-color:#ffdf7e;color:#fff4cf}
+.gateBadge{position:absolute;right:-12%;bottom:-7%;width:42%;aspect-ratio:1;display:grid;place-items:center;font:700 clamp(10px,1.6vmin,15px) system-ui;background:#241733;border:1px solid #efc280;border-radius:50%;pointer-events:none}
+.won .gateBadge{background:#15533d;color:white}
+.eventChapter{grid-column:1/-1;line-height:1.35;color:#f8deb5;text-wrap:pretty;border-block:1px solid #af874050;background:linear-gradient(90deg,transparent,#51205666,transparent);padding:9px 3px}
+#fortress.war aside{background:linear-gradient(#510e26,#10091f 80%)}
+#fortress .warEnding{max-width:540px;padding:12px;margin:auto;text-shadow:0 1px 4px black}
+#fortress .warEnding strong{font-size:clamp(18px,3.3vh,34px);color:#ffdb82}
+#fortress .warEnding p{line-height:1.4;color:ivory}
+#fortress .unlocked{overflow:auto;place-content:safe center}
+#fortress .unlocked .relic{width:min(190px,34dvh)}
+@media(max-height:800px) and (orientation:landscape){
+ #fortress aside{gap:5px}
+ #fortress .rival{width:min(100%,33vh)}
+}
+@media(max-height:620px) and (orientation:landscape){
+ #fortress aside{gap:2px;padding-block:4px}
+ #fortress .eventChapter{font-size:12px;padding:4px 0}
+ #fortress aside h3,#fortress aside p{margin:0 auto}
+ #fortress aside select,#fortress summary{padding:4px}
+ #fortress .unlocked .relic{width:160px}
+}
+@media(orientation:portrait){
+ #fortress .eventChapter{grid-row:4;grid-column:1/-1;padding:5px;line-height:1.23}
+ #fortress aside{max-height:48dvh}
+}
+@media(orientation:portrait) and (max-height:670px){
+ #fortress aside{gap:2px 4px;padding-block:3px}
+ #fortress aside button,#fortress aside select{padding:5px}
+ #fortress aside .challenge{min-height:34px}
+}
+.warFinale{display:flex;flex-direction:column;align-items:center;justify-content:center}
+#fortress .unlocked .warFinale .relic{flex:none;width:min(190px,40dvh)}
+@media(orientation:landscape) and (max-height:620px){
+ .warFinale{flex-direction:row;gap:14px}
+ #fortress .warFinale .warEnding{width:min(48vw,440px);margin:0}
+ #fortress .unlocked .warFinale .relic{width:min(185px,49dvh);margin:0}
+}
+@keyframes notesDrift{from{opacity:.35;transform:translateY(-4px)}to{opacity:.95;transform:translateY(5px)}}
+#fortress .unlocked summary{position:relative;z-index:1;color:#fff3ca;background:#251132;border:1px solid #bd9357;border-radius:8px;margin:5px auto 10px;width:fit-content;padding:8px 14px}
+#fortress .warFinale .relic span{top:66%}

@@ -1,5 +1,6 @@
-# Arcane Deck Web · Beta 6.1.2
+# Arcane Deck Web · Beta 6.2.0
 
+- Desafio das Ressonâncias com oito símbolos e continuação do epílogo. A vitória no Santuário apresenta a Guerra das Ressonâncias. A prévia não altera o mundo compartilhado.
 - Conta DEV usa ouro e essências ilimitados na interface. Compras e montagens entram no save normal sem débito. O saldo permanece finito. Validação local de 132 cartas, pacotes, decks e elixir. A economia legada permanece no cliente.
 - Eventos usa uma tela própria em retrato e paisagem. Voltar e Escape retornam ao menu.
 - Editor, atalhos da loja e apresentações de evolução e ritual integrados. A opção de animações é local. Versão e cache atualizados.

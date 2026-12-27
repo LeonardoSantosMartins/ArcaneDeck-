@@ -1,6 +1,28 @@
 window.Challenge=(()=>{
  // Set only after server approval, Firebase checks and a signed-off reward.
  const endpoint=null;
+ // New chapter following “A moça do outro lado”. Symbols belong to the story,
+ // independent of whether a stage is locked, selected or completed.
+ const resonance=[
+  ['A porta da maré','Maressa ouviu uma criança bater na porta de Nadir. Vença a guarda do cais para ouvir a resposta da mãe.',
+   'M7 17V8a5 5 0 0 1 10 0v9M12 4v11M3 17q2-2 4 0t4 0t4 0t5 0M3 21q2-2 4 0t4 0t4 0t5 0'],
+  ['A rosa de cinzas','“Volte para casa.” Ao som dessas palavras, as rosas pegaram fogo. Atravesse o jardim de Rosélia e salve a última flor.',
+   'M12 18Q2 19 2 10q5 0 8 3M12 18q10 1 10-8-5 0-8 3M12 18Q4 10 12 2q8 8 0 16ZM12 18v4M5 21l7-3 7 3'],
+  ['A flecha de Silvavento','Uma flecha élfica crava a flor no portão. Prove a Aelthar que o assobio da flecha vem do outro lado da porta.',
+   'M4 20 20 4m-7 1 8-2-2 8-2-4zM6 18l-3-1 4-4 3 1 1 3-4 4zM3 4q14 1 17 17L3 4Z'],
+  ['A dívida da serpente','A tigela de Nagara vibra com o assobio. Derrote Krait para ler o nome que surgiu na água. É o seu.',
+   'M14 6l3-3 5 3-5 3-3-3Zm0 0C3 1 1 13 11 12c12-2 11 10 1 9C3 21 4 15 8 15c4 0 5 4 1 4M18 9l1 3 2-1'],
+  ['O coro das catacumbas','Os mortos cantam seu nome. O Arquimago esconde a partitura entre os ossos. Tome-a antes que chegue ao último verso.',
+   'M7 16C-1 13 3 3 12 3s13 10 5 13v5H7ZM10 18v3m4-3v3M6 11l3 1-1 2-2-1zm12 0-3 1 1 2 2-1zM12 14v1'],
+  ['O uivo de Fenrir','Fenrir reconhece a melodia. Era assim que a alcateia chamava os seus para a guerra. Faça o lobo ceder passagem.',
+   'M2 4l6 3 4-2 4 2 6-3-3 11-7 7-7-7ZM6 10l3 2m9-2-3 2M9 16h6l-3 3z'],
+  ['O trovão de Tupã','Tupã cobre o canto com trovões. Se romper o cerco, todos os reinos ouvirão a próxima nota.',
+   'M14 2 5 14h6l-1 8 9-13h-6zM3 8l3-4m12 15 3-4'],
+  ['O sinal de guerra','Orion guarda a última nota. Se vocês vencerem o duelo, o cristal dará a ordem de ataque em todos os reinos.',
+   'M3 3l5 1 11 12-3 3L4 8zM21 3l-5 1-3 4 3 3 4-3zM8 13l-3 3 3 3 3-3M3 14l7 7m4 0 7-7M4 20l2-2m12 0 2 2']
+ ];
+ const aftermath='A porta se abriu. A criança tapou os ouvidos. Do cais de Maressa às muralhas de Silvavento, os exércitos avançaram ao som da nota que vocês tocaram.';
+
  const nav=document.querySelector('#home .arenaNav');
  if(!nav)return;
  const open=document.createElement('button');
@@ -32,7 +54,7 @@ window.Challenge=(()=>{
   if(document.hidden)audio.pause();else if(audio.loop)audio.play().catch(()=>{});
  });
  function shell(title){
-  clearInterval(clock);
+  clearInterval(clock);panel.classList.remove('war');
   panel.innerHTML='<header><button data-back>‹ Voltar</button><h2 id="fortressTitle"></h2><time></time></header>';
   find('h2').textContent=title;find('button').onclick=()=>{stopMap();toMenu();open.focus({preventScroll:true})};
   if(!visible())show('fortress');
@@ -111,7 +133,10 @@ window.Challenge=(()=>{
   state=data;base=performance.now();
   const {event:e,step,earned}=data,n=e.stages.length,card=e.reward;
   const test=data.preview===true;
-  selected=test?(data.focus??Math.max(0,e.stages.findIndex((_,i)=>!data.wins.has(i)))):Math.min(step,n-1);
+  const story=e.id==='fortaleza-01'?resonance:[];
+  const war=story.length>0&&(test?data.wins.has(n-1):step===n);
+  const preferred=earned?n-1:data.focus;
+  selected=test?(preferred??Math.max(0,e.stages.findIndex((_,i)=>!data.wins.has(i)))):Math.min(step,n-1);
   shell(e.name);
   panel.insertAdjacentHTML('beforeend',`<main><section class="peak"><div class="route"><svg viewBox="0 0 100 100"></svg></div></section>
   <aside><small>7 dias · Entrada gratuita</small><b></b><div class="rival"></div><h3></h3><p></p><output></output>
@@ -140,6 +165,9 @@ window.Challenge=(()=>{
   find('.relic strong').textContent=card.name;
   find('.relic span').textContent=card.classification+' · '+card.description;
   find('aside b').textContent=step+' / '+n+' vitórias';
+  const chapter=document.createElement('div');
+  chapter.className='eventChapter';chapter.setAttribute('aria-live','polite');
+  find('aside p').after(chapter);
   function tick(){
    if(test){
     if(!dev()||data.uid!==ArcaneAccount.uid())return unavailable('Prévia indisponível.');
@@ -160,7 +188,11 @@ window.Challenge=(()=>{
   function focus(i){
    selected=i;
    const [label,id,x,y]=e.stages[i],q=enemyById(id);
-   find('aside h3').textContent=label;
+   const scene=story[i],final=scene&&i===n-1;
+   find('aside h3').textContent=scene?(i+1)+' · '+(final&&war?'A Guerra das Ressonâncias':scene[0]):label;
+   chapter.hidden=!scene;
+   chapter.textContent=scene?(final&&war?aftermath:scene[1]):'';
+   panel.classList.toggle('war',!!final&&war);
    find('aside p').textContent=q.enemy+' · '+q.role;
    find('.rival').style.backgroundImage=artBackground(CARDS[q.king]);
    route.style.transformOrigin=x+'% '+y+'%';
@@ -174,22 +206,39 @@ window.Challenge=(()=>{
    const b=document.createElement('button');
    const won=test?data.wins.has(i):i<step;
    b.className=won?'won':i===selected?'next':test?'available':'locked';
-   b.style.left=x+'%';b.style.top=y+'%';b.textContent=won?'✓':test?String(i+1):i===step?'⚔':'🔒';
-   b.setAttribute('aria-label',label+' · '+enemyById(id).enemy);
+   b.style.left=x+'%';b.style.top=y+'%';
+   const scene=story[i],locked=!test&&i>step;
+   if(scene){
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+scene[2]+'"/></svg>';
+    if(i===n-1)b.classList.add('warGate');
+   }else b.textContent=String(i+1);
+   if(won||locked){
+    const badge=document.createElement('span');badge.className='gateBadge';
+    badge.textContent=won?'✓':'🔒';b.append(badge);
+   }
+   b.title=(i+1)+' · '+(scene?scene[0]+' · ':'')+label+' · '+enemyById(id).enemy;
+   b.setAttribute('aria-label',b.title+(won?' · Vitória':locked?' · Bloqueada':''));
    b.onclick=()=>focus(i);route.append(b);
    if(i&&(test?data.wins.has(i-1):i<=step)){
     const [,,px,py]=e.stages[i-1],side=px<x?1:-1;
     const path=document.createElementNS('http://www.w3.org/2000/svg','path');
     path.setAttribute('d',`M${px} ${py} C${px+side*19} ${py-7} ${x-side*6} ${y+10} ${x} ${y}`);
-    find('.route svg').append(path);
+    find('.route > svg').append(path);
    }
   });
   focus(selected);clock=setInterval(tick,500);music(earned);
   if(earned){
    find('details').open=true;
    find('details').classList.add('unlocked');
-   find('summary').textContent=test?'♫ Revelação de teste · Voltar ao mapa':'♫ Ressonância conquistada ♫';
-   find('summary').onclick=()=>{find('details').classList.remove('unlocked');find('summary').textContent='Ressonância exclusiva';music()};
+   if(war){
+    const ending=document.createElement('div');ending.className='warEnding';
+    ending.innerHTML='<strong>A Guerra das Ressonâncias começou</strong><p></p>';
+    ending.querySelector('p').textContent=aftermath;
+    const finale=document.createElement('div');finale.className='warFinale';
+    finale.append(find('.relic'),ending);find('details').append(finale);
+   }
+   find('summary').textContent=test?'Revelação de teste · Voltar ao mapa':'Ressonância conquistada · Voltar ao mapa';
+   find('summary').onclick=()=>{find('details').classList.remove('unlocked');find('.warFinale')?.replaceWith(find('.relic'));find('summary').textContent='Ressonância exclusiva';music()};
   }
   challenge.onclick=()=>{
    if(working||challenge.disabled)return;
