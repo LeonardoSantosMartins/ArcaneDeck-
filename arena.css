@@ -307,3 +307,17 @@ html #menu.on #progressPage:not([hidden]){width:min(610px,94vw);max-height:94dvh
 #progressPage .progressDanger p{margin:6px 0;color:#e3c6c6}
 #menu #progressPage #erase{background:#43232d;border-color:#ad626b;color:#ffd5d5}
 @media(max-height:620px){html #menu.on #progressPage:not([hidden]){gap:7px;padding:12px;max-height:94dvh}#progressPage .progressSection{padding:9px;gap:6px}#progressPage .progressMetrics>div{padding:8px}#progressPage .progressMetrics strong{font-size:24px}}
+
+/* Purchased deck boxes are reusable collection icons, without cropping the box. */
+#deckManager .deckBoxIcon,.dmIcons .deckBoxIcon{display:grid;place-items:center;background:radial-gradient(ellipse,#463059,#1a1327)}
+#deckManager .deckBoxIcon img,.dmIcons .deckBoxIcon img{display:block;width:100%;height:100%;min-height:0;object-fit:contain;object-position:center;pointer-events:none}
+#deckManager .dmCover:has(.deckBoxIcon):after{background:linear-gradient(transparent 50%,#100a19ce 79%,#100a19f5)}
+#deckManager .dmCover .deckBoxIcon img{object-position:center top;padding:5px 5px 30px}
+.dmIconSection{width:100%;max-width:650px;margin:8px auto;text-align:left}
+.dmIconSection h3{font:600 15px Georgia;color:#ffe2a8;margin:5px 0}
+.dmIconSection p{font:12px/1.4 system-ui;color:#d9c7e2;margin:6px 0}
+.dmIconSection .dmIcons{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:7px}
+.dmIconSection .dmIcons button{display:grid;grid-template-rows:86px auto;gap:5px;width:100%;min-width:0;padding:5px;margin:0;white-space:normal;font:12px/1.3 Georgia;text-align:center}
+.dmIconSection .dmIcons .artw{position:relative;width:100%;height:86px;margin:0;border-radius:4px;overflow:hidden;background-size:cover;background-position:center}
+.dmIconSection .dmIcons button[aria-pressed=true]{border:2px solid #f1cc7b;box-shadow:0 0 8px #efc86a55}
+.dmIconSection .dmIcons span{overflow-wrap:anywhere}

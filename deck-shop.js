@@ -254,7 +254,7 @@ function previewBox(i){
  const ok=!SAVE.blocked&&D.gold>=price;
  openChoice('<h2>'+d.name+'</h2><p>'+CARDS[d.king].name+' · '+dsize(d.cards)+' cartas · versão normal</p>'+
  '<div class="boxList">'+Object.entries(d.cards).map(([id,n])=>'<div><span>'+escDeck(CARDS[id].name)+'</span><b>×'+n+'</b></div>').join('')+'</div>'+
- '<p>'+(extra?'Rei repetido · devolução de '+coin(extra)+'. ':'')+'Salvo em Meus decks após a compra.</p>'+
+ '<p>'+(extra?'Rei repetido · devolução de '+coin(extra)+'. ':'')+'Salvo em Meus decks após a compra. A arte da caixa também será desbloqueada para seus decks.</p>'+
  '<button type="button" id="boxConfirm" '+(ok?'':'disabled')+'>'+(SAVE.blocked?'Gravação indisponível':ok?(price===0?'Comprar · ∞ DEV':'Comprar por '+coin(price)):'Faltam '+coin(d.price-D.gold))+'</button>'+
  '<button type="button" onclick="closeChoice()">Voltar</button>',closeChoice);
  const btn=$('#boxConfirm');
@@ -278,6 +278,8 @@ function buyBox(i){
   const pending=D.run?.loot?.findLast(x=>x.id===d.king&&!x.converted);
   if(pending)convertDuplicateReward(pending,D.run);
   const deck=freshDeck(d.name,d.king,d.cards);
+  if(!unlockDeckBox(D,d.key))throw Error('Caixa inválida');
+  deck.icon='box:'+d.key;
   for(const [id,n] of Object.entries(d.cards)){
    if(isBasicEnergy(CARDS[id]))continue;
    for(let j=0;j<n;j++)acquire(id,null,null,'normal');
