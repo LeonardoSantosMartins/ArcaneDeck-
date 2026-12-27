@@ -1,7 +1,7 @@
-# Arcane Deck Web · Beta 6.0.0
+# Arcane Deck Web · Beta 6.1.0
 
 - Editor, atalhos da loja e apresentações de evolução e ritual integrados. A opção de animações é local. Versão e cache atualizados.
-- O menu Eventos está disponível sem desafio ativo. O mapa, a trilha, as etapas e o motor do desafio estão em validação. Nenhuma Ressonância foi definida ou liberada.
+- O evento público segue fechado. Eventos oferece uma prévia local para a conta com canFrameArt(). Todas as etapas são livres para repetir, sem espera ou entrega de prêmios. As vitórias de teste ficam no navegador por UID e podem ser reiniciadas no mapa. O mapa, a trilha, as etapas e o motor do desafio estão em validação. Nenhuma Ressonância foi definida ou liberada.
 - Arquivos principais incluem index.html, summons.js, special.css, events.js, beta.js, duel.js, sw.js e event-server/.
 - O servidor usa uma instância com armazenamento SQLite persistente fora da raiz pública. O motor roda uma página isolada por partida. Usa decks emprestados e ignora o inventário do save legado, que aceita gravações do cliente. O inventário exclusivo fica no servidor.
 - Testes locais em Chromium cobriram criação, cancelamento, filtros, rolagem, ritual, evolução, preferência, espelhamento do árbitro e pontos do mapa. O emulador do Firestore negou gravações protegidas. Execute npm test em event-server com Node 24, dependências e Chromium do Playwright.
