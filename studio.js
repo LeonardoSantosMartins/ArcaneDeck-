@@ -55,7 +55,8 @@ window.Studio=(()=>{
    if(tree&&!window.arcaneMobile?.enabled)for(const s of crs(G.p[a.pi]))if(get(G.p[a.pi],s).en.includes('floresta'))trail(slot(a.pi,s),target,'floresta');
    if(prism&&!window.arcaneMobile?.enabled)Object.keys(palettes).forEach((key,i)=>trail(source,target,key,i*48));
    else trail(source,target,el);
-   burst(target,el,prism?'Rajada Prismática':tree?'Fúria da Floresta':'',190,tree||prism);
+   window.arenaImpact?.(target,el);
+   if(prism||tree)burst(target,el,prism?'Rajada Prismática':tree?'Fúria da Floresta':'',190,tree||prism);
   }
   if(a.t==='play'&&c&&a.type!=='trap'&&!c.ritualTarget){
    const ritual=c.kind==='ritual',title=ritual?'Ritual · '+c.name:c.prev?'Evolução':c.type==='energy'?'Energia':c.type==='creature'?'Invocação':TIPO[c.type];
@@ -67,6 +68,7 @@ window.Studio=(()=>{
  }
  let special='',until=0,previous='',step=0,next=0;
  const score={
+  duels:[98,310,7,12,14,15,7,10,5,null],
   menu:[110,540,0,7,12,14,15,14,7,null],map:[98,420,0,7,15,12,10,7,5,7],
   editor:[130.81,460,0,4,7,14,12,7,4,null],battle:[110,305,0,7,12,7,3,10,7,5],
   elite:[98,265,0,12,7,10,3,7,14,12],boss:[82.41,234,0,7,1,12,0,10,7,6],
@@ -74,7 +76,10 @@ window.Studio=(()=>{
   loss:[110,460,15,14,12,7,5,3,0,null],pack:[130.81,225,0,7,12,16,19,23,26,31]
  };
  function scene(){
-  if(!$('#game.on'))return 'menu';
+  if(document.querySelector('#arcaneLore[open]'))return '';
+  if($('#col.on,#deckManager.on'))return 'editor';
+  if($('#shop.on'))return 'map';
+  if(!$('#game.on'))return $('#menu.on #modePage:not([hidden])')?'duels':'menu';
   if(performance.now()<until)return special;
   if($('#game.on')&&G)return G.over?'':G.profile?.role==='Master'?'master':G.boss?'boss':G.aiRank>=4?'elite':'battle';
   return 'menu';
@@ -84,10 +89,13 @@ window.Studio=(()=>{
   const key=scene(),now=performance.now();
   if(previous!==key){previous=key;step=0;next=0}
   if(!key||now<next)return;
-  const [root,ms,...melody]=score[key],bass=[0,-5,-2,-7][Math.floor(step/8)%4];
-  const pitch=melody[step%8];
-  ARCANE_AUDIO.beat(root,pitch===null?null:pitch+12+bass,step%4===0?bass:null,ms/1000);
-  step++;next=now+ms;
+  const [root,ms,...melody]=score[key],bar=Math.floor(step/8)%8;
+  const [bass,third]=[[0,3],[-4,4],[3,4],[-2,4],[0,3],[-9,4],[-5,3],[-5,4]][bar];
+  const line=key==='menu'?[7,null,12,10,7,3,2,null,0,3,7,null,10,12,null,7,12,15,14,10,null,7,5,3,5,null,2,7,null,2,3,null]:
+    key==='battle'?[0,7,12,7,3,10,7,5,0,null,7,10,12,14,15,7,3,7,null,12,7,5,3,2,0,7,2,7,10,null,7,2]:melody;
+  const pitch=line[step%line.length];
+  ARCANE_AUDIO.beat(root,pitch,bass,ms/1000,step,key,third);
+  step++;next=next&&now-next<90?next+ms:now+ms;
  },50);
  function cue(name){
 

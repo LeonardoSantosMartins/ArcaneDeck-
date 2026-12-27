@@ -2045,7 +2045,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 5.2.5 · Verificação automática</small></div>
+        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 5.3.0 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
         <button onclick="openShop()">Loja de cartas</button>
@@ -2055,11 +2055,11 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
         <div id="saveWarn" hidden>Gravação indisponível. O save anterior foi preservado.</div>
       </div>
       <div class="menuPanel" id="modePage" hidden>
-        <header class="modeHeader"><div><small>ARCANE DECK · JOGAR</small><h2>Escolha o modo de jogo</h2></div><div class="modeHeaderActions"><button type="button" id="modeHistory">Histórico</button><button type="button" data-page="home">‹ Voltar</button></div></header>
+        <header class="modeHeader"><div><small>ARCANE DECK · JOGAR</small><h2>Escolha seu duelo</h2></div><div class="modeHeaderActions"><button type="button" id="modeHistory">Histórico</button><button type="button" data-page="home">‹ Voltar</button></div></header>
         <div class="modeGrid" aria-label="Modos de jogo">
-          <article class="modeChoice" data-mode-choice="ranked"><button type="button" class="modeCard" data-game-mode="ranked" aria-pressed="true"><span class="modeCardType">COMPETITIVO</span><span class="modeCardIcon"><svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l20 7 52 52-15 15-52-52zM82 77l15-15 9 9-15 15m-9-4 21 21m-8-8 10-10M102 15l-20 7-24 24m-13 13-17 17 15 15 15-15M38 77L23 62l-9 9 15 15m9-4-21 21m8-8-10-10"/><path d="M60 10v15M52 18h16"/></svg></span><span class="modeCardCopy"><strong>Ranqueada</strong><span>Enfrente jogadores ou bots, suba de ranque e conquiste recompensas.</span></span><small id="modeRankName">Temporada 1</small></button><div class="modeAction"><button type="button" class="primary" id="modePlay">Jogar</button></div></article>
-          <article class="modeChoice" data-mode-choice="private"><button type="button" class="modeCard" data-game-mode="private" aria-pressed="false"><span class="modeCardType">COM AMIGOS</span><span class="modeCardIcon"><svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20l42-12 42 12v39q0 30-42 50Q18 89 18 59Z"/><rect x="41" y="50" width="38" height="32" rx="5"/><path d="M48 50V39a12 12 0 0 1 24 0v11m-12 13v7"/></svg></span><span class="modeCardCopy"><strong>Casual Privado</strong><span>Convide um amigo por link ou entre usando o código da sala.</span></span></button><div class="modeAction"></div></article>
-          <article class="modeChoice" data-mode-choice="training"><button type="button" class="modeCard" data-game-mode="training" aria-pressed="false"><span class="modeCardType">PRÁTICA</span><span class="modeCardIcon"><svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="56" r="39"/><circle cx="60" cy="56" r="25"/><circle cx="60" cy="56" r="9"/><path d="M60 56l43-43m-19 0h19v19M35 103h50M60 95v8"/></svg></span><span class="modeCardCopy"><strong>Treinamento</strong><span>Teste seus decks contra a IA, sem recompensas nem perda de pontos.</span></span></button><div class="modeAction"></div></article>
+          <article class="modeChoice" data-mode-choice="ranked"><button type="button" class="modeCard" data-game-mode="ranked" aria-pressed="true"><span class="modeCardType">COMPETITIVO</span><span class="modeCardIcon"><svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l20 7 52 52-15 15-52-52zM82 77l15-15 9 9-15 15m-9-4 21 21m-8-8 10-10M102 15l-20 7-24 24m-13 13-17 17 15 15 15-15M38 77L23 62l-9 9 15 15m9-4-21 21m8-8-10-10"/><path d="M60 10v15M52 18h16"/></svg></span><span class="modeCardCopy"><strong>Ranqueada</strong><span>Suba de ranque enfrentando jogadores ou bots.</span></span><small id="modeRankName">Temporada 1</small></button><div class="modeAction"><button type="button" class="primary" id="modePlay">Jogar</button></div></article>
+          <article class="modeChoice" data-mode-choice="private"><button type="button" class="modeCard" data-game-mode="private" aria-pressed="false"><span class="modeCardType">COM AMIGOS</span><span class="modeCardIcon"><svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20l42-12 42 12v39q0 30-42 50Q18 89 18 59Z"/><rect x="41" y="50" width="38" height="32" rx="5"/><path d="M48 50V39a12 12 0 0 1 24 0v11m-12 13v7"/></svg></span><span class="modeCardCopy"><strong>Casual privado</strong><span>Convide por link ou use um código de sala.</span></span></button><div class="modeAction"></div></article>
+          <article class="modeChoice" data-mode-choice="training"><button type="button" class="modeCard" data-game-mode="training" aria-pressed="false"><span class="modeCardType">PRÁTICA</span><span class="modeCardIcon"><svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="56" r="39"/><circle cx="60" cy="56" r="25"/><circle cx="60" cy="56" r="9"/><path d="M60 56l43-43m-19 0h19v19M35 103h50M60 95v8"/></svg></span><span class="modeCardCopy"><strong>Treinamento</strong><span>Teste qualquer carta contra a IA, sem valer pontos.</span></span></button><div class="modeAction"></div></article>
         </div>
         <footer class="modeFooter"><small data-online-count role="status">Disponibilidade online: consultando</small><small id="modeUpdateWarning" hidden>Nova versão disponível. Atualize no menu inicial.</small></footer>
       </div>
@@ -2590,13 +2590,13 @@ const kingSkillName=id=>CARDS[id]?.kingSkill||(id==='caipora'?'Guardiã da Flore
 // Arcane Deck — sintetizador original de efeitos, sem dependências externas.
 const ARCANE_AUDIO=(()=>{
  const key='arcane_audio_v1',defaults={music:.28,fx:0.55,ui:0.35,muted:false};
- let prefs={...defaults},ctx,master,fxBus,uiBus,noiseBuffer,voices=0,last={};
+ let prefs={...defaults},ctx,master,fxBus,uiBus,musicBus,noiseBuffer,voices=0,last={};
  const clamp=v=>Math.max(0,Math.min(1,Number(v)||0));
  try{const p=JSON.parse(localStorage.getItem(key)||'null');if(p&&typeof p==='object')prefs={music:clamp(p.music??defaults.music),fx:clamp(p.fx??defaults.fx),ui:clamp(p.ui??defaults.ui),muted:p.muted===true};}catch{}
  function persist(){try{localStorage.setItem(key,JSON.stringify(prefs));}catch{}}
- function mix(){if(!ctx)return;const t=ctx.currentTime;master.gain.setTargetAtTime(prefs.muted?0:0.72,t,.025);fxBus.gain.setTargetAtTime(prefs.fx,t,.025);uiBus.gain.setTargetAtTime(prefs.ui,t,.025);}
+ function mix(){if(!ctx)return;const t=ctx.currentTime;musicBus.gain.setTargetAtTime(prefs.music,t,.035);master.gain.setTargetAtTime(prefs.muted?0:0.72,t,.025);fxBus.gain.setTargetAtTime(prefs.fx,t,.025);uiBus.gain.setTargetAtTime(prefs.ui,t,.025);}
  function unlock(){
-   try{if(!ctx){const AC=globalThis.AudioContext||globalThis.webkitAudioContext;if(!AC)return;ctx=new AC();master=ctx.createGain();fxBus=ctx.createGain();uiBus=ctx.createGain();const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-16;limiter.ratio.value=8;limiter.attack.value=.004;limiter.release.value=.12;fxBus.connect(master);uiBus.connect(master);master.connect(limiter);limiter.connect(ctx.destination);master.gain.value=prefs.muted?0:.72;fxBus.gain.value=prefs.fx;uiBus.gain.value=prefs.ui;
+   try{if(!ctx){const AC=globalThis.AudioContext||globalThis.webkitAudioContext;if(!AC)return;ctx=new AC();master=ctx.createGain();musicBus=ctx.createGain();musicBus.gain.value=prefs.music;musicBus.connect(master);fxBus=ctx.createGain();uiBus=ctx.createGain();const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-16;limiter.ratio.value=8;limiter.attack.value=.004;limiter.release.value=.12;fxBus.connect(master);uiBus.connect(master);master.connect(limiter);limiter.connect(ctx.destination);master.gain.value=prefs.muted?0:.72;fxBus.gain.value=prefs.fx;uiBus.gain.value=prefs.ui;
      noiseBuffer=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const data=noiseBuffer.getChannelData(0);let prev=0;for(let i=0;i<data.length;i++){prev=.15*prev+.85*(Math.random()*2-1);data[i]=prev;}
    }if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().catch(()=>{});
    }catch{}
@@ -2627,7 +2627,10 @@ const ARCANE_AUDIO=(()=>{
   skillGuard:(b,t)=>{tone(b,t,640,440,.22,.085,'triangle');tone(b,t,960,700,.26,.055);noise(b,t,2600,800,.12,.09);},
   skillPack:(b,t)=>{tone(b,t,130,260,.3,.085,'triangle');notes(b,t+.09,[196,294,392],.075,.065,.24);},
   skillJump:(b,t)=>{tone(b,t,240,680,.13,.065,'sine');noise(b,t+.06,1400,450,.18,.055);},
-  click:(b,t)=>tone(b,t,610,380,.055,.065,'triangle'),
+  click:(b,t)=>{noise(b,t,3200,600,.052,.055);tone(b,t,710,480,.09,.06,'triangle');tone(b,t+.014,1180,1120,.105,.022);},
+  gate:(b,t)=>{noise(b,t,380,2700,.23,.085);tone(b,t+.09,142,55,.35,.14);notes(b,t+.05,[330,494,740,988],.056,.075,.49);},
+  select:(b,t)=>{noise(b,t,1400,480,.105,.055);tone(b,t,470,350,.11,.07,'triangle');tone(b,t+.04,705,699,.26,.048);},
+  medal:(b,t)=>{tone(b,t,174,86,.26,.07);notes(b,t,[392,587,784,988],.065,.06,.6);},
   cardHover:(b,t)=>{noise(b,t,3100,1400,.07,.045);tone(b,t,820,650,.045,.025,'sine');},
   cardDrag:(b,t)=>{noise(b,t,1800,500,.23,.13);tone(b,t+.04,320,180,.14,.045,'triangle');},
   cardSelect:(b,t)=>{noise(b,t,1400,400,.08,.065);tone(b,t,480,310,.095,.075,'triangle');},
@@ -2670,7 +2673,7 @@ const ARCANE_AUDIO=(()=>{
   document.addEventListener('keydown',unlock,true);
   // Som apenas ao entrar em uma nova carta da mão, nunca nos seus filhos.
   document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||e.buttons||!document.getElementById('game')?.classList.contains('on')||document.getElementById('modal')?.classList.contains('on')||document.querySelector('dialog[open]'))return;const card=e.target.closest?.('#hand > [data-h]');if(card&&e.relatedTarget?.closest?.('#hand > [data-h]')!==card)play('cardHover','ui');},{passive:true});
-  document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&!b.disabled&&!b.hasAttribute('data-audio-test'))play('click','ui');},true);
+  document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&!b.disabled&&!b.hasAttribute('data-audio-test'))play(b.matches('#online,#modePlay')?'gate':b.matches('.arenaProfile,.arenaRail')?'medal':b.matches('.modeCard,.arenaNav button,.arenaPager button')?'select':'click','ui');},true);
   document.querySelectorAll('[data-audio-open]').forEach(b=>b.addEventListener('click',open));
   const d=document.getElementById('audioSettings');if(!d)return;
   d.addEventListener('input',e=>{const k=e.target.dataset.vol;if(k==='music'||k==='fx'||k==='ui'){prefs[k]=clamp(e.target.value/100);mix();persist();syncUI();}else if(e.target.hasAttribute('data-audio-mute')){prefs.muted=e.target.checked;mix();persist();syncUI();}});
@@ -2678,11 +2681,25 @@ const ARCANE_AUDIO=(()=>{
   d.querySelector('[data-audio-close]').addEventListener('click',()=>d.close());
   syncUI();
  }
- return {play,unlock,init,open,recipes,beat(root,note,bass,duration){
-   if(!ctx||!prefs.music||prefs.muted||ctx.state!=='running'||document.hidden)return;
-   const t=ctx.currentTime+.02,amp=prefs.music*.12,f=n=>root*2**(n/12);
-   if(bass!==null)for(const n of [bass,bass+7])tone(master,t,f(n),f(n),duration*5,amp,'sine');
-   if(note!==null){tone(master,t,f(note),f(note),duration*2.7,amp,'triangle');tone(master,t+.06,f(note+12),f(note+12),duration*1.5,amp*.24);}
+ return {play,unlock,init,open,recipes,beat(root,note,bass,duration,step,scene,third){
+   if(!ctx||!prefs.music||prefs.muted||ctx.state!=='running'||document.hidden||voices>24)return;
+   const t=ctx.currentTime+.02,f=n=>root*2**(n/12),bar=step%8;
+   const combat=['battle','boss','master','elite'].includes(scene);
+   // Low strings and a two-part pluck share the same bus and voice cap.
+   if(bar===0||bar===4){
+    tone(musicBus,t,f(bass),f(bass),duration*6,.105,'triangle');
+    for(const n of [bass+7,bass+12+third])tone(musicBus,t,f(n),f(n)*1.001,duration*7,.063);
+   }
+   if(note!==null){
+    const hz=f(note+12);
+    tone(musicBus,t,hz,hz,duration*3.8,.099,'triangle');
+    tone(musicBus,t,hz*2.003,hz*2,duration*1.4,.035);
+    if(step%4===2)tone(musicBus,t+duration*.7,hz,hz,duration*3,.032);
+   }
+   if(combat){
+    if([0,3,6].includes(bar)){tone(musicBus,t,134,43,.28,.126,'sine');noise(musicBus,t,620,170,.15,.055,'lowpass')}
+    if(bar%2)noise(musicBus,t,4200,2300,.088,.023);
+   }else if(bar===6)tone(musicBus,t,f(bass+31),f(bass+31),duration*4,.023);
  }};
 })();
 const sfx=(name,channel='fx',delay=0)=>{
@@ -2995,7 +3012,7 @@ function toMenu() {
   $('#modal').classList.remove('on');
   $('#stats').textContent =
     `Cartas: ${Object.keys(D.col).filter((id) => !isBasicEnergy(id) && D.col[id] > 0).length} · Deck: ${dsize(D.deck.cards)}`;
-  $('#collection').textContent = 'Meus decks';
+
   show('menu');
   victoryCacheMenu();
 
@@ -5272,8 +5289,14 @@ function renderEnemies(index=0,filter='Todos'){
 function renderDeckManager(){
   const mode=EDM,training=mode==='training',list=deckList(mode),active=activeDeck(mode),wrap=$('#deckManager');
   wrap.innerHTML=`<div class="dmHead"><div><h2>${training?'Modo de treinamento':'Meus decks'}</h2><p>${training?'Todas as cartas desbloqueadas · sem recompensas':'Monte decks para o Rogue e as partidas online.'}</p></div><button data-dm="menu">${training?'Voltar às configurações':'Menu'}</button></div>
-  <div class="dmNote">Deck ativo: <b>${escDeck(active.name)}</b> · ${list.length} ${list.length===1?'deck':'decks'} · Selecione a capa para ativar ou ⋯ para editar. ${training?'Nenhum ouro, carta, ponto do passe ou ranque será ganho.':'Volte ao menu principal para jogar.'}</div>
-  ${training?'<div class="dmActions"><button class="primary" data-dm="train">Escolher adversário e jogar</button></div>':''}
+  <section class="deckBanner">
+    <div class="deckMaster">${deckIconArt(active.king)}</div>
+    <div class="deckDetails"><small>DECK ATIVO · ${dsize(active.cards)} CARTAS</small>
+      <h3>${escDeck(active.name)}</h3><span>${escDeck(CARDS[active.king].name)}</span></div>
+    <div class="deckShortcuts"><button data-dm="edit" data-i="${list.indexOf(active)}">Editar deck</button>
+      ${training?'<button class="primary" data-dm="train" '+(!validDeck(active.cards,true)?'disabled title="Complete o deck para treinar"':'')+'>Escolher adversário</button>':''}</div>
+  </section>
+  <div class="dmNote">${list.length} ${list.length===1?'deck':'decks'} · Toque na capa para ativar ou em ⋯ para ver opções.${training?' Treino sem recompensas.':''}</div>
   <div class="dmGrid">${list.map((d,i)=>`<article class="dmTile ${d===active?'active':''}"><button class="dmCover" data-dm="select" data-i="${i}" title="${escDeck(d.name)}" aria-pressed="${d===active}" aria-label="Ativar ${escDeck(d.name)}">${deckIconArt(d.icon)}<span class="dmTitle"><strong>${escDeck(d.name)}</strong><small>${dsize(d.cards)}/60 cartas · ${!training&&!D.col[d.king]?'Rei indisponível':deckIssues(d.cards,training).length?'Incompleto':'Pronto'}</small></span></button>${d===active?'<span class="dmActiveFlag">✓ ATIVO</span>':''}<button class="dmOptions" data-dm="options" data-i="${i}" title="Opções do deck" aria-label="Opções de ${escDeck(d.name)}">⋯</button></article>`).join('')}<button class="dmNew" data-dm="new"><span aria-hidden="true">+</span>Criar deck</button></div>`;
   function dispatch(a,d){
     if(a==='menu'){toMenu();if(training)menuPage('preferences');return;}
@@ -5307,9 +5330,9 @@ function chooseTrainingEnemy(){
  if(!d||!validDeck(d.cards,true))return;
  const options=ENEMY_PROFILES.map(p=>'<option value="'+escDeck(p.id)+'">'+escDeck(p.enemy+' · '+p.difficulty+' · '+p.name)+'</option>').join('');
  const close=()=>closeChoice();
- openChoice('<section class="trainingChooser"><h2>Escolha seu adversário</h2><p>Deck ativo: '+escDeck(d.name)+' · '+dsize(d.cards)+' cartas. Treino sem recompensas.</p><label>Bot adversário<select id="trainingEnemy">'+options+'</select></label><div class="trainingOpponent" id="trainingInfo"></div><p>Cartas com efeitos em desenvolvimento podem ser incluídas, mas ainda não podem ser utilizadas em batalha.</p><div class="row"><button id="trainingCancel">Voltar</button><button class="primary" id="trainingStart">Iniciar treino</button></div></section>',close);
+ openChoice('<section class="trainingChooser"><h2>Escolha seu adversário</h2><p>Deck ativo: '+escDeck(d.name)+' · '+dsize(d.cards)+' cartas. Treino sem recompensas.</p><label>Bot adversário<select id="trainingEnemy">'+options+'</select></label><div class="trainingOpponent" id="trainingInfo"></div><p>Cartas marcadas como em desenvolvimento ficam indisponíveis em batalha.</p><div class="row"><button id="trainingCancel">Voltar</button><button class="primary" id="trainingStart">Iniciar treino</button></div></section>',close);
  const select=$('#trainingEnemy'),info=$('#trainingInfo');
- const update=()=>{const p=enemyById(select.value);if(p)info.textContent=p.enemy+' · '+p.difficulty+' · '+enemyHP(p,CARDS[d.king].hp)+' HP · '+dsize(p.cards)+' cartas';};
+ const update=()=>{const p=enemyById(select.value);if(p)info.innerHTML='<div class="deckMaster">'+deckIconArt(p.king)+'</div><div><strong>'+escDeck(p.enemy)+'</strong><small>'+escDeck(p.difficulty)+' · '+enemyHP(p,CARDS[d.king].hp)+' HP · '+dsize(p.cards)+' cartas</small><p>'+escDeck(p.strategy||p.name)+'</p></div>';};
  select.onchange=update;update();
  $('#trainingCancel').onclick=close;
  $('#trainingStart').onclick=()=>startTrainingBattle(select.value);
@@ -5350,7 +5373,7 @@ function kingArtURL(c){
 function menuSlideItems(){
   const kings=Object.values(CARDS).filter(c=>c.type==='king');
 
-  return kings.map(c=>({id:c.id,name:c.name,url:kingArtURL(c),title:cardPackName(c.id)})).filter(c=>c.url);
+  return crossingCards.map(([id,name])=>({id,name,url:newArt(CARDS[id]),title:royalExpansions[CARDS[id].expansionKey].name.split(" — ").pop()})).concat(kings.map(c=>({id:c.id,name:c.name,url:kingArtURL(c),title:cardPackName(c.id).split(" — ").pop()}))).filter(c=>c.url);
 }
 function stopMenuSlideshow(){
   const s=menuSlideState;
@@ -5384,7 +5407,7 @@ function drawMenuSlide(index,animate){
 function startMenuSlideshow(){
   const s=menuSlideState;stopMenuSlideshow();
   s.items=menuSlideItems();if(!s.items.length)return;
-  if(!s.started){s.index=Math.floor(Math.random()*s.items.length);s.started=true}
+  if(!s.started){s.index=s.items.findIndex(x=>x.id==='yara_vale');if(s.index<0)s.index=0;s.started=true}
   s.index%=s.items.length;
   drawMenuSlide(s.index,false);
   if(s.items.length<2||document.hidden)return;
@@ -5395,6 +5418,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMenuSli
 
 function menuKing() {
   const c = CARDS[D.deck.king];
+  window.refreshArena?.();
   $('#activeKing').textContent = c.name;
   $('#kingAbility').textContent = kingSkillName(c.id);
   $('#activeKingArt').innerHTML = artHTML(c);
@@ -6434,7 +6458,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 5.2.5</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 5.3.0</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -6523,6 +6547,7 @@ function creatureMarks(unit,pi){
  return marks;
 }
 function creatureMarkIcon(mark){
+ if(window.arenaMark)return window.arenaMark(mark);
  return ['Atacou','Equipado','Saude'].includes(mark.icon)?'<img src="'+arcaneAsset('assets/referencias/Icones/'+mark.icon+'.png')+'" draggable="false" alt="">':escDeck(mark.icon);
 }
 function creatureMarkButton(mark){
@@ -8064,5 +8089,6 @@ if (window !== top && location.search==='?referee') {
     <script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js"></script><script src="./deck-shop.js"></script>
 <script src="./battle-pass.js"></script><script src="./account.js"></script>
 <link rel="stylesheet" href="./lore.css"><script src="./lore.js"></script>
+<link rel="stylesheet" href="./arena.css"><script src="./arena.js"></script>
 </body>
 </html>

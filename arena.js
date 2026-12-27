@@ -1,0 +1,133 @@
+// Arcane Deck • arena and battle glyphs
+(()=>{
+'use strict';
+const paths={
+ shop:'M4 10v11h16V10M2 10l3-7h14l3 7a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0M9 21v-6h6v6',
+ deck:'M8 5h13v17H8zM5 19 2 4l12-2M14.5 9l3 4-3 4-3-4z',
+ book:'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15M6 8l2 .5M6 12l2 .5M16 9l2-.5M16 13l2-.5',
+ pass:'M12 2 22 5l-2 10-8 7-8-7L2 5zM12 6l1.6 3.5 3.9.5-3 2.6.9 3.9-3.4-2-3.4 2 .9-3.9-3-2.6 3.9-.5z',
+ gear:'M10 2h4l.7 2.5 2.3 1.3 2.5-.5 2 3.5-1.8 2v2.4l1.8 2-2 3.5-2.5-.5-2.3 1.3L14 22h-4l-.7-2.5L7 18.2l-2.5.5-2-3.5 1.8-2v-2.4l-1.8-2 2-3.5 2.5.5 2.3-1.3zM16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+ used:'M3 2l4 1 12 13-3 3L3 6zM14 21l7-7m-4 4 4 4M14 6l3-3 4-1-1 4-3 3M3 14l7 7m-7 1 6-7',
+ life:'M12 21 3 12C-2 5 7 0 12 6c5-6 14-1 9 6zM12 9v7m-3.5-3.5h7',
+ tool:'M14 3a6 6 0 0 0-4 8L3 18a2.1 2.1 0 0 0 3 3l7-7a6 6 0 0 0 8-7l-4 4-4-4 4-4z',
+ poison:'M8 21v-4a8 8 0 1 1 8 0v4zM8 10l2 2m6-2-2 2m-2 6v3',
+ ice:'M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3M4 11l3-2-1-3m14 7-3 2 1 3',
+ dive:'M2 14q3-4 6 0t7 0 7 0M2 19q3-4 6 0t7 0 7 0M12 2v8M8 6l4 4 4-4',
+ cloudFlight:'M3 5q15 0 18 15-7-1-10-4l4-1Q7 14 6 11l5-1Q4 9 3 5z',
+ next:'M8 4l8 8-8 8',prev:'M16 4l-8 8 8 8',sound:'M3 9h4l6-5v16l-6-5H3zM16 8q4 4 0 8m3-11q7 7 0 14'
+};
+const ico=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>';
+window.arenaMark=m=>'<span aria-hidden="true" class="sigil sigil-'+m.key+'">'+(paths[m.key]?ico(m.key):'<b>'+escDeck(m.icon)+'</b>')+'</span>';
+if(window.referee||location.search.includes('referee'))return;
+// Draw on a small, transient pixel grid at the target. No persistent game loop.
+const elements={
+ chama:['#ff5321','#ffbd30','#fff7ba'],mares:['#008edf','#43ebff','#e0fcff'],
+ floresta:['#308545','#9bef48','#f2ff9d'],terra:['#9b5025','#ed9c44','#ffe3a5'],
+ ar:['#409cae','#9efaff','#fff'],arcana:['#7534dc','#e685ff','#fff2ff'],inc:['#a99ec1','#ffdd92','#fff']
+};
+window.arenaImpact=(node,element)=>{
+ if(!node||document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const rect=node.getBoundingClientRect(),size=Math.min(300,Math.max(rect.width*1.36,rect.height*1.06));
+ if(!size||document.querySelectorAll('.arenaHit').length>=8)return;
+ const canvas=document.createElement('canvas'),g=canvas.getContext('2d');if(!g)return;
+ const colors=elements[element]||elements.inc,[dark,mid,light]=colors;
+ canvas.width=canvas.height=88;canvas.className='arenaHit';canvas.setAttribute('aria-hidden','true');
+ canvas.style.cssText='position:fixed;pointer-events:none;image-rendering:pixelated;z-index:480;left:'+(rect.left+(rect.width-size)/2)+'px;top:'+(rect.top+(rect.height-size)/2)+'px;width:'+size+'px;height:'+size+'px';
+ document.body.append(canvas);
+ const start=performance.now()+165,tau=2*Math.PI;
+ const sparks=Array.from({length:window.arcaneMobile?.enabled?13:23},(_,i)=>({a:tau*(i+.35*Math.random())/(window.arcaneMobile?.enabled?13:23),r:18+Math.random()*24,w:1+Math.random()*2}));
+ function poly(fill,...pts){g.fillStyle=fill;g.beginPath();for(let j=0;j<pts.length;j+=2)g.lineTo(pts[j],pts[j+1]);g.closePath();g.fill()}
+ function circle(x,y,r,fill){g.fillStyle=fill;g.beginPath();g.arc(x,y,r,0,tau);g.fill()}
+ function ring(r,thick,color,angle=0,len=tau){g.lineWidth=thick;g.strokeStyle=color;g.beginPath();g.arc(0,0,r,angle,angle+len);g.stroke()}
+ function frame(now){
+  const t=(now-start)/730;
+  if(t>=1||document.hidden||!$('#game.on')){canvas.remove();return}
+  requestAnimationFrame(frame);if(t<0)return;
+  const out=1-(1-t)**3,fade=Math.min(1,(1-t)*2),scale=Math.min(1,.22+t*5);
+  g.setTransform(1,0,0,1,44,44);g.clearRect(-44,-44,88,88);
+  g.globalAlpha=fade;
+  if(t<.32){g.globalAlpha=(1-t/.32)*.85;circle(0,0,5+out*19,light);ring(7+out*34,2,mid);g.globalAlpha=fade}
+  g.save();g.scale(scale,scale);
+  if(element==='chama'){
+   for(let i=-2;i<=2;i++){
+    const x=i*8,y=10-t*14,h=44-Math.abs(i)*8+Math.sin(t*20+i)*4;
+    poly(dark,x-10,y,x-4,y-h*.6,x-5,y-h,x+9,y-h*.46,x+11,y,x,y+9);
+    poly(mid,x-8,y,x+1,y-h*.72,x+7,y,x,y+7);
+    poly(light,x-5,y,x,y-h*.36,x+5,y,x,y+4);
+   }
+  }else if(element==='mares'){
+   g.save();g.scale(1,.55);ring(9+out*28,4,mid);ring(5+out*27,1,light);g.restore();
+   for(let i=0;i<6;i++){g.rotate(tau/6);const a=2*t;ring(17,8,dark,a,.99);ring(21,3,mid,a,.94);circle(21*Math.cos(a),21*Math.sin(a),3,light)}
+  }else if(element==='terra'){
+   for(let i=-2;i<=2;i++){const x=i*9,y=18,h=46-Math.abs(i)*11;
+    poly(dark,x-6,y,x-5,y-h+9,x+i*4,y-h,x+6,y-h+11,x+6,y);
+    poly(mid,x-5,y-2,x-5,y-h+9,x+i*4,y-h,x+1,y-h+13);
+    poly(light,x-5,y-h+9,x+i*4,y-h,x+5,y-h+10,x,y-h+6)}
+  }else if(element==='floresta'){
+   g.rotate(out*1.45);
+   for(let i=0;i<7;i++){g.rotate(tau/7);let r=22+out*11;
+    poly(dark,0,-4,-9,-17,1,-r,9,-20,8,-10);poly(mid,0,-4,1,-r,8,-19,6,-12);poly(light,0,-4,-1,-18,1,-r+2,2,-15)}
+   circle(0,0,5,light)
+  }else if(element==='ar'){
+   g.rotate(-.38);
+   for(let i=0;i<4;i++){g.save();g.translate(0,-22+13*i);g.scale(1,.36);ring(30-i*2,7,mid,-out*6+i,4.7);ring(34-i*2,3,light,-out*6+i,4.3);g.restore()}
+  }else if(element==='arcana'){
+   g.rotate(out*2);ring(29,3,dark);ring(26,1,light);
+   for(let i=0;i<6;i++){g.rotate(tau/6);poly(mid,0,-37,6,-21,0,-3,-6,-21);poly(light,0,-34,0,-9,-4,-21)}
+   circle(0,0,6,light)
+  }else{
+   g.rotate(.78);for(let i=-1;i<=1;i++){let x=10*i;poly(mid,x-4,12,x+2,-34,x+4,1,x-3,33);poly(light,x-2,9,x+2,-32,x+2,1,x-3,33)}
+  }
+  g.restore();
+  for(const p of sparks){const a=p.a+(element==='ar'?t*3:0),x=Math.cos(a)*p.r*out,y=Math.sin(a)*p.r*out+(element==='chama'?-t*12:t*t*8),w=Math.ceil(p.w*fade);
+    g.fillStyle=colors[Math.floor(p.w+t*4)%3];g.fillRect(Math.round(x),Math.round(y),w,w)}
+ }
+ requestAnimationFrame(frame);
+};
+const home=$('#home'),modes=$('#modePage'),make=(tag,cls,html='')=>{const el=document.createElement(tag);el.className=cls;el.innerHTML=html;return el};
+const bar=make('header','arenaBar'),nav=make('nav','arenaNav'),hero=make('section','arenaHero'),rank=make('button','arenaProfile'),coins=make('span','arenaCoins'),rail=make('button','arenaRail'),settings=home.querySelector('[data-page="preferences"]'),sound=make('button','arenaSquare',ico('sound'));
+rank.setAttribute('aria-label','Ver ranques da temporada');rail.setAttribute('aria-label','Ver progresso na temporada');
+settings.className='arenaSquare';settings.innerHTML=ico('gear');settings.title='Configurações';settings.setAttribute('aria-label',settings.title);
+sound.title='Som';sound.setAttribute('aria-label','Som');sound.onclick=()=>ARCANE_AUDIO.open();
+bar.append(rank,coins,sound,settings);
+const play=$('#online'),status=home.querySelector('[data-online-count]'),deck=make('div','arenaActive');
+play.innerHTML=ico('used')+'<span>Duelar</span>'+ico('next');
+const heading=home.querySelector('h1');heading.innerHTML='Arcane <span>Deck</span>';
+hero.append(home.querySelector('.sub'),heading,home.querySelector('.divider'),deck,play,status);
+const book=make('button','');book.onclick=()=>$('#openLore').click();
+for(const [el,k,name] of [[$('#collection'),'deck','Meus decks'],[home.querySelector('[onclick*="Shop"]'),'shop','Loja'],[home.querySelector('[onclick*="BattlePass"]'),'pass','Passe de batalha'],[book,'book','Crônicas']]){
+ el.innerHTML=ico(k)+'<span>'+name+'</span>';nav.append(el);
+}
+const update=home.querySelector('.homeUpdate');
+$('#preferences').append(update);
+const pager=make('div','arenaPager');
+for(const [k,label,dir] of [['prev','Arte anterior',-1],['next','Próxima arte',1]]){
+ const el=make('button','arenaSquare',ico(k));el.setAttribute('aria-label',label);el.title=label;
+ el.onclick=()=>{const s=menuSlideState;if(!s.items?.length)return;s.index=(s.index+dir+s.items.length)%s.items.length;startMenuSlideshow()};pager.append(el);
+}
+home.append(bar,hero,pager,nav);
+const dust=make('div','arenaDust');dust.setAttribute('aria-hidden','true');
+for(let i=0;i<17;i++){const x=make('i','');x.style.cssText='left:'+((i*47)%100)+'%;animation-delay:-'+i*1.7+'s;animation-duration:'+(6+i%6)+'s';dust.append(x)}
+home.prepend(dust);
+modes.querySelector('.modeHeader').after(rail);
+const ranks=make('dialog','arenaRanks');ranks.setAttribute('aria-labelledby','arenaRankHeading');document.body.append(ranks);
+const progress=p=>'<progress max="100" value="'+p+'" aria-label="Progresso do ranque"></progress>';
+function ladder(data){
+ return data.tiers.map(({name,crest},n)=>'<span class="'+(n===data.i?'current':n<data.i?'won':'locked')+'" '+(n===data.i?'aria-current="step"':'')+'>'+crest+'<b>'+name+'</b></span>').join('');
+}
+rank.onclick=rail.onclick=()=>{
+ const data=window.arcaneLadder?.();if(!data)return;
+ const next=data.tiers[data.i+1];
+ ranks.innerHTML='<form method="dialog"><button aria-label="Fechar">×</button></form><small>Temporada 1</small><h2 id="arenaRankHeading">Trilha dos ranques</h2><div class="arenaTrack">'+ladder(data)+'</div><strong>'+data.tiers[data.i].name+'</strong>'+progress(data.percent)+'<p>'+(next?data.percent+'% do caminho até '+next.name:'Ranque máximo alcançado')+'</p>';
+ ranks.showModal();const track=ranks.querySelector('.arenaTrack'),now=track.querySelector('.current');track.scrollLeft=now.offsetLeft-track.clientWidth/2+now.clientWidth/2;
+};
+window.refreshArena=()=>{
+ if(!D?.deck||!window.arcaneLadder)return;
+ const data=arcaneLadder(),tier=data.tiers[data.i];
+ rank.innerHTML=tier.crest+'<span><b>'+escDeck(D.onlineNickname||'Duelista')+'</b><small>'+tier.name+' · Temporada 1</small>'+progress(data.percent)+'</span>'+ico('next');
+ coins.innerHTML=coin(D.gold);
+ deck.textContent='Deck ativo · '+(activeDeck('rogue')?.name||CARDS[D.deck.king].name);
+ rail.innerHTML='<span class="arenaTrack">'+ladder(data)+'</span>';
+};
+if(typeof D!=='undefined')window.refreshArena();
+})();

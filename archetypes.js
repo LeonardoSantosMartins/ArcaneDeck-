@@ -721,6 +721,22 @@ function rebalanceCollection(){
  for(const [key,p] of Object.entries(PACKS)){const ids=[...new Set(p.tiers.flat())];p.tiers=rarityLevels.map(r=>ids.filter(id=>CARDS[id]?.rar===r));}
 }
 rebalanceCollection();
+// Travessia: basic creatures with plain damage only.
+const crossingCards=[
+ ['folhim','Folhim, Salto da Mata','floresta',4,1,'Bote de Folhas',2,'floresta,inc',['Fera','Planta Viva'],'flora','comum'],
+ ['hrim','Hrim, Gigante das Runas','mares',9,4,'Martelo Glacial',5,'mares,mares,inc,inc',['Guerreiro','Mágica'],'mares','super raro'],
+ ['liria','Líria, Ninfa do Lodo','mares',5,1,'Onda de Lodo',2,'mares,inc',['Mágica'],'wild','raro'],
+ ['bravio','Bravio, Guardião do Vale','floresta',8,3,'Chifres de Carvalho',4,'floresta,floresta,inc',['Fera','Planta Viva'],'flora','raro'],
+ ['yara_vale','Íria, Lâmina do Vale','terra',6,2,'Corte da Alcateia',3,'terra,terra',['Guerreiro'],'howl','raro'],
+ ['gralha','Gralha da Penumbra','ar',5,1,'Rasante',2,'ar,inc',['Fera'],'rubra','comum'],
+ ['dalia','Dália, Flor Devoradora','floresta',8,3,'Mandíbulas de Espinhos',5,'floresta,floresta,floresta,inc',['Planta Viva','Fera'],'rosas','super raro']
+];
+for(const [id,name,el,hp,ret,move,damage,cost,classifications,expansionKey,rar] of crossingCards){
+ expCr(id,name,el,hp,ret,[M(move,damage,cost)],{classifications,expansionKey,rar,expansion:royalExpansions[expansionKey].name});
+ // Later packs are assembled from the catalogue below.
+ PACKS[expansionKey]?.tiers[rarityLevels.indexOf(rar)].push(id);
+}
+
 const newShopPacks={
   rubra:['Vigília Lunar',110,4,40],
   elfos:['Silvavento',100,3,30],
