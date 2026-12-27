@@ -1,0 +1,122 @@
+// Arcane Deck • variations on the original title theme.
+// Each line is four bars in semitones above A3. A dash is a rest.
+window.ArcaneScore=(()=>{
+ const themes=[
+  '7 - 12 10 7 3 2 - | 0 3 7 - 10 12 - 7 | 12 15 14 10 - 7 5 3 | 5 - 2 7 - 2 3 -',
+  '7 10 12 - 15 14 12 7 | 8 - 7 5 - 3 0 - | 3 7 10 12 - 10 7 3 | 2 5 - 7 5 2 0 -',
+  '12 - - 7 10 12 14 - | 15 12 10 - 7 5 3 - | 5 7 8 - 12 - 10 8 | 7 - 3 5 2 - 0 -',
+  '0 - 3 7 5 3 - 2 | 0 5 8 7 - 5 3 - | 7 - 10 14 12 - 10 7 | 5 2 - 3 5 7 - -',
+  '7 12 - 7 15 12 - 10 | 8 12 7 5 8 - 7 3 | 3 7 12 15 14 12 10 - | 7 10 5 7 2 5 3 2',
+  '3 - 7 10 12 - 7 3 | 5 8 - 12 10 8 - 5 | 2 - 5 7 10 - 14 12 | 10 7 5 - 3 2 - 0',
+  '12 7 3 - 7 12 15 19 | 17 - 15 12 8 - 7 5 | 7 10 14 - 15 14 10 7 | 5 - 7 10 12 - - -',
+  '7 - 12 10 - 3 2 0 | - 3 5 8 7 - 5 - | 3 - 0 3 7 10 7 - | 2 3 5 - 7 - 0 -',
+  '0 7 12 7 - 3 7 10 | 8 5 0 5 - 7 8 12 | 10 - 14 10 7 5 3 7 | 2 - 5 7 10 7 5 2',
+  '15 - 12 10 7 - 3 0 | 5 - 8 12 10 8 7 - | 7 3 - 7 12 10 7 3 | 2 - 0 - - 7 3 2',
+  '3 2 0 - - 7 10 12 | 8 - 5 3 0 - 3 5 | 7 10 - 14 12 7 - 5 | 3 2 - 5 - 3 2 -',
+  '7 - 10 12 14 - 15 12 | 12 8 - 5 0 5 7 8 | 10 - 7 3 5 - 7 12 | 14 10 7 - 2 - 0 -',
+  '0 3 - 7 12 15 12 10 | 8 7 5 - 0 - 3 5 | 7 - 14 12 10 7 5 3 | 5 7 10 - 12 - 7 -',
+  '12 10 7 3 0 - 3 7 | 5 - 0 - 8 7 5 3 | 10 7 3 7 - 10 12 14 | 12 - 7 5 3 2 0 -',
+  '7 3 7 12 10 7 12 - | 5 0 5 8 7 5 8 - | 10 3 7 10 12 10 14 - | 7 2 5 7 10 7 3 2',
+  '12 - 7 - 3 2 0 - | 5 - 8 7 - 5 3 - | 3 7 - 10 7 - 3 2 | 0 - - 7 3 2 0 -'
+ ].map(s=>s.replaceAll(' |','').split(' ').map(n=>n==='-'?null:Number(n)));
+ // Step length, interval from the title key, phrase order and accompaniment.
+ const tracks={
+  menu:[.540,0,'0123456789abcdef',0],
+  duels:[.372,-2,'4821b0e59a6c37df',2],
+  map:[.455,3,'375029ac1db846ef',1],
+  editor:[.51,0,'a32719d50b68e4cf',1],
+  battle:[.338,0,'840b32e651ca79df',2],
+  elite:[.315,2,'b4618e2590cad37f',2],
+  boss:[.304,-5,'e84902cb3a6571df',3],
+  master:[.285,-2,'64e281b5c09a7d3f',3]
+ };
+ const harmony=[[0,3],[-4,4],[3,4],[-2,4],[0,3],[-9,4],[-5,3],[-5,4]];
+ const cadences={win:[.29,5,[0,4,7,14,12,16,19,24]],loss:[.42,0,[12,10,7,3,5,2,0,-12]]};
+ function build(key){
+  const once=!!cadences[key];
+  const [dt,shift,order,style]=once?cadences[key]:tracks[key];
+  const root=110*2**(shift/12);
+  const steps=Array.from({length:once?8:512},(_,i)=>{
+   const section=i>>5,bar=i>>3,k=i%8,notes=once?order:themes[parseInt(order[section],16)];
+   const pitch=notes[i%32],events=[];
+   const add=(n,length,amp,type='sine',delay=0,ratio=1,end=1)=>events.push([root*2**(n/12)*ratio,length*dt,amp,type,delay*dt,end]);
+   const [bass,third]=once?[0,key==='win'?4:3]:harmony[bar%8];
+   const intro=key==='menu'&&section===0;
+   const calm=!once&&!intro&&[3,7,12,15].includes(section);
+   const lift=!once&&[2,5,9,11,14].includes(section);
+   const dynamics=calm?.8:lift?1.08:1;
+   if(k===0||k===4&&!calm){
+    add(bass,calm?9:6,.105*dynamics,'triangle');
+    for(const n of [bass+7,bass+12+third])add(n,calm?10:7,.063*dynamics,'sine',0,1,1.001);
+   }
+   if(pitch!==null){
+    add(pitch+12,3.8,.099*dynamics,'triangle');
+    add(pitch+12,1.4,.035*dynamics,'sine',0,2.003,2/2.003);
+    if(i%4===2)add(pitch+12,3,.032,'sine',.7);
+    if(lift&&k===0)add(pitch,4,.044);
+   }
+   if(k===6)add(bass+31,4,.023);
+   if(!once&&!intro){
+    // Quiet phrases leave room for the melody. Higher tiers use a double pulse.
+    if(!calm&&(style===1||lift)&&k%2===1)
+     add(bass+[12,19,24,12+third][k>>1],2.4,.032,'sine',.08);
+    if(style>=2&&!calm){
+     if(k===0||k===3||k===6||style===3&&k===4)add(bass,1.12,k===0?.084:.054,'sine',0,1.35,.5);
+     if(k===2||k===5||k===7)add(bass+(k===5?7:12),1.6,.045,'triangle');
+    }
+    if(calm&&pitch===null&&k>0&&notes[(i%32)-1]!==null)
+     add(notes[(i%32)-1]+19,3.5,.037,'sine',.18);
+   }
+   return events;
+  });
+  return {steps,dt,once};
+ }
+ function create(ctx,bus){
+  const cache=new Map(),positions=new Map();
+  let active;
+  function retire(){
+   if(!active)return;
+   const old=active,now=ctx.currentTime;
+   // Resume at the next measure so the bass and harmony enter together.
+   if(!old.song.once)positions.set(old.key,Math.max(0,Math.ceil((now-old.origin)/(8*old.song.dt))*8)%old.song.steps.length);
+   old.out.gain.cancelScheduledValues(now);old.out.gain.setTargetAtTime(0,now,.046);
+   for(const src of old.sources)src.stop(now+.25);
+   setTimeout(()=>{old.out.disconnect();},600);
+   active=null;
+  }
+  function start(key){
+   if(!cache.has(key))cache.set(key,build(key));
+   const song=cache.get(key),out=ctx.createGain();
+   const next=ctx.currentTime+.04,index=positions.get(key)||0;
+   out.connect(bus);
+   out.gain.setValueAtTime(index?0:1,next);out.gain.linearRampToValueAtTime(1,next+.065);
+   active={key,song,out,sources:new Set(),index,origin:next-index*song.dt};
+  }
+  function play(track,time,[hz,dur,amp,type,delay,ratio]){
+   const t=time+delay,osc=ctx.createOscillator(),a=ctx.createGain();
+   osc.type=type;osc.frequency.setValueAtTime(hz,t);
+   if(ratio!==1)osc.frequency.exponentialRampToValueAtTime(hz*ratio,t+dur);
+   a.gain.setValueAtTime(.0001,t);
+   a.gain.exponentialRampToValueAtTime(amp,t+.015);
+   a.gain.exponentialRampToValueAtTime(.0001,t+dur);
+   osc.connect(a);a.connect(track.out);
+   track.sources.add(osc);
+   osc.onended=()=>{track.sources.delete(osc);osc.disconnect();a.disconnect()};
+   osc.start(t);osc.stop(t+dur+.01);
+  }
+  return key=>{
+   if(key!==active?.key){retire();if(key)start(key)}
+   if(!active)return;
+   const track=active,{song}=track,now=ctx.currentTime;
+   // A long interruption skips stale events instead of replaying them together.
+   if(track.origin+track.index*song.dt<now)track.index=Math.ceil((now+.015-track.origin)/song.dt);
+   while(track.origin+track.index*song.dt<now+1.15){
+    if(song.once&&track.index>=song.steps.length)break;
+    const t=track.origin+track.index*song.dt;
+    for(const event of song.steps[track.index%song.steps.length])play(track,t,event);
+    track.index++;
+   }
+  };
+ }
+ return {create};
+})();

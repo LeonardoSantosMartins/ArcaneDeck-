@@ -2045,7 +2045,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 5.3.0 · Verificação automática</small></div>
+        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 5.3.1 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
         <button onclick="openShop()">Loja de cartas</button>
@@ -2590,7 +2590,7 @@ const kingSkillName=id=>CARDS[id]?.kingSkill||(id==='caipora'?'Guardiã da Flore
 // Arcane Deck — sintetizador original de efeitos, sem dependências externas.
 const ARCANE_AUDIO=(()=>{
  const key='arcane_audio_v1',defaults={music:.28,fx:0.55,ui:0.35,muted:false};
- let prefs={...defaults},ctx,master,fxBus,uiBus,musicBus,noiseBuffer,voices=0,last={};
+ let scorePlayer,prefs={...defaults},ctx,master,fxBus,uiBus,musicBus,noiseBuffer,voices=0,last={};
  const clamp=v=>Math.max(0,Math.min(1,Number(v)||0));
  try{const p=JSON.parse(localStorage.getItem(key)||'null');if(p&&typeof p==='object')prefs={music:clamp(p.music??defaults.music),fx:clamp(p.fx??defaults.fx),ui:clamp(p.ui??defaults.ui),muted:p.muted===true};}catch{}
  function persist(){try{localStorage.setItem(key,JSON.stringify(prefs));}catch{}}
@@ -2681,25 +2681,11 @@ const ARCANE_AUDIO=(()=>{
   d.querySelector('[data-audio-close]').addEventListener('click',()=>d.close());
   syncUI();
  }
- return {play,unlock,init,open,recipes,beat(root,note,bass,duration,step,scene,third){
-   if(!ctx||!prefs.music||prefs.muted||ctx.state!=='running'||document.hidden||voices>24)return;
-   const t=ctx.currentTime+.02,f=n=>root*2**(n/12),bar=step%8;
-   const combat=['battle','boss','master','elite'].includes(scene);
-   // Low strings and a two-part pluck share the same bus and voice cap.
-   if(bar===0||bar===4){
-    tone(musicBus,t,f(bass),f(bass),duration*6,.105,'triangle');
-    for(const n of [bass+7,bass+12+third])tone(musicBus,t,f(n),f(n)*1.001,duration*7,.063);
-   }
-   if(note!==null){
-    const hz=f(note+12);
-    tone(musicBus,t,hz,hz,duration*3.8,.099,'triangle');
-    tone(musicBus,t,hz*2.003,hz*2,duration*1.4,.035);
-    if(step%4===2)tone(musicBus,t+duration*.7,hz,hz,duration*3,.032);
-   }
-   if(combat){
-    if([0,3,6].includes(bar)){tone(musicBus,t,134,43,.28,.126,'sine');noise(musicBus,t,620,170,.15,.055,'lowpass')}
-    if(bar%2)noise(musicBus,t,4200,2300,.088,.023);
-   }else if(bar===6)tone(musicBus,t,f(bass+31),f(bass+31),duration*4,.023);
+ return {play,unlock,init,open,recipes,music(scene){
+   if(!ctx||!window.ArcaneScore)return;
+   if(!scene||!prefs.music||prefs.muted||document.hidden||ctx.state!=='running'){scorePlayer?.('');return}
+   scorePlayer??=ArcaneScore.create(ctx,musicBus);
+   scorePlayer(scene);
  }};
 })();
 const sfx=(name,channel='fx',delay=0)=>{
@@ -6458,7 +6444,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 5.3.0</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 5.3.1</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -8086,7 +8072,7 @@ if (window !== top && location.search==='?referee') {
 
 </script>
   <section hidden id="net"><article></article></section>
-    <script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js"></script><script src="./deck-shop.js"></script>
+    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js"></script><script src="./deck-shop.js"></script>
 <script src="./battle-pass.js"></script><script src="./account.js"></script>
 <link rel="stylesheet" href="./lore.css"><script src="./lore.js"></script>
 <link rel="stylesheet" href="./arena.css"><script src="./arena.js"></script>

@@ -66,37 +66,22 @@ window.Studio=(()=>{
  function impact(f){
   if(f.t[0]==='+'||f.t[0]==='-')burst(slot(f.pi,f.s),f.t[0]==='+'?'floresta':'inc','',90);
  }
- let special='',until=0,previous='',step=0,next=0;
- const score={
-  duels:[98,310,7,12,14,15,7,10,5,null],
-  menu:[110,540,0,7,12,14,15,14,7,null],map:[98,420,0,7,15,12,10,7,5,7],
-  editor:[130.81,460,0,4,7,14,12,7,4,null],battle:[110,305,0,7,12,7,3,10,7,5],
-  elite:[98,265,0,12,7,10,3,7,14,12],boss:[82.41,234,0,7,1,12,0,10,7,6],
-  master:[73.42,205,0,12,7,15,1,13,6,10],win:[146.83,320,0,4,7,12,16,19,24,null],
-  loss:[110,460,15,14,12,7,5,3,0,null],pack:[130.81,225,0,7,12,16,19,23,26,31]
- };
+ let special='',until=0;
  function scene(){
   if(document.querySelector('#arcaneLore[open]'))return '';
   if($('#col.on,#deckManager.on'))return 'editor';
-  if($('#shop.on'))return 'map';
+  if($('#shop.on,#map.on'))return 'map';
   if(!$('#game.on'))return $('#menu.on #modePage:not([hidden])')?'duels':'menu';
   if(performance.now()<until)return special;
   if($('#game.on')&&G)return G.over?'':G.profile?.role==='Master'?'master':G.boss?'boss':G.aiRank>=4?'elite':'battle';
   return 'menu';
  }
- if(!new URLSearchParams(location.search).has('referee'))setInterval(()=>{
-  if(document.hidden||window.referee)return;
-  const key=scene(),now=performance.now();
-  if(previous!==key){previous=key;step=0;next=0}
-  if(!key||now<next)return;
-  const [root,ms,...melody]=score[key],bar=Math.floor(step/8)%8;
-  const [bass,third]=[[0,3],[-4,4],[3,4],[-2,4],[0,3],[-9,4],[-5,3],[-5,4]][bar];
-  const line=key==='menu'?[7,null,12,10,7,3,2,null,0,3,7,null,10,12,null,7,12,15,14,10,null,7,5,3,5,null,2,7,null,2,3,null]:
-    key==='battle'?[0,7,12,7,3,10,7,5,0,null,7,10,12,14,15,7,3,7,null,12,7,5,3,2,0,7,2,7,10,null,7,2]:melody;
-  const pitch=line[step%line.length];
-  ARCANE_AUDIO.beat(root,pitch,bass,ms/1000,step,key,third);
-  step++;next=next&&now-next<90?next+ms:now+ms;
- },50);
+ if(!new URLSearchParams(location.search).has('referee')){
+  const schedule=()=>ARCANE_AUDIO.music(document.hidden||window.referee?'':scene());
+  setInterval(schedule,120);
+  document.addEventListener('visibilitychange',schedule);
+  window.addEventListener('pagehide',()=>ARCANE_AUDIO.music(''));
+ }
  function cue(name){
 
   if(!reduced()&&name==='gold'&&!G?.over)document.querySelector('.purse')?.animate([{filter:'brightness(2)'},{filter:'none'}],480);
