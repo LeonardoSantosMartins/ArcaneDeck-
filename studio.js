@@ -68,7 +68,7 @@ window.Studio=(()=>{
  }
  let special='',until=0;
  function scene(){
-  if(document.querySelector('#arcaneLore[open]'))return '';
+  if(document.querySelector('#arcaneLore[open],#fortress[open]'))return '';
   if($('#col.on,#deckManager.on'))return 'editor';
   if($('#shop.on,#map.on'))return 'map';
   if(!$('#game.on'))return $('#menu.on #modePage:not([hidden])')?'duels':'menu';

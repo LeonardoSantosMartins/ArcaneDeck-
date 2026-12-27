@@ -1,0 +1,9 @@
+# Arcane Deck Web · Beta 6.0.0
+
+- Editor, atalhos da loja e apresentações de evolução e ritual integrados. A opção de animações é local. Versão e cache atualizados.
+- O menu Eventos está disponível sem desafio ativo. O mapa, a trilha, as etapas e o motor do desafio estão em validação. Nenhuma Ressonância foi definida ou liberada.
+- Arquivos principais incluem index.html, summons.js, special.css, events.js, beta.js, duel.js, sw.js e event-server/.
+- O servidor usa uma instância com armazenamento SQLite persistente fora da raiz pública. O motor roda uma página isolada por partida. Usa decks emprestados e ignora o inventário do save legado, que aceita gravações do cliente. O inventário exclusivo fica no servidor.
+- Testes locais em Chromium cobriram criação, cancelamento, filtros, rolagem, ritual, evolução, preferência, espelhamento do árbitro e pontos do mapa. O emulador do Firestore negou gravações protegidas. Execute npm test em event-server com Node 24, dependências e Chromium do Playwright.
+- Antes de abrir, validar login real, duas sessões em rede, perdas de conexão e de processo, carga e memória, desempenho e áudio em celulares físicos. Medir custo e obter autorização para hospedagem. Falha de processo anula partidas pendentes. Ainda falta homologar a integração de inventário e implementar a regra aprovada da primeira carta.
+- Administração por publicação restrita do calendário em event-server/calendar.mjs. Usar IDs únicos, intervalos UTC em milissegundos de sete dias sem sobreposição e estado scheduled, active ou closed. A regra precisa estar registrada. Manter o endpoint nulo e o servidor desabilitado até aprovação. O serviço exige Firebase Admin do projeto, EVENT_DB, EVENTS_APPROVED=yes e proxy HTTPS em /events com limite de requisições. Nunca incluir credenciais ou banco no repositório.

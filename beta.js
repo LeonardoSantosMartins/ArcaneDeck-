@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-5.3.1',net=$('#net'),panel=net.firstElementChild;
+const version='beta-6.0.0',net=$('#net'),panel=net.firstElementChild;
 const key='arcane.beta.nickname.'+window.ArcaneAccount.uid();let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
 let nick='',deferred,loading=false,ranked=false;
@@ -264,7 +264,7 @@ function progress(msg){
 function updateClocks(){
   const queue=$('#queueClock');
   if(queue&&rankSearching)queue.textContent='0:'+String(Math.ceil(Math.max(0,rankStarted+rankSearchMs-Date.now())/1000)).padStart(2,'0');
-  const timing=phase==='bot'?RUN?.turnClock?.view():phase==='playing'&&humanClock;
+  const timing=phase==='bot'?RUN?.turnClock?.view():(phase==='playing'||RUN?.event)&&humanClock;
   showTurnClock(timing?.side,timing&&(timing.deadline===undefined?timing.remaining:timing.deadline-Date.now()));
 }
 setInterval(updateClocks,200);
@@ -797,10 +797,11 @@ function summary(){
   if(ranked&&result.winner===seat)showVictoryCache(match,true);
 }
 let introMatch;
-function paint(v){
-  if(!v||latest&&v.revision<latest.revision)return;
+window.paintChallenge=view=>paint(view,true);
+function paint(v,event=false){
+  if(!v||!event&&latest&&v.revision<latest.revision)return;
   const fresh=!G||G.tn!==v.tn;
-  latest=v;net.hidden=true;
+  if(!event)latest=v;net.hidden=true;
   // Rebuild card definitions locally. Never render HTML from the peer.
   const data=JSON.parse(JSON.stringify(v),(key,x)=>{
     if(['__proto__','constructor','prototype'].includes(key))throw Error('Invalid field');
@@ -821,14 +822,14 @@ function paint(v){
     }
   }
   if(!RUN?.online){
-    RUN={free:true,online:true,ranked,lvl:0};show('game');$('#log').textContent='';
-    $('#abandon').textContent='Sair da sala';
+    RUN={free:true,online:true,event,ranked:event?false:ranked,lvl:0};show('game');$('#log').textContent='';
+    $('#abandon').textContent=event?'Desistir':'Sair da sala';
   }
-  RUN.finishes=[CardFinishes.safeMap(roster?.[seat]?.finishes),CardFinishes.safeMap(roster?.[1-seat]?.finishes)];
+  RUN.finishes=event?[{},{}]:[CardFinishes.safeMap(roster?.[seat]?.finishes),CardFinishes.safeMap(roster?.[1-seat]?.finishes)];
   const {p,tn,cur,scen,followUp}=data;
   G={p,tn,cur,scen,followUp,resolving:!!data.resolving,pending:[],over:false};
-  if(introMatch!==match){introMatch=match;if(!matchStarted)matchStarted=Date.now();Stage.versus(p);}
-  saveJournal();
+  if(event){if(fresh&&tn===1)Stage.versus(p)}else if(introMatch!==match){introMatch=match;if(!matchStarted)matchStarted=Date.now();Stage.versus(p);}
+  if(!event)saveJournal();
   closeChoice();
   UI=data.ui;busy=!v.allowed;
   if(fresh){
@@ -851,6 +852,7 @@ function paint(v){
   }
 }
 function action(kind,index,extra={}){
+  if(RUN?.event)return Challenge.act(kind,index);
   if(phase!=='playing'||!conn?.open||!latest?.allowed)return;
   const a={t:'act',match,id:++nonce,rev:latest.revision,kind,index,...extra};
   if(host)engine.act(0,a);else send(a);
@@ -866,7 +868,7 @@ window.addEventListener('click',e=>{
   if(q('#modal.targetingEnergy'))return;
   if(q('[data-fullscreen],[data-audio-open],[data-mobile-inspect],[data-creature-status],#battleSidebarToggle'))return;
   e.preventDefault();e.stopImmediatePropagation();
-  if(q('#abandon'))return leave();
+  if(q('#abandon'))return RUN.event?Challenge.leave():leave();
   if(q('[data-netdest]'))return action('destination',+q('[data-netdest]').dataset.netdest);
   if(q('[data-netpick]'))return action('choice',+q('[data-netpick]').dataset.netpick);
   if(q('[data-equipment]'))return inspectCard(q('[data-equipment]').dataset.equipment);
@@ -942,7 +944,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   function watch(w){
    if(!w)return;
    w.addEventListener('statechange',()=>{
-    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!pending)notice.textContent='Beta 5.3.1 · Versão atual';},100);
+    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!pending)notice.textContent='Beta 6.0.0 · Versão atual';},100);
     if(w.state==='redundant'&&!pending)notice.textContent='Download interrompido. Tente verificar novamente.';
    });
   }
@@ -951,7 +953,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
    checking=true;checked=Date.now();notice.textContent='Verificando…';
    try{
     await reg.update();
-    if(!offer())notice.textContent=reg.installing?'Baixando atualização…':'Beta 5.3.1 · Versão atual';
+    if(!offer())notice.textContent=reg.installing?'Baixando atualização…':'Beta 6.0.0 · Versão atual';
    }catch{if(!pending)notice.textContent='Não foi possível verificar. Confira sua conexão.';}
    finally{checking=false;}
   }

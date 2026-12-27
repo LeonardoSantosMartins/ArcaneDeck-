@@ -2045,7 +2045,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 5.3.1 · Verificação automática</small></div>
+        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.0.0 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
         <button onclick="openShop()">Loja de cartas</button>
@@ -2066,6 +2066,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
       <div class="menuPanel" id="battlePassPage" hidden></div>
       <div class="menuPanel" id="preferences" hidden>
         <h2>Configurações</h2>
+        <label>Animações de batalha <select id="cinemaMode"><option value="full">Completa</option><option value="fast">Rápida</option><option value="off">Desativada</option></select></label>
         <div class="menuRow"><button data-audio-open>Som</button><button data-fullscreen hidden>Tela cheia</button></div>
         <button data-page="progressPage">Meu progresso</button>
         <button onclick="openDeckManager('training')">Modo de treinamento</button>
@@ -2613,6 +2614,8 @@ const ARCANE_AUDIO=(()=>{
  }
  function notes(bus,t,list,step=.09,amp=.095,d=.23){list.forEach((f,i)=>tone(bus,t+i*step,f,f*.998,d,amp,'triangle'));}
  const recipes={
+  arcRise:(b,t)=>{noise(b,t,200,4200,.38,.12);tone(b,t,95,760,.4,.09);},
+  arcBurst:(b,t)=>{noise(b,t,5400,130,.49,.19);tone(b,t,156,38,.45,.3);tone(b,t,1240,980,.46,.04);},
   floresta:(b,t)=>{noise(b,t,1300,380,.32,.10);tone(b,t,180,82,.30,.10,'triangle');notes(b,t+.08,[294,392,587],.06,.055,.22);},
   poison:(b,t)=>{tone(b,t,210,95,.22,.065,'triangle');noise(b,t,1200,420,.19,.07,'bandpass',2);},
   ice:(b,t)=>{noise(b,t,4100,1700,.22,.09);notes(b,t,[880,1175,1568],.045,.045,.2);},
@@ -2681,7 +2684,7 @@ const ARCANE_AUDIO=(()=>{
   d.querySelector('[data-audio-close]').addEventListener('click',()=>d.close());
   syncUI();
  }
- return {play,unlock,init,open,recipes,music(scene){
+ return {play,unlock,init,open,recipes,volume:()=>prefs.muted?0:prefs.music,music(scene){
    if(!ctx||!window.ArcaneScore)return;
    if(!scene||!prefs.music||prefs.muted||document.hidden||ctx.state!=='running'){scorePlayer?.('');return}
    scorePlayer??=ArcaneScore.create(ctx,musicBus);
@@ -2968,6 +2971,7 @@ function log(m,side=null) {
 const chip = (e) => ['floresta','tripla','dif'].includes(e)?`<span class="chip newChip ${e}" title="${ENN[e]}">${e==='dif'?'≠':gem(e)}</span>`:
   `<span class="chip" style="background-image:url(${arcaneAsset('assets/icons/'+e+'.png')})" title="${ENN[e]}"></span>`;
 function show(id) {
+  window.Summons?.clear();
   battleBoardCache=null;
   window.Stage?.reset();
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id == id));
@@ -3648,7 +3652,7 @@ async function resolveDragon(){
  const ref=ev.i===1&&!window.referee?moves.slice().sort((a,b)=>{const x=CARDS[a.id].moves[a.ref.j],y=CARDS[b.id].moves[b.ref.j];return p.king==='aureon'?(Number(b.id==='dragao_prisma')-Number(a.id==='dragao_prisma')||y.d-x.d):(y.d-y.cost.length)-(x.d-x.cost.length);})[0].ref:await onlineChoice(ev.i,()=>optionalSelvaChoice('Herança Dracônica · Escolha o golpe',moves));
  if(G!==match||G.over)return;if(ref===null||raw(p,to)||!p.hand.includes('dragao_renascido'))continue;
  const m=CARDS[p.disc[ref.n]]?.moves?.[ref.j];if(!m)continue;
- p.hand.splice(p.hand.indexOf('dragao_renascido'),1);const u=mkCr({...CARDS.dragao_renascido,moves:[{...m,cost:[...m.cost]}]},ev.i);put(p,to,u);await inheritEnergy(match,ev.i,u);if(G!==match||G.over)return;NEW.add(u.uid);sfx('evolution');log('Herança Dracônica • Dragão Renascido copia '+m.n+'.', ev.i);render();
+ p.hand.splice(p.hand.indexOf('dragao_renascido'),1);const u=mkCr({...CARDS.dragao_renascido,moves:[{...m,cost:[...m.cost]}]},ev.i);put(p,to,u);await inheritEnergy(match,ev.i,u);if(G!==match||G.over)return;NEW.add(u.uid);ANIMQ.push({t:'play',pi:ev.i,s:to,type:'creature',id:u.c.id,inherit:true});sfx('evolution');log('Herança Dracônica • Dragão Renascido copia '+m.n+'.', ev.i);render();
  }
 }
 // Combat planning: removing a threat is worth more than nonlethal damage to the King.
@@ -4635,7 +4639,7 @@ function collectionFinishButton(id,finish){
  if(!variants.length){
    const key=cardPackForSale(id);
    if(!key)return '<small class="finish-pack-unavailable">Sem pacote disponível</small>';
-   return '<button type="button" draggable="false" class="finish-editor-button finish-pack-link" data-ed-pack="'+key+'" title="Abrir este pacote na loja"><span>'+escDeck(PACKS[key].name)+'</span><small>Abrir loja ›</small></button>';
+   return '<button type="button" draggable="false" class="finish-editor-button finish-pack-link" data-ed-pack="'+key+'" title="Abrir este pacote na loja">Abrir loja</button>';
  }
  const label=CardFinishes.labels[finish];
  return '<button type="button" draggable="false" class="finish-editor-button" data-ed-cycle="'+finish+'" title="'+(variants.length>1?'Alternar entre suas variantes':'Inspecionar carta')+'">'+label+(variants.length>1?' · ↻':' · Detalhes')+'</button>';
@@ -5332,7 +5336,7 @@ function startTrainingBattle(id){
 }
 function returnTraining(){toMenu();openDeckManager('training');}
 
-function deckNameDialog(d){const mode=EDM,cancel=()=>closeChoice();openChoice(`<h2>${d?'Renomear deck':'Criar deck'}</h2><p>Nome com até 40 caracteres.</p><input id="dmName" maxlength="40" placeholder="Nome do deck" style="padding:10px;width:min(90%,300px)"><div><button id="dmCancel">Cancelar</button><button id="dmConfirm">Confirmar</button></div>`,cancel);const input=$('#dmName');input.value=d?.name||'';input.focus();const finish=()=>{const name=input.value.trim();if(!name)return toast('Digite um nome.');closeChoice();if(d){d.name=name;SAVE.store(D);return renderDeckManager();}const n=freshDeck(name);deckList(mode).push(n);SAVE.store(D);EDID=n.id;showCol();};$('#dmCancel').onclick=cancel;$('#dmConfirm').onclick=finish;input.onkeydown=e=>{if(e.key==='Enter')finish();};}
+function deckNameDialog(d){const mode=EDM,cancel=()=>closeChoice();openChoice(`<h2>${d?'Renomear deck':'Criar deck'}</h2><p>Nome com até 40 caracteres.</p><input id="dmName" maxlength="40" placeholder="Nome do deck" style="padding:10px;width:min(90%,300px)"><div class="deckDecision"><button class="primary" id="dmConfirm">Confirmar</button><button id="dmCancel">Cancelar</button></div>`,cancel);const input=$('#dmName');input.value=d?.name||'';input.focus();const finish=()=>{const name=input.value.trim();if(!name)return toast('Digite um nome.');closeChoice();if(d){d.name=name;SAVE.store(D);return renderDeckManager();}const n=freshDeck(name);deckList(mode).push(n);SAVE.store(D);EDID=n.id;showCol();};$('#dmCancel').onclick=cancel;$('#dmConfirm').onclick=finish;input.onkeydown=e=>{if(e.key==='Enter')finish();};}
 function chooseDeckIcon(){if(EDR)return;const d=deckObj(),fromEditor=$('#col').classList.contains('on'),ids=[...new Set([d.king,...Object.keys(d.cards)])];const finish=()=>{closeChoice();if(fromEditor)edRender();else{EDID=null;renderDeckManager();}};openChoice(`<h2>Arte do deck</h2><p>Escolha uma carta do deck ou o Rei.</p><div class="dmIcons">${ids.map(id=>`<button data-dm-icon="${id}" aria-pressed="${d.icon===id}">${deckIconArt(id)}<span>${escDeck(CARDS[id].name)}</span></button>`).join('')}</div><button id="dmIconCancel">Cancelar</button>`,finish);for(const b of modal.querySelectorAll('[data-dm-icon]'))b.onclick=()=>{d.icon=b.dataset.dmIcon;SAVE.store(D);finish();};$('#dmIconCancel').onclick=finish;}
 function clearDeck() {
   const d = deckObj();
@@ -5795,6 +5799,7 @@ function runAnims() {
         if(Number.isInteger(a.roll)&&a.roll>=1&&a.roll<=6)toast('🎲 Flecha Venenosa · D6: '+a.roll+' — '+(a.roll%2?'Ímpar: Veneno aplicado!':'Par: falhou.'));
         return;
       }
+      window.Summons?.accept(a);
       window.Stage?.animate(a);
       window.Studio?.action(a);
       if(window.Studio?.reduced())return;
@@ -6122,7 +6127,7 @@ function ritual(i, spell, slot, pick) {
   p.hp -= hp;
   put(p, to, unit);
   NEW.add(unit.uid);
-  ANIMQ.push({ t: 'play', pi: i, s: to, type: 'creature', id, from });
+  ANIMQ.push({ t: 'play', pi: i, s: to, type: 'creature', id, from, materials:indices.map(()=>'javali') });
   log(`${p.name} descarta 3 Javalis e convoca ${unit.c.name}.`, i);
   if (hp) {
     FXQ.push({ pi: i, s: 'k', t: '-' + hp });
@@ -6444,7 +6449,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 5.3.1</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 6.0.0</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -7222,9 +7227,10 @@ function claimDailyPack(){
  buyPack(randomDailyPack(),true);
 }
 
-let shopEditorReturn=false,shopTargetPack=null;
+let editorScroll=[],shopEditorReturn=false,shopTargetPack=null;
 function openCardPack(id,key){
  if(!$('#col').classList.contains('on')||cardPackForSale(id)!==key)return;
+ editorScroll=[$('#col'),...document.querySelectorAll('#col [id],#col > div')].filter(el=>el.scrollTop||el.scrollLeft).map(el=>[el,el.scrollLeft,el.scrollTop]);
  shopEditorReturn=true;shopTargetPack=key;
  openShop(key);
 }
@@ -7233,6 +7239,8 @@ function returnFromShop(){
  if(!shopEditorReturn){toMenu();return;}
  shopEditorReturn=false;shopTargetPack=null;
  show('col');edRender();
+ for(const [el,x,y] of editorScroll)if(el.isConnected)el.scrollTo({left:x,top:y,behavior:'instant'});
+ editorScroll=[];
 }
 function openShop(focusKey=shopEditorReturn?shopTargetPack:null,boxes=false,scrollTop=0) {
   show('shop');
@@ -7396,7 +7404,7 @@ const POOL = (t) =>
         arcane: ['spell', 'item', 'trap', 'tool', 'scenario'].includes(c.type),
       })[t],
   );
-const save=()=>SAVE.store(D),encLabel=()=>RUN?.online?(RUN.ranked?'Ranqueada · Temporada 1':'Casual Privado'):RUN?.rankedBot?'Bot · '+(G?.profile?.enemy||''):RUN?.free?'Partida livre · '+(G?.profile?.enemy||''):G?.profile?`${G.profile.enemy} · ${G.profile.name} · ${enemyStars(G.profile.rank)}`:'Batalha';
+const save=()=>SAVE.store(D),encLabel=()=>RUN?.event?'Desafio mensal':RUN?.online?(RUN.ranked?'Ranqueada · Temporada 1':'Casual Privado'):RUN?.rankedBot?'Bot · '+(G?.profile?.enemy||''):RUN?.free?'Partida livre · '+(G?.profile?.enemy||''):G?.profile?`${G.profile.enemy} · ${G.profile.name} · ${enemyStars(G.profile.rank)}`:'Batalha';
 // ---------- geração do mapa
 function genMap() {
   const L = [[{ t: 'start', x: 50 }]],
@@ -8076,5 +8084,6 @@ if (window !== top && location.search==='?referee') {
 <script src="./battle-pass.js"></script><script src="./account.js"></script>
 <link rel="stylesheet" href="./lore.css"><script src="./lore.js"></script>
 <link rel="stylesheet" href="./arena.css"><script src="./arena.js"></script>
+<link rel="stylesheet" href="./special.css"><script src="./summons.js"></script><script src="./events.js"></script>
 </body>
 </html>

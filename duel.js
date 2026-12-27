@@ -101,23 +101,6 @@ function concealedUnitSnapshot(u,owner,viewer){
  return {hiddenCreature:true,uid:u.uid,poison:!!u.poison,ice:!!u.ice};
 }
 
-function createReferee(players, publish, finishMatch) {
-  let active=0, deciding=0, revision=0, timer, started=Date.now();
-  const effects=[], animations=[], sounds=[], hints=[];
-  function flip(){
-    active ^= 1;
-    G.cur ^= 1;
-    G.p.reverse();
-    if(G.scen) G.scen.o ^= 1;
-    G.p.forEach(p=>crs(p).forEach(s=>{
-      const u=get(p,s);
-      u.owner ^= 1;
-      if(u.summoner!=null) u.summoner ^= 1;
-    }));
-    for(const key of ['plantPending','dragonPending','selvaPending','lilyPending','pending'])
-      for(const e of G[key]||[]) e[key==='pending'?'owner':'i'] ^= 1;
-  }
-  // Represent choices as data. No remote markup, selectors or callbacks.
   function promptData(){
     const root=$('#modal');
     const buttons=[...root.querySelectorAll(modalControls)];
@@ -137,6 +120,24 @@ function createReferee(players, publish, finishMatch) {
       })
     };
   }
+
+function createReferee(players, publish, finishMatch) {
+  let active=0, deciding=0, revision=0, timer, started=Date.now();
+  const effects=[], animations=[], sounds=[], hints=[];
+  function flip(){
+    active ^= 1;
+    G.cur ^= 1;
+    G.p.reverse();
+    if(G.scen) G.scen.o ^= 1;
+    G.p.forEach(p=>crs(p).forEach(s=>{
+      const u=get(p,s);
+      u.owner ^= 1;
+      if(u.summoner!=null) u.summoner ^= 1;
+    }));
+    for(const key of ['plantPending','dragonPending','selvaPending','lilyPending','pending'])
+      for(const e of G[key]||[]) e[key==='pending'?'owner':'i'] ^= 1;
+  }
+  // Represent choices as data. No remote markup, selectors or callbacks.
   const clock=createTurnClock(()=>{
     if(!G||G.over||G.inactivityTurn===G.tn)return null;
     const asking=modal.classList.contains('on');

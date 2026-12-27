@@ -14,11 +14,14 @@ service cloud.firestore {
       let key = 'n-' + n.lower();
       return validName(n) && getAfter(/databases/$(database)/documents/usernames/$(key)).data.uid == uid;
     }
+    // Event records and exclusive inventory are server-only.
+    match /events/{document=**} { allow read, write: if false; }
+    match /eventInventory/{document=**} { allow read, write: if false; }
     match /players/{userId} {
       function validUpdate() {
         let changed = request.resource.data.diff(resource.data).affectedKeys();
         let next = request.resource.data;
-        return !changed.hasAny(['artDeveloper'])
+        return !changed.hasAny(['artDeveloper','eventProgress','eventLives','eventResults','eventInventory','resonances'])
           && (('permanentName' in resource.data)
             ? !changed.hasAny(['permanentName', 'nickname', 'displayName'])
             : (!('permanentName' in next)
@@ -26,7 +29,7 @@ service cloud.firestore {
                 && linked(userId, next.permanentName))));
       }
       allow read: if own(userId);
-      allow create: if own(userId) && !request.resource.data.keys().hasAny(['artDeveloper','permanentName']);
+      allow create: if own(userId) && !request.resource.data.keys().hasAny(['artDeveloper','permanentName','eventProgress','eventLives','eventResults','eventInventory','resonances']);
       allow update: if own(userId) && validUpdate();
       allow delete: if false;
     }
