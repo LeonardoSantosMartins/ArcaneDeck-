@@ -6,7 +6,9 @@ window.Challenge=(()=>{
  const open=document.createElement('button');
  open.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 22V2m0 2q4-3 8 0t7 0v10q-4 3-8 0t-7 0"/></svg><span>Eventos</span>';
  nav.append(open);
- const panel=document.createElement('dialog');panel.id='fortress';
+ const panel=document.createElement('section');panel.id='fortress';panel.className='screen';
+ panel.setAttribute('aria-labelledby','fortressTitle');
+ const visible=()=>panel.classList.contains('on');
  document.body.append(panel);
  const find=q=>panel.querySelector(q),audio=new Audio();
  let clock,timer,state,base,selected,session,working=false;
@@ -24,16 +26,17 @@ window.Challenge=(()=>{
   audio.volume=ARCANE_AUDIO.volume();audio.playbackRate=award?1:1+state.step*.022;
   audio.play().catch(()=>{});
  }
- panel.onclose=()=>{clearInterval(clock);audio.pause()};
+ function stopMap(){clearInterval(clock);audio.pause()}
  document.addEventListener('visibilitychange',()=>{
-  if(!panel.open||!state?.event)return;
+  if(!visible()||!state?.event)return;
   if(document.hidden)audio.pause();else if(audio.loop)audio.play().catch(()=>{});
  });
  function shell(title){
   clearInterval(clock);
-  panel.innerHTML='<header><button>‹ Voltar</button><h2></h2><time></time></header>';
-  find('h2').textContent=title;find('button').onclick=()=>panel.close();
-  if(!panel.open)panel.showModal();
+  panel.innerHTML='<header><button data-back>‹ Voltar</button><h2 id="fortressTitle"></h2><time></time></header>';
+  find('h2').textContent=title;find('button').onclick=()=>{stopMap();toMenu();open.focus({preventScroll:true})};
+  if(!visible())show('fortress');
+  find('button').focus({preventScroll:true});
  }
  function unavailable(message){
   state=null;audio.pause();shell('Eventos');
@@ -68,7 +71,7 @@ window.Challenge=(()=>{
   if(!d||!enemy||!validDeck(d.cards,true))return;
   data.deck=deckKey;remember();
   const k=CARDS[d.king];
-  panel.close();
+  stopMap();
   RUN={free:true,training:true,previewStage:selected,freeEnemy:enemy.id,lvl:enemy.rank,
    king:k.id,kingHp:k.hp,kingMax:k.hp,deck:{...d.cards},finishCopies:CardFinishes.deckAllocation(D,d,null,true)};
   battle();
@@ -93,15 +96,15 @@ window.Challenge=(()=>{
    shell('Abrindo prévia DEV…');
    try{
     const {calendar}=await import('./event-server/calendar.mjs');
-    if(panel.open)showPreview(calendar[0]);
+    if(visible())showPreview(calendar[0]);
    }catch{unavailable('Não foi possível carregar o mapa de teste. Verifique a conexão.')}
    return;
   }
   unavailable('Nenhum desafio disponível no momento.');
   if(!endpoint)return;
   find('p').textContent='Consultando o desafio…';
-  try{const data=await call({op:'status'});if(panel.open&&data.event)map(data)}
-  catch{if(panel.open)unavailable('Não foi possível consultar o desafio. Tente novamente.')}
+  try{const data=await call({op:'status'});if(visible()&&data.event)map(data)}
+  catch{if(visible())unavailable('Não foi possível consultar o desafio. Tente novamente.')}
  };
  function map(data){
   if(!data.event)return unavailable('Nenhum desafio disponível no momento.');
@@ -116,6 +119,7 @@ window.Challenge=(()=>{
   <details><summary>Ressonância exclusiva</summary><div class="relic"><i></i><strong></strong><span></span></div></details></aside></main>`);
   const route=find('.route'),pick=find('select'),challenge=find('.challenge');
   route.style.backgroundImage='url("'+e.map+'")';
+  find('.peak').style.setProperty('--scenery',route.style.backgroundImage);
   for(const deck of test?decks():shopDecks)pick.add(new Option(deck.label||'Empréstimo · '+deck.name,deck.key));
   if(test){
    pick.setAttribute('aria-label','Deck de teste');
@@ -202,7 +206,7 @@ window.Challenge=(()=>{
    if(!data.view){
     session=null;closeChoice();toMenu();map(data);return;
    }
-   if(panel.open)panel.close();
+   if(visible())stopMap();
    if(data.view.revision!==session?.view.revision||data.view.animations.length||data.view.effects.length)window.paintChallenge(data.view);
    session=data;
    timer=setTimeout(poll,data.view.allowed?1100:280);
