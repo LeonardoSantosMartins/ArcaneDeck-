@@ -1,4 +1,8 @@
-# Arcane Deck Web · Beta 6.4.0
+# Arcane Deck Web · Beta 6.5.0
+
+- Corte das Marés com 21 cartas. Novas regras em mares.js, mares-ai.js, archetypes.js, encantos-selva.js e index.html. Quatro decks adversários de Maressa. Sem migração de saves.
+- Testes isolados de combate, custos, seleção, IA e catálogo passaram. 1.000 sorteios. Próximo passo: validar interação online e toque. 14 artes provisórias usam o atlas.
+- Decisões de balanceamento: buscas ativas uma vez por turno, Pesca por rodada com energia do deck, Fúria do Oceano causa 4 por alvo. Hrim conta Maressa, criaturas, energias anexadas e campo Mares controlado.
 
 - Loja com dez pacotes individuais e garantias por chave original em archetypes.js. Atlas DEV mostra o catálogo por região. Baía e ilhas compartilham Mares. Testes isolados com 142 IDs únicos, 1.000 sorteios e 10 garantias.
 - Atlas bloqueia arraste nativo. Arrastar 6 px sobre um ponto move o mapa. Validar em dispositivo real.

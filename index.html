@@ -2005,7 +2005,7 @@ html #map{background:var(--wood-surface);background-size:cover}
 #victoryCache .vcTorn{animation:tear .31s ease-in both}
 @media(prefers-reduced-motion:reduce){#victoryCache .vcFlip{transition:none}#victoryCache .vcTorn{animation:none}}
 
-</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.4.0"></script><script src="./full-art-framing.js"></script><style>
+</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.5.0"></script><script src="./full-art-framing.js"></script><style>
 .boxTabs,.boxShelf{display:grid;gap:12px;margin:14px auto}
 .boxTabs{grid-template-columns:1fr 1.5fr;max-width:480px;gap:6px}
 .boxTabs button,.boxShelf button{color:#ffedc9;background:linear-gradient(#30223f,#140f20);border:1px solid #9b764e;border-radius:10px;padding:10px;cursor:pointer;font:bold 15px Georgia}
@@ -2036,7 +2036,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 </style><style>#chooseName:not([hidden]){display:grid;gap:10px;text-align:left}#chooseName input{padding:12px;width:100%;min-width:0;border-radius:8px;background:#181126;color:white;border:1px solid #ddba72;font-size:16px}#chooseName [role=status]{color:#ffcb94}#accountGate article:has(#chooseName:not([hidden])){max-height:92dvh;overflow:auto}#accountGate [hidden]{display:none!important}</style></head>
   <body>
-    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.4.0 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
+    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.5.0 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
     <div id="accountNotice" hidden><span></span><button id="accountRetrySync">Sincronizar</button></div>
     <div id="menu" class="screen" inert>
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
@@ -2045,7 +2045,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.4.0 · Verificação automática</small></div>
+        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.5.0 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
         <button onclick="openShop()">Loja de cartas</button>
@@ -2189,7 +2189,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
     </dialog>
     <script>
 // Independentes do elemento e dos títulos. Aceita definições ou instâncias em campo.
-const CLASSES = ['Fera', 'Mágica', 'Guerreiro', 'Dragão','Serpente','Planta Viva','Pessoa Animal','Submundo','Elfo'];
+const CLASSES = ['Maligno','Fera', 'Mágica', 'Guerreiro', 'Dragão','Serpente','Planta Viva','Pessoa Animal','Submundo','Elfo'];
 const FORMA = { basic: 'Básica', evolution: 'Evolução', ritual: 'Ritual' };
 const TITULOS = {
   Defensor: 'Move-se para a coluna vazia atacada e protege o Rei. Voar ignora a interceptação.',
@@ -2205,7 +2205,7 @@ function traits(card) {
 const hasClass = (card, name) => !!traits(card)?.classifications.includes(name);
 const hasAny = (card, names) => names.some((name) => hasClass(card, name));
 const hasAll = (card, names) => names.every((name) => hasClass(card, name));
-function unitTitles(card){const c=traits(card);return c?[...new Set([...c.titles,...(card?.cloudFlight&&c.el==='terra'?['Voar']:[])])]:[];}
+function unitTitles(card){if(card?.c&&seaTitlesOff(card))return [];const c=traits(card);return c?[...new Set([...c.titles,...(card?.cloudFlight&&c.el==='terra'?['Voar']:[])])]:[];}
 const hasTitle = (card, title) => unitTitles(card).includes(title);
 const basicCreature = (card) => traits(card)?.kind === 'basic';
 const forestBasic = (card) => basicCreature(card) && fireAlly(card);
@@ -3246,10 +3246,10 @@ function power(i, a, m) {
   if(a.c.id==='mamba'&&a.poison)d+=6;
   if(G.scen?.id==='s1'&&G.scen.o===i&&a.c.el==='inc'&&hasClass(a,'Fera'))d++;
   const others=liveUnits(p).filter(u=>u!==a);
-  if(a.c.family!=null)d+=storyPower(i,a,others);
+  if(a.c.family!=null&&a.c.id!=='vig_11')d+=storyPower(i,a,others);
   if(G.scen?.id==='vig_8'&&isLive(a))d+=G.p.reduce((sum,p)=>sum+(p.energyDiscardTurn===G.tn?(p.energyDiscardCount||0):0),0);
   if(isB(a)&&others.some(u=>['c6','c7'].includes(u.c.id)&&!frozen(u)))d+=2*others.filter(isB).length;
-  return d;
+  return Math.max(0,d+seaPower(p,a));
 }
 // Usado tanto para a prévia da IA quanto para a resolução real.
 function damagePreview(p, c, n) {
@@ -3346,6 +3346,7 @@ function intercept(i,lane,a){
 }
 function readyMove(i,a){
   if(!a||!mayAttack(a))return -1;
+  if(a.c.id==='mares_feiticeira')return seaTargets(i).max?0:-1;
   const ready=a.c.moves.map((m,j)=>({j,m})).filter(x=>canPay(a,x.m.cost));
   if(i===1&&!window.referee){const plan=botLaneAttack(a,laneOf(G.p[i],a));if(plan)return plan.mi;}
   if(ready.some(x=>x.j===a.preferredMove))return a.preferredMove;
@@ -3368,16 +3369,21 @@ async function closeBattleTurn(i){
       for(let pass=0;pass<maxAttacks;pass++){
         const source=laneOf(p,a),mi=readyMove(i,a);
         if(!source)break;
+        if(mi>=0&&a.cannonPending&&a.cannonTurn!==G.tn){
+          a.cannonPending=false;a.att=true;log('Canhão do Mar • '+a.c.name+' recarrega.',i);break;
+        }
         if(mi<0){
           if(!pass&&!a.att)log(a.c.name+' não atacou. '+(frozen(a)?'Está sob Gelo.':'Sem Energia para um golpe.'), i);
           break;
         }
         let fired=false;
-        for(const lane of strikeLanes(source,a.c.moves[mi])){
+        const ocean=a.c.id==='mares_feiticeira';
+        const lanes=ocean?await seaStrike(i):strikeLanes(source,a.c.moves[mi]);
+        for(const lane of lanes){
           if(!live()||get(p,source)!==a||frozen(a))break;
-          if(intercept(i,lane,a))await sleep(350);
+          if(!ocean&&intercept(i,lane,a))await sleep(350);
           if(!live())return;
-          const tg=targets(i,a,lane)[0];
+          const tg=ocean?(get(G.p[1-i],lane)?lane:null):targets(i,a,lane)[0];
           if(!tg)continue;
           let result=doAttack(i,tg,mi,undefined,source,lane,fired);
           if(result.trap){
@@ -3425,13 +3431,14 @@ function doAttack(i,tg,mi,use,source,lane=source,continuing=false){
     a = get(p,source),
     m = a && a.c.moves[mi];
   if (G.over || G.cur != i) return no('Não é seu turno.');
-  if(!G.resolving||!a||!m||!strikeLanes(source,m).includes(lane))return no('Ataque fora da sequência.');
+  const ocean=a?.c.id==='mares_feiticeira';
+  if(!G.resolving||!a||!m||!(ocean?SIDE.includes(lane)&&tg===lane:strikeLanes(source,m).includes(lane)))return no('Ataque fora da sequência.');
 
   if (frozen(a)) return no('Criatura congelada: não pode atacar.');
   if (!continuing&&!mayAttack(a)) return no('Essa criatura já atacou neste turno.');
   if (!m) return no('Escolha um golpe.');
   if (!canPay(a, m.cost)) return no('Energias insuficientes para esse golpe.');
-  if(!targets(i,a,lane).includes(tg))return no('Alvo fora da coluna.');
+  if(ocean?(!get(d,tg)||isSubmerged(1-i,get(d,tg))):!targets(i,a,lane).includes(tg))return no('Alvo fora da coluna.');
 
   const ts=SIDE.find(x=>{const t=CARDS[d.bench[+x[1]]?.trap];return t&&(t.id!=='formacao'||hasClass(get(d,tg),'Fera'))&&(t.anyTrap||crs(d).filter(s=>hasClass(get(d,s),'Fera')).length>=3);}),rdy=!!ts;
   if (rdy && use === undefined && (window.referee || 1 - i == 0)) return { ok: false, trap: d.bench[+ts[1]].trap };
@@ -3451,7 +3458,7 @@ function doAttack(i,tg,mi,use,source,lane=source,continuing=false){
     if(!continuing&&(hasElfMarch(a)||a.c.id==='cerberos'))a.attacks++;
     log('Ataque interrompido pela armadilha.', 1-i);return {ok:true,stopped:true};
   }
-  if(!continuing){a.attacks++;selvaAttack(i);}
+  if(!continuing){a.attacks++;selvaAttack(i);if(a.tool==='canhao_mar'){a.cannonPending=true;a.cannonTurn=G.tn;}}
   log(`⚔ ${a.c.name} usa ${m.n}!`, i);
   ANIMQ.push({t:'atk',pi:i,s:source,tg,id:a.c.id,move:m.n,target:tg==='k'?CARDS[d.king].name:get(d,tg)?.c?.name});
   sfx(a.c.el||'inc');
@@ -3553,6 +3560,10 @@ function expPlan(i,k,s){
  const p=G.p[i],op=G.p[1-i],id=p.hand[k],D=fn=>expZone(p,'deck',fn),H=()=>expZone(p,'hand').filter(x=>x.ref!==k),C=fn=>expZone(p,'disc',fn),U=fn=>expUnits(p,fn),V=fn=>expUnits(op,fn,i);
  const search=(fn,label)=>({groups:[expGroup(label,D(fn))],run:([a])=>expTake(p,'deck',a,'hand',true)}),plan=(groups,run,check)=>({groups,run,check}),creature=c=>c.type==='creature';
  switch(id){
+ case 'coracao_mar':return seaRitual(i);
+ case 'povo_costeiro':return plan([expGroup('Escolha até duas Magias',D(c=>c.type==='spell'&&/\bmares\b/i.test(c.name+' '+c.d)),1,2)],([refs])=>expTake(p,'deck',refs,'hand',true));
+ case 'reino_mares':return plan([],()=>{if(G.scen)G.p[G.scen.o].disc.push(G.scen.id);G.scen={id,o:i};});
+ case 'canhao_mar':{const u=get(p,s);return u?.c.el==='mares'&&!u.tool?plan([],()=>u.tool=id):null;}
  case 'm2':if(!benchFree(op))return null;return plan([expGroup('Escolha quem deslocar',V())],([[from]])=>{const to=benchFree(op);put(op,to,get(op,from));put(op,from,null);sfx('move')});
  case 'chamas_selva':return plan([expGroup('Escolha o alvo das chamas',V())],([[to]])=>{const flames=liveUnits(p).some(u=>u.c.el==='chama');dmg(1-i,to,5);if(flames)for(const x of crs(op))if(x!==to)dmg(1-i,x,1)});
  case 'troca_estrategica':return plan([expGroup('Escolha duas criaturas para trocar de coluna',U(),2,2)],([[from,to]])=>{const old=get(p,from);put(p,from,get(p,to));put(p,to,old);sfx('move');});
@@ -3632,7 +3643,11 @@ function playExpansion(i,k,s,pick,c,fr,bench){
 function expansionChoice(o,finish,onCancel){
  const match=G,chosen=[],groups=o.groups;let stage=0;const cancel=()=>{closeChoice();if(onCancel)onCancel();else if(G===match)render();};
  function page(){if(G!==match||G.over)return cancel();if(stage===groups.length){closeChoice();return finish(chosen);}
-  const base=groups[stage];
+  let base=groups[stage];
+  if(base.seaDestination){
+   const from=chosen[0][0];
+   base={...base,list:base.list.filter(x=>x.ref!==from&&x.ref.startsWith('op:')===from.startsWith('op:'))};
+  }
   if(base.assignEnergy!=null&&base.assignEnergy>=chosen[0].length){chosen.push([]);stage++;return page();}
   const g=base.assignEnergy!=null?{...base,min:1,max:1,label:'Anexar '+CARDS[G.p[0].deck[chosen[0][base.assignEnergy]]].name+' a qual criatura?'}:base.countFrom==null?base:{...base,min:chosen[base.countFrom].length,max:chosen[base.countFrom].length},selected=new Set();
   if(g.summonSlot)return chooseSummonSlot(g.list.map(x=>x.ref),ref=>{chosen.push([ref]);stage++;page()},cancel);
@@ -3683,7 +3698,7 @@ async function resolveLily(){
   const slot=await reactionSlot(i,slots);
   if(G!==match||G.over)return;
   if(!available().includes(slot)||p.deck[ref]!==id)continue;
-  p.deck.splice(ref,1);shuf(p.deck);const unit=mkCr(CARDS[id],i);put(p,slot,unit);NEW.add(unit.uid);selvaEntry(i,unit);syncLife();
+  p.deck.splice(ref,1);shuf(p.deck);const unit=mkCr(CARDS[id],i);put(p,slot,unit);NEW.add(unit.uid);selvaEntry(i,unit);seaEntry(i,unit,true);syncLife();
   ANIMQ.push({t:'play',pi:i,s:slot,id,type:'creature'});sfx('summon');log('Renascimento das Águas • '+CARDS[id].name+' foi convocada especialmente.', i);render();
  }
 }
@@ -3904,6 +3919,7 @@ function botSummonPlan(p,extra=false){
  return best;
 }
 function botSupportWorth(p,id){
+ if(['coracao_mar','canhao_mar','povo_costeiro','reino_mares'].includes(id))return false;
  const op=G.p[0],units=liveUnits(p),hand=p.hand,enemy=crs(op).filter(s=>!concealedField(0,s,1)).map(s=>get(op,s));
  const count=t=>hand.filter(x=>CARDS[x]?.type===t).length;
  const threatened=u=>botThreat(p,laneOf(p,u))>=u.hp;
@@ -4207,7 +4223,7 @@ function play(i, k, s, pick) {
   if((id==='m2'||id==='chamas_selva'||EXP_IDS.has(id))&&!['energy','creature','trap'].includes(c.type))return playExpansion(i,k,s,pick,c,fr,bench);
   if (c.type == 'creature') {
     if(c.reactionOnly)return no('Esta criatura só pode ser convocada por sua habilidade de reação.');
-    if (c.kind === 'ritual') return no('Boitatá só pode ser convocado com Chamado da Selva.');
+    if (c.kind === 'ritual') return no('Use o Ritual '+Object.values(CARDS).find(m=>m.ritualTarget===id).name+'.');
     const special=!c.petalOrder&&!canNormalSummon(p);
     if(special&&!portalAllowed(p,c))return no('Você já convocou ou evoluiu neste turno. Só um efeito pode trazer outra criatura.');
     if (!s) return no('Escolha um espaço.');
@@ -4236,6 +4252,7 @@ function play(i, k, s, pick) {
       n.att = o.att;
       n.hit = o.hit;
       n.attacks = o.attacks;
+      n.cannonPending=o.cannonPending;n.cannonTurn=o.cannonTurn;
       n.hp = Math.max(1, c.hp - Math.max(0,o.c.hp+(o.lifeAura||0)-o.hp));
       leaveField(i, s, 'evolve');
       put(p, s, n);
@@ -4324,6 +4341,7 @@ function resolveAbility(i, s, pick) {
   if (c.c.id==='totem') {const result=sacrificeTotem(i,s,pick);if(result?.ok)sfx('skillSacrifice');return result;}
   if (['iara','boto_cardume'].includes(c.c.id)) {const result=activeSelva(i,s,pick);if(result?.ok)sfx(c.c.id==='iara'?'skillHypnosis':'skillWater');return result;}
   if (c.ab) return no('Habilidade já usada neste turno.');
+  if(c.c.seaActive)return seaAbility(i,c,pick);
   if (c.c.id === 'cuca') return extraAttack(i, c, pick);
   if (G.followUp) return no('Conclua o ataque da Cuca.');
   const top = p.deck.slice(0, 3);
@@ -4401,7 +4419,7 @@ function invokeAlpha(i, k, pick, to) {
   const n = mkCr(c, i);
   put(p, s, n);
   NEW.add(n.uid);
-  selvaEntry(i,n);
+  selvaEntry(i,n);seaEntry(i,n,pick.src==='deck');
   p.alfa = true;
   ANIMQ.push({t:'skill',pi:i,s:'k',id:p.king},{t:'play',pi:i,s,id:c.id,type:'creature'});
   sfx('skillHowl');
@@ -4531,6 +4549,7 @@ async function runAI() {
     };
     await attach();
 
+    for(let n=0;n<8&&seaBotStep(1,false);n++)await step();
     let supportBudget=RUN?.rankedBot?2+RUN.botTier:G.aiRank===0?2:G.aiRank===1?3:6;
     const order=[...new Set([...(botPlans[me.king]?.support||[]),'grande_riacho','s1','s2','chamas_selva','redemoinho','isca_pesca','vitoria_regia','m3','i2','m1','i1','f1','m2','a1',...EXP_IDS])];
     const nativeSupport=new Set(['grande_riacho','s1','s2','chamas_selva','redemoinho','isca_pesca','vitoria_regia','m3','i2','m1','i1','f1','m2','a1']);
@@ -4554,6 +4573,7 @@ async function runAI() {
     aiCampos(me);
     await summon();
     await attach();
+    for(let n=0;n<8&&seaBotStep(1);n++)await step();
     if(G.aiRank>=2){
       const plan=me.king==='aureon'?dragonRetreatPlan(me)||botControlMove(me):botControlMove(me);
       if(plan&&move(1,plan.from,plan.to,plan.idx).ok)await step();
@@ -4604,7 +4624,7 @@ const energyFiles = {
   arcana: '6 Arcana',
 };
 const newArtIds=new Set(['dragao_brasa','dragao_prisma','dragao_renascido','dragao_bebe','dragao_ventos','dragao_guardiao','raiz_prisao','aureon','sylvara',...PLANT_CHAIN.map(x=>x.id)]);
-function newArt(c){if(c.storyArt!=null)return './ilustracoes/vig_'+c.storyArt+'.jpg';if(EXP_IDS.has(c.id)&&!newArtIds.has(c.id))return `./ilustracoes/${c.id}.webp`;return './'+encodeURIComponent(({aureon:'Aureon, Rei dos Dragões',sylvara:'Sylvara, Rainha da Floresta'})[c.id]||c.name)+'.png';}
+function newArt(c){if(c.seaPlaceholder)return './atlas.jpg';if(c.storyArt!=null)return './ilustracoes/vig_'+c.storyArt+'.jpg';if(EXP_IDS.has(c.id)&&!newArtIds.has(c.id))return `./ilustracoes/${c.id}.webp`;return './'+encodeURIComponent(({aureon:'Aureon, Rei dos Dragões',sylvara:'Sylvara, Rainha da Floresta'})[c.id]||c.name)+'.png';}
 
 function artBackground(c){
   if(newArtIds.has(c.id)||EXP_IDS.has(c.id))return (c.customArt?`url('${c.customArt}'),`:'')+`url('${newArt(c)}')`;
@@ -4764,7 +4784,7 @@ function validSlots() {
         o[x + 0] = 'ok';
       if (c.type == 'creature' && c.kind !== 'ritual'&&!c.reactionOnly && (c.petalOrder||canNormalSummon(me)||portalAllowed(me,c)) && (c.prev ? e && e.c.id == c.prev : !raw(me, x)))
         o[x + 0] = 'ok';
-      if ((c.type == 'energy' || (c.tgt&&!isSupportCard(c))) && e) o[x + 0] = 'ok';
+      if ((c.type == 'energy' || (c.tgt&&!isSupportCard(c))) && e && (c.id!=='canhao_mar'||(e.c.el==='mares'&&!e.tool))) o[x + 0] = 'ok';
       if (c.type == 'trap' && !raw(me, x)) o[x + 0] = 'ok';
     });
   } else if (s.t == 'c') {
@@ -4907,7 +4927,7 @@ function render() {
   renderBattleTurns();
   window.Stage?.fieldFlips();
   $('#status').innerHTML =
-    `${encLabel()} · Rodada ${roundNo()}<br> ${G.over ? 'fim' : G.cur == 0 ? 'seu turno' : 'turno inimigo…'}<br>Energia: ${me.attached}/${me.maxAtt} · Magia: ${(me.castCount||0)+'/'+(me.grimoire?2:1)}<br>Convocações: ${me.normalSummons||0}/${NORMAL_SUMMON_LIMIT}<br>${me.king==='nimbelia'?kingSkillName(me.king)+' · '+(cloudWingUsed(me)?'usado':'livre'):kingSkillName(me.king)+' · '+(['elf_king','vig_19'].includes(me.king)?'passiva':me.alfa?'usado':'livre')}${me.king==='vig_0'?' · Convocação Lunar: '+(me.lunarSummon?'usada':'livre'):''}${G.scen && G.scen.camp && G.scen.o == 0 ? ` · Campos: ${me.sc ? 'usado' : 'livre'}` : ''}<br>Mão inimiga: ${G.p[1].hand.length}`;
+    `${encLabel()} · Rodada ${roundNo()}<br> ${G.over ? 'fim' : G.cur == 0 ? 'seu turno' : 'turno inimigo…'}<br>Energia: ${me.attached}/${me.maxAtt} · Magia: ${(me.castCount||0)+'/'+(me.grimoire?2:1)}<br>Convocações: ${me.normalSummons||0}/${NORMAL_SUMMON_LIMIT}<br>${me.king==='nimbelia'?kingSkillName(me.king)+' · '+(cloudWingUsed(me)?'usado':'livre'):kingSkillName(me.king)+' · '+(me.king==='elf_king'?'passiva':me.alfa?'usado':'livre')}${me.king==='vig_0'?' · Convocação Lunar: '+(me.lunarSummon?'usada':'livre'):''}${G.scen && G.scen.camp && G.scen.o == 0 ? ` · Campos: ${me.sc ? 'usado' : 'livre'}` : ''}<br>Mão inimiga: ${G.p[1].hand.length}`;
   refreshHandHighlights();
   pop();
   FXQ.splice(0).forEach((f) => {
@@ -5088,7 +5108,7 @@ function infoHTML(c, cr, pi) {
   if (c.type === 'creature') {
     lines.push(`<strong>${FORMA[c.kind]} · ${ENN[c.el]}</strong> · ${classNames(c)}`);
     if (c.prev) lines.push('Evolui de ' + CARDS[c.prev].name + '.');
-    if (c.kind === 'ritual') lines.push('Só pode ser convocado por Chamado da Selva.');
+    if (c.kind === 'ritual') lines.push('Somente por '+Object.values(CARDS).find(m=>m.ritualTarget===c.id).name+'.');
     if (c.id === 'ovos') lines.push('Evolui para Mamba Negra ou Górgona das Dunas. Mamba Negra conserva o Veneno.');
     if (c.id === 'serpente_venenosa') lines.push('Evolui para Guardiã das Presas.');
     if (c.id === 'javali') lines.push('Evolui para Cuca, Rasga Mortal ou Curupira.');
@@ -5163,7 +5183,7 @@ function pop() {
     h =
       infoHTML(c) +
       (openingSummonBlocked(c)?'<div class="hint">'+openingSummonMessage+'</div>':c.reactionOnly?'<div class="hint">Aguarde a derrota de Dragão Prismático.</div>':c.kind === 'ritual'
-        ? '<div class="hint">Use Chamado da Selva na mão.</div>'
+        ? '<div class="hint">Use '+Object.values(CARDS).find(m=>m.ritualTarget===c.id).name+'.</div>'
         : im
           ? `<button data-use="${s.i}">✨ Usar</button>`
           : isSupportCard(c)?'<div class="hint">Coloque esta carta em um espaço livre do Banco para ativar o efeito.</div>':'<div class="hint">Clique num espaço destacado (ou arraste).</div>');
@@ -5187,7 +5207,7 @@ function pop() {
     const caipora = me.king === 'caipora';
     h =
       infoHTML(CARDS[me.king], { hp: me.hp, max: me.max }) +
-      (me.king==='nimbelia'?`<button data-king-exp ${cloudWingUsed(me)||!cloudWingTargets(me).length?'disabled':''}>★ Asas das Nuvens${cloudWingUsed(me)?' · Usada':''}</button>`:me.king==='vig_19'?'<div class="hint">Correntes Livres · criaturas Mares têm recuo zero.</div>':me.king==='elf_king'?'<div class="hint">Marcha dos Elfos · cada Elfo seu pode atacar uma vez a mais por turno.</div>':me.king==='vig_20'?`<button data-king-exp ${me.alfa||!liveUnits(me).some(isLive)?'disabled':''}>★ Jardim das Rosas${me.alfa?' · Usada':''}</button>`:me.king==='vig_0'?`<button data-king-exp="search" ${me.alfa?'disabled':''}>★ Vigília Lunar${me.alfa?' · Usada':''}</button><button data-king-exp="summon" ${me.lunarSummon?'disabled':''}>★ Convocação Lunar${me.lunarSummon?' · Usada':''}</button>`:me.alfa
+      (me.king==='nimbelia'?`<button data-king-exp ${cloudWingUsed(me)||!cloudWingTargets(me).length?'disabled':''}>★ Asas das Nuvens${cloudWingUsed(me)?' · Usada':''}</button>`:me.king==='vig_19'?`<button data-king-exp ${me.alfa?'disabled':''}>★ Domínio das Correntes${me.alfa?' · Usada':''}</button>`:me.king==='elf_king'?'<div class="hint">Marcha dos Elfos · cada Elfo seu pode atacar uma vez a mais por turno.</div>':me.king==='vig_20'?`<button data-king-exp ${me.alfa||!liveUnits(me).some(isLive)?'disabled':''}>★ Jardim das Rosas${me.alfa?' · Usada':''}</button>`:me.king==='vig_0'?`<button data-king-exp="search" ${me.alfa?'disabled':''}>★ Vigília Lunar${me.alfa?' · Usada':''}</button><button data-king-exp="summon" ${me.lunarSummon?'disabled':''}>★ Convocação Lunar${me.lunarSummon?' · Usada':''}</button>`:me.alfa
         ? '<div class="hint">Habilidade do Rei já usada.</div>'
         : caipora
           ? `<button data-guardian ${me.deck.some(forestBasic) ? '' : 'disabled'}>Guardiã da Floresta · ${me.deck.some(forestBasic) ? 'Buscar Básica' : 'Sem alvos'}</button>`
@@ -5202,15 +5222,16 @@ function pop() {
     el = document.querySelector(`[data-p="0"][data-s="${s.s}"]`);
     h = infoHTML(c.c, c, 0);
     const planned=readyMove(0,c);
+    if(c.cannonPending)h+='<div class="hint">Canhão do Mar · recarga no próximo ataque disponível.</div>';
       c.c.moves.forEach((m, i) => {
         const o = canPay(c, m.cost) && mayAttack(c);
         h += `<button data-mv="${i}" ${o ? '' : 'disabled'} style="${planned === i ? 'outline:2px solid gold;' : ''}${o ? '' : 'opacity:.5'}">${planned===i?'✓':'⚔'} ${m.n} — ${power(0, c, m)} ${m.cost.map(chip).join('')}</button>`;
       });
     if (c.c.ab?.act && c.c.id !== 'cuca')
-      {const used=['iara','boto_cardume'].includes(c.c.id)?selvaUsed(c):activePowers.includes(c.c.id)?activePowerUsed(c):c.ab;const blocked=frozen(c)||me.elfAttackChain||(c.c.id==='vig_2'&&(!c.en.length||me.hp>=me.max));h += `<button data-ab="${s.s}" ${used||blocked ? 'disabled' : ''}>★ ${c.c.ab.n}${used ? ' · Usada' : blocked?' · Indisponível':''}</button>`;}
+      {const used=c.c.id==='pescador_costa'?c.fished===roundNo():['iara','boto_cardume'].includes(c.c.id)?selvaUsed(c):activePowers.includes(c.c.id)?activePowerUsed(c):c.ab;const blocked=frozen(c)||me.elfAttackChain||(c.c.id==='vig_2'&&(!c.en.length||me.hp>=me.max));h += `<button data-ab="${s.s}" ${used||blocked ? 'disabled' : ''}>★ ${c.c.ab.n}${used ? ' · Usada' : blocked?' · Indisponível':''}</button>`;}
     const destinations=fieldSlots.filter(x=>moveCheck(me,s.s,x).ok);
     h+=`<button data-stage-move ${destinations.length?'':'disabled'}>↔ Mover · ${retreatCost(c)} energia(s)</button>`;
-    h+='<div class="hint">'+(frozen(c)?'Congelada':planned<0?'Sem golpe disponível':('Ao passar · '+c.c.moves[planned].n+' · coluna '+(+s.s[1]+1)))+'</div>';
+    h+='<div class="hint">'+(frozen(c)?'Congelada':planned<0?'Sem golpe disponível':('Ao passar · '+c.c.moves[planned].n+(c.c.id==='mares_feiticeira'?' · escolha até '+seaTargets(0).max+' alvos':' · coluna '+(+s.s[1]+1))))+'</div>';
   }
   if (window.arcaneMobile?.enabled) {
     const id = s.t === 'h' ? me.hand[s.i] : s.t === 'k' ? me.king : s.t === 'sc' ? G.scen?.id : get(me, s.s)?.c.id;
@@ -6199,7 +6220,8 @@ function newKingAbility(i,pick,mode='search'){
   return outcome;
 }
 function resolveNewKingAbility(i,pick){
- const p=G.p[i];if(G.over||G.cur!==i||G.followUp||p.alfa||!['sylvara','aureon','nagara','vig_20'].includes(p.king))return no('Habilidade do Rei indisponível.');
+ const p=G.p[i];if(G.over||G.cur!==i||G.followUp||p.alfa||p.elfAttackChain||!['sylvara','aureon','nagara','vig_20','vig_19'].includes(p.king))return no('Habilidade do Rei indisponível.');
+ if(p.king==='vig_19')return seaKingMove(i,pick);
  if(p.king==='vig_20')return roseGarden(i);
  if(p.king!=='aureon')return royalChoice(i,pick);
  const groups=[expGroup('Descarte uma carta da mão',expZone(p,'hand')),{...expGroup('Escolha um Dragão aliado',expUnits(p,isDragon)),fieldEnergy:true},expGroup('Escolha uma Energia Básica',expZone(p,'deck',isBasicEnergy))];
@@ -6379,6 +6401,7 @@ function elfExtraAttack(a){
   return hasElfMarch(a)&&a.attacks===1;
 }
 function mayAttack(a) {
+  if(a.cannonPending&&a.cannonTurn===G.tn)return false;
   if(a.c.id==='cerberos')return !frozen(a)&&a.attacks<3&&(!a.att||(a.attacks>=1&&a.cerberosPaid===a.attacks));
   return !frozen(a)&&(!a.att || elfExtraAttack(a) || (a.c.id === 'cuca' && a.ab && a.attacks === 1));
 }
@@ -6619,7 +6642,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 6.4.0</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 6.5.0</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -6639,8 +6662,8 @@ function rules() {
  <p>Uma criatura possui uma forma (Básica, Evolução ou Ritual), um elemento e classificações, como Fera, Mágica, Planta Viva, Dragão e Serpente. Quando um efeito pedir uma carta da mão, as cartas disponíveis ficam destacadas em verde; as escolhidas em uma janela de seleção ficam douradas. Coloque Magias e Itens em um espaço livre do Banco, virados para cima. Eles ocupam esse espaço enquanto o efeito é resolvido e vão ao descarte após a resolução. Se cancelar antes de confirmar, a carta retorna à mão. Posicione Armadilhas viradas para baixo em um espaço livre no Banco; ative-as quando sua condição for atendida. Ferramentas são equipadas a criaturas. Um novo Local substitui o anterior.</p>
  <p>Uma criatura envenenada perde 1 HP a cada troca de turno. Uma criatura congelada não pode atacar nem utilizar habilidades enquanto estiver sob Gelo, que dura até o fim do próximo turno de seu controlador. Quando uma criatura for destruída, envie-a e suas cartas anexadas ao descarte, salvo efeitos específicos.</p>
  <h3>6. Títulos especiais</h3>${Object.entries(TITULOS).map(([t,d])=>`<p><b>${t}</b> · ${d}</p>`).join('')}
- <h3>7. Ritual do Boitatá</h3>
- <p>Com Chamado da Selva, Boitatá e 3 Javalis na mão, use a Magia de Ritual. Descarte os 3 Javalis e convoque Boitatá em um espaço livre, reservando também espaço no Banco para a Magia. Você pode sacrificar 0, 5, 10 ou 15 HP do Rei, deixando pelo menos 1 HP. O bônus do Sopro aplica-se às suas criaturas com exatamente Fera e Mágica enquanto Boitatá estiver em campo e não estiver congelado.</p>
+ <h3>7. Magias de Ritual</h3>
+ <p>Coração do Mar devolve cinco Energias Mares anexadas ao deck e convoca Nerissa do deck, da mão ou do descarte. Fúria do Oceano descarta duas Energias Mares do deck por criatura adversária escolhida, até cinco.</p><p>Com Chamado da Selva, Boitatá e 3 Javalis na mão, use a Magia de Ritual. Descarte os 3 Javalis e convoque Boitatá em um espaço livre, reservando também espaço no Banco para a Magia. Você pode sacrificar 0, 5, 10 ou 15 HP do Rei, deixando pelo menos 1 HP. O bônus do Sopro aplica-se às suas criaturas com exatamente Fera e Mágica enquanto Boitatá estiver em campo e não estiver congelado.</p>
  <h3>8. Online e coleção</h3>
  <p>Monte um deck de 40 a 60 cartas da sua coleção. O deck aceita até 4 cópias por carta, exceto Energias Básicas. A Ranqueada usa seu deck ativo. No Casual Privado, entre por código e escolha um deck da coleção.</p>
  <p>Se a busca ranqueada chegar a 30 segundos sem rival humano, você enfrenta um bot. Adversários mais difíceis aparecem com mais frequência. O resultado contra o bot vale menos pontos no ranque. Uma jogada válida reinicia o relógio de 60 segundos. Se o tempo acabar, o turno passa sem atacar.</p>
@@ -7053,7 +7076,7 @@ const PACKS = {
  serpentes:{name:'Pacote das Presas Venenosas',stars:4,guarantee:40,price:125,tiers:[['troca_estrategica','antidoto','serpente_venenosa','farejar_ferramentas'],['presa_toxica','serpente_alquimista','armadilha_gelida','vento_gelido'],['transfusao_toxica']]},
  dragoes:{name:'Pacote da Ascensão Dracônica',stars:5,guarantee:50,price:155,tiers:[['reserva_energetica','novo_horizonte','dragao_bebe'],['dragao_brasa','dragao_ventos','dragao_guardiao'],['dragao_prisma','dragao_renascido','e_tripla']]}
 };
-</script><script src="./archetypes.js"></script><script>
+</script><script src="./mares.js"></script><script src="./mares-ai.js"></script><script src="./archetypes.js"></script><script>
 // Textos oficiais das cartas. Apenas apresentação: nenhum efeito ou atributo de combate é alterado.
 (()=>{
  const descriptions={
@@ -8275,8 +8298,8 @@ if (window !== top && location.search==='?referee') {
 
 </script>
   <section hidden id="net"><article></article></section>
-    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.4.0"></script><script src="./deck-shop.js"></script>
-<script src="./battle-pass.js"></script><script src="./account.js?v=6.4.0"></script>
+    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.5.0"></script><script src="./deck-shop.js"></script>
+<script src="./battle-pass.js"></script><script src="./account.js?v=6.5.0"></script>
 <link rel="stylesheet" href="./lore.css"><script src="./lore.js"></script>
 <link rel="stylesheet" href="./arena.css"><script src="./arena.js"></script>
 <link rel="stylesheet" href="./special.css"><script src="./summons.js"></script><script src="./events.js"></script>

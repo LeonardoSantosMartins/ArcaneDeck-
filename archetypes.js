@@ -78,16 +78,23 @@ function cerberosLifeBonus(p,u){
  return u.c.id==='cerberos'&&!frozen(u)?p.disc.filter(id=>hasAny(id,['Fera','Submundo'])).length:0;
 }
 function syncLife(){
+ const fallen=[];
  for(const p of G.p){
    const units=liveUnits(p);
    const roseActive=p.king==='vig_20'&&(p.roseTurn===G.tn||p.roseTurn===G.tn-1);
    for(const u of units){
-     const extra=units.filter(x=>x!==u&&!frozen(x)&&((x.c.id==='c7'&&hasClass(u,'Fera'))||(x.c.id==='dragao_bebe'&&u.c.id==='dragao_renascido'))).length+(roseActive&&isLive(u)?u.roseLife||0:0)+cerberosLifeBonus(p,u);
+     const sea=seaStats(p,u).life;
+     const extra=sea+units.filter(x=>x!==u&&!frozen(x)&&((x.c.id==='c7'&&hasClass(u,'Fera'))||(x.c.id==='dragao_bebe'&&u.c.id==='dragao_renascido'))).length+(roseActive&&isLive(u)?u.roseLife||0:0)+cerberosLifeBonus(p,u);
      const old=u.lifeAura||0;
      u.lifeAura=extra;
-     u.hp=Math.min(u.c.hp+extra,u.hp+Math.max(0,extra-old));
+     const formerSea=u.seaLife||0;
+     u.hp=Math.min(u.c.hp+extra,u.hp+sea-formerSea+Math.max(0,(extra-sea)-(old-formerSea)));
+     u.seaLife=sea;
+     if(u.hp<=0)fallen.push([G.p.indexOf(p),laneOf(p,u)]);
    }
  }
+ for(const [i,s] of fallen)leaveField(i,s,'destroy',1-i);
+ if(fallen.length)syncLife();
 }
 function roseGarden(i){
  const p=G.p[i],plants=liveUnits(p).filter(isLive);
@@ -725,7 +732,7 @@ rebalanceCollection();
 const crossingCards=[
  ['folhim','Folhim, Salto da Mata','floresta',4,1,'Bote de Folhas',2,'floresta,inc',['Fera','Planta Viva'],'flora','comum'],
  ['hrim','Hrim, Gigante das Runas','mares',9,4,'Martelo Glacial',5,'mares,mares,inc,inc',['Guerreiro','Mágica'],'mares','super raro'],
- ['liria','Líria, Ninfa do Lodo','mares',5,1,'Onda de Lodo',2,'mares,inc',['Mágica'],'wild','raro'],
+ ['liria','Líria, Ninfa do Lodo','mares',5,1,'Onda de Lodo',2,'mares,inc',['Mágica'],'mares','super raro'],
  ['bravio','Bravio, Guardião do Vale','floresta',8,3,'Chifres de Carvalho',4,'floresta,floresta,inc',['Fera','Planta Viva'],'flora','raro'],
  ['yara_vale','Íria, Lâmina do Vale','terra',6,2,'Corte da Alcateia',3,'terra,terra',['Guerreiro'],'howl','raro'],
  ['gralha','Gralha da Penumbra','ar',5,1,'Rasante',2,'ar,inc',['Fera'],'rubra','comum'],
@@ -737,6 +744,7 @@ for(const [id,name,el,hp,ret,move,damage,cost,classifications,expansionKey,rar] 
  PACKS[expansionKey]?.tiers[rarityLevels.indexOf(rar)].push(id);
 }
 
+registerSeaCards();
 const newShopPacks={
   rubra:['Vigília Lunar',110,4,40],
   elfos:['Silvavento',100,3,30],
@@ -1194,3 +1202,4 @@ function rebalanceBotResources(p){
  p.strategy+=' '+(botResourceNotes[p.king]||'');
 }
 for(const p of ENEMY_PROFILES)rebalanceBotResources(p);
+configureSeaBots();
