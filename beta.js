@@ -1,11 +1,12 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-6.2.18',net=$('#net'),panel=net.firstElementChild;
+const version='beta-6.2.19',net=$('#net'),panel=net.firstElementChild;
 const guestProfile=window.ArcaneAccount.guest?.()===true;
 const key='arcane.beta.nickname.'+window.ArcaneAccount.uid();let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
 let nick='',deferred,loading=false,ranked=false;
 let queueSlot=0,queueTimer,queueSession=0,rankSearching=false,rankStatus='';
+let onlineCount=null,botCheck=null;
 let presence,presenceCount=null,rankDirectory=false,rankAssigned=null,rankStarted=0;
 const abandonMs=60000;
 let pauseUntil=0,pauseTimer,pauseTicker,pauseSeat=null,voluntaryPause=false,resumeRoom=null,reconnectAttempt=null,matchStarted=0;
@@ -147,8 +148,8 @@ function display(title,html,actions={}){
     if(b)b.onclick=fn;
   }
 }
-function presenceLabel(){if(guestProfile)return 'Convidado · progresso local';return presenceCount===null?'Disponibilidade online: consultando ou indisponível':'Jogadores disponíveis: '+presenceCount;}
-function updatePresence(n){presenceCount=n;for(const el of document.querySelectorAll('[data-online-count]'))el.textContent=presenceLabel();for(const el of document.querySelectorAll('.rankPresence'))el.classList.toggle('hasPlayers',n>0);}
+function presenceLabel(){if(guestProfile)return 'Convidado · progresso local';return presenceCount===null?'Disponibilidade online: consultando ou indisponível':'Online: '+(onlineCount??'…')+' · Disponíveis: '+presenceCount;}
+function updatePresence(n,total=null){onlineCount=total;presenceCount=n;for(const el of document.querySelectorAll('[data-online-count]'))el.textContent=presenceLabel();for(const el of document.querySelectorAll('.rankPresence'))el.classList.toggle('hasPlayers',n>0);}
 function presenceMarkup(){return '<p data-online-count role="status">'+presenceLabel()+'</p>';}
 // Invitations use only the room code, never account IDs, emails or reconnect tokens.
 function parseFriendInvite(url){
@@ -264,12 +265,26 @@ function send(m){
   conn.send(m.t==='state'||m.t==='end'?localPacket(m):m);
 }
 function progress(msg){
-  display(roomTitle(),'<p class="pulse">'+escDeck(msg)+'</p>'+(rankSearching?'<output id="queueClock" role="timer" aria-live="off"></output>':'')+(rankSearching?button('skipRank','Pular · Jogar contra bot'):'')+button('cancelNet','Cancelar'),{skipRank:()=>startRankedBot(queueSession,true),cancelNet:leave});
+  display(roomTitle(),'<p class="pulse">'+escDeck(msg)+'</p>'+(rankSearching?'<output id="queueClock" role="timer" aria-live="off"></output>':'')+(rankSearching?'<p id="rankPolicy" role="status"></p>'+button('skipRank','Pular · Jogar contra bot'):'')+button('cancelNet','Cancelar'),{skipRank:()=>startRankedBot(queueSession),cancelNet:leave});
   updateClocks();
 }
 function updateClocks(){
   const queue=$('#queueClock');
-  if(queue&&rankSearching)queue.textContent='0:'+String(Math.ceil(Math.max(0,rankStarted+rankSearchMs-Date.now())/1000)).padStart(2,'0');
+  if(queue&&rankSearching){
+    if(!rankDirectory&&presence?.ready()&&!conn&&['waiting','searching'].includes(phase)){
+      rankDirectory=true;rankStatus='';retryRank(queueSession);return;
+    }
+    const canBot=botAvailable(),remaining=Math.ceil(Math.max(0,rankStarted+rankSearchMs-Date.now())/1000);
+    const skip=$('#skipRank'),note=$('#rankPolicy');
+    if(skip){skip.hidden=!canBot;skip.style.display=canBot?'':'none';skip.disabled=!canBot||botCheck===queueSession;}
+    queue.style.display=canBot?'':'none';
+    queue.textContent='0:'+String(remaining).padStart(2,'0');
+    const status=rankAssigned||conn?.open?'Conectando ao adversário…':
+      !presence?.ready()||onlineCount===null?'Verificando jogadores online…':
+      onlineCount>=window.ArcanePresence.botCutoff?onlineCount+' online · Somente contra jogadores':
+      botCheck===queueSession?'Confirmando disponibilidade…':'Buscando jogador · Bot disponível';
+    if(note&&note.textContent!==status)note.textContent=status;
+  }
   const timing=phase==='bot'?RUN?.turnClock?.view():(phase==='playing'||RUN?.event)&&humanClock;
   showTurnClock(timing?.side,timing&&(timing.deadline===undefined?timing.remaining:timing.deadline-Date.now()));
 }
@@ -309,45 +324,51 @@ startPresence();setInterval(()=>{if(!presence)startPresence();else presence.refr
 window.addEventListener('pagehide',()=>{if(activeMatch()){if(phase==='playing')startPause(seat,true);saveJournal(true);try{send({t:'away',match,closing:true});}catch{}}presence?.stop();presence=null;});
 window.addEventListener('pageshow',()=>{startPresence();if(phase==='paused'&&pauseSeat===seat&&voluntaryPause)returnMatch();});
 document.addEventListener('visibilitychange',()=>presence?.refresh());
-// All connection attempts share the same deadline.
+// This deadline enables fallback only when the directory confirms fewer than five profiles.
 const rankSearchMs=30000;
 function rankPending(session){return rankSearching&&session===queueSession;}
 function finishRankSearch(){
   rankSearching=false;clearTimeout(timeout);clearTimeout(queueTimer);presence?.refresh();
 }
 function pickRankedBot(random=Math.random){
-  const groups=levels.map((_,rank)=>ENEMY_PROFILES.filter(bot=>bot.rank===rank));
-  const total=groups.reduce((sum,group,rank)=>sum+(group.length?2**rank:0),0);
-  let roll=random()*total;
-  for(const [rank,group] of groups.entries()){
-    if(!group.length)continue;
-    roll-=2**rank;
-    if(roll<0)return group[Math.floor(random()*group.length)];
-  }
+  const tier=rankIndex(readSeason().points);
+  // Pro uses elite decks and Elite uses bosses, both in the fourth AI group.
+  const difficulty=[0,1,2,3,4,4,5][tier];
+  const group=ENEMY_PROFILES.filter(p=>p.rank===difficulty&&
+    (difficulty!==4||(p.role==='Boss')===(tier===5)));
+  const profile=group[Math.floor(random()*group.length)];
+  return profile&&{...profile,tier};
 }
-function startRankedBot(session,immediate=false){
+function botAvailable(){
+  return !!(rankSearching&&rankDirectory&&!rankAssigned&&!conn?.open&&presence?.ready()&&
+    Number.isSafeInteger(onlineCount)&&onlineCount>0&&onlineCount<window.ArcanePresence.botCutoff);
+}
+async function startRankedBot(session){
+  if(!rankPending(session)||botCheck===session)return;
+  clearTimeout(timeout);
+  const retry=()=>{if(rankPending(session))timeout=setTimeout(()=>startRankedBot(session),Math.max(1500,rankStarted+rankSearchMs-Date.now()));};
+  if(!botAvailable()){retry();return;}
+  botCheck=session;updateClocks();
+  let approved=false;
+  try{approved=await presence.requestBot();}catch{}finally{if(botCheck===session)botCheck=null;}
   if(!rankPending(session))return;
+  if(!approved||!botAvailable()){retry();return;}
   const opponent=pickRankedBot();
+  if(!opponent)return error('Nenhum deck de bot está disponível.');
   finishRankSearch();queueSession++;
   const oldPeer=peer,oldConn=conn;
   phase='bot-loading';peer=conn=roster=secret=null;
   rankDirectory=false;rankAssigned=null;
   oldConn?.close();oldPeer?.destroy();
-  if(!opponent)return error('Nenhum deck de bot está disponível.');
-  if(immediate)return launchRankedBot(opponent);
-  foundMatch(opponent.enemy,true);
-  foundTimer=setTimeout(()=>{
-    foundTimer=null;
-    if(phase==='bot-loading')launchRankedBot(opponent);
-  },1800);
+  launchRankedBot(opponent);
 }
 function launchRankedBot(opponent){
   phase='bot';match=crypto.randomUUID();
   const botMatch=match;
   const k=CARDS[deck.king];
-  const botRun={free:true,rankedBot:true,freeEnemy:opponent.id,king:k.id,kingHp:k.hp,kingMax:k.hp,deck:{...deck.cards},finishCopies:CardFinishes.deckAllocation(D,deck),lvl:0,
+  const botRun={free:true,rankedBot:true,botTier:opponent.tier,freeEnemy:opponent.id,king:k.id,kingHp:k.hp,kingMax:k.hp,deck:{...deck.cards},finishCopies:CardFinishes.deckAllocation(D,deck),lvl:0,
     onResult:(winner,why,forfeited)=>finishRankedBot(botRun,botMatch,opponent,winner,why,forfeited)};
-  try{localStorage.setItem(botJournalKey,JSON.stringify({match:botMatch,rank:opponent.rank}));}catch{}
+  try{localStorage.setItem(botJournalKey,JSON.stringify({match:botMatch,rank:opponent.tier}));}catch{}
   RUN=botRun;net.hidden=true;presence?.refresh();
   battle();
 }
@@ -362,10 +383,10 @@ function finishRankedBot(run,id,opponent,winner,why,forfeited){
   if(RUN!==run||phase!=='bot'||!rankOutcome(winner))return;
   phase='end';
   const outcome=outcomeFor(winner,0);
-  const warning=recordBotResult(id,opponent.rank,winner);
+  const warning=recordBotResult(id,opponent.tier,winner);
   const gold=awardRankGold(id,outcome,true,forfeited);
   display(outcome==='win'?'Vitória':outcome==='draw'?'Empate':'Derrota',
-    '<p>Bot · '+escDeck(opponent.enemy)+' · '+escDeck(opponent.difficulty)+'</p><p>'+escDeck(why)+'</p>'+
+    '<p>Bot · '+escDeck(opponent.enemy)+' · '+escDeck(seasonRanks[opponent.tier][0])+'</p><p>'+escDeck(why)+'</p>'+
     rankGoldResult(gold,outcome,true)+passResult(id)+seasonBar()+
     (warning?'<p>'+escDeck(warning)+'</p>':'')+button('nextRank','Buscar outra partida')+button('exit','Menu principal'),
     {nextRank:()=>{leave();form();},exit:leave});
@@ -375,7 +396,7 @@ function finishRankedBot(run,id,opponent,winner,why,forfeited){
 function recoverRankedBot(){
   try{
     const pending=JSON.parse(localStorage.getItem(botJournalKey)||'null');
-    if(pending&&uuidPattern.test(pending.match||'')&&Number.isInteger(pending.rank)&&pending.rank>=0&&pending.rank<levels.length){
+    if(pending&&uuidPattern.test(pending.match||'')&&Number.isInteger(pending.rank)&&pending.rank>=0&&pending.rank<seasonRanks.length){
       if(!Object.hasOwn(readSeason().results,pending.match)){
         const warning=recordBotResult(pending.match,pending.rank,1);
         if(warning)toast(warning);
@@ -952,7 +973,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   function watch(w){
    if(!w)return;
    w.addEventListener('statechange',()=>{
-    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!pending)notice.textContent='Beta 6.2.18 · Versão atual';},100);
+    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!pending)notice.textContent='Beta 6.2.19 · Versão atual';},100);
     if(w.state==='redundant'&&!pending)notice.textContent='Download interrompido. Tente verificar novamente.';
    });
   }
@@ -961,7 +982,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
    checking=true;checked=Date.now();notice.textContent='Verificando…';
    try{
     await reg.update();
-    if(!offer())notice.textContent=reg.installing?'Baixando atualização…':'Beta 6.2.18 · Versão atual';
+    if(!offer())notice.textContent=reg.installing?'Baixando atualização…':'Beta 6.2.19 · Versão atual';
    }catch{if(!pending)notice.textContent='Não foi possível verificar. Confira sua conexão.';}
    finally{checking=false;}
   }

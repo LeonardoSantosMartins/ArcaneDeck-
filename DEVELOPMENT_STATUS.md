@@ -1,5 +1,6 @@
-# Arcane Deck Web · Beta 6.2.18
+# Arcane Deck Web · Beta 6.2.19
 
+- Bots por ranque, apenas com 1 a 4 perfis online confirmados pelo diretório da versão. Com 5 ou mais, somente PvP. Testes em tests/ranked-bots.js simulam entradas, saídas, duplicatas, pareamento e limites. Falta validar com cinco dispositivos reais.
 - Ranqueada em beta.js e account.js com teto de 5.000 troféus. Testadas as promoções, o limite, o piso, partidas repetidas e o progresso do menu.
 - Criação em index.html e card-finishes.js limitada à variante exibida. Reserva por variante na Run. Testes Node de montagem, desmontagem e estoque passaram nas quatro versões.
 - Xbox em gamepad.js, gamepad.css e index.html. B volta, Menu abre ajustes, Y ou Menu gerencia o deck, A/X alteram cópias, Y+A passa o turno. Testes de direção, seleção, ativação, cópias e retorno com controle simulado. Validar no Xbox físico e em partida online real.
