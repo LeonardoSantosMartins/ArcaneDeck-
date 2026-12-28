@@ -160,17 +160,49 @@ play.addEventListener('click',()=>{
  if(supportsSpeech)synth.cancel();fallback=false;playing=true;generation++;controls(isPack()&&!supportsPack?'Pacotes indisponíveis; usando voz do dispositivo.':'Narrando o capítulo…');nextPart(generation);
 });
 stopBtn.addEventListener('click',()=>cancel(true,'Leitura interrompida.'));
-q('[data-lore-close]').addEventListener('click',()=>dialog.close());
+// Coordenadas percentuais do atlas na ordem dos capítulos.
+const locations=[[36,60],[13,40],[55,77],[62,21],[41,35],[27,43],[61,54],[66,35],[36,21],[70,46],[57,66],[67,14],[85,51],[46,55]];
+const atlas=create('section'), terrain=create('div'), chart=create('div'), image=create('img'), routes=create('nav');
+const back=q('[data-lore-close]'), heading=q('#loreBookTitle'), bookTitle=heading.textContent;
+atlas.className='atlas';terrain.className='atlasTerrain';chart.className='atlasChart';
+image.alt='Atlas do mundo selvagem intocado';image.width=image.height=1254;
+routes.setAttribute('aria-label','Pontos de interesse');
+routes.append(create('h3','Pontos de interesse'));
+chart.append(image);terrain.append(chart);atlas.append(terrain,routes);dialog.append(atlas);
+const pins=chapters.map((chapter,i)=>{
+ const label=(i+1)+'. '+chapter.title;
+ const pin=create('button',String(i+1)), route=create('button',label);
+ pin.type=route.type='button';pin.title=label;pin.setAttribute('aria-label',label);
+ const [x,y]=locations[i];pin.style.left=x+'%';pin.style.top=y+'%';
+ pin.onclick=route.onclick=()=>{
+  if(!dialog.open||window.ArcaneAccount?.canOpenLore?.()!==true)return;
+  dialog.classList.remove('mapping');heading.textContent=bookTitle;
+  back.textContent='Mapa';back.setAttribute('aria-label','Voltar ao mapa');
+  showChapter(i);back.focus();
+ };
+ route.onfocus=route.onmouseenter=()=>pin.classList.add('lit');
+ route.onblur=route.onmouseleave=()=>pin.classList.remove('lit');
+ chart.append(pin);routes.append(route);return pin;
+});
+function showMap(){
+ cancel();
+ if(!image.hasAttribute('src'))image.src='./atlas.jpg';
+ dialog.classList.add('mapping');heading.textContent=image.alt;
+ back.textContent='Voltar';back.setAttribute('aria-label','Voltar ao menu');
+ pins.forEach((pin,i)=>pin.classList.toggle('selected',i===current));
+ pins[current].focus();
+}
+back.onclick=()=>dialog.classList.contains('mapping')?dialog.close():showMap();
 q('[data-lore-prev]').addEventListener('click',()=>showChapter(current-1));
 q('[data-lore-next]').addEventListener('click',()=>showChapter(current+1));
 select.addEventListener('change',()=>showChapter(Number(select.value)));
 dialog.addEventListener('close',()=>{cancel();loreOpener?.focus();});
-dialog.addEventListener('cancel',()=>cancel());
+dialog.addEventListener('cancel',e=>{if(!dialog.classList.contains('mapping')){e.preventDefault();showMap();}});
 window.addEventListener('pagehide',()=>{stopPreview();cancel();});
 window.addEventListener('arcane-access-change',()=>{
  if(dialog.open&&window.ArcaneAccount?.canOpenLore?.()!==true)dialog.close();
 });
-window.ArcaneLore={open(opener){if(window.ArcaneAccount?.canOpenLore?.()!==true||dialog.open)return;loreOpener=opener||document.activeElement;dialog.showModal();showChapter(current);q('[data-lore-close]').focus();}};
+window.ArcaneLore={open(opener){if(window.ArcaneAccount?.canOpenLore?.()!==true||dialog.open)return;loreOpener=opener||document.activeElement;dialog.showModal();showMap();}};
 // Preferências compartilhadas com os antigos pacotes da aventura.
 const settings=document.createElement('dialog');
 settings.id='arcaneLoreVoice';settings.setAttribute('aria-labelledby','loreVoiceTitle');
