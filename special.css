@@ -129,7 +129,7 @@
 #fortress .warFinale .relic span{top:66%}
 
 /* Sharp map, separate HUD: preserve the art and all arena coordinates. */
-#fortress .peak{display:grid;grid-template: minmax(0,1fr) auto / minmax(0,1fr);place-items:stretch;background:#160e25;container-type:normal}
+#fortress .peak{display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);place-items:stretch;background:transparent;container-type:normal}
 #fortress .mapViewport{position:relative;min-width:0;min-height:0;overflow:hidden;overflow:clip;container-type:size;overscroll-behavior:none;touch-action:none;scrollbar-width:none}
 #fortress .route{position:absolute;left:0;top:0;width:max(110cqw,110cqh);min-width:100%;aspect-ratio:1;transform:translate3d(0,0,0);mask-image:none;transition:transform .7s cubic-bezier(.22,.7,.25,1);will-change:transform}
 #fortress .route.cameraSnap{transition:none!important}
@@ -145,7 +145,11 @@
 #fortress .eventEnd span{display:flex;align-items:center;gap:5px}
 #fortress .eventEnd small{font-size:inherit}
 #fortress .eventEnd time{font-weight:bold;font-variant-numeric:tabular-nums}
-#fortress .eventLifeHUD{display:flex;justify-content:center;align-items:center;justify-self:center;align-self:center;gap:14px;width:max-content;max-width:calc(100% - 14px);margin:5px 7px;padding:5px 16px;border:1px solid #d8b36d;border-radius:10px;background:linear-gradient(#38204c,#1c112e);box-shadow:inset 0 0 0 2px #a9885340;color:#ffebc7;font-size:clamp(12px,1.4vw,18px)}
+#fortress .stageReward{grid-column:1/-1;width:100%;text-align:center;color:#ffedcc;font-size:.94em;line-height:1.35;overflow-wrap:anywhere}
+#fortress .stageReward strong{display:block;color:#ffda84}
+#fortress .stageReward img{height:2.6em;vertical-align:middle;margin-right:6px}
+#fortress details[hidden],#fortress .stageReward[hidden]{display:none!important}
+#fortress .eventLifeHUD{position:absolute;bottom:0;left:50%;transform:translateX(-50%);pointer-events:none;z-index:2;display:flex;justify-content:center;align-items:center;justify-self:center;align-self:center;gap:14px;width:max-content;max-width:calc(100% - 14px);margin:5px 0;padding:5px 16px;filter:drop-shadow(0 1px 3px #000);text-shadow:0 1px 3px #000,0 0 5px #000;color:#ffebc7;font-size:clamp(12px,1.4vw,18px)}
 #fortress .eventLife,#fortress .eventRecovery{display:flex;align-items:center;gap:8px;min-width:0}
 #fortress .eventLife{padding-right:14px;border-right:1px solid #cfa666}
 #fortress .eventLifeHUD svg.lifeHeart{fill:#e84c63;stroke:#ffb3bb}
@@ -158,7 +162,7 @@
 @media(orientation:portrait){
  #fortress .eventEnd{grid-column:2;justify-self:center;padding:3px 9px}
  #fortress .eventEnd svg,#fortress .eventLifeHUD svg{width:18px;height:18px}
- #fortress .eventLifeHUD{margin:3px 5px;padding:4px 10px;gap:8px}
+ #fortress .eventLifeHUD{margin:3px 0;padding:4px 10px;gap:8px}
  #fortress .eventLife{padding-right:8px}
 }
 

@@ -21,7 +21,11 @@ export function service(ledger,calendar,create,now=Date.now){
   try{
    if(g&&g.event!==e)finish(uid,g,'expired');
    if(!e)return {now:time};
-   const status=()=>({now:now(),event:{id:e.id,name:e.name,map:e.map,end:e.end,stages:e.stages,reward:e.reward},...ledger.status(uid,e)});
+   const status=()=>{
+    const progress=ledger.status(uid,e),limit=progress.step+1;
+    return {now:now(),event:{id:e.id,name:e.name,map:e.map,end:e.end,stages:e.stages,
+     stageRewards:e.stageRewards?.slice(0,limit),reward:limit>=e.stages.length?e.reward:null},...progress};
+   };
    if(g?.event===e&&time-g.last>=60000){
     let result;
     try{result=(await g.engine.step()).result}catch{result='server_fault'}

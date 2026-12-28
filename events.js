@@ -115,8 +115,20 @@ window.Challenge=(()=>{
   const k=CARDS[d.king];
   stopMap();
   RUN={free:true,training:true,previewStage:selected,freeEnemy:enemy.id,lvl:enemy.rank,
-   king:k.id,kingHp:k.hp,kingMax:k.hp,deck:{...d.cards},finishCopies:CardFinishes.deckAllocation(D,d,null,true)};
+   king:k.id,kingFinish:d.kingFinish,kingHp:k.hp,kingMax:k.hp,deck:{...d.cards},finishCopies:CardFinishes.deckAllocation(D,d,null,true)};
   battle();
+ }
+ function prizeLines(event,i){
+  const prize=event.stageRewards?.[i];
+  if(!prize)return [];
+  const lines=[prize.gold+' moedas'],packs=prize.packs||[];
+  for(const key of new Set(packs))lines.push(packs.filter(k=>k===key).length+' × '+PACKS[key].name);
+  if(prize.box)lines.push('Caixinha de deck · '+shopDecks.find(d=>d.key===prize.box).name);
+  if(prize.card){
+   const card=CARDS[prize.card];
+   lines.push(card.name+' · '+card.rar+' · '+CardFinishes.labels[prize.finish]);
+  }
+  return lines;
  }
  function finishPreview(win){
   const i=RUN.previewStage;
@@ -130,6 +142,7 @@ window.Challenge=(()=>{
   preview.focus=win?Math.min(preview.step,n-1):i;
   preview.cameraFrom=i;
   remember();
+  if(win)return i<before?["Casa já concluída · Sem novo prêmio"]:prizeLines(preview.event,i);
  }
  function returnPreview(){
   toMenu();
@@ -166,8 +179,9 @@ window.Challenge=(()=>{
   panel.insertAdjacentHTML('beforeend',`<main><section class="peak" aria-label="Mapa do desafio"><div class="mapViewport" aria-label="Mapa com câmera automática"><div class="route"><svg viewBox="0 0 100 100" aria-hidden="true"></svg></div></div>
   <div class="eventLifeHUD" aria-label="Vida e recuperação"><span class="eventLife">${heartIcon}<strong data-event-life>Vidas: 1/1</strong></span><span class="eventRecovery">${hourglassIcon}<span><small data-recovery-label>Próxima tentativa</small><strong data-recovery-time>Disponível</strong></span></span></div></section>
   <aside><small>7 dias · Entrada gratuita</small><b></b><div class="rival"></div><h3></h3><p></p><div class="stageNav" aria-label="Navegar entre casas alcançadas"><button type="button" data-stage-prev aria-label="Casa anterior">‹ Anterior</button><button type="button" data-stage-next aria-label="Próxima casa">Próxima ›</button></div>
+  <section class="stageReward" role="status"></section>
   <select aria-label="Deck emprestado"></select><button class="primary challenge">Desafiar</button>
-  <details><summary>Ressonância exclusiva</summary><div class="relic"><i></i><strong></strong><span></span></div></details></aside></main>`);
+  <details hidden><summary>Ressonância exclusiva</summary><div class="relic"><i></i><strong></strong><span></span></div></details></aside></main>`);
   const route=find('.route'),pick=find('select'),challenge=find('.challenge');
   route.style.backgroundImage='url("'+e.map+'")';
   const viewport=find('.mapViewport');
@@ -208,10 +222,28 @@ window.Challenge=(()=>{
    };
    find('aside').append(reset);
   }
-  const note=card.note;
-  find('.relic i').style.backgroundPosition=(note%3*50)+'% '+(Math.floor(note/3)*50)+'%';
-  find('.relic strong').textContent=card.name;
-  find('.relic span').textContent=card.classification+' · '+card.description;
+  function renderPrize(i){
+   const box=find('.stageReward'),lines=prizeLines(e,i),details=find('details');
+   box.replaceChildren();box.hidden=!lines.length;
+   const title=document.createElement('strong');
+   title.textContent=(test?'Prévia · ':'')+(i<step?'Vitória na casa '+(i+1):'Prêmio da primeira vitória');
+   box.append(title);
+   const key=e.stageRewards?.[i]?.box;
+   if(key){
+    const img=document.createElement('img');img.src='./deck-boxes/'+key+'.webp';img.alt='';box.append(img);
+   }
+   box.append(lines.join(' • '));
+   details.hidden=i!==n-1||!card;
+   if(details.hidden){
+    details.open=false;
+    find('.relic strong').textContent=find('.relic span').textContent='';
+    return;
+   }
+   const note=card.note;
+   find('.relic i').style.backgroundPosition=(note%3*50)+'% '+(Math.floor(note/3)*50)+'%';
+   find('.relic strong').textContent=card.name;
+   find('.relic span').textContent=card.classification+' · '+card.description;
+  }
   find('aside b').textContent=step+' / '+n+' vitórias';
   const chapter=document.createElement('div');
   chapter.className='eventChapter';chapter.setAttribute('aria-live','polite');
@@ -235,6 +267,7 @@ window.Challenge=(()=>{
   function focus(i,immediate=false){
    if(!stageReached(i,step,n))return;
    selected=i;
+   renderPrize(i);
    prev.disabled=i===0;
    next.disabled=!stageReached(i+1,step,n);
    const [label,id,x,y]=e.stages[i],q=enemyById(id);
@@ -293,7 +326,7 @@ window.Challenge=(()=>{
    });cameraObserver.observe(viewport);
   }
   clock=setInterval(tick,500);music(earned);
-  if(earned){
+  if(earned&&selected===n-1&&card){
    find('details').open=true;
    find('details').classList.add('unlocked');
    if(war){
@@ -321,7 +354,10 @@ window.Challenge=(()=>{
    const data=await call({...body,event:state.event.id});
    if(!data.view){
     if(data.event?.id===state.event.id&&data.step>state.step)data.cameraFrom=selected;
-    session=null;closeChoice();toMenu();map(data);return;
+    const won=data.cameraFrom;
+    session=null;closeChoice();toMenu();map(data);
+    if(won!=null)toast('Vitória! '+prizeLines(data.event,won).join(' • '));
+    return;
    }
    if(visible())stopMap();
    if(data.view.revision!==session?.view.revision||data.view.animations.length||data.view.effects.length)window.paintChallenge(data.view);

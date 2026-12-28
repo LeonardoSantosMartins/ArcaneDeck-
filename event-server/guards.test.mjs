@@ -33,6 +33,10 @@ test('clock, concurrent tabs, replay, cooldown, disconnect, award and expiry',as
  time+=21600000;
  outcome='win';
  for(let i=0;i<8;i++){
+  const visible=(await status()).event;
+  assert.equal(visible.reward?.id,i===7?'fixture':undefined);
+  assert.equal(visible.stageRewards.length,i+1);
+  assert.ok(visible.stageRewards[i].gold>0);
   if(i===3){
    outcome='loss';await start();await assert.rejects(start());
    assert.equal((await status()).step,3);time+=21600000;outcome='win';

@@ -266,12 +266,14 @@ function settings(){
 function editCopy(tile,add){
  const {id,ed,copyFinish}=tile.dataset;
  const deck=deckObj(),count=()=>deck.cards[id]||0,before=count();
- if(add)edAdd(id);
+ if(add)edAdd(id,copyFinish);
  else {
   if(!before){toast('Esta carta não está no deck.');return;}
-  // Preserve high-rarity copies when removing from the collection.
-  const allocated=Object.values(editorAllocation(id,deck)).reduce((sum,n)=>sum+n,0);
-  edRem(id,ed==='deck'?copyFinish:allocated<before?'missing':undefined);
+  const copies=editorAllocation(id,deck);
+  const explicit=ed==='deck'||editorFinishPreviews.has(id)||document.querySelector('#finishView').value!=='equipped';
+  if(explicit&&copyFinish!=='missing'&&!copies[copyFinish]){toast('Esta variante não está no deck.');return;}
+  const allocated=Object.values(copies).reduce((sum,n)=>sum+n,0);
+  edRem(id,explicit?copyFinish:allocated<before?'missing':undefined);
  }
  if(count()!==before)toast(CARDS[id].name+' · '+count()+' no deck');
  sync();

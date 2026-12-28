@@ -129,8 +129,9 @@ function allocation(data,id,n,existing,run=null,expanded=false){
  }
  return out;
 }
-function nextCopy(data,id,existing,run=null,expanded=false){
+function nextCopy(data,id,existing,run=null,expanded=false,selected=null){
  const counts=stock(data,id,run,expanded);
+ if(selected!==null)return known(selected)&&counts[selected]>(existing?.[selected]||0)?selected:null;
  return priority.find(v=>counts[v]>(existing?.[v]||0))||null;
 }
 function deckAllocation(data,deck,run=null,expanded=false){
@@ -143,7 +144,7 @@ function deckAllocation(data,deck,run=null,expanded=false){
  return out;
 }
 function representative(data,deck,id,run=null,expanded=false){
- if(id===deck.king)return best(data,id,run);
+ if(id===deck.king)return known(deck.kingFinish)&&stock(data,id,run,expanded)[deck.kingFinish]>0?deck.kingFinish:best(data,id,run);
  const copies=allocation(data,id,deck.cards?.[id]||0,deck.finishCopies?.[id],run,expanded);
  return priority.find(v=>copies[v]>0)||'normal';
 }

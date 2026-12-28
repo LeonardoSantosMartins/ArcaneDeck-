@@ -13,6 +13,16 @@ export const calendar=[{
   ['Câmara dos Mestres','master_selva',39,24],
   ['Santuário da Ressonância','master_dragoes',62,18]
  ],
+ stageRewards:[
+  {gold:100,packs:['mares','mares']},
+  {gold:150,box:'rosas'},
+  {gold:200,packs:['dragoes','flora']},
+  {gold:250,card:'mamba',finish:'shiny'},
+  {gold:300,card:'vig_9',finish:'full'},
+  {gold:350,box:'howl'},
+  {gold:400,packs:['wild','wild'],card:'boitata',finish:'full'},
+  {gold:500,box:'dragoes',card:'dragao_renascido',finish:'golden'}
+ ],
  // Signed-off definitions only. note is a zero-based cell in the 3x3 artwork.
  reward:null // {id,name,classification,description,note,ruleId}
 }];
