@@ -95,9 +95,16 @@ play.innerHTML=ico('used')+'<span>Duelar</span>'+ico('next');
 const heading=home.querySelector('h1');heading.innerHTML='Arcane <span>Deck</span>';
 hero.append(home.querySelector('.sub'),heading,home.querySelector('.divider'),deck,play,status);
 const book=make('button','');book.onclick=()=>window.ArcaneLore?.open(book);
-for(const [el,k,name] of [[$('#collection'),'deck','Meus decks'],[home.querySelector('[onclick*="Shop"]'),'shop','Loja'],[home.querySelector('[onclick*="BattlePass"]'),'pass','Passe de batalha'],[book,'book','Crônicas']]){
+for(const [el,k,name] of [[$('#collection'),'deck','Meus decks'],[home.querySelector('[onclick*="Shop"]'),'shop','Loja'],[home.querySelector('[onclick*="BattlePass"]'),'pass','Passe de batalha']]){
  el.innerHTML=ico(k)+'<span>'+name+'</span>';nav.append(el);
 }
+book.innerHTML=ico('book')+'<span>Crônicas</span>';
+function syncLoreButton(){
+ if(window.ArcaneAccount?.canOpenLore?.()===true)nav.append(book);
+ else book.remove();
+}
+window.addEventListener('arcane-access-change',syncLoreButton);
+syncLoreButton();
 const update=home.querySelector('.homeUpdate');
 $('#preferences').append(update);
 const pager=make('div','arenaPager');

@@ -167,7 +167,10 @@ select.addEventListener('change',()=>showChapter(Number(select.value)));
 dialog.addEventListener('close',()=>{cancel();loreOpener?.focus();});
 dialog.addEventListener('cancel',()=>cancel());
 window.addEventListener('pagehide',()=>{stopPreview();cancel();});
-window.ArcaneLore={open(opener){if(dialog.open)return;loreOpener=opener||document.activeElement;dialog.showModal();showChapter(current);q('[data-lore-close]').focus();}};
+window.addEventListener('arcane-access-change',()=>{
+ if(dialog.open&&window.ArcaneAccount?.canOpenLore?.()!==true)dialog.close();
+});
+window.ArcaneLore={open(opener){if(window.ArcaneAccount?.canOpenLore?.()!==true||dialog.open)return;loreOpener=opener||document.activeElement;dialog.showModal();showChapter(current);q('[data-lore-close]').focus();}};
 // Preferências compartilhadas com os antigos pacotes da aventura.
 const settings=document.createElement('dialog');
 settings.id='arcaneLoreVoice';settings.setAttribute('aria-labelledby','loreVoiceTitle');

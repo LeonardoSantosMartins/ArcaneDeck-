@@ -42,7 +42,7 @@ function guestTransferDecision(remote,guest){
 const gate=document.querySelector('#accountGate');
 const isReferee=window!==top&&location.search==='?referee';
 const screens=()=>document.querySelectorAll('.screen,#net');
-function lock(locked){for(const s of screens())s.inert=locked;gate.hidden=!locked;}
+function lock(locked){for(const s of screens())s.inert=locked;gate.hidden=!locked;window.dispatchEvent(new Event("arcane-access-change"));}
 if(isReferee){lock(false);return;}
 lock(true);
 // A blocked cloud session must not block installation of the next login screen.
@@ -82,7 +82,7 @@ function mode(){try{return localStorage.getItem(GUEST_MODE_KEY)||'';}catch{retur
 function guestExists(){try{return localStorage.getItem(GUEST_SAVE_KEY)!==null;}catch{return false;}}
 function guestButtonLabel(){guestButton.textContent=guestExists()?'Continuar como convidado':'Entrar como convidado';}
 function loadBeta(){
- if(!betaLoad)betaLoad=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./beta.js?v=6.2.21';s.onload=resolve;s.onerror=()=>{s.remove();reject(Error('Não foi possível carregar o jogo.'));};document.body.append(s);}).catch(e=>{betaLoad=null;throw e;});
+ if(!betaLoad)betaLoad=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./beta.js?v=6.2.22';s.onload=resolve;s.onerror=()=>{s.remove();reject(Error('Não foi possível carregar o jogo.'));};document.body.append(s);}).catch(e=>{betaLoad=null;throw e;});
  return betaLoad;
 }
 function guestSettings(){
@@ -187,6 +187,9 @@ async function isArtOwner(u){
   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(u.uid));
   return Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('')==='acf20178ce8acf6cd1fbb6a21b45c2c6086d758c7e98f8da27ef6ceb9434bec3';
  }catch{return false;}
+}
+function canOpenLore(){
+ return gate.hidden&&ready&&!guestMode&&!conflict&&!signingOut&&!displaced&&artOwner&&!!user?.uid&&auth?.currentUser?.uid===user.uid;
 }
 function canFrameArt(){
  return ready&&!guestMode&&!conflict&&!signingOut&&!displaced&&artOwner&&artEnabled&&auth?.currentUser?.uid===user?.uid;
@@ -518,7 +521,7 @@ async function logout(){
  try{await flush();if(displaced)return;await api.signOut(auth);location.reload();}
  catch(e){if(displaced)return;signingOut=false;if(!conflict){lock(false);toast('Ainda há progresso pendente. Reconecte e tente novamente.');}}
 }
-window.ArcaneAccount={store,flush,logout,canFrameArt,ready:()=>ready&&!guestMode,guest:()=>guestMode,linkGuest,uid:()=>guestMode?'guest:'+D.onlineProfile:user?.uid||'',retry:()=>flush().catch(()=>{})};
+window.ArcaneAccount={store,flush,logout,canFrameArt,canOpenLore,ready:()=>ready&&!guestMode,guest:()=>guestMode,linkGuest,uid:()=>guestMode?'guest:'+D.onlineProfile:user?.uid||'',retry:()=>flush().catch(()=>{})};
 window.addEventListener('online',()=>{if(ready&&pending)flush().catch(()=>{});});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&ready&&pending)flush().catch(()=>{});});
 document.querySelector('#accountLogout').onclick=logout;
