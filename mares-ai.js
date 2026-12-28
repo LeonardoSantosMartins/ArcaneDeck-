@@ -4,22 +4,38 @@ function configureSeaBots(){
  plan.focus='Posiciona a guarda com Maressa, equipa o Canhão e prepara o ritual de Nerissa.';
  plan.core=['vig_11','lombre','jovem_hrim','hrim','pescador_costa','mares_feiticeira'];
  plan.support=['coracao_mar','reino_mares','canhao_mar','povo_costeiro','vig_6'];
+ const builds={
+  pescador:['pescador_costa','Equipe o Canhão com ajuda do Ferreiro.',{
+   pescador_costa:4,marinheira_real:4,tartaruga_peregrina:3,vig_11:3,ferreiro_caranguejo:2,
+   canhao_mar:3,vig_6:2,novo_horizonte:3,caranguejo_praia:2
+  }],
+  mares_guarda:['jovem_hrim','Busque Hrim com o Arauto e proteja Lombre com o Reino.',{
+   jovem_hrim:4,hrim:3,arauto_diluvio:3,lombre:3,vig_11:3,pescador_costa:3,
+   reino_mares:3,vig_6:2,novo_horizonte:3,tempestade_mar:2
+  }],
+  elite_maressa:['mares_feiticeira','Acumule energias para o ritual de Nerissa.',{
+   pescador_costa:4,devota_oceano:3,historiadora_costeira:2,mares_feiticeira:3,vig_11:3,lombre:2,
+   coracao_mar:3,povo_costeiro:3,vig_6:3,reino_mares:2,novo_horizonte:3
+  }],
+  boss_mares:['hrim',plan.focus,{
+   pescador_costa:4,lombre:3,vig_11:3,jovem_hrim:3,hrim:2,arauto_diluvio:2,
+   devota_oceano:2,mares_feiticeira:2,ferreiro_caranguejo:1,canhao_mar:2,reino_mares:2,
+   coracao_mar:3,povo_costeiro:2,vig_6:2,novo_horizonte:2
+  }]
+ };
  for(const p of ENEMY_PROFILES){
-  if(p.king!=='vig_19'||p.rank<1||p.rank>4)continue;
-  const cards={
-   vig_11:3,pescador_costa:3,lombre:2,devota_oceano:2,jovem_hrim:2,hrim:1,
-   arauto_diluvio:1,mares_feiticeira:1,ferreiro_caranguejo:1,
-   reino_mares:2,canhao_mar:2,coracao_mar:2,povo_costeiro:1,vig_6:1,novo_horizonte:2
-  };
-  if(p.rank===1)Object.assign(cards,{tartaruga_peregrina:1,marinheira_real:1});
-  if(p.rank>=2)Object.assign(cards,{sereia_profundezas:1,historiadora_costeira:1,liria:1});
-  if(p.rank>=3)Object.assign(cards,{caranguejo_praia:1,tempestade_mar:1,hrim:2,arauto_diluvio:2,mares_feiticeira:2});
-  if(p.rank>=4)Object.assign(cards,{pescador_costa:4,coracao_mar:3,vig_11:4});
+  if(p.king!=='vig_19'||!Object.hasOwn(builds,p.id))continue;
+  const [icon,strategy,cards]=builds[p.id];
   cards.e_mares=40+4*p.rank-Object.values(cards).reduce((a,b)=>a+b,0);
-  p.cards=cards;
-  p.icon=p.rank===1?'pescador_costa':'vig_11';
-  p.strategy=plan.focus;
+  Object.assign(p,{cards,icon,strategy});
  }
+}
+
+function seaEventOpponent(profile){
+ return {...profile,icon:'lombre',strategy:'Defenda o cais com Lombre e armadilhas costeiras.',cards:{
+  lombre:4,vig_11:3,pescador_costa:3,sereia_profundezas:3,ferreiro_caranguejo:2,marinheira_real:2,
+  reino_mares:3,canhao_mar:3,caranguejo_praia:3,tempestade_mar:2,vig_6:2,novo_horizonte:2,e_mares:20
+ }};
 }
 
 // Uma ação por vez. O laço principal anima e resolve reações antes de reavaliar.

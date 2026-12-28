@@ -1,5 +1,6 @@
-# Arcane Deck Web · Beta 6.6.2
+# Arcane Deck Web · Beta 6.6.3
 
+- Prévia acompanha a variante exibida. Corte das Marés com ritual na loja, quatro decks de IA e defesa do cais na prévia da Fortaleza. Evento fechado. Testes de composição e variantes em simulação.
 - 15 artes da Corte das Marés atualizadas, inclusive Hrim. Enquadramentos em index.html e full-art-framing.js. Restam as duas armadilhas e a ficha Tempestade com atlas provisório.
 - Nove classificações da Corte das Marés corrigidas em mares.js. Elemental Água registrado em index.html. Elemento Mares preservado.
 - Duas armadilhas automáticas em mares.js, index.html e archetypes.js. Tempestade é ficha exclusiva, sem pacote, criação ou deck. 23 cartas na Corte das Marés. IA de Maressa níveis 3 e 4 em mares-ai.js.
