@@ -13,7 +13,7 @@ function configureSeaBots(){
   };
   if(p.rank===1)Object.assign(cards,{tartaruga_peregrina:1,marinheira_real:1});
   if(p.rank>=2)Object.assign(cards,{sereia_profundezas:1,historiadora_costeira:1,liria:1});
-  if(p.rank>=3)Object.assign(cards,{hrim:2,arauto_diluvio:2,mares_feiticeira:2});
+  if(p.rank>=3)Object.assign(cards,{caranguejo_praia:1,tempestade_mar:1,hrim:2,arauto_diluvio:2,mares_feiticeira:2});
   if(p.rank>=4)Object.assign(cards,{pescador_costa:4,coracao_mar:3,vig_11:4});
   cards.e_mares=40+4*p.rank-Object.values(cards).reduce((a,b)=>a+b,0);
   p.cards=cards;

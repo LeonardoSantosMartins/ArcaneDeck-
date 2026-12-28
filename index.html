@@ -2005,7 +2005,7 @@ html #map{background:var(--wood-surface);background-size:cover}
 #victoryCache .vcTorn{animation:tear .31s ease-in both}
 @media(prefers-reduced-motion:reduce){#victoryCache .vcFlip{transition:none}#victoryCache .vcTorn{animation:none}}
 
-</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.5.0"></script><script src="./full-art-framing.js"></script><style>
+</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.6.0"></script><script src="./full-art-framing.js"></script><style>
 .boxTabs,.boxShelf{display:grid;gap:12px;margin:14px auto}
 .boxTabs{grid-template-columns:1fr 1.5fr;max-width:480px;gap:6px}
 .boxTabs button,.boxShelf button{color:#ffedc9;background:linear-gradient(#30223f,#140f20);border:1px solid #9b764e;border-radius:10px;padding:10px;cursor:pointer;font:bold 15px Georgia}
@@ -2036,7 +2036,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 </style><style>#chooseName:not([hidden]){display:grid;gap:10px;text-align:left}#chooseName input{padding:12px;width:100%;min-width:0;border-radius:8px;background:#181126;color:white;border:1px solid #ddba72;font-size:16px}#chooseName [role=status]{color:#ffcb94}#accountGate article:has(#chooseName:not([hidden])){max-height:92dvh;overflow:auto}#accountGate [hidden]{display:none!important}</style></head>
   <body>
-    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.5.0 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
+    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.6.0 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
     <div id="accountNotice" hidden><span></span><button id="accountRetrySync">Sincronizar</button></div>
     <div id="menu" class="screen" inert>
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
@@ -2045,7 +2045,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.5.0 · Verificação automática</small></div>
+        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.6.0 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
         <button onclick="openShop()">Loja de cartas</button>
@@ -2329,7 +2329,7 @@ O(
       const n = mkCr(c);
       put(p, s, n);
       NEW.add(n.uid);
-      selvaEntry(i,n);
+      selvaEntry(i,n);seaSummoned(i,s);
     },
   },
 );
@@ -3440,7 +3440,7 @@ function doAttack(i,tg,mi,use,source,lane=source,continuing=false){
   if (!canPay(a, m.cost)) return no('Energias insuficientes para esse golpe.');
   if(ocean?(!get(d,tg)||isSubmerged(1-i,get(d,tg))):!targets(i,a,lane).includes(tg))return no('Alvo fora da coluna.');
 
-  const ts=SIDE.find(x=>{const t=CARDS[d.bench[+x[1]]?.trap];return t&&(t.id!=='formacao'||hasClass(get(d,tg),'Fera'))&&(t.anyTrap||crs(d).filter(s=>hasClass(get(d,s),'Fera')).length>=3);}),rdy=!!ts;
+  const ts=SIDE.find(x=>{const t=CARDS[d.bench[+x[1]]?.trap];return t&&!t.seaTrigger&&(t.id!=='formacao'||hasClass(get(d,tg),'Fera'))&&(t.anyTrap||crs(d).filter(s=>hasClass(get(d,s),'Fera')).length>=3);}),rdy=!!ts;
   if (rdy && use === undefined && (window.referee || 1 - i == 0)) return { ok: false, trap: d.bench[+ts[1]].trap };
   a.att=true;
 
@@ -3698,7 +3698,8 @@ async function resolveLily(){
   const slot=await reactionSlot(i,slots);
   if(G!==match||G.over)return;
   if(!available().includes(slot)||p.deck[ref]!==id)continue;
-  p.deck.splice(ref,1);shuf(p.deck);const unit=mkCr(CARDS[id],i);put(p,slot,unit);NEW.add(unit.uid);selvaEntry(i,unit);seaEntry(i,unit,true);syncLife();
+  if(stormInstead(i,slot)){shuf(p.deck);render();continue;}
+  p.deck.splice(ref,1);shuf(p.deck);const unit=mkCr(CARDS[id],i);put(p,slot,unit);NEW.add(unit.uid);selvaEntry(i,unit);seaEntry(i,unit,true);seaSummoned(i,slot);syncLife();
   ANIMQ.push({t:'play',pi:i,s:slot,id,type:'creature'});sfx('summon');log('Renascimento das Águas • '+CARDS[id].name+' foi convocada especialmente.', i);render();
  }
 }
@@ -3711,7 +3712,7 @@ async function resolveDragon(){
  const ref=ev.i===1&&!window.referee?moves.slice().sort((a,b)=>{const x=CARDS[a.id].moves[a.ref.j],y=CARDS[b.id].moves[b.ref.j];return p.king==='aureon'?(Number(b.id==='dragao_prisma')-Number(a.id==='dragao_prisma')||y.d-x.d):(y.d-y.cost.length)-(x.d-x.cost.length);})[0].ref:await onlineChoice(ev.i,()=>optionalSelvaChoice('Herança Dracônica · Escolha o golpe',moves));
  if(G!==match||G.over)return;if(ref===null||raw(p,to)||!p.hand.includes('dragao_renascido'))continue;
  const m=CARDS[p.disc[ref.n]]?.moves?.[ref.j];if(!m)continue;
- p.hand.splice(p.hand.indexOf('dragao_renascido'),1);const u=mkCr({...CARDS.dragao_renascido,moves:[{...m,cost:[...m.cost]}]},ev.i);put(p,to,u);await inheritEnergy(match,ev.i,u);if(G!==match||G.over)return;NEW.add(u.uid);ANIMQ.push({t:'play',pi:ev.i,s:to,type:'creature',id:u.c.id,inherit:true});sfx('evolution');log('Herança Dracônica • Dragão Renascido copia '+m.n+'.', ev.i);render();
+ p.hand.splice(p.hand.indexOf('dragao_renascido'),1);const u=mkCr({...CARDS.dragao_renascido,moves:[{...m,cost:[...m.cost]}]},ev.i);put(p,to,u);await inheritEnergy(match,ev.i,u);if(G!==match||G.over)return;NEW.add(u.uid);ANIMQ.push({t:'play',pi:ev.i,s:to,type:'creature',id:u.c.id,inherit:true});sfx('evolution');log('Herança Dracônica • Dragão Renascido copia '+m.n+'.', ev.i);seaSummoned(ev.i,to);render();
  }
 }
 // Combat planning: removing a threat is worth more than nonlethal damage to the King.
@@ -3919,6 +3920,7 @@ function botSummonPlan(p,extra=false){
  return best;
 }
 function botSupportWorth(p,id){
+ if(CARDS[id]?.seaTrigger)return crs(p).length>0&&SIDE.filter(s=>!raw(p,s)).length>=2&&!p.bench.some(x=>x?.trap);
  if(['coracao_mar','canhao_mar','povo_costeiro','reino_mares'].includes(id))return false;
  const op=G.p[0],units=liveUnits(p),hand=p.hand,enemy=crs(op).filter(s=>!concealedField(0,s,1)).map(s=>get(op,s));
  const count=t=>hand.filter(x=>CARDS[x]?.type===t).length;
@@ -4119,7 +4121,7 @@ function expAI(id){const p=G.p[1],k=p.hand.indexOf(id),c=CARDS[id];if(k<0||!c||c
  }
  if(id==='novo_horizonte'&&p.hand.length>=5)return;
  if(id==='bosque_energizado'&&(G.scen?.id===id&&G.scen.o===1||!crs(p).some(s=>get(p,s).en.includes('floresta'))&&!p.hand.includes('e_floresta')))return;
- if(id==='formacao'||id==='armadilha_gelida'){if(!benchFree(p))return;return play(1,k);}
+ if(c.seaTrigger||id==='formacao'||id==='armadilha_gelida'){if(!benchFree(p))return;return play(1,k);}
  if(id==='nuvens_condutor'){
    const slots=crs(p).filter(s=>!get(p,s).tool);
    const score=s=>{const u=get(p,s),v=get(G.p[0],s),threat=v?Math.max(0,...v.c.moves.filter(m=>canPay(v,m.cost)).map(m=>power(0,v,m))):0;return (threat>=u.hp?80:0)+u.en.length*4+retreatCost(u)*6+(u.c.kind==='evolution'?15:0);};
@@ -4208,7 +4210,7 @@ function play(i, k, s, pick) {
     id = p.hand[k],
     c = CARDS[id];
   if (G.over || G.cur != i) return no('Não é seu turno.');
-  if (!c || c.type==='king'|| !Number.isInteger(k) || G.followUp || p.elfAttackChain) return no('Jogada indisponível.');
+  if (!c || c.token || c.type==='king'|| !Number.isInteger(k) || G.followUp || p.elfAttackChain) return no('Jogada indisponível.');
   if(c.pendingEffect)return no('O efeito desta carta ainda está em definição.');
   if(openingSummonBlocked(c))return no(openingSummonMessage);
   let r, tsl;
@@ -4268,6 +4270,7 @@ function play(i, k, s, pick) {
       log(`${p.name} convoca ${c.name}.`, i);
       selvaEntry(i,n);
     }
+    seaSummoned(i,s);
     if(!special&&!c.petalOrder)p.normalSummons=(p.normalSummons||0)+1;
   } else if (c.type == 'energy') {
     if (p.attached >= p.maxAtt) return no('Limite de anexação de energia deste turno.');
@@ -4419,7 +4422,7 @@ function invokeAlpha(i, k, pick, to) {
   const n = mkCr(c, i);
   put(p, s, n);
   NEW.add(n.uid);
-  selvaEntry(i,n);seaEntry(i,n,pick.src==='deck');
+  selvaEntry(i,n);seaEntry(i,n,pick.src==='deck');seaSummoned(i,s);
   p.alfa = true;
   ANIMQ.push({t:'skill',pi:i,s:'k',id:p.king},{t:'play',pi:i,s,id:c.id,type:'creature'});
   sfx('skillHowl');
@@ -5109,6 +5112,7 @@ function infoHTML(c, cr, pi) {
     lines.push(`<strong>${FORMA[c.kind]} · ${ENN[c.el]}</strong> · ${classNames(c)}`);
     if (c.prev) lines.push('Evolui de ' + CARDS[c.prev].name + '.');
     if (c.kind === 'ritual') lines.push('Somente por '+Object.values(CARDS).find(m=>m.ritualTarget===c.id).name+'.');
+    if(c.token)lines.push('Ficha · Desaparece ao sair do campo.');
     if (c.id === 'ovos') lines.push('Evolui para Mamba Negra ou Górgona das Dunas. Mamba Negra conserva o Veneno.');
     if (c.id === 'serpente_venenosa') lines.push('Evolui para Guardiã das Presas.');
     if (c.id === 'javali') lines.push('Evolui para Cuca, Rasga Mortal ou Curupira.');
@@ -5629,7 +5633,7 @@ function craftCost(c,finish='normal'){
 const craftKinds=['inc','chama','mares','terra','ar','arcana','floresta','item','spell','scenario','trap'];
 const craftLabels={item:'Item / Ferramenta',spell:'Magia',scenario:'Cenário',trap:'Armadilha'};
 function craftKind(c){
- if(!c||c.type==='king'||c.type==='resonance'||c.eventExclusive||isBasicEnergy(c)||c.pendingEffect||!Object.hasOwn(craftValues,c.rar))return null;
+ if(!c||c.token||c.type==='king'||c.type==='resonance'||c.eventExclusive||isBasicEnergy(c)||c.pendingEffect||!Object.hasOwn(craftValues,c.rar))return null;
  const key=c.type==='creature'?c.el:c.type==='energy'?(c.e==='tripla'?'inc':c.e):c.type==='tool'?'item':c.type;
  return craftKinds.includes(key)?key:null;
 }
@@ -6321,6 +6325,7 @@ function ritual(i, spell, slot, pick) {
   NEW.add(unit.uid);
   ANIMQ.push({ t: 'play', pi: i, s: to, type: 'creature', id, from, materials:indices.map(()=>'javali') });
   log(`${p.name} descarta 3 Javalis e convoca ${unit.c.name}.`, i);
+  seaSummoned(i,to);
   if (hp) {
     FXQ.push({ pi: i, s: 'k', t: '-' + hp });
     log(`Sopro da Cobra de Fogo • −${hp} HP do Rei. +${hp} de dano para Fera E Mágica.`, i);
@@ -6423,22 +6428,22 @@ function leaveField(i, slot, reason,source) {
   const attachments = unit.en.map((e) => 'e_' + e);
   if (unit.tool) attachments.push(unit.tool);
   if (reason === 'jump') {
-    home.hand.push(unit.c.id, ...attachments);
+    home.hand.push(...(unit.c.token?[]:[unit.c.id]), ...attachments);
     sfx('skillJump');
     log(`Pulo • ${unit.c.name} volta à mão de ${home.name} com seus anexos.`, owner);
     return;
   }
   if (reason === 'return') {
-    home.hand.push(unit.c.id);
+    if(!unit.c.token)home.hand.push(unit.c.id);
     home.disc.push(...attachments);
     return;
   }
   if (reason === 'evolve') {
-    home.disc.push(unit.c.id);
+    if(!unit.c.token)home.disc.push(unit.c.id);
     return;
   }
   if (reason !== 'destroy' && reason !== 'discard') return unit;
-  home.disc.push(unit.c.id, ...attachments);
+  home.disc.push(...(unit.c.token?[]:[unit.c.id]), ...attachments);
   sfx(reason==='destroy'?'destroy':'move','fx',.18);
   log(
     `${unit.c.name} ${reason === 'destroy' ? 'foi derrotada' : 'saiu do campo'} e foi para o descarte.`,
@@ -6642,7 +6647,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 6.5.0</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 6.6.0</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -6659,7 +6664,7 @@ function rules() {
  <p>Ao passar o turno, suas criaturas atacam da esquerda para a direita. Cada uma usa o golpe disponível de maior dano, salvo se você marcar outro na carta. Sem energia suficiente ou sob Gelo, ela não ataca. A criatura da frente bloqueia o Rei. O Defensor mais próximo se move para proteger o Rei quando o golpe vem por um espaço vazio. Se o espaço estiver ocupado, ele permanece na própria coluna. A proteção pode ocorrer várias vezes. Voar evita essa interceptação. Se ninguém bloquear, o golpe atinge o Rei. Mergulhar vira a criatura para baixo no turno adversário e deixa os golpes da coluna passarem direto para o Rei. Golpes com alcance próprio seguem o texto da carta.</p>
  <p>Para mover uma criatura, selecione a origem e uma coluna vazia. Descarte energias anexadas à criatura movida conforme seu recuo. O Homem Boto só pode se mover uma vez por rodada. A interceptação do Defensor é gratuita.</p>
  <h3>5. Tipos de cartas e condições</h3>
- <p>Uma criatura possui uma forma (Básica, Evolução ou Ritual), um elemento e classificações, como Fera, Mágica, Planta Viva, Dragão e Serpente. Quando um efeito pedir uma carta da mão, as cartas disponíveis ficam destacadas em verde; as escolhidas em uma janela de seleção ficam douradas. Coloque Magias e Itens em um espaço livre do Banco, virados para cima. Eles ocupam esse espaço enquanto o efeito é resolvido e vão ao descarte após a resolução. Se cancelar antes de confirmar, a carta retorna à mão. Posicione Armadilhas viradas para baixo em um espaço livre no Banco; ative-as quando sua condição for atendida. Ferramentas são equipadas a criaturas. Um novo Local substitui o anterior.</p>
+ <p>Uma criatura possui uma forma (Básica, Evolução ou Ritual), um elemento e classificações, como Fera, Mágica, Planta Viva, Dragão e Serpente. Quando um efeito pedir uma carta da mão, as cartas disponíveis ficam destacadas em verde; as escolhidas em uma janela de seleção ficam douradas. Coloque Magias e Itens em um espaço livre do Banco, virados para cima. Eles ocupam esse espaço enquanto o efeito é resolvido e vão ao descarte após a resolução. Se cancelar antes de confirmar, a carta retorna à mão. Posicione Armadilhas viradas para baixo em um espaço livre no Banco. As armadilhas de Mares são automáticas. Tempestade no Mar intercepta convocações do deck por criaturas. A ficha desaparece ao sair do campo. Ferramentas são equipadas a criaturas. Um novo Local substitui o anterior.</p>
  <p>Uma criatura envenenada perde 1 HP a cada troca de turno. Uma criatura congelada não pode atacar nem utilizar habilidades enquanto estiver sob Gelo, que dura até o fim do próximo turno de seu controlador. Quando uma criatura for destruída, envie-a e suas cartas anexadas ao descarte, salvo efeitos específicos.</p>
  <h3>6. Títulos especiais</h3>${Object.entries(TITULOS).map(([t,d])=>`<p><b>${t}</b> · ${d}</p>`).join('')}
  <h3>7. Magias de Ritual</h3>
@@ -6805,7 +6810,7 @@ function inspectCard(id, back, preview, enemyPreview=false, field=null) {
  <div class="readPanel"><div class="inspectArtwork" aria-hidden="true"></div><header><div class="origin">${cardPackName(id)} · ${rarityTag(id)}</div>
  <h2 id="inspectTitle">${escDeck(c.name)}</h2>${readOnly?'<small class="finish-label">Acabamento '+(enemyPreview?'do adversário':'da carta')+' · '+CardFinishes.labels[shown]+'</small>':CardFinishes.controls(D,id,shown,canEquip,EDR&&$('#col').classList.contains('on')?RUN:null,isBasicEnergy(id))}</header>
  <div class="readBody" tabindex="0">${!readOnly?craftingPanel(id,shown):''}<div class="facts">${[TIPO[c.type],FORMA[c.kind],ENN[c.el||c.e],c.hp&&(field?.unit?field.unit.hp+' / '+(field.unit.max||c.hp+(field.unit.lifeAura||0))+' HP':c.hp+' HP'),c.royalTitle,c.type==='creature'&&classNames(c),c.type==='creature'&&'Recuo '+(field?.unit?retreatCost(field.unit):c.ret)].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')}</div>
- ${c.type === 'creature' ? `<div class="cardFullRules">${c.kind==='ritual'?`<p><b>Convocação por Ritual</b> · Só pode ser convocada pela Magia de Ritual ${escDeck(Object.values(CARDS).find(m=>m.ritualTarget===c.id)?.name||'correspondente')}.</p>`:c.prev?`<p><b>Evolução</b> · Evolui de ${escDeck(CARDS[c.prev].name)}.</p>`:''}${c.moves.map(m=>`<p><b>${escDeck(m.n)} · ${dmgTxt(c,field?.unit,field?.pi,m)}</b><span class="costLine">${m.cost.map(e=>chip(e)).join('')} ${m.cost.map(e=>ENN[e]).join(' + ')}</span>${m.description||''}</p>`).join('')}${cardAbilities(c).map(ab=>`<p><b>${escDeck(ab.n)}</b> · ${escDeck(ab.d)}</p>`).join('')}${unitTitles(field?.unit||c).map(t=>`<p><b>${escDeck(t)}</b> · ${escDeck(TITULOS[t])}</p>`).join('')}</div>` : c.royalSkills?.length ? `<div class="cardFullRules">${c.royalSkills.map(a=>`<p><b>${escDeck(a.n)}</b><br>${escDeck(a.d)}</p>`).join('')}</div>` : `<p class="cardFullRules">${escDeck(c.d||'')}${c.type==='scenario'?' Ao jogar este Local, envie o Local anterior ao descarte.':c.type==='trap'?' Coloque esta Armadilha virada para baixo em um espaço livre do Banco.':''}</p>`}
+ ${c.type === 'creature' ? `<div class="cardFullRules">${c.kind==='ritual'?`<p><b>Convocação por Ritual</b> · Só pode ser convocada pela Magia de Ritual ${escDeck(Object.values(CARDS).find(m=>m.ritualTarget===c.id)?.name||'correspondente')}.</p>`:c.prev?`<p><b>Evolução</b> · Evolui de ${escDeck(CARDS[c.prev].name)}.</p>`:''}${c.moves.map(m=>`<p><b>${escDeck(m.n)} · ${dmgTxt(c,field?.unit,field?.pi,m)}</b><span class="costLine">${m.cost.map(e=>chip(e)).join('')} ${m.cost.map(e=>ENN[e]).join(' + ')}</span>${m.description||''}</p>`).join('')}${cardAbilities(c).map(ab=>`<p><b>${escDeck(ab.n)}</b> · ${escDeck(ab.d)}</p>`).join('')}${unitTitles(field?.unit||c).map(t=>`<p><b>${escDeck(t)}</b> · ${escDeck(TITULOS[t])}</p>`).join('')}</div>` : c.royalSkills?.length ? `<div class="cardFullRules">${c.royalSkills.map(a=>`<p><b>${escDeck(a.n)}</b><br>${escDeck(a.d)}</p>`).join('')}</div>` : `<p class="cardFullRules">${escDeck(c.d||'')}${c.type==='scenario'?' Ao jogar este Local, envie o Local anterior ao descarte.':c.type==='trap'?' Coloque esta Armadilha virada para baixo em um espaço livre do Banco.':''}</p>${c.flavor?'<p><em>'+escDeck(c.flavor)+'</em></p>':''}`}
  </div><footer>${back ? '<button data-pile-back>Voltar à pilha</button>' : ''}${canFrame?'<button type="button" data-framing-open>Ajustar imagem</button>':''}<button data-art-toggle aria-pressed="false" hidden>Ver arte completa</button><button data-close>Fechar</button></footer></div></section>`);
   if(field?.s&&SIDE.includes(field.s))inspectedField={pi:field.pi,s:field.s,uid:field.unit?.uid};
   inspector.scrollTop=0;
@@ -7187,7 +7192,7 @@ function rollPack(key, random = Math.random) {
     return groups.flat()[0];
   });
 }
-function deckIssues(cards,training=false,run=null){const n=dsize(cards),issues=[];if(n<40||n>60)issues.push('Monte um deck de 40 a 60 cartas. Você tem '+n+'.');for(const [id,qty] of Object.entries(cards)){const c=CARDS[id];if(!c||c.type==='king'||!Number.isSafeInteger(qty)||qty<=0){issues.push('Carta ou quantidade inválida.');continue;}if(!isBasicEnergy(c)&&qty>Math.min(4,training?Infinity:(D.col[id]||0)+(run?pendingCount(run,id):0)))issues.push(c.name+' excede as cópias disponíveis na coleção.');}return issues;}
+function deckIssues(cards,training=false,run=null){const n=dsize(cards),issues=[];if(n<40||n>60)issues.push('Monte um deck de 40 a 60 cartas. Você tem '+n+'.');for(const [id,qty] of Object.entries(cards)){const c=CARDS[id];if(!c||c.token||c.type==='king'||!Number.isSafeInteger(qty)||qty<=0){issues.push('Carta ou quantidade inválida.');continue;}if(!isBasicEnergy(c)&&qty>Math.min(4,training?Infinity:(D.col[id]||0)+(run?pendingCount(run,id):0)))issues.push(c.name+' excede as cópias disponíveis na coleção.');}return issues;}
 function validDeck(cards,training=false,run=null){const issues=deckIssues(cards,training,run);if(issues.length){toast(issues[0]);return false;}return true;}
 function pendingCount(run, id) {
   return run?.loot?.filter((x) => !x.converted && x.id === id).length || 0;
@@ -8298,8 +8303,8 @@ if (window !== top && location.search==='?referee') {
 
 </script>
   <section hidden id="net"><article></article></section>
-    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.5.0"></script><script src="./deck-shop.js"></script>
-<script src="./battle-pass.js"></script><script src="./account.js?v=6.5.0"></script>
+    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.6.0"></script><script src="./deck-shop.js"></script>
+<script src="./battle-pass.js"></script><script src="./account.js?v=6.6.0"></script>
 <link rel="stylesheet" href="./lore.css"><script src="./lore.js"></script>
 <link rel="stylesheet" href="./arena.css"><script src="./arena.js"></script>
 <link rel="stylesheet" href="./special.css"><script src="./summons.js"></script><script src="./events.js"></script>

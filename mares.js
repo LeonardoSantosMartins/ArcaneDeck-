@@ -5,6 +5,9 @@ function registerSeaCards(){
  const unit=(id,name,hp,ret,atk,cost,rar,cls,ab,move='Ataque')=>{
   expCr(id,name,'mares',hp,ret,[M(move,atk,cost)],opts(rar,{classifications:[cls],seaActive:!!ab?.act,...(ab?{ab}:{}),seaPlaceholder:true}));
  };
+ // Ficha acessível pelo ID para renderização e sincronização, fora dos catálogos.
+ expCr('tempestade','Tempestade','inc',1,0,[{n:'Ventos Violentos',d:1,cost:[]}],{classifications:[],token:true,seaPlaceholder:true});
+ Object.defineProperty(CARDS,'tempestade',{enumerable:false});
  const king=CARDS.vig_19;
  king.el='mares';king.kingSkill='Domínio das Correntes';
  king.royalSkills=[{n:king.kingSkill,d:'Uma vez por turno, mova uma criatura para outra coluna do mesmo lado. Troque as criaturas se o destino estiver ocupado.'},{n:'Soberania dos Mares',d:'Com Reino dos Mares em campo, todas as criaturas Mares têm recuo zero.'}];
@@ -26,10 +29,37 @@ function registerSeaCards(){
  unit('sereia_profundezas','Sereia das Profundezas',6,2,3,'mares,mares','super raro','Mágica',{n:'Cântico Abissal',d:'Todas as criaturas que não sejam Mares recebem −1 de vida.'});
  unit('historiadora_costeira','Historiadora Costeira',5,1,1,'inc','raro','Mágica',active('Conhecimento Ancestral','Uma vez por turno, descarte uma Energia Mares da mão ou do campo. Busque uma Magia Ritual no deck e adicione à mão.'));
  const support=(id,name,type,d,rar,extra)=>expCard(id,name,type,d,opts(rar,{seaPlaceholder:true,...extra}));
+ support('caranguejo_praia','Caranguejo na Praia','trap','Emboscada Costeira • Quando o adversário convocar uma criatura, cause 3 de dano a ela.','raro',{el:'mares',seaTrigger:'summon',flavor:'Um simples passeio pela praia pode terminar com uma dolorosa surpresa.'});
+ support('tempestade_mar','Tempestade no Mar','trap','Quando uma criatura adversária for colocar uma carta do deck em uma coluna livre, cancele o efeito e convoque ali a ficha Tempestade (Incolor, 1 HP, recuo 0, Ventos Violentos: 1 de dano sem Energias).','super raro',{el:'mares',seaTrigger:'deck',flavor:'Nem mesmo os navegadores mais experientes conseguem desafiar a fúria do oceano.'});
  support('coracao_mar','Coração do Mar','spell','Devolva 5 Energias Mares anexadas às suas criaturas ao deck. Convoque Nerissa do deck, mão ou descarte.','super raro',{ritualTarget:'mares_feiticeira'});
  support('povo_costeiro','Povo Costeiro','item','Busque até 2 Magias que mencionem Mares no nome ou efeito e adicione à mão.','raro');
  support('reino_mares','Reino dos Mares','scenario','Todas as criaturas com o título Defensor recebem +5 de vida.','super raro',{el:'mares'});
  support('canhao_mar','Canhão do Mar','tool','Equipe em uma criatura Mares. Ela causa +5 de dano ao atacar e perde sua próxima oportunidade de ataque.','super raro',{tgt:1});
+}
+// Consumir somente a primeira armadilha compatível, em ordem de coluna.
+function triggerSeaTrap(i,event){
+ const side=1-i,p=G.p[side],slot=SIDE.find(s=>CARDS[raw(p,s)?.trap]?.seaTrigger===event);
+ if(!slot||G.over)return false;
+ const id=raw(p,slot).trap;
+ put(p,slot,null);p.disc.push(id);
+ ANIMQ.push({t:'trigger',pi:side,s:slot,id});sfx('trap');
+ log('Armadilha • '+CARDS[id].name,side);
+ return true;
+}
+function seaSummoned(i,slot){
+ const u=get(G.p[i],slot);
+ if(!u||!triggerSeaTrap(i,'summon'))return;
+ syncLife();
+ if(get(G.p[i],slot)===u)dmg(i,slot,3,1-i);
+}
+// Apenas efeitos de criaturas com destino de campo definido. A carta original permanece no deck.
+function stormInstead(i,slot){
+ if(!SIDE.includes(slot)||raw(G.p[i],slot)||!triggerSeaTrap(i,'deck'))return false;
+ const u=mkCr(CARDS.tempestade,i);
+ put(G.p[i],slot,u);NEW.add(u.uid);
+ ANIMQ.push({t:'play',pi:i,s:slot,id:'tempestade',type:'creature'});
+ log('Tempestade no Mar • Efeito cancelado. Tempestade ocupa a coluna '+(+slot[1]+1)+'.',1-i);
+ seaSummoned(i,slot);syncLife();return true;
 }
 function seaTitlesOff(u){
  if(!u?.c||!G?.p||G.scen?.id!=='reino_mares')return false;
@@ -85,7 +115,7 @@ function seaRitual(i){
   p[zone].splice(p[zone].indexOf(id),1);paySea(p,cost,'deck');shuf(p.deck);
   const u=mkCr(CARDS[id],i);put(p,slot,u);NEW.add(u.uid);
   ANIMQ.push({t:'play',pi:i,s:slot,id,type:'creature',materials:cost.map(()=>'e_mares')});
-  log('Coração do Mar • Nerissa foi convocada.',i);
+  log('Coração do Mar • Nerissa foi convocada.',i);seaSummoned(i,slot);
  }};
 }
 function seaAbility(i,u,pick){
