@@ -409,3 +409,83 @@ html #menu.on #progressPage:not([hidden]){width:min(610px,94vw);max-height:94dvh
 #shop .devPackReset,#battlePassPage .devPassPoints{min-height:32px;padding:5px 10px;font:600 12px/1.2 system-ui;border:1px solid #bb91e2;background:#38244e;color:#f0d8ff;border-radius:6px;white-space:normal}
 #shop .devPackReset{grid-column:1/-1;justify-self:end}
 #battlePassPage .devPassPoints{justify-self:end}
+
+/* Deck catalogue inspired by a traditional card-library layout, in Arcane Deck colors. */
+#shop:has(.deckCatalogue){overflow:hidden}
+#shop .shopWrap.deckShop{width:min(96%,1720px);height:100%;min-height:0;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;margin:0 auto;padding:9px 0 12px}
+#shop .deckShop>header{flex:none}
+#shop .deckShop>.boxTabs{flex:none;margin:0 auto;width:min(100%,480px)}
+#shop .deckCatalogue{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(220px,27%) minmax(0,1fr);gap:10px;text-align:left}
+#shop .boxSidebar,#shop .boxMain{min-width:0;min-height:0;border:1px solid #b18d62;border-radius:9px;background:linear-gradient(145deg,#31213d,#1b1327 65%);box-shadow:inset 0 0 0 3px #120c1b,0 5px 16px #08041188;overflow:hidden}
+#shop .boxSidebar{display:flex;flex-direction:column;padding:9px;gap:9px}
+#shop .boxSidebarHead{padding:6px 7px 9px;border-bottom:1px solid #97724880;flex:none}
+#shop .boxSidebarHead small{font:10px system-ui;letter-spacing:.13em;color:#d9b67e}
+#shop .boxSidebarHead h2{font-size:clamp(17px,1.7vw,25px);line-height:1.15;color:#ffe4a9;margin:4px 0}
+#shop .boxSidebarHead span{font:12px system-ui;color:#c9b8d9}
+#shop .boxNav{overflow:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0;display:flex;flex-direction:column;gap:7px;scrollbar-width:thin;scrollbar-color:#a07bba #1a1126}
+#shop .boxNavItem{position:relative;isolation:isolate;display:grid;grid-template-columns:46px minmax(0,1fr) 12px;align-items:center;gap:8px;flex:none;min-height:64px;width:100%;margin:0;padding:5px 8px;color:#f9e5be;background:linear-gradient(90deg,#1b1225f7 0%,#201529d9 55%,#20152970),var(--royal-art) right 35%/cover;border:1px solid #8a6b8f;border-radius:5px;cursor:pointer;text-align:left}
+#shop .boxNavItem[aria-pressed=true]{border-color:#ffdb8e;box-shadow:inset 0 0 0 1px #ffe7a66b,0 0 8px #eec16d35;background:linear-gradient(90deg,#34223df5,#392647a6 62%,#38264b25),var(--royal-art) right 35%/cover}
+#shop .boxNavItem img{width:46px;height:56px;object-fit:contain;filter:drop-shadow(0 2px 2px #0008)}
+#shop .boxNavItem span{min-width:0;display:grid;gap:3px}
+#shop .boxNavItem strong{font:600 clamp(13px,1.15vw,17px)/1.15 Georgia;overflow-wrap:anywhere}
+#shop .boxNavItem small{font:11px/1.3 system-ui;color:#e0d2e6;overflow-wrap:anywhere}
+#shop .boxMain{display:flex;flex-direction:column}
+#shop .boxDeckSummary{display:flex;align-items:center;gap:13px;padding:10px 15px;flex:none;background:linear-gradient(90deg,#1b1328f5,#241731d9 55%,#1d132a70),var(--royal-art) center 35%/cover;border-bottom:1px solid #96734480}
+#shop .boxDeckSummary img{width:clamp(48px,8dvh,85px);height:clamp(60px,11dvh,110px);object-fit:contain}
+#shop .boxDeckSummary h2{font-size:clamp(20px,2.6vw,34px);margin:3px 0;color:#ffe6af;line-height:1.1}
+#shop .boxDeckSummary small{font:11px/1.3 system-ui;color:#dbc7ad}
+#shop .boxDeckSummary p{margin:3px 0 5px;font:13px/1.3 system-ui;color:#eee2f0}
+#shop .boxBrowse{display:flex;align-items:end;flex-wrap:wrap;gap:8px;padding:9px 12px;flex:none;border-bottom:1px solid #9f7d5c50}
+#shop .boxSearch{flex:1;min-width:min(150px,100%);display:grid;gap:4px;color:#d7c7e3;font:11px system-ui}
+#shop .boxSearch input{width:100%;min-width:0;padding:8px 10px;color:#fff1d5;background:#120b1e;border:1px solid #84618e;border-radius:5px;font:14px system-ui;box-sizing:border-box}
+#shop .boxFilters{display:flex;flex-wrap:wrap;gap:4px}
+#shop .boxFilters button{margin:0;padding:7px 9px;min-height:34px;color:#dccde8;border:1px solid #765982;border-radius:5px;background:#2e203c;font:600 12px system-ui}
+#shop .boxFilters button[aria-pressed=true]{background:#57402f;border-color:#f3ce84;color:#ffe8bb}
+#shop .boxGallery{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,108px),1fr));align-content:start;gap:10px;padding:12px;scrollbar-width:thin;scrollbar-color:#a07bba #1a1126}
+#shop .boxTile{position:relative;isolation:isolate;display:block;width:100%;aspect-ratio:2/3;min-width:0;margin:0;padding:0;overflow:hidden;border:1px solid #9e805b;border-radius:5px;background:#130d1d;box-shadow:0 3px 8px #0007;cursor:pointer;text-align:left;color:#fff1d5}
+#shop .boxTile .boxTileArt,#shop .boxTile>.artw{position:absolute;inset:0;width:100%;height:100%;background-size:cover;background-position:center;margin:0;border-radius:0}
+#shop .boxTile.unowned .boxTileArt,#shop .boxTile.unowned>.artw{filter:grayscale(1) brightness(.78)}
+#shop .boxTile.owned{border-color:#c7ad70}
+#shop .boxTileBadges{position:absolute;top:5px;left:5px;right:5px;display:flex;justify-content:space-between;gap:3px;z-index:1}
+#shop .boxTileBadges b{font:700 11px system-ui;padding:3px 5px;background:#180f23e8;border:1px solid #d2aa66;border-radius:4px;color:#ffe5a7}
+#shop .boxTileCaption{position:absolute;inset:auto 0 0;display:grid;gap:3px;padding:20px 6px 7px;background:linear-gradient(transparent,#100a19f5 45%);z-index:1}
+#shop .boxTileCaption strong{font:600 13px/1.15 Georgia;overflow-wrap:anywhere}
+#shop .boxTileCaption small{font:10px/1.2 system-ui;color:#d5c5dd}
+#shop .boxTile:focus-visible,#shop .boxNavItem:focus-visible,#shop .boxFilters button:focus-visible{outline:2px solid #fff0bc;outline-offset:-3px}
+#shop .boxTile:hover{border-color:#fff0bd}
+#shop .boxEmpty{grid-column:1/-1;text-align:center;padding:25px}
+#shop .boxCheckout{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 14px;border-top:1px solid #9f7d5c90;background:#191024}
+#shop .boxCheckout div{display:grid;gap:2px}
+#shop .boxCheckout small{font:11px system-ui;color:#d4c4dd}
+#shop .boxCheckout strong{font:700 20px Georgia;color:#ffe4a3}
+#shop .boxCheckout button{margin:0;padding:10px 20px;border:1px solid #ffdf9c;border-radius:6px;background:linear-gradient(#ffe6a6,#dca04e);color:#2d1926;font:700 16px Georgia;cursor:pointer}
+#shop .boxCheckout button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:700px) and (orientation:portrait){
+ #shop .shopWrap.deckShop{width:calc(100% - 12px);gap:5px;padding:5px 0}
+ #shop .deckCatalogue{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:6px}
+ #shop .boxSidebar{padding:5px}
+ #shop .boxSidebarHead{display:none}
+ #shop .boxNav{flex-direction:row;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;gap:5px}
+ #shop .boxNavItem{width:154px;grid-template-columns:34px minmax(0,1fr);min-height:52px;padding:4px 5px}
+ #shop .boxNavItem img{width:34px;height:44px}
+ #shop .boxNavItem>b{display:none}
+ #shop .boxDeckSummary{padding:6px 9px;gap:8px}
+ #shop .boxDeckSummary img{width:42px;height:56px}
+ #shop .boxBrowse{padding:5px 7px;gap:5px}
+ #shop .boxFilters button{font-size:11px;min-height:28px;padding:4px 6px}
+ #shop .boxGallery{grid-template-columns:repeat(auto-fill,minmax(min(100%,85px),1fr));gap:6px;padding:7px}
+ #shop .boxTileCaption strong{font-size:11px}
+ #shop .boxCheckout{padding:6px 8px}
+ #shop .boxCheckout button{font-size:14px;padding:8px 12px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #shop .shopWrap.deckShop{padding:3px 0;gap:4px}
+ #shop .deckShop>.boxTabs button{padding:4px 8px;font-size:12px}
+ #shop .boxDeckSummary{padding:5px 10px}
+ #shop .boxDeckSummary img{width:36px;height:48px}
+ #shop .boxDeckSummary h2{font-size:19px}
+ #shop .boxBrowse{padding:4px 8px}
+ #shop .boxCheckout{padding:4px 8px}
+ #shop .boxCheckout button{padding:5px 12px}
+ #shop .boxSidebarHead{padding:2px 5px}
+}

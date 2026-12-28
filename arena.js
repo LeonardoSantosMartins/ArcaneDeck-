@@ -94,7 +94,7 @@ const play=$('#online'),status=home.querySelector('[data-online-count]'),deck=ma
 play.innerHTML=ico('used')+'<span>Duelar</span>'+ico('next');
 const heading=home.querySelector('h1');heading.innerHTML='Arcane <span>Deck</span>';
 hero.append(home.querySelector('.sub'),heading,home.querySelector('.divider'),deck,play,status);
-const book=make('button','');book.onclick=()=>$('#openLore').click();
+const book=make('button','');book.onclick=()=>window.ArcaneLore?.open(book);
 for(const [el,k,name] of [[$('#collection'),'deck','Meus decks'],[home.querySelector('[onclick*="Shop"]'),'shop','Loja'],[home.querySelector('[onclick*="BattlePass"]'),'pass','Passe de batalha'],[book,'book','Crônicas']]){
  el.innerHTML=ico(k)+'<span>'+name+'</span>';nav.append(el);
 }

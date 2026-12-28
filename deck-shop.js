@@ -242,10 +242,63 @@ const shopDecks=[
   }
  }
 ];
+// Catalogue selection is UI-only. The fixed deck recipes and buyBox transaction are unchanged.
+let boxSelection=0,boxFilter='all',boxSearch='';
+const boxSearchKey=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const boxTypes=[['all','Todas'],['king','Rei'],['creature','Criaturas'],['energy','Energias'],['other','Suporte']];
+function boxEntries(d,filter='all',search=''){
+ const term=boxSearchKey(search);
+ return [[d.king,1],...Object.entries(d.cards)].filter(([id])=>{
+  const c=CARDS[id];if(!c)return false;
+  return (filter==='all'||filter===c.type||filter==='other'&&!['king','creature','energy'].includes(c.type))&&(!term||boxSearchKey(c.name).includes(term));
+ });
+}
+function boxTile(id,n){
+ const c=CARDS[id],owned=isBasicEnergy(c)||Number(D.col[id]||0)>0;
+ const count=isBasicEnergy(c)?'∞':Number(D.col[id]||0);
+ const art=c.type==='energy'?deckIconArt(id):'<div class="boxTileArt" style="background-image:'+escDeck(artBackground(c))+'"></div>';
+ return '<button type="button" class="boxTile '+(owned?'owned':'unowned')+'" data-box-card="'+escDeck(id)+'" aria-label="'+escDeck(c.name+' · '+n+' no deck · '+count+' na coleção')+'">'+art+
+ '<span class="boxTileBadges"><b>×'+n+'</b>'+(c.type==='king'?'<b>♛</b>':c.type==='creature'?'<b>'+c.hp+' HP</b>':'')+'</span>'+
+ '<span class="boxTileCaption"><strong>'+escDeck(c.name)+'</strong><small>Na coleção: '+count+'</small></span></button>';
+}
+function boxGrid(d){
+ const entries=boxEntries(d,boxFilter,boxSearch);
+ return entries.length?entries.map(([id,n])=>boxTile(id,n)).join(''):'<p class="boxEmpty">Nenhuma carta corresponde à busca.</p>';
+}
+function boxDetails(d){
+ const price=shopCost(d.price),ok=!SAVE.blocked&&!D.purchase&&D.gold>=price;
+ return '<div class="boxDeckSummary" style="--royal-art:'+escDeck(artBackground(CARDS[d.king]))+'"><img src="./deck-boxes/'+d.key+'.webp" alt="Caixa do deck" draggable="false"><div><small>DECK PRÉ-MONTADO</small><h2>'+escDeck(d.name)+'</h2><p>'+escDeck(CARDS[d.king].name)+' · '+dsize(d.cards)+' cartas + Rei</p><small>'+(ownedDeckBoxes(D).some(b=>b.key===d.key)?'Arte da caixa já desbloqueada':'Desbloqueia a arte da caixa para seus decks')+'</small></div></div>'+
+ '<div class="boxBrowse"><label class="boxSearch">Buscar carta <input type="search" data-box-search maxlength="80" placeholder="Nome da carta…" value="'+escDeck(boxSearch)+'"></label><div class="boxFilters" aria-label="Tipo de carta">'+boxTypes.map(([id,name])=>'<button type="button" data-box-filter="'+id+'" aria-pressed="'+(boxFilter===id)+'">'+name+'</button>').join('')+'</div></div>'+
+ '<div class="boxGallery" data-box-gallery role="region" aria-label="Cartas incluídas no deck" tabindex="0">'+boxGrid(d)+'</div>'+
+ '<footer class="boxCheckout"><div><small>Deck completo · cartas normais</small><strong>'+coin(d.price)+'</strong></div><button type="button" data-box-buy '+(ok?'':'disabled')+'>'+(SAVE.blocked?'Gravação indisponível':D.purchase?'Compra em andamento':ok?(price===0?'Comprar · DEV':'Comprar deck'):'Faltam '+coin(Math.max(0,price-D.gold)))+'</button></footer>';
+}
 function deckShelf(){
- return '<p>Inclui o Rei e as cartas normais. O deck fica salvo em <b>Meus decks</b>.</p><div class="boxShelf" role="region" aria-label="Decks pré-montados" tabindex="0">'+shopDecks.map((d,i)=>
- '<article><button type="button" onclick="previewBox('+i+')"><img class="boxCover" draggable="false" loading="lazy" width="760" height="1040" src="./deck-boxes/'+d.key+'.webp" alt="'+d.name+'"><strong>'+d.name+'</strong><small>'+dsize(d.cards)+' cartas + Rei</small><span>'+coin(d.price)+'</span><b>Ver deck ›</b></button></article>'
- ).join('')+'</div>';
+ const d=shopDecks[boxSelection]||shopDecks[0];
+ return '<section class="deckCatalogue" aria-label="Loja de decks"><aside class="boxSidebar"><div class="boxSidebarHead"><small>ARCANE DECK</small><h2>Decks disponíveis</h2><span>'+shopDecks.length+' coleções</span></div><div class="boxNav" role="group" aria-label="Escolher deck">'+shopDecks.map((deck,i)=>'<button type="button" class="boxNavItem" data-box-index="'+i+'" aria-pressed="'+(deck===d)+'" style="--royal-art:'+escDeck(artBackground(CARDS[deck.king]))+'"><img src="./deck-boxes/'+deck.key+'.webp" alt="" loading="lazy" draggable="false"><span><strong>'+escDeck(deck.name)+'</strong><small>'+escDeck(CARDS[deck.king].name)+'</small></span><b>›</b></button>').join('')+'</div></aside><section class="boxMain" data-box-main>'+boxDetails(d)+'</section></section>';
+}
+function bindDeckShelf(){
+ const root=$('#shop').querySelector('.deckCatalogue');if(!root)return;
+ const main=root.querySelector('[data-box-main]');
+ function paintGrid(){
+  const gallery=main.querySelector('[data-box-gallery]');
+  if(gallery){gallery.innerHTML=boxGrid(shopDecks[boxSelection]);gallery.scrollTop=0;}
+ }
+ root.addEventListener('click',e=>{
+  const btn=e.target.closest('button');if(!btn||btn.disabled)return;
+  if(btn.hasAttribute('data-box-index')){
+   const i=Number(btn.dataset.boxIndex);if(!Number.isInteger(i)||!shopDecks[i])return;
+   boxSelection=i;boxFilter='all';boxSearch='';
+   root.querySelectorAll('[data-box-index]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.boxIndex)===i)));
+   main.innerHTML=boxDetails(shopDecks[i]);
+  }else if(btn.hasAttribute('data-box-filter')){
+   if(!boxTypes.some(([id])=>id===btn.dataset.boxFilter))return;
+   boxFilter=btn.dataset.boxFilter;
+   main.querySelectorAll('[data-box-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.boxFilter===boxFilter)));paintGrid();
+  }else if(btn.hasAttribute('data-box-card')){
+   const id=btn.dataset.boxCard;if(boxEntries(shopDecks[boxSelection]).some(([key])=>key===id))inspectCard(id,undefined,'normal',true);
+  }else if(btn.hasAttribute('data-box-buy'))previewBox(boxSelection);
+ });
+ main.addEventListener('input',e=>{if(e.target.hasAttribute('data-box-search')){boxSearch=e.target.value;paintGrid();}});
 }
 function previewBox(i){
  const d=shopDecks[i];

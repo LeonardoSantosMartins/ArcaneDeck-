@@ -68,9 +68,11 @@ window.Studio=(()=>{
  }
  let special='',until=0;
  function scene(){
-  if(document.querySelector('#arcaneLore[open],#fortress.on'))return '';
-  if($('#col.on,#deckManager.on'))return 'editor';
-  if($('#shop.on,#map.on'))return 'map';
+  // Keep the same score key across menu, shop, deck editor and chronicles.
+  // ArcaneScore preserves its playback cursor when the key is unchanged.
+  if(document.querySelector('#fortress.on'))return '';
+  if(document.querySelector('#arcaneLore[open]')||$('#col.on,#deckManager.on,#shop.on'))return 'menu';
+  if($('#map.on'))return 'map';
   if(!$('#game.on'))return $('#menu.on #modePage:not([hidden])')?'duels':'menu';
   if(performance.now()<until)return special;
   if($('#game.on')&&G)return G.over?'':G.profile?.role==='Master'?'master':G.boss?'boss':G.aiRank>=4?'elite':'battle';
