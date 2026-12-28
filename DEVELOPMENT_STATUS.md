@@ -1,5 +1,6 @@
-# Arcane Deck Web · Beta 6.2.21
+# Arcane Deck Web · Beta 6.2.22
 
+- Crônicas restrito à conta proprietária com artDeveloper no cliente (account.js, arena.js, lore.js). Menu e abertura direta testados com sessões simuladas. Validar login real e troca de conta em DEV. O conteúdo de lore.js continua público.
 - Seleção de capa em index.html, arena.css e gamepad.js com 20 emblemas, caixas e cartas. Testes simulados de seleção, bloqueio de caixas e falha ao salvar passaram.
 - Editor usa a variante exibida no clique, arraste e A. X respeita a seleção manual. Estoque e controle simulados com variantes misturadas. Teste físico pendente.
 - Eventos em events.js, special.css e event-server/calendar.mjs. Vidas sobre o mapa e prévia dos prêmios das oito casas. Revelação final e retorno validados em simulação e guards.test.mjs. Entrega econômica por casa pendente de integração no evento oficial.
