@@ -44,6 +44,20 @@ const screens=()=>document.querySelectorAll('.screen,#net');
 function lock(locked){for(const s of screens())s.inert=locked;gate.hidden=!locked;}
 if(isReferee){lock(false);return;}
 lock(true);
+// A blocked cloud session must not block installation of the next login screen.
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+ navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
+   const offer=()=>{
+     if(!reg.waiting||gate.hidden)return;
+     const button=document.createElement('button');
+     button.type='button';button.textContent='Atualizar jogo';
+     button.onclick=()=>location.assign('./entrar.html');
+     gate.querySelector('article').prepend(button);
+   };
+   const watch=w=>w?.addEventListener('statechange',()=>{if(w.state==='installed')setTimeout(offer,100);});
+   offer();watch(reg.installing);reg.addEventListener('updatefound',()=>watch(reg.installing));
+ }).catch(()=>{});
+}
 let auth,db,api,user=null,ref=null,ready=false,starting=false,signingOut=false,revision=0,seq=0,writer=crypto.randomUUID(),pending=null,pendingRaw=null,lastPayload='',timer=null,inflight=null,conflict=false;
 const status=()=>document.querySelector('#accountSync'),message=()=>gate.querySelector('#accountMessage'),login=()=>gate.querySelector('#googleLogin'),retry=()=>gate.querySelector('#accountRetry');
 const outbox=uid=>'arcane.account.outbox.v1.'+uid;
@@ -67,7 +81,7 @@ function mode(){try{return localStorage.getItem(GUEST_MODE_KEY)||'';}catch{retur
 function guestExists(){try{return localStorage.getItem(GUEST_SAVE_KEY)!==null;}catch{return false;}}
 function guestButtonLabel(){guestButton.textContent=guestExists()?'Continuar como convidado':'Entrar como convidado';}
 function loadBeta(){
- if(!betaLoad)betaLoad=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./beta.js';s.onload=resolve;s.onerror=()=>{s.remove();reject(Error('Não foi possível carregar o jogo.'));};document.body.append(s);}).catch(e=>{betaLoad=null;throw e;});
+ if(!betaLoad)betaLoad=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./beta.js?v=6.2.15';s.onload=resolve;s.onerror=()=>{s.remove();reject(Error('Não foi possível carregar o jogo.'));};document.body.append(s);}).catch(e=>{betaLoad=null;throw e;});
  return betaLoad;
 }
 function guestSettings(){
@@ -101,7 +115,7 @@ async function enterGuest(name,resume=false){
   if(localStorage.getItem(GUEST_SAVE_KEY)!==old)throw Error('O convidado foi alterado em outra aba.');
   localStorage.setItem(GUEST_SAVE_KEY,raw);localStorage.setItem(GUEST_MODE_KEY,'guest');guestRaw=raw;
   // A new page starts guest mode without starting Firebase or retaining cloud listeners.
-  if(!resume){clearIntent();location.reload();return;}
+  if(!resume){clearIntent();location.replace(location.pathname);return;}
   clearIntent();guestMode=true;D=data;ready=true;SAVE.blocked=false;
   guestForm.hidden=true;message().textContent='Carregando seu duelista…';
   await loadBeta();guestSettings();toMenu();lock(false);
@@ -109,19 +123,20 @@ async function enterGuest(name,resume=false){
  finally{guestStarting=false;guestButton.disabled=false;guestButtonLabel();}
 }
 function showGuestForm(){
- if(starting||popup||guestStarting||ready)return;
+ if(ready||guestStarting)return;
+ if(starting||popup||displaced||signingOut){location.replace('?local=1');return;}
  if(guestExists()){enterGuest();return;}
  guestForm.hidden=false;guestButton.hidden=freshButton.hidden=true;login().hidden=alt.hidden=true;retry().hidden=true;
  message().textContent='Crie seu duelista convidado';guestName.focus();
 }
 guestName.addEventListener('input',()=>{const n=guestName.value.trim();guestPreview.textContent=n||'Seu duelista';guestLetter.textContent=n.charAt(0).toUpperCase()||'?';});
+guestForm.querySelector('[data-quick]').onclick=()=>enterGuest('Duelista'+crypto.getRandomValues(new Uint32Array(1))[0]%1000000);
 guestForm.addEventListener('submit',e=>{e.preventDefault();enterGuest(guestName.value);});
-guestForm.querySelector('[data-guest-back]').onclick=()=>{guestForm.hidden=true;guestButton.hidden=freshButton.hidden=false;login().hidden=alt.hidden=false;message().textContent='Escolha como deseja entrar.';};
+guestForm.querySelector('[data-guest-back]').onclick=()=>{if(new URLSearchParams(location.search).get('local')==='1'){location.replace(location.pathname);return;}guestForm.hidden=true;guestButton.hidden=freshButton.hidden=false;login().hidden=alt.hidden=false;message().textContent='Escolha como deseja entrar.';};
 guestButton.onclick=showGuestForm;guestButtonLabel();
 freshButton.onclick=()=>{
  if(starting||popup||guestStarting||ready)return;
- if(!confirm('Escolher uma conta Google para criar um novo duelista? Nenhuma conta existente será apagada.'))return;
- try{localStorage.setItem(GUEST_MODE_KEY,'fresh');clearIntent();location.reload();}catch(e){fail(e);}
+ try{localStorage.setItem(GUEST_MODE_KEY,'fresh');clearIntent();if(login().onclick&&!displaced&&!signingOut){buttons(false);message().textContent='Escolha outro e-mail Google. Use o botão do Google para criar o perfil.';alt.focus();}else location.reload();}catch(e){fail(e);}
 };
 function linkGuest(){
  if(!guestMode||!ready||G&&!G.over||!document.querySelector('#net').hidden||D.purchase)return toast('Volte ao menu e conclua as ações pendentes.');
@@ -205,7 +220,7 @@ function describe(e){
  if(code==='auth/web-storage-unsupported'||code==='auth/unsupported-persistence-type')return 'O navegador não disponibilizou o armazenamento do login. Use uma aba normal e confira os cookies.';
  if(code==='auth/missing-initial-state'||code==='auth/redirect-cancelled-by-user')return 'O retorno do Google não foi concluído. Tente o outro método de entrada.';
  if(code==='auth/popup-closed-by-user'||code==='auth/cancelled-popup-request')return 'Login cancelado. Tente novamente.';
- if(code==='permission-denied')return 'Sem permissão no Firestore. Confira as regras publicadas.';
+ if(code==='permission-denied')return 'O Firestore recusou o acesso à conta.';
  if(code==='unavailable'||code==='auth/network-request-failed')return 'Conexão indisponível. Confira sua internet.';
  return e?.message||'Não foi possível conectar à conta.';
 }
@@ -214,9 +229,9 @@ function syncLabel(text,error=false){
  const s=document.querySelector('#accountNotice');if(s){s.hidden=!error;s.querySelector('span').textContent=text;}
 }
 function fail(e){
- console.error('Arcane account:',authStage,e);if(guestMode&&ready)return;
+ console.error('Arcane account:',authStage,e);if((guestMode&&ready)||(!guestForm.hidden&&!guestStarting))return;
  message().textContent=describe(e)+(e?.code?' ('+e.code+')':'')+(e?.code==='permission-denied'?' · Etapa: '+authStage+'. Você pode entrar como convidado ou escolher outra conta.':'');
- buttons(!auth||!!auth.currentUser||displaced||signingOut);retry().hidden=false;
+ buttons(!login().onclick||displaced||signingOut);retry().hidden=false;
  guestButton.disabled=freshButton.disabled=false;
 }
 function getPending(uid){
@@ -390,6 +405,10 @@ async function chooseName(u,existing){
  input.focus();
  try{
   return await new Promise((resolve,reject)=>{
+   form.querySelector('[data-cancel-name]').onclick=()=>{
+     if(submit.disabled)return;
+     localStorage.setItem(GUEST_MODE_KEY,'choose');clearIntent();location.replace(location.pathname);
+   };
    form.onsubmit=async e=>{
     e.preventDefault();
     if(submit.disabled)return;
@@ -409,7 +428,7 @@ async function chooseName(u,existing){
  }finally{form.hidden=true;form.onsubmit=null;login().hidden=alt.hidden=guestButton.hidden=freshButton.hidden=false;}
 }
 async function bootstrap(u,interactive=false){
- if(starting||guestMode||guestStarting)return;starting=true;buttons(true);guestButton.disabled=freshButton.disabled=true;retry().hidden=true;
+ if(starting||guestMode||guestStarting)return;starting=true;buttons(true);freshButton.disabled=true;retry().hidden=true;
  message().textContent='Carregando seu progresso…';
  try{
    user=u;ref=api.doc(db,'players',u.uid);
@@ -534,21 +553,29 @@ async function start(){
    }
    let first=true;
    api.onAuthStateChanged(auth,u=>{
-     if(popup||displaced||signingOut||guestMode||guestStarting)return;
+     if(popup||displaced||signingOut||guestMode||guestStarting||!guestForm.hidden)return;
      if(ready){if(u?.uid!==user?.uid){ready=false;SAVE.blocked=true;lock(true);buttons(true);retry().hidden=false;message().textContent='A conta mudou. Reabra pelo botão abaixo.';}return;}
      const initial=first;first=false;
      if(!u){
        clearIntent();buttons(false);
        let notice='';try{notice=sessionStorage.getItem(displacedNotice)||'';sessionStorage.removeItem(displacedNotice);}catch{}
-       message().textContent=notice||(initial&&redirectError?describe(redirectError):initial&&intent?'O Google retornou sem confirmar a sessão. Tente o outro método de entrada.':'Entre com sua conta Google para jogar e salvar seu progresso.');return;
+       message().textContent=notice||(initial&&redirectError?describe(redirectError):initial&&intent?'O Google não confirmou a sessão. Use Entrar com Google ou jogue como convidado.':'Entre com sua conta Google para jogar e salvar seu progresso.');return;
      }
      if(!u.providerData.some(p=>p.providerId==='google.com')){clearIntent();message().textContent='Entre usando uma conta Google.';api.signOut(auth).catch(fail);return;}
      const interactive=initial&&(redirectResult?.user?.uid===u.uid||freshGoogleLogin(intent,u));
      if(!interactive)clearIntent();
+     if(initial&&intent?.mode==='redirect'&&!interactive){
+       buttons(false);retry().hidden=false;
+       message().textContent='O Google não confirmou a troca de conta. Use Entrar com Google ou jogue como convidado.';
+       return;
+     }
      if(['link','fresh','choose'].includes(mode())&&!interactive){buttons(false);message().textContent=mode()==='link'?'Escolha o e-mail Google para vincular seu convidado.':mode()==='fresh'?'Escolha uma conta Google para criar outro duelista.':'Escolha como deseja entrar.';return;}
      bootstrap(u,!!interactive);
    },fail);
  }catch(e){fail(e);}
 }
-if(mode()==='guest'&&guestExists())enterGuest(undefined,true);else start();
+if(new URLSearchParams(location.search).has('conta')){try{localStorage.setItem(GUEST_MODE_KEY,'choose');history.replaceState(null,'',location.pathname);}catch{}}
+if(mode()==='guest'&&guestExists())enterGuest(undefined,true);
+else if(new URLSearchParams(location.search).get('local')==='1')showGuestForm();
+else start();
 })();

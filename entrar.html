@@ -1,0 +1,28 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arcane Deck · Entrada</title>
+<style>body{background:#21182e;color:#ffe2a1;font:18px system-ui;text-align:center;margin:15vh auto;padding:1rem}a{display:block;color:white;padding:1rem}</style>
+<h1>Arcane Deck</h1><p role="status">Atualizando a tela de entrada…</p>
+<a href="./?local=1">Entrar como convidado</a><a href="./?conta=1">Entrar com Google ou criar conta</a>
+<script>
+(async()=>{
+ const status=document.querySelector('p');
+ try{
+  if('serviceWorker' in navigator){
+   const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
+   if(!reg.installing&&!reg.waiting)await reg.update();
+   const worker=reg.installing||reg.waiting;
+   if(worker)await new Promise((resolve,reject)=>{
+    function check(){
+     if(worker.state==='installed')worker.postMessage('activate');
+     if(worker.state==='activated')resolve();
+     if(worker.state==='redundant')reject(Error());
+    }
+    worker.addEventListener('statechange',check);check();
+   });
+  }
+  status.textContent='Escolha como entrar. Seus dados locais foram preservados.';
+  if(location.search==='?local=1')location.replace('./?local=1');
+ }catch{status.textContent='Não foi possível confirmar a atualização. Verifique a conexão e tente novamente.';}
+})();
+</script></html>
