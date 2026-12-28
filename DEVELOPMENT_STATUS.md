@@ -1,5 +1,6 @@
-# Arcane Deck Web · Beta 6.2.15
+# Arcane Deck Web · Beta 6.2.16
 
+- Xbox em gamepad.js, gamepad.css e index.html. B volta, Menu abre ajustes, Y ou Menu gerencia o deck, A/X alteram cópias, Y+A passa o turno. Testes de direção, seleção, ativação, cópias e retorno com controle simulado. Validar no Xbox físico e em partida online real.
 - Entrada em index.html, account.js e entrar.html. Verificação de atualização antes do login, convidado com nome automático e troca de conta após erro. Cache em sw.js e versão em beta.js. Simulação de recusa do Firestore, criação, retomada local e bloqueio DEV passou. Próximo passo é validar regras publicadas, login Google e Xbox físico.
 
 - Desafio das Ressonâncias com oito símbolos e continuação do epílogo. A vitória no Santuário apresenta a Guerra das Ressonâncias. A prévia não altera o mundo compartilhado.

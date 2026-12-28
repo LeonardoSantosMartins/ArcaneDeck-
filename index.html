@@ -2036,7 +2036,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 </style><style>#chooseName:not([hidden]){display:grid;gap:10px;text-align:left}#chooseName input{padding:12px;width:100%;min-width:0;border-radius:8px;background:#181126;color:white;border:1px solid #ddba72;font-size:16px}#chooseName [role=status]{color:#ffcb94}#accountGate article:has(#chooseName:not([hidden])){max-height:92dvh;overflow:auto}#accountGate [hidden]{display:none!important}</style></head>
   <body>
-    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.2.15 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
+    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.2.16 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
     <div id="accountNotice" hidden><span></span><button id="accountRetrySync">Sincronizar</button></div>
     <div id="menu" class="screen" inert>
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
@@ -2045,7 +2045,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.2.15 · Verificação automática</small></div>
+        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.2.16 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
         <button onclick="openShop()">Loja de cartas</button>
@@ -2173,7 +2173,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
         </div>
       </div>
     </div>
-    <dialog id="audioSettings" aria-labelledby="audioTitle"><h2 id="audioTitle">Configurações de som</h2><p>Ajuste cada canal de áudio.</p><label>Música <output data-out="music"></output><input type="range" data-vol="music" min="0" max="100"></label><label>Efeitos sonoros <output data-out="fx"></output><input type="range" data-vol="fx" min="0" max="100" step="1"></label><label>Interface <output data-out="ui"></output><input type="range" data-vol="ui" min="0" max="100" step="1"></label><label class="audioMute"><input type="checkbox" data-audio-mute> Silenciar tudo</label><div class="audioButtons"><button type="button" data-audio-test>Testar sons</button><button type="button" data-audio-close>Fechar</button></div></dialog>
+    <dialog id="audioSettings" aria-labelledby="audioTitle"><h2 id="audioTitle">Configurações de som</h2><p>Ajuste cada canal de áudio.</p><label>Música <output data-out="music"></output><input type="range" data-vol="music" min="0" max="100"></label><label>Efeitos sonoros <output data-out="fx"></output><input type="range" data-vol="fx" min="0" max="100" step="1"></label><label>Interface <output data-out="ui"></output><input type="range" data-vol="ui" min="0" max="100" step="1"></label><label class="audioMute"><input type="checkbox" data-audio-mute> Silenciar tudo</label><div class="gpAudio"><label><input id="gpHints" type="checkbox" checked> Dicas do controle na batalha</label><button type="button" id="gpControls">Controles do Xbox</button></div><div class="audioButtons"><button type="button" data-audio-test>Testar sons</button><button type="button" data-audio-close>Fechar</button></div></dialog>
     <dialog id="deckFiltersDialog" aria-labelledby="deckFiltersTitle"><header><h2 id="deckFiltersTitle">Filtros do deck</h2></header><div id="deckFilterFields"></div><footer><button type="button" onclick="resetDeckFilters()">Limpar filtros</button><button type="button" onclick="closeDeckFilters()">Concluir</button></footer></dialog>
     <dialog id="inspect" aria-labelledby="inspectTitle"></dialog>
     <dialog id="victoryCache" aria-labelledby="victoryCacheTitle"></dialog>
@@ -5315,6 +5315,27 @@ function renderEnemies(index=0,filter='Todos'){
   wrap.onclick=e=>{if(!syncEnemyCatalogAccess())return;const b=e.target.closest('[data-ec-index],[data-ec-card],[data-ec-menu],[data-ec-filter]');if(!b)return;if(b.hasAttribute('data-ec-menu')){toMenu();menuPage('preferences');return;}if(b.hasAttribute('data-ec-filter')){const f=b.dataset.ecFilter;const i=ENEMY_PROFILES.findIndex(x=>f==='Todos'||x.difficulty===f);renderEnemies(Math.max(0,i),f);return;}if(b.hasAttribute('data-ec-index')){renderEnemies(+b.dataset.ecIndex,filter);wrap.scrollTop=0;return;}if(CARDS[b.dataset.ecCard])inspectCard(b.dataset.ecCard,undefined,finishes[b.dataset.ecCard]||'normal',true);};
 }
 
+function activateSelectedDeck(d,mode){
+ const training=mode==='training';
+ if(!training&&!D.col[d.king])return toast('Desbloqueie este Rei antes de ativar o deck.');
+ const field=activeField(mode),old=D[field],prior=D.deck;
+ D[field]=d.id;if(!training)D.deck=d;
+ if(!SAVE.store(D)){D[field]=old;D.deck=prior;return toast('Não foi possível salvar o deck ativo.');}
+ return true;
+}
+function activateEditorDeck(){
+ if(EDR)return;
+ const d=deckObj();
+ if(activateSelectedDeck(d,EDM)===true)toast('Deck ativo · '+d.name);
+}
+function openEditorDeckOptions(){
+ if(EDR)return;
+ const d=deckObj();
+ openChoice('<h2>'+escDeck(d.name)+'</h2><div class="dmManageButtons"><button data-activate-ed>Ativar deck</button><button data-icon-ed>Escolher ícone</button><button data-return-ed>Voltar à edição</button></div>',closeChoice);
+ modal.querySelector('[data-activate-ed]').onclick=()=>{closeChoice();activateEditorDeck();};
+ modal.querySelector('[data-icon-ed]').onclick=()=>{closeChoice();chooseDeckIcon();};
+ modal.querySelector('[data-return-ed]').onclick=closeChoice;
+}
 function renderDeckManager(){
   const mode=EDM,training=mode==='training',list=deckList(mode),active=activeDeck(mode),wrap=$('#deckManager');
   wrap.innerHTML=`<div class="dmHead"><div><h2>${training?'Modo de treinamento':'Meus decks'}</h2><p>${training?'Todas as cartas desbloqueadas · sem recompensas':'Monte decks para o Rogue e as partidas online.'}</p></div><button data-dm="menu">${training?'Voltar às configurações':'Menu'}</button></div>
@@ -5325,7 +5346,7 @@ function renderDeckManager(){
     <div class="deckShortcuts"><button data-dm="edit" data-i="${list.indexOf(active)}">Editar deck</button>
       ${training?'<button class="primary" data-dm="train" '+(!validDeck(active.cards,true)?'disabled title="Complete o deck para treinar"':'')+'>Escolher adversário</button>':''}</div>
   </section>
-  <div class="dmNote">${list.length} ${list.length===1?'deck':'decks'} · Toque na capa para ativar ou em ⋯ para ver opções.${training?' Treino sem recompensas.':''}</div>
+  <div class="dmNote">${list.length} ${list.length===1?'deck':'decks'} · <span class="dmTouchHint">Toque na capa para ativar ou em ⋯ para ver opções.</span><span class="dmPadHint">A · Ativar deck　 Y / Start · Opções　 B · Voltar</span>${training?' Treino sem recompensas.':''}</div>
   <div class="dmGrid">${list.map((d,i)=>`<article class="dmTile ${d===active?'active':''}"><button class="dmCover" data-dm="select" data-i="${i}" title="${escDeck(d.name)}" aria-pressed="${d===active}" aria-label="Ativar ${escDeck(d.name)}">${deckIconArt(d.icon)}<span class="dmTitle"><strong>${escDeck(d.name)}</strong><small>${dsize(d.cards)}/60 cartas · ${!training&&!D.col[d.king]?'Rei indisponível':deckIssues(d.cards,training).length?'Incompleto':'Pronto'}</small></span></button>${d===active?'<span class="dmActiveFlag">✓ ATIVO</span>':''}<button class="dmOptions" data-dm="options" data-i="${i}" title="Opções do deck" aria-label="Opções de ${escDeck(d.name)}">⋯</button></article>`).join('')}<button class="dmNew" data-dm="new"><span aria-hidden="true">+</span>Criar deck</button></div>`;
   function dispatch(a,d){
     if(a==='menu'){toMenu();if(training)menuPage('preferences');return;}
@@ -5343,10 +5364,7 @@ function renderDeckManager(){
     if(a==='icon'){EDID=d.id;return chooseDeckIcon();}
     if(a==='rename')return deckNameDialog(d);
     if(a==='select'){
-      if(!training&&!D.col[d.king])return toast('Desbloqueie este Rei antes de ativar o deck.');
-      const field=activeField(mode),old=D[field],prior=D.deck;
-      D[field]=d.id;if(!training)D.deck=d;
-      if(!SAVE.store(D)){D[field]=old;D.deck=prior;toast('Não foi possível salvar o deck ativo.');}
+      activateSelectedDeck(d,mode);
       return renderDeckManager();
     }
     if(a==='delete'){if(!confirm('Excluir o deck "'+d.name+'"? A coleção e a run atual serão preservadas.'))return;list.splice(list.indexOf(d),1);if(!list.length)list.push(freshDeck(training?'Treino Livre':'Novo deck'));if(!list.some(x=>x.id===D[activeField(mode)]))D[activeField(mode)]=list[0].id;if(!training)D.deck=activeDeck(mode);SAVE.store(D);renderDeckManager();}
@@ -5687,7 +5705,7 @@ function edRender() {
     n = dsize(d.cards);
   $('#clearDeck').disabled = !n; $('#deckIcon').hidden=EDR;
   $('#collectionTitle').innerHTML =
-    `${EDR ? 'Inventário da Run' : EDM==='training'?'Todas as cartas · Expandido':'Coleção'} <small>${!EDR&&EDM==='training'?'Até 4 cópias por carta · energias básicas ilimitadas':'Disponíveis / total · Esquerdo: adicionar/remover · Direito: inspecionar'}</small>`;
+    `${EDR ? 'Inventário da Run' : EDM==='training'?'Todas as cartas · Expandido':'Coleção'} <small class="dmPadHint">A +1 · X −1 · R3 Ampliar · L3 Variantes / pacote</small><small class="dmTouchHint">${!EDR&&EDM==='training'?'Até 4 cópias por carta · energias básicas ilimitadas':'Disponíveis / total · Esquerdo: adicionar/remover · Direito: inspecionar'}</small>`;
   $('#dcount').innerHTML =
     `${EDR ? 'Deck da Run' : escDeck(d.name)}: <b style="color:${n < 40 || n > 60 ? '#f66' : '#7f7'}">${n}</b>/60 <small>(mín. 40)</small>`;
   $('#mobileDeckCount').innerHTML=$('#dcount').innerHTML;
@@ -6539,7 +6557,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 6.2.15</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 6.2.16</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -8191,11 +8209,26 @@ if (window !== top && location.search==='?referee') {
 </script>
   <section hidden id="net"><article></article></section>
     <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js"></script><script src="./deck-shop.js"></script>
-<script src="./battle-pass.js"></script><script src="./account.js?v=6.2.15"></script>
+<script src="./battle-pass.js"></script><script src="./account.js?v=6.2.16"></script>
 <link rel="stylesheet" href="./lore.css"><script src="./lore.js"></script>
 <link rel="stylesheet" href="./arena.css"><script src="./arena.js"></script>
 <link rel="stylesheet" href="./special.css"><script src="./summons.js"></script><script src="./events.js"></script>
-<dialog id="gamepadHelp" aria-labelledby="gpTitle"><h2 id="gpTitle">Controle Xbox</h2><p>Conecte um controle compatível e pressione uma direção para começar. No Edge do Xbox, ative os controles de jogo no navegador.</p><dl><dt>Direcional / analógico esquerdo</dt><dd>Navegar</dd><dt>A</dt><dd>Selecionar / confirmar; escolha a carta e depois o espaço no campo</dd><dt>B</dt><dd>Voltar / cancelar quando permitido</dd><dt>X</dt><dd>Inspecionar cartas</dd><dt>Y</dt><dd>Passar turno</dd><dt>LB / RB</dt><dd>Alternar áreas ou opções</dd><dt>LT / RT e analógico direito</dt><dd>Rolar listas</dd><dt>Menu</dt><dd>Configurações quando disponível</dd></dl><p>Para digitar ou entrar com Google, use os controles de navegação e o teclado do navegador se necessário.</p><button type="button" data-gp-close>Voltar</button></dialog>
+<div id="gpGuide" hidden></div>
+<dialog id="gamepadHelp" aria-labelledby="gpTitle"><h2 id="gpTitle">Controle Xbox</h2>
+<p>No Edge do Xbox, ative os controles de jogo e mova o direcional. O contorno dourado indica sua seleção.</p>
+<dl><dt>Direcional / analógico esquerdo</dt><dd>Navegar. Na mão, use ← e → para trocar de carta.</dd>
+<dt>A</dt><dd>Selecionar ou confirmar. Escolha a carta, depois um alvo destacado. Em listas e controles de volume, pressione A para ajustar, use as direções e pressione A ou B para terminar.</dd>
+<dt>B</dt><dd>Voltar, fechar ou cancelar uma seleção. Escolhas obrigatórias precisam ser concluídas.</dd>
+<dt>X</dt><dd>Ampliar uma carta visível.</dd>
+<dt>Meus decks</dt><dd>A ativa a capa selecionada. Y ou Start abre as opções. Na edição, A no Rei do painel do deck ativa o deck.</dd>
+<dt>Editor de cartas</dt><dd>A adiciona uma cópia ou equipa o Rei. X retira uma cópia do deck. Pressione o analógico direito para ampliar ou o esquerdo para acessar variantes ou o pacote.</dd>
+<dt>Y → A</dt><dd>Selecionar Passar turno e confirmar. B retorna à mão.</dd>
+<dt>LB / RB</dt><dd>Trocar de área no campo e no editor, virar páginas do passe ou percorrer opções.</dd>
+<dt>LT / RT</dt><dd>Rolar a lista. Use o analógico direito para rolagem fina.</dd>
+<dt>Pressionar analógico</dt><dd>Esquerdo volta à mão. Direito alterna o painel da batalha.</dd>
+<dt>Menu ☰ / Start</dt><dd>Configurações na tela inicial ou ajustes rápidos durante o jogo. O relógio da partida continua.</dd>
+<dt>Exibir ⧉</dt><dd>Abrir esta ajuda.</dd></dl>
+<button type="button" data-gp-close>Voltar</button></dialog>
 <link rel="stylesheet" href="./gamepad.css"><script src="./gamepad.js"></script>
 </body>
 </html>
