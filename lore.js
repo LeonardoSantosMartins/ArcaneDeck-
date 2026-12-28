@@ -180,7 +180,27 @@ atlas.className='atlas';terrain.className='atlasTerrain';chart.className='atlasC
 image.alt='Atlas do mundo selvagem intocado';image.width=image.height=1254;
 routes.setAttribute('aria-label','Capítulos da região');
 chart.append(image);terrain.append(chart);atlas.append(terrain,routes);dialog.append(atlas);
-let region=-1;
+let region=-1, drag=null;
+function pan(x,y){
+ const limit=v=>Math.max(12,Math.min(88,v));
+ chart.style.transform='translate(-'+limit(x)+'%,-'+limit(y)+'%)';
+}
+terrain.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0||e.target.closest('button'))return;
+ const rect=chart.getBoundingClientRect(),view=terrain.getBoundingClientRect();
+ drag={id:e.pointerId,x:view.left+view.width/2-rect.left+e.clientX,y:view.top+view.height/2-rect.top+e.clientY,size:rect.width};
+ terrain.setPointerCapture(e.pointerId);
+ terrain.classList.add('dragging');
+ pan(100*(drag.x-e.clientX)/drag.size,100*(drag.y-e.clientY)/drag.size);
+});
+terrain.addEventListener('pointermove',e=>{
+ if(drag?.id===e.pointerId)pan(100*(drag.x-e.clientX)/drag.size,100*(drag.y-e.clientY)/drag.size);
+});
+terrain.addEventListener('lostpointercapture',()=>{drag=null;terrain.classList.remove('dragging');});
+chart.addEventListener('focusin',e=>{
+  const n=pins.indexOf(e.target);
+  if(n>=0&&!drag&&e.target.matches(':focus-visible'))pan(...regions[n]);
+ });
 const allowed=()=>dialog.open&&window.ArcaneAccount?.canOpenLore?.()===true;
 const pins=regions.map(([x,y,name],i)=>{
  const pin=create('button');pin.type='button';pin.title=name;pin.setAttribute('aria-label',name);
@@ -192,8 +212,8 @@ function visit(i){
  const [x,y,name,ids]=regions[i];
  heading.textContent=name;back.textContent='Mapa';back.setAttribute('aria-label','Voltar ao mapa');
  atlas.classList.add('near');
- chart.style.transform='scale(3.6) translate('+(50-x)+'%,'+(50-y)+'%)';
- pins.forEach((pin,n)=>{pin.hidden=n!==i;pin.disabled=true;});
+ pan(x,y);
+ pins.forEach((pin,n)=>{pin.setAttribute('aria-pressed',String(n===i));});
  routes.replaceChildren();
  ids.forEach(id=>{
   const link=create('button',chapters[id].title);link.type='button';
@@ -212,8 +232,8 @@ function showMap(){
  if(!image.hasAttribute('src'))image.src='./atlas.jpg';
  dialog.classList.add('mapping');heading.textContent=image.alt;
  back.textContent='Voltar';back.setAttribute('aria-label','Voltar ao menu');
- atlas.classList.remove('near');chart.style.transform='';
- pins.forEach(pin=>{pin.hidden=false;pin.disabled=false;});
+ atlas.classList.remove('near');
+ pins.forEach(pin=>pin.setAttribute('aria-pressed','false'));
  const last=region;region=-1;
  (pins[last]||back).focus({preventScroll:true});
 }

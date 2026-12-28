@@ -61,13 +61,16 @@
 #arcaneLore.mapping .atlas{display:grid;position:relative;flex:1;min-height:0;background:#041623;overflow:clip}
 #arcaneLore.mapping .atlas::before{content:"";position:absolute;inset:-30px;background:url("./atlas.jpg") center/cover;filter:blur(24px) brightness(.42);pointer-events:none}
 #arcaneLore .atlasTerrain{position:relative;container-type:size;display:grid;place-items:center;min-height:0}
-#arcaneLore .atlasChart{position:relative;width:min(100cqw,100cqh);aspect-ratio:1;transition:transform .85s cubic-bezier(.22,.7,.24,1)}
+#arcaneLore .atlasChart{position:absolute;left:50%;top:50%;width:calc(100cqmin / .45);aspect-ratio:1;transform:translate(-50%,-50%);transition:transform .85s cubic-bezier(.22,.7,.24,1)}
 #arcaneLore .atlasChart img{display:block;width:100%;height:100%;user-select:none}
 #arcaneLore .atlasChart button{position:absolute;transform:translate(-50%,-50%);width:clamp(25px,9cqw,42px);height:clamp(25px,9cqw,42px);min-height:0;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;opacity:1}
-#arcaneLore .atlasChart button[hidden]{display:none}
+#arcaneLore .atlasTerrain{touch-action:none;cursor:grab}
+#arcaneLore .atlasTerrain.dragging{cursor:grabbing}
+#arcaneLore .dragging .atlasChart{transition:none}
+#arcaneLore .atlasChart img{pointer-events:none}
 #arcaneLore .atlasChart button:before{content:"";display:block;margin:auto;width:clamp(9px,1.6cqh,14px);aspect-ratio:1;background:#77509a;border:2px solid #fff6e8;border-radius:50%;box-shadow:0 1px 5px #230b36}
 #arcaneLore .atlasChart button:is(:hover,:focus-visible):before{background:#bb88ea;box-shadow:0 0 0 4px #fff7}
-#arcaneLore .near .atlasChart button{transform:translate(-50%,-50%) scale(.36);pointer-events:none}
+#arcaneLore .atlasChart button[aria-pressed=true]:before{background:#ffce75;box-shadow:0 0 0 4px #542666aa}
 #arcaneLore .atlas nav{display:none}
 #arcaneLore .atlas.near nav{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);width:max-content;max-width:95%;max-height:40%;overflow:auto;display:flex;justify-content:center;gap:6px;padding:8px;border-radius:12px;background:#170e25e8;box-shadow:0 5px 20px #0008}
 #arcaneLore .atlas nav button{font-size:clamp(13px,2vw,17px);min-width:0}
