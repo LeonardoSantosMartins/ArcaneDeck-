@@ -112,21 +112,27 @@ home.prepend(dust);
 modes.querySelector('.modeHeader').after(rail);
 const ranks=make('dialog','arenaRanks');ranks.setAttribute('aria-labelledby','arenaRankHeading');document.body.append(ranks);
 const progress=p=>'<progress max="100" value="'+p+'" aria-label="Progresso do ranque"></progress>';
-function ladder(data){
- return data.tiers.map(({name,crest},n)=>'<span class="'+(n===data.i?'current':n<data.i?'won':'locked')+'" '+(n===data.i?'aria-current="step"':'')+'>'+crest+'<b>'+name+'</b></span>').join('');
+const trophyIcon='<svg class="trophyIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8v7a4 4 0 0 1-8 0V3ZM8 5H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 14v5m-4 2h8m-7-2h6"/></svg>';
+const trophyCount=n=>n.toLocaleString('pt-BR');
+function ladder(data,details=false){
+ return data.tiers.map(({name,crest,min},n)=>'<span class="'+(n===data.i?'current':n<data.i?'won':'locked')+'" '+(n===data.i?'aria-current="step"':'')+'>'+crest+'<b>'+name+'</b>'+(details?'<em class="trophyMilestone">'+trophyIcon+trophyCount(min)+'</em>':'')+'</span>').join('');
+}
+function trophySummary(data){
+ const next=data.tiers[data.i+1];
+ return '<div class="trophyBalance">'+trophyIcon+'<strong>'+trophyCount(data.points)+'</strong><span>Troféus atuais</span></div><strong class="trophyCurrent">'+data.tiers[data.i].name+'</strong>'+progress(data.percent)+'<p>'+(next?'Faltam <b>'+trophyCount(Math.max(0,next.min-data.points))+' troféus</b> para '+next.name:'Ranque máximo alcançado')+'</p><p class="trophyHint">Ganhe troféus ao vencer partidas ranqueadas. Derrotas reduzem seu total.</p>';
 }
 rank.onclick=rail.onclick=()=>{
  const data=window.arcaneLadder?.();if(!data)return;
- const next=data.tiers[data.i+1];
- ranks.innerHTML='<form method="dialog"><button aria-label="Fechar">×</button></form><small>Temporada 1</small><h2 id="arenaRankHeading">Trilha dos ranques</h2><div class="arenaTrack">'+ladder(data)+'</div><strong>'+data.tiers[data.i].name+'</strong>'+progress(data.percent)+'<p>'+(next?data.percent+'% do caminho até '+next.name:'Ranque máximo alcançado')+'</p>';
+ ranks.innerHTML='<form method="dialog"><button aria-label="Fechar">×</button></form><small>Temporada 1</small><h2 id="arenaRankHeading">Caminho dos Troféus</h2><div class="arenaTrack">'+ladder(data,true)+'</div>'+trophySummary(data);
  ranks.showModal();const track=ranks.querySelector('.arenaTrack'),now=track.querySelector('.current');track.scrollLeft=now.offsetLeft-track.clientWidth/2+now.clientWidth/2;
 };
 window.refreshArena=()=>{
  if(!D?.deck||!window.arcaneLadder)return;
  const data=arcaneLadder(),tier=data.tiers[data.i];
- rank.innerHTML=tier.crest+'<span><b>'+escDeck(D.onlineNickname||'Duelista')+'</b><small>'+tier.name+' · Temporada 1</small>'+progress(data.percent)+'</span>'+ico('next');
+ rank.innerHTML=tier.crest+'<span><b>'+escDeck(D.onlineNickname||'Duelista')+'</b><small>'+tier.name+' · '+trophyCount(data.points)+' troféus</small>'+progress(data.percent)+'</span>'+ico('next');
  coins.innerHTML=coin(D.gold);
  deck.textContent='Deck ativo · '+(activeDeck('rogue')?.name||CARDS[D.deck.king].name);
+ rail.setAttribute('aria-label','Caminho dos Troféus · '+trophyCount(data.points)+' troféus');
  rail.innerHTML='<span class="arenaTrack">'+ladder(data)+'</span>';
 };
 if(typeof D!=='undefined')window.refreshArena();

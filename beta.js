@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-6.2.8',net=$('#net'),panel=net.firstElementChild;
+const version='beta-6.2.9',net=$('#net'),panel=net.firstElementChild;
 const key='arcane.beta.nickname.'+window.ArcaneAccount.uid();let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
 let nick='',deferred,loading=false,ranked=false;
@@ -45,14 +45,14 @@ function rankCrest(index){
 }
 window.arcaneLadder=()=>{
  const points=readSeason().points,i=rankIndex(points),next=seasonRanks[i+1],min=seasonRanks[i][1];
- return {i,percent:next?Math.floor((points-min)*100/(next[1]-min)):100,tiers:seasonRanks.map(([name],n)=>({name,crest:rankCrest(n)}))};
+ return {i,points,percent:next?Math.floor((points-min)*100/(next[1]-min)):100,tiers:seasonRanks.map(([name,min],n)=>({name,min,crest:rankCrest(n)}))};
 };
 function seasonBar(){
   const points=readSeason().points,level=rankName(points);
   const index=seasonRanks.findIndex(([name])=>name===level);
   const next=seasonRanks[index+1],min=seasonRanks[index][1];
   const percent=next?Math.floor((points-min)*100/(next[1]-min)):100;
-  return '<div class="seasonBar">'+rankCrest(index)+'<div class="rankProgress"><small class="rankCaption">Ranque atual</small><strong class="rankName">'+level+'</strong><progress max="100" value="'+percent+'" aria-label="Progresso do ranque '+level+'" aria-valuetext="'+percent+'%"></progress><small class="rankNext">'+(next?'Próximo: '+next[0]:'Ranque máximo')+'</small></div></div>';
+  return '<div class="seasonBar">'+rankCrest(index)+'<div class="rankProgress"><small class="rankCaption">Caminho dos Troféus · '+points.toLocaleString('pt-BR')+' troféus</small><strong class="rankName">'+level+'</strong><progress max="100" value="'+percent+'" aria-label="Progresso do ranque '+level+'" aria-valuetext="'+percent+'%"></progress><small class="rankNext">'+(next?'Próximo: '+next[0]+' · '+next[1].toLocaleString('pt-BR')+' troféus':'Ranque máximo')+'</small></div></div>';
 }
 const outcomeFor=(winner,seat)=>winner===-1?'draw':winner===seat?'win':'loss';
 function recordRank(ctx={ranked,match,result,roster,seat}){
@@ -60,7 +60,7 @@ function recordRank(ctx={ranked,match,result,roster,seat}){
   if(!ranked||!uuidPattern.test(match||'')||!rankOutcome(result?.winner))return '';
   const opponent=roster?.[1-seat];
   if(botRank===null&&(!uuidPattern.test(opponent?.profile||'')||opponent.profile===profile))
-    return 'A partida entre cópias do mesmo perfil não vale pontos.';
+    return 'A partida entre cópias do mesmo perfil não vale troféus.';
   const current=readSeason();
   if(Object.hasOwn(current.results,match))return '';
   const opponentPoints=botRank===null?opponent.points:seasonRanks[botRank][1];
@@ -220,7 +220,7 @@ function form(invite=null){
     return;
   }
   if(invite){
-    display('Convite de amigo', '<p>Você recebeu um convite para uma batalha casual.</p><strong class="code">'+escDeck(invite)+'</strong>'+nameInput+'<input id="code" type="hidden" value="'+escDeck(invite)+'"><p id="error" role="status"></p><small>Sem pontos de ranque ou recompensas. O anfitrião precisa estar na sala.</small>'+button('join','Aceitar convite')+button('back','Recusar'),{join:()=>connect(false),back:()=>{discardFriendInvite();menu();}});
+    display('Convite de amigo', '<p>Você recebeu um convite para uma batalha casual.</p><strong class="code">'+escDeck(invite)+'</strong>'+nameInput+'<input id="code" type="hidden" value="'+escDeck(invite)+'"><p id="error" role="status"></p><small>Sem troféus ou recompensas. O anfitrião precisa estar na sala.</small>'+button('join','Aceitar convite')+button('back','Recusar'),{join:()=>connect(false),back:()=>{discardFriendInvite();menu();}});
     return;
   }
   display(roomTitle(),nameInput+button('create','Criar sala e convidar amigo')+'<hr><label>Código <input id="code" maxlength="6" placeholder="ABC482" autocapitalize="characters"></label>'+button('join','Entrar na sala')+'<p id="error" role="status"></p><small>Compartilhe o link da sala com seu amigo. O anfitrião processa a batalha.</small>'+button('back','Voltar'),{create:()=>connect(true),join:()=>connect(false),back:menu});
@@ -944,7 +944,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   function watch(w){
    if(!w)return;
    w.addEventListener('statechange',()=>{
-    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!pending)notice.textContent='Beta 6.2.8 · Versão atual';},100);
+    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!pending)notice.textContent='Beta 6.2.9 · Versão atual';},100);
     if(w.state==='redundant'&&!pending)notice.textContent='Download interrompido. Tente verificar novamente.';
    });
   }
@@ -953,7 +953,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
    checking=true;checked=Date.now();notice.textContent='Verificando…';
    try{
     await reg.update();
-    if(!offer())notice.textContent=reg.installing?'Baixando atualização…':'Beta 6.2.8 · Versão atual';
+    if(!offer())notice.textContent=reg.installing?'Baixando atualização…':'Beta 6.2.9 · Versão atual';
    }catch{if(!pending)notice.textContent='Não foi possível verificar. Confira sua conexão.';}
    finally{checking=false;}
   }

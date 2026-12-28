@@ -489,3 +489,55 @@ html #menu.on #progressPage:not([hidden]){width:min(610px,94vw);max-height:94dvh
  #shop .boxCheckout button{padding:5px 12px}
  #shop .boxSidebarHead{padding:2px 5px}
 }
+
+/* Duel selection: only the illustrated panel moves. The action row remains inside its grid cell. */
+#modePage [data-mode-choice=ranked]{--focal:50%;--faceY:9%;--faceZoom:126%}
+#modePage [data-mode-choice=private]{--focal:65%;--faceY:18%;--faceZoom:128%}
+#modePage [data-mode-choice=training]{--focal:50%;--faceY:5%;--faceZoom:124%}
+#menu #modePage .modeChoice[data-mode-choice] .modeCard:before{
+ background-image:linear-gradient(180deg,#10091d35,transparent 17%,transparent 49%,#150c29b8 72%,#100a20f5 95%),var(--poster);
+ background-position:center,var(--focal) var(--faceY);
+ background-size:100% 100%,auto var(--faceZoom);
+ background-repeat:no-repeat;
+}
+@media(orientation:landscape){
+ #menu #modePage .modeGrid{perspective:none;min-width:0;min-height:0;padding:clamp(8px,1.7dvh,20px) clamp(8px,1.3vw,20px);gap:clamp(8px,2vw,30px)}
+ #menu #modePage .modeChoice,#menu #modePage .modeChoice.selected,#menu #modePage .modeChoice:not(.selected):hover{
+  transform:none;filter:none;perspective:1600px;perspective-origin:center;grid-template-rows:minmax(0,1fr) clamp(32px,6.8dvh,60px);gap:7px;min-height:0;min-width:0
+ }
+ #menu #modePage .modeChoice .modeCard{transform:rotateY(var(--yaw)) scale(.87);transform-origin:center center;transition:transform .45s cubic-bezier(.2,.75,.23,1),background .3s}
+ #menu #modePage .modeChoice:first-child{--yaw:19deg}
+ #menu #modePage .modeChoice:last-child{--yaw:-19deg}
+ #menu #modePage .modeChoice:first-child.selected{--yaw:11deg}
+ #menu #modePage .modeChoice:last-child.selected{--yaw:-11deg}
+ #menu #modePage .modeChoice.selected .modeCard{transform:rotateY(var(--yaw)) scale(.96)}
+ #menu #modePage .modeChoice:not(.selected):is(:hover,:focus-within) .modeCard{transform:rotateY(var(--yaw)) scale(.92)}
+ #menu #modePage .modeAction{position:relative;min-width:0;width:96%;justify-self:center;transform:none;perspective:none;box-sizing:border-box}
+ #menu #modePage #modePlay{width:100%;max-width:100%;min-width:0;height:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;font-size:clamp(13px,min(2.2vw,3dvh),27px);padding:4px 8px}
+}
+@media(orientation:landscape) and (max-height:480px){
+ #menu #modePage .modeGrid{padding:4px 6px;gap:7px}
+ #menu #modePage .modeChoice,#menu #modePage .modeChoice.selected{gap:4px;grid-template-rows:minmax(0,1fr) clamp(28px,8dvh,38px)}
+ #menu #modePage .modeCardCopy strong{font-size:clamp(13px,3.8dvh,22px)}
+}
+@media(orientation:portrait){
+ #menu #modePage .modeChoice[data-mode-choice] .modeCard:before{
+ background-image:linear-gradient(90deg,transparent,#140c25b8 38%,#100a20ed 76%),var(--poster);
+ background-size:100% 100%,150% auto;
+ background-position:center,var(--focal) 18%;
+ }
+ #menu #modePage #modePlay{min-width:0;max-width:100%;box-sizing:border-box}
+}
+@media(prefers-reduced-motion:reduce){#menu #modePage .modeChoice .modeCard{transform:none!important;transition:none!important}}
+/* Trophy road uses the existing ranked totals and thresholds, not a separate currency. */
+.arenaRanks{box-sizing:border-box;max-height:94dvh;overflow:auto}
+.arenaRanks .arenaTrack>span{min-width:84px}
+.arenaRanks .arenaTrack>span:not(:last-child):after{top:clamp(38px,min(5vw,8vh),59px)}
+.arenaRanks .trophyMilestone{display:flex;align-items:center;justify-content:center;gap:4px;font:600 12px/1.2 system-ui;color:#d9bd8b;font-style:normal;white-space:nowrap;font-variant-numeric:tabular-nums}
+.arenaRanks .trophyIcon{width:16px;height:16px;flex:none;color:#eac47c}
+.arenaRanks .trophyBalance{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;margin:4px 0 12px;color:#ffe3a1}
+.arenaRanks .trophyBalance .trophyIcon{width:28px;height:28px}
+.arenaRanks .trophyBalance strong{font:700 32px/1 Georgia;font-variant-numeric:tabular-nums}
+.arenaRanks .trophyBalance span{font:13px system-ui;color:#d9c7e7}
+.arenaRanks .trophyCurrent{font-size:20px}
+.arenaRanks .trophyHint{font:12px/1.4 system-ui;color:#cdbddc;margin:12px auto 0;max-width:450px}
