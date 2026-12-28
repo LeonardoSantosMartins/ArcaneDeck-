@@ -177,6 +177,7 @@ const regions=[
 const atlas=create('section'), terrain=create('div'), chart=create('div'), image=create('img'), routes=create('nav');
 const back=q('[data-lore-close]'), heading=q('#loreBookTitle'), bookTitle=heading.textContent;
 atlas.className='atlas';terrain.className='atlasTerrain';chart.className='atlasChart';
+image.draggable=false;
 image.alt='Atlas do mundo selvagem intocado';image.width=image.height=1254;
 routes.setAttribute('aria-label','Capítulos da região');
 // Uma superfície contínua, fixa em relação ao mapa, gerada só na primeira abertura.
@@ -211,18 +212,37 @@ function pan(x,y){
  const limit=v=>Math.max(12,Math.min(88,v));
  chart.style.transform='translate(-'+limit(x)+'%,-'+limit(y)+'%)';
 }
+terrain.addEventListener('dragstart',e=>e.preventDefault(),true);
 terrain.addEventListener('pointerdown',e=>{
- if(!e.isPrimary||e.button!==0||e.target.closest('button'))return;
+ if(!e.isPrimary||e.button!==0||drag)return;
+ e.preventDefault();
  const rect=chart.getBoundingClientRect(),view=terrain.getBoundingClientRect();
- drag={id:e.pointerId,x:view.left+view.width/2-rect.left+e.clientX,y:view.top+view.height/2-rect.top+e.clientY,size:rect.width};
- terrain.setPointerCapture(e.pointerId);
- terrain.classList.add('dragging');
- pan(100*(drag.x-e.clientX)/drag.size,100*(drag.y-e.clientY)/drag.size);
+ drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,x:view.left+view.width/2-rect.left,y:view.top+view.height/2-rect.top,size:rect.width};
+ // Manter o clique no marcador até distinguir toque de arraste.
+ (e.target.closest('button')||terrain).setPointerCapture(e.pointerId);
 });
 terrain.addEventListener('pointermove',e=>{
- if(drag?.id===e.pointerId)pan(100*(drag.x-e.clientX)/drag.size,100*(drag.y-e.clientY)/drag.size);
+ if(drag?.id!==e.pointerId)return;
+ const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
+ if(!drag.moving){
+  if(dx*dx+dy*dy<36)return;
+  drag.moving=true;
+  terrain.setPointerCapture(e.pointerId);
+  terrain.classList.add('dragging');
+ }
+ pan(100*(drag.x-dx)/drag.size,100*(drag.y-dy)/drag.size);
 });
-terrain.addEventListener('lostpointercapture',()=>{drag=null;terrain.classList.remove('dragging');});
+function finishPan(e){
+ if(e?.pointerId!=null&&drag?.id!==e.pointerId)return;
+ drag=null;terrain.classList.remove('dragging');
+}
+terrain.addEventListener('pointerup',finishPan);
+terrain.addEventListener('pointercancel',finishPan);
+terrain.addEventListener('lostpointercapture',e=>{
+ if(e.target===terrain||!drag?.moving)finishPan(e);
+});
+window.addEventListener('blur',finishPan);
+dialog.addEventListener('close',finishPan);
 chart.addEventListener('focusin',e=>{
   const n=pins.indexOf(e.target);
   if(n>=0&&!drag&&e.target.matches(':focus-visible'))pan(...regions[n]);

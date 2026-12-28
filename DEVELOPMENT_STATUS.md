@@ -1,5 +1,6 @@
-# Arcane Deck Web · Beta 6.3.5
+# Arcane Deck Web · Beta 6.3.6
 
+- Atlas bloqueia arraste nativo. Arrastar 6 px sobre um ponto move o mapa. Validar em dispositivo real.
 - Mar do atlas gerado uma vez com amostras suaves de quatro trechos de água, sem espelhamento ou repetição em grade.
 - Crônicas ocupa toda a janela no computador e no celular. O atlas mantém a proporção original.
 - Atlas de Crônicas em lore.js, lore.css e atlas.jpg. 11 regiões da referência com enquadramento fixo de 45% no eixo menor, arraste e navegação por foco e 14 capítulos, acesso DEV. Testar em conta real no celular.
