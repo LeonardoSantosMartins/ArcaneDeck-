@@ -474,3 +474,5 @@ html #menu.on #modePage:not([hidden]){display:grid;width:100%;height:100%;max-wi
 #inspect .craftVariant:disabled{opacity:.8;cursor:not-allowed}
 #inspect .craftVariant:disabled small{color:#ffc0b9}
 #inspect .craftDismantle{grid-template-columns:1fr}
+
+#accountGate #googleRedirectLogin{display:block;width:100%;margin:8px 0;padding:10px 12px;font:600 14px/1.3 system-ui;color:#f0dcb7;background:#39264c;border:1px solid #af8e60;border-radius:8px;cursor:pointer}#accountGate #googleRedirectLogin:disabled{opacity:.5;cursor:default}

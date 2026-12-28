@@ -23,6 +23,11 @@ function accountRank(value){
  return value&&Number.isSafeInteger(value.points)&&value.points>=0&&value.results&&typeof value.results==='object'&&!Array.isArray(value.results)?{points:Math.min(999999,value.points),results:value.results}:{points:0,results:{}};
 }
 
+// Only recover a recent interactive login already authenticated by Firebase.
+function freshGoogleLogin(intent,u,now=Date.now()){
+ const at=intent?.at,signed=Date.parse(u?.metadata?.lastSignInTime||'');
+ return ['popup','redirect'].includes(intent?.mode)&&Number.isFinite(at)&&at<=now&&now-at<=600000&&u?.providerData?.some(p=>p.providerId==='google.com')===true&&signed>=at-10000&&signed<=now+10000;
+}
 (()=>{
 'use strict';
 const gate=document.querySelector('#accountGate');
@@ -37,18 +42,26 @@ const outbox=uid=>'arcane.account.outbox.v1.'+uid;
 const legacyClaim='arcane.account.legacy.owner.v1';
 // Shared by tabs of the same browser, never reused for a new Google sign-in.
 const sessionKey=uid=>'arcane.session.v1.'+uid;
-const displacedNotice='arcane.session.displaced';
+const displacedNotice='arcane.session.displaced',intentKey='arcane.auth.intent.v1';
+const alt=document.createElement('button');alt.type='button';alt.id='googleRedirectLogin';alt.textContent='Entrar sem pop-up';alt.disabled=true;
+login().after(alt);
+function buttons(disabled){login().disabled=alt.disabled=disabled;}
+function readIntent(){try{const p=JSON.parse(sessionStorage.getItem(intentKey)||'null');return p&&['popup','redirect'].includes(p.mode)&&Date.now()-p.at>=0&&Date.now()-p.at<=600000?p:null;}catch{return null;}}
+function clearIntent(){try{sessionStorage.removeItem(intentKey);}catch{}}
+function writeIntent(mode){try{sessionStorage.setItem(intentKey,JSON.stringify({mode,at:Date.now()}));}catch{}}
 let sessionId='',watch=null,displaced=false,popup=false,watchFailed=false;
 function loseSession(){
  if(displaced)return;
  displaced=true;ready=false;signingOut=true;SAVE.blocked=true;
  clearTimeout(timer);watch?.();lock(true);
  const notice='Sua conta foi aberta em outro dispositivo. Entre novamente para jogar aqui.';
- message().textContent=notice;login().disabled=true;
+ message().textContent=notice+' Reabra pelo botão abaixo.';buttons(true);retry().hidden=false;clearIntent();
  try{sessionStorage.setItem(displacedNotice,notice)}catch{}
- // Never flush the previous device's outbox into the new session.
- if(auth.currentUser?.uid!==user?.uid||localStorage.getItem(sessionKey(user.uid))!==sessionId){location.reload();return;}
- api.signOut(auth).then(()=>location.reload(),()=>{retry().hidden=false;});
+ // Keep the outbox and stop here instead of repeatedly reloading.
+ try{if(auth.currentUser?.uid===user?.uid&&localStorage.getItem(sessionKey(user.uid))===sessionId){
+   retry().disabled=true;
+   api.signOut(auth).catch(e=>console.warn(e)).finally(()=>{retry().disabled=false;});
+ }}catch(e){retry().disabled=false;console.warn(e);}
 }
 function verifySession(doc){
  if(displaced||doc&&doc.activeSession!==sessionId){
@@ -108,7 +121,9 @@ function describe(e){
  const code=e?.code||'';
  if(code==='auth/unauthorized-domain')return 'Domínio não autorizado no Firebase.';
  if(code==='auth/operation-not-allowed')return 'O provedor Google ainda não está habilitado.';
- if(code==='auth/popup-blocked')return 'Permita a abertura da janela de login no Chrome.';
+ if(code==='auth/popup-blocked')return 'O navegador bloqueou a janela Google. Tente Entrar sem pop-up.';
+ if(code==='auth/web-storage-unsupported'||code==='auth/unsupported-persistence-type')return 'O navegador não disponibilizou o armazenamento do login. Use uma aba normal e confira os cookies.';
+ if(code==='auth/missing-initial-state'||code==='auth/redirect-cancelled-by-user')return 'O retorno do Google não foi concluído. Tente o outro método de entrada.';
  if(code==='auth/popup-closed-by-user'||code==='auth/cancelled-popup-request')return 'Login cancelado. Tente novamente.';
  if(code==='permission-denied')return 'Sem permissão no Firestore. Confira as regras publicadas.';
  if(code==='unavailable'||code==='auth/network-request-failed')return 'Conexão indisponível. Confira sua internet.';
@@ -118,7 +133,7 @@ function syncLabel(text,error=false){
  const n=status();if(n){n.textContent=text;n.classList.toggle('accountError',error);}
  const s=document.querySelector('#accountNotice');if(s){s.hidden=!error;s.querySelector('span').textContent=text;}
 }
-function fail(e){console.error('Arcane account:',e);message().textContent=describe(e);login().disabled=!!auth?.currentUser;retry().hidden=false;}
+function fail(e){console.error('Arcane account:',e);message().textContent=describe(e)+(e?.code?' ('+e.code+')':'');buttons(!auth||!!auth.currentUser||displaced||signingOut);retry().hidden=false;}
 function getPending(uid){
  const raw=localStorage.getItem(outbox(uid));if(raw===null)return null;
  const e=JSON.parse(raw);
@@ -283,7 +298,7 @@ async function chooseName(u,existing){
  const form=gate.querySelector('#chooseName'),input=form.querySelector('input'),submit=form.querySelector('button');
  const notice=form.querySelector('[role=status]');
  message().textContent='Escolha seu nome de jogador';
- login().hidden=true;form.hidden=false;
+ login().hidden=alt.hidden=true;form.hidden=false;
  notice.textContent=initial?'Esse nome já está em uso. Escolha outro.':'';
  input.focus();
  try{
@@ -304,14 +319,14 @@ async function chooseName(u,existing){
     }
    };
   });
- }finally{form.hidden=true;form.onsubmit=null;login().hidden=false;}
+ }finally{form.hidden=true;form.onsubmit=null;login().hidden=alt.hidden=false;}
 }
 async function bootstrap(u,interactive=false){
- if(starting)return;starting=true;login().disabled=true;retry().hidden=true;
+ if(starting)return;starting=true;buttons(true);retry().hidden=true;
  message().textContent='Carregando seu progresso…';
  try{
    user=u;ref=api.doc(db,'players',u.uid);
-   let remote=await enterSession(u,interactive),cached=getPending(u.uid);
+   let remote=await enterSession(u,interactive);clearIntent();const cached=getPending(u.uid);
    if(cached){
      pendingRaw=cached.raw;pending=cached.entry;
      // Validate the local save before uploading it.
@@ -379,20 +394,41 @@ async function start(){
    api={...authSDK,...firestoreSDK};
    const app=appSDK.initializeApp({apiKey:"AIzaSyAeovRg3xfs8qBvtHI7KMOzpRmZfc3iP1M",authDomain:"arcaedeck.firebaseapp.com",projectId:"arcaedeck",storageBucket:"arcaedeck.firebasestorage.app",messagingSenderId:"677123165759",appId:"1:677123165759:web:388e3fff75c1ce4016728a"});
    auth=api.getAuth(app);db=api.getFirestore(app);
-   await api.setPersistence(auth,api.browserLocalPersistence);
-   login().onclick=async()=>{
-     login().disabled=true;retry().hidden=true;message().textContent='Escolha sua conta Google…';
-     popup=true;
-     try{const provider=new api.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});const result=await api.signInWithPopup(auth,provider);await bootstrap(result.user,true);}
-     catch(e){fail(e);if(!auth.currentUser)login().disabled=false;}
-     finally{popup=false;}
-   };
+   try{await api.setPersistence(auth,api.browserLocalPersistence);}
+   catch(e){if(!['auth/web-storage-unsupported','auth/unsupported-persistence-type'].includes(e?.code))throw e;await api.setPersistence(auth,api.browserSessionPersistence);}
+   const provider=()=>{const p=new api.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return p;};
+   async function signIn(mode){
+     if(starting||popup||displaced||signingOut)return;
+     buttons(true);retry().hidden=true;message().textContent='Escolha sua conta Google…';
+     writeIntent(mode);popup=true;
+     try{
+       if(mode==='redirect'){await api.signInWithRedirect(auth,provider());return;}
+       const result=await api.signInWithPopup(auth,provider());await bootstrap(result.user,true);
+     }catch(e){
+       if(freshGoogleLogin(readIntent(),auth.currentUser)){await bootstrap(auth.currentUser,true);}
+       else{clearIntent();fail(e);if(!auth.currentUser)buttons(false);}
+     }finally{popup=false;}
+   }
+   login().onclick=()=>signIn('popup');alt.onclick=()=>signIn('redirect');
+   const intent=readIntent();let redirectResult=null,redirectError=null;
+   if(intent?.mode==='redirect'){
+     message().textContent='Confirmando retorno do Google…';
+     try{redirectResult=await api.getRedirectResult(auth);}catch(e){redirectError=e;}
+   }
+   let first=true;
    api.onAuthStateChanged(auth,u=>{
-     if(popup||displaced)return;
-     if(ready||signingOut){if(u?.uid!==user?.uid){ready=false;lock(true);location.reload();}return;}
-     if(!u){login().disabled=false;message().textContent=sessionStorage.getItem(displacedNotice)||'Entre com sua conta Google para jogar e salvar seu progresso.';sessionStorage.removeItem(displacedNotice);return;}
-     if(!u.providerData.some(p=>p.providerId==='google.com')){message().textContent='Entre usando uma conta Google.';api.signOut(auth).catch(fail);return;}
-     bootstrap(u);
+     if(popup||displaced||signingOut)return;
+     if(ready){if(u?.uid!==user?.uid){ready=false;SAVE.blocked=true;lock(true);buttons(true);retry().hidden=false;message().textContent='A conta mudou. Reabra pelo botão abaixo.';}return;}
+     const initial=first;first=false;
+     if(!u){
+       clearIntent();buttons(false);
+       let notice='';try{notice=sessionStorage.getItem(displacedNotice)||'';sessionStorage.removeItem(displacedNotice);}catch{}
+       message().textContent=notice||(initial&&redirectError?describe(redirectError):initial&&intent?'O Google retornou sem confirmar a sessão. Tente o outro método de entrada.':'Entre com sua conta Google para jogar e salvar seu progresso.');return;
+     }
+     if(!u.providerData.some(p=>p.providerId==='google.com')){clearIntent();message().textContent='Entre usando uma conta Google.';api.signOut(auth).catch(fail);return;}
+     const interactive=initial&&(redirectResult?.user?.uid===u.uid||freshGoogleLogin(intent,u));
+     if(!interactive)clearIntent();
+     bootstrap(u,!!interactive);
    },fail);
  }catch(e){fail(e);}
 }
