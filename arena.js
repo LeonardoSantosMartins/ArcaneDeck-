@@ -119,12 +119,12 @@ function ladder(data,details=false){
 }
 function trophySummary(data){
  const next=data.tiers[data.i+1];
- return '<div class="trophyBalance">'+trophyIcon+'<strong>'+trophyCount(data.points)+'</strong><span>Troféus atuais</span></div><strong class="trophyCurrent">'+data.tiers[data.i].name+'</strong>'+progress(data.percent)+'<p>'+(next?'Faltam <b>'+trophyCount(Math.max(0,next.min-data.points))+' troféus</b> para '+next.name:'Ranque máximo alcançado')+'</p><p class="trophyHint">Ganhe troféus ao vencer partidas ranqueadas. Derrotas reduzem seu total.</p>';
+ return '<div class="trophyBalance">'+trophyIcon+'<strong>'+trophyCount(data.points)+'</strong><span>Troféus atuais</span></div><strong class="trophyCurrent">'+data.tiers[data.i].name+'</strong><p>'+(next?'Faltam <b>'+trophyCount(Math.max(0,next.min-data.points))+' troféus</b> para '+next.name:'Ranque máximo alcançado')+'</p><p class="trophyHint">Ganhe troféus ao vencer partidas ranqueadas. Derrotas reduzem seu total.</p>';
 }
 rank.onclick=rail.onclick=()=>{
  const data=window.arcaneLadder?.();if(!data)return;
  ranks.innerHTML='<form method="dialog"><button aria-label="Fechar">×</button></form><small>Temporada 1</small><h2 id="arenaRankHeading">Caminho dos Troféus</h2><div class="arenaTrack">'+ladder(data,true)+'</div>'+trophySummary(data);
- ranks.showModal();const track=ranks.querySelector('.arenaTrack'),now=track.querySelector('.current');track.scrollLeft=now.offsetLeft-track.clientWidth/2+now.clientWidth/2;
+ ranks.showModal();
 };
 window.refreshArena=()=>{
  if(!D?.deck||!window.arcaneLadder)return;

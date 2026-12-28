@@ -254,12 +254,15 @@ function boxEntries(d,filter='all',search=''){
  });
 }
 function boxTile(id,n){
- const c=CARDS[id],owned=isBasicEnergy(c)||Number(D.col[id]||0)>0;
- const count=isBasicEnergy(c)?'∞':Number(D.col[id]||0);
+ const c=CARDS[id],unlimited=isBasicEnergy(c);
+ const count=unlimited?'∞':Math.max(0,Number(D.col[id])||0);
+ const missing=unlimited?0:Math.max(0,n-count),owned=missing===0;
+ const collectionText=unlimited?'Na coleção: ∞':'Na coleção: '+count+'/'+n;
+ const missingText=missing?' · '+(missing===1?'Falta 1':'Faltam '+missing):'';
  const art=c.type==='energy'?deckIconArt(id):'<div class="boxTileArt" style="background-image:'+escDeck(artBackground(c))+'"></div>';
- return '<button type="button" class="boxTile '+(owned?'owned':'unowned')+'" data-box-card="'+escDeck(id)+'" aria-label="'+escDeck(c.name+' · '+n+' no deck · '+count+' na coleção')+'">'+art+
+ return '<button type="button" class="boxTile '+(owned?'owned':'unowned')+'" data-box-card="'+escDeck(id)+'" aria-label="'+escDeck(c.name+' · '+n+' no deck · '+count+' na coleção'+missingText)+'">'+art+
  '<span class="boxTileBadges"><b>×'+n+'</b>'+(c.type==='king'?'<b>♛</b>':c.type==='creature'?'<b>'+c.hp+' HP</b>':'')+'</span>'+
- '<span class="boxTileCaption"><strong>'+escDeck(c.name)+'</strong><small>Na coleção: '+count+'</small></span></button>';
+ '<span class="boxTileCaption"><strong>'+escDeck(c.name)+'</strong><small>'+collectionText+'</small>'+(missing?'<small class="boxMissing">'+(missing===1?'Falta 1':'Faltam '+missing)+'</small>':'')+'</span></button>';
 }
 function boxGrid(d){
  const entries=boxEntries(d,boxFilter,boxSearch);
