@@ -1811,7 +1811,7 @@ for (const [path,prop] of Object.entries({"assets/ui/ativo.png": "--arc-img-77",
 document.getElementById('arcane-favicon').href=arcaneAsset('assets/icons/arcana.png');
 </script>
 <style>
-#deckManager{flex-direction:column;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#392654,#110c1c 75%);padding:clamp(12px,3vw,36px);gap:14px}.dmHead,.dmActions{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}.dmHead h2{margin:0;color:#e8c26a;font-size:clamp(21px,3vw,34px)}.dmNote,.dmHead p{color:#c7b8d7;font-size:14px;margin:5px 0}.dmGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:12px;align-content:start}.dmTile{border:1px solid #8b704d;border-radius:10px;overflow:hidden;background:#20182e}.dmTile.active{border:2px solid #e6c367;box-shadow:0 0 12px #b28a3840}.dmCover{height:clamp(90px,22vh,190px);position:relative;overflow:hidden;background:#352548}.dmCover .artw{position:absolute;inset:0;width:100%;height:100%;margin:0;background-size:cover;background-position:center}.dmCover:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent,#120c1cec)}.dmTitle{position:absolute;bottom:8px;left:12px;right:12px;z-index:1;overflow-wrap:anywhere}.dmTitle strong{display:block;font-size:19px}.dmTitle small{color:#e8c26a}.dmBody{padding:10px}.dmBody p{margin:3px 0 8px;font-size:13px}.dmBody button{padding:7px 9px;font-size:12px}.dmActions{justify-content:flex-start}.dmActions button[aria-pressed=true]{border-color:gold}.dmIcons{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;max-height:50vh;overflow:auto}.dmIcons button{width:110px;padding:5px;font-size:11px}.dmIcons .artw{width:100%;height:64px;background-size:cover;background-position:center;margin:0}.dmIcons button[aria-pressed=true]{outline:2px solid gold}@media(max-height:500px){#deckManager{padding:8px;gap:7px}.dmGrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.dmHead p,.dmNote{font-size:11px}}
+#deckManager{flex-direction:column;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#392654,#110c1c 75%);padding:clamp(12px,3vw,36px);gap:14px}.dmHead,.dmActions{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}.dmHead h2{margin:0;color:#e8c26a;font-size:clamp(21px,3vw,34px)}.dmNote,.dmHead p{color:#c7b8d7;font-size:14px;margin:5px 0}.dmGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:12px;align-content:start}.dmTile{border:1px solid #8b704d;border-radius:10px;overflow:hidden;background:#20182e}.dmTile.active{border:2px solid #e6c367;box-shadow:0 0 12px #b28a3840}.dmCover{height:clamp(90px,22vh,190px);position:relative;overflow:hidden;background:#352548}.dmCover .artw{position:absolute;inset:0;width:100%;height:100%;margin:0;background-size:cover;background-position:center}.dmCover:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent,#120c1cec)}.dmTitle{position:absolute;bottom:8px;left:12px;right:12px;z-index:1;overflow-wrap:anywhere}.dmTitle strong{display:block;font-size:19px}.dmTitle small{color:#e8c26a}.dmBody{padding:10px}.dmBody p{margin:3px 0 8px;font-size:13px}.dmBody button{padding:7px 9px;font-size:12px}.dmActions{justify-content:flex-start}.dmActions button[aria-pressed=true]{border-color:gold}@media(max-height:500px){#deckManager{padding:8px;gap:7px}.dmGrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.dmHead p,.dmNote{font-size:11px}}
 
 /* Grade de decks: tiles quadrados, compactos e sem expansão quando há poucos decks. */
 #deckManager{--dm-size:clamp(120px,12vw,168px);overflow-y:auto;overflow-x:hidden}
@@ -2005,7 +2005,7 @@ html #map{background:var(--wood-surface);background-size:cover}
 #victoryCache .vcTorn{animation:tear .31s ease-in both}
 @media(prefers-reduced-motion:reduce){#victoryCache .vcFlip{transition:none}#victoryCache .vcTorn{animation:none}}
 
-</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.2.20"></script><script src="./full-art-framing.js"></script><style>
+</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.2.21"></script><script src="./full-art-framing.js"></script><style>
 .boxTabs,.boxShelf{display:grid;gap:12px;margin:14px auto}
 .boxTabs{grid-template-columns:1fr 1.5fr;max-width:480px;gap:6px}
 .boxTabs button,.boxShelf button{color:#ffedc9;background:linear-gradient(#30223f,#140f20);border:1px solid #9b764e;border-radius:10px;padding:10px;cursor:pointer;font:bold 15px Georgia}
@@ -2036,7 +2036,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 </style><style>#chooseName:not([hidden]){display:grid;gap:10px;text-align:left}#chooseName input{padding:12px;width:100%;min-width:0;border-radius:8px;background:#181126;color:white;border:1px solid #ddba72;font-size:16px}#chooseName [role=status]{color:#ffcb94}#accountGate article:has(#chooseName:not([hidden])){max-height:92dvh;overflow:auto}#accountGate [hidden]{display:none!important}</style></head>
   <body>
-    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.2.20 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
+    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.2.21 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
     <div id="accountNotice" hidden><span></span><button id="accountRetrySync">Sincronizar</button></div>
     <div id="menu" class="screen" inert>
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
@@ -2045,7 +2045,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.2.20 · Verificação automática</small></div>
+        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.2.21 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
         <button onclick="openShop()">Loja de cartas</button>
@@ -2703,6 +2703,39 @@ const applySelvaEntrySilent=applySelvaEntry;
 applySelvaEntry=function(e,ref){if(e.unit&&frozen(e.unit))return false;const result=applySelvaEntrySilent(e,ref);if(result===true)sfx(e.id==='saci'?'skillTrick':e.id==='curupira'?'skillForest':'skillWater');return result;};
 
 // A chave antiga permanece intocada inclusive depois da primeira gravação.
+// Stable cosmetic IDs shared by the picker, deck tiles and saved profiles.
+const deckCrests={
+ sun:['Olho solar','#ffae4b','M20 1l3 7 7-4-2 8 9 1-5 4Q20 5 8 17l-5-4 9-1-2-8 7 4ZM3 21Q20 3 37 21Q20 39 3 21M9 21Q20 9 31 21Q20 33 9 21M15 21a5 5 0 1 0 10 0 5 5 0 1 0-10 0M10 31l7 2 3 6 3-6 7-2-10 1Z'],
+ wolf:['Alcateia','#f5acaa','M3 4l12 8 5-3 5 3 12-8-4 15 3 4-8 3-8 12-8-12-8-3 3-4ZM8 16l6 8 4-1-3-4ZM32 16l-6 8-4-1 3-4ZM16 28l4 5 4-5Z'],
+ lotus:['Lótus','#fff1e6','M20 3Q9 15 20 26Q31 15 20 3M3 10Q5 28 18 29Q16 17 3 10M37 10Q35 28 22 29Q24 17 37 10M3 26Q20 36 37 26Q20 45 3 26'],
+ eclipse:['Eclipse','#e083bc','M28 5A16 16 0 1 0 35 27A15 15 0 0 1 28 5M28 9l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z'],
+ bat:['Asas da noite','#9f9fe4','M1 8Q7 16 15 14l-1-7 6 5 6-5-1 7Q33 16 39 8l-4 16q-8-4-8 5l-4-1-3 8-3-8-4 1q0-9-8-5ZM14 18l5 5-1-4ZM26 18l-5 5 1-4Z'],
+ helm:['Guardião','#ff475b','M5 22Q3 7 17 5l3 10 3-10q14 2 12 17l-4-6-9 5v14l-2 3-2-3V21l-9-5ZM8 21l7 4v10l-7-6ZM32 21l-7 4v10l7-6Z'],
+ sword:['Lâmina','#ff7745','M20 1l5 8-2 15h-6L15 9ZM20 7l-1 15 2-3ZM6 21l9 5h10l9-5-3 8H22v5l2 2-4 3-4-3 2-2v-5H9Z'],
+ shield:['Fortaleza','#ffc04a','M20 2Q15 9 4 8Q4 28 20 38Q36 28 36 8Q25 9 20 2M20 8l11 4q-1 12-11 21Q10 24 9 12ZM20 12l7 3-7 13-7-13Z'],
+ potion:['Elixir','#ffa085','M13 3h14v5H13ZM15 10h10v7l9 13q3 7-6 7H12q-9 0-6-7l9-13ZM18 13v5l-5 8 6-2 8 2-5-8v-5ZM14 30a2 2 0 1 0 4 0 2 2 0 1 0-4 0'],
+ crown:['Coroa','#ffd69a','M2 9l10 10L20 4l8 15L38 9l-6 20H8ZM20 16l-4 6 4 4 4-4ZM8 31h24v4H8Z'],
+ rune:['Labirinto','#e171bc','M20 1L39 20 20 39 1 20 16 5l3 3L7 20l13 13 13-13-13-13ZM20 10l10 10-10 10-10-10ZM20 16l-4 4 4 4 4-4Z'],
+ crystal:['Cristal','#ba7ce6','M20 1l7 13-7 21-7-21ZM3 13l9 6 6 17-12-11ZM37 13l-9 6-6 17 12-11Z'],
+ fire:['Chamas','#ff5434','M19 1Q37 15 30 21l5-5Q40 31 20 38Q-1 31 7 15l4 8Q9 13 19 1M20 14Q22 20 16 23Q11 30 20 34Q30 28 20 14'],
+ tide:['Marés','#389efa','M20 1Q49 33 20 38Q-9 33 20 1M20 8Q11 19 11 24Q20 14 29 24Q28 19 20 8M12 29Q18 37 26 31Q32 24 22 23Q16 23 18 29l4 1-1-4 4 2q-4 7-13 1'],
+ frost:['Geada','#7ce4ef','M20 1l5 9-5 8-5-8ZM5 10l12 10v6L5 17ZM35 10L23 20v6l12-9ZM4 21l16 10 16-10-16 18Z'],
+ heart:['Vitalidade','#ff509b','M20 36L5 21C-6 6 13 0 20 12C27 0 46 6 35 21Z'],
+ eye:['Vigia','#e9d6b7','M20 1L37 20 20 39 3 20ZM20 8Q6 20 20 32Q34 20 20 8M20 12l3 8-3 8-3-8Z'],
+ claw:['Garras','#ffb743','M3 28Q6 9 29 3Q11 13 3 28M9 34Q14 13 35 10Q18 20 9 34M19 37Q23 22 38 19Q27 27 19 37'],
+ leaf:['Bosque','#a0df56','M20 1C4 15 0 30 18 33V38H22V33C40 30 36 15 20 1M20 7Q2 26 18 29L20 14 22 29Q38 26 20 7'],
+ bolt:['Tempestade','#e8f549','M24 1L6 24h12l-3 15 19-24H22Z']
+};
+function crestKey(id){
+ const key=typeof id==='string'&&id.startsWith('crest:')?id.slice(6):'';
+ return Object.hasOwn(deckCrests,key)?key:null;
+}
+function crestArt(key){
+ const [,color,path]=deckCrests[key];
+ return `<div class="artw deckCrest" style="--tone:${color}"><svg viewBox="0 0 88 88" aria-hidden="true">
+ <g transform="rotate(45 44 44)" stroke="currentColor" fill="none"><rect x="15" y="15" width="58" height="58" rx="10" stroke-width="5"/><rect x="20" y="20" width="48" height="48" rx="6" opacity=".35"/></g>
+ <path transform="translate(24 24)" fill="currentColor" fill-rule="evenodd" d="${path}"/></svg></div>`;
+}
 const SAVE = {
   legacy: 'arcane_deck_save',
   previous: 'arcane_deck_save_v3',
@@ -5259,6 +5292,7 @@ function ownedDeckBoxes(data){
  return shopDecks.filter(d=>keys.includes(d.key));
 }
 function validDeckIcon(data,icon){
+ if(crestKey(icon))return true;
  const key=deckBoxKey(icon);
  return key?ownedDeckBoxes(data).some(d=>d.key===key):typeof icon==='string'&&Object.hasOwn(CARDS,icon);
 }
@@ -5283,7 +5317,7 @@ function normalizeDecks(data){
 function initDeck(){normalizeDecks(D);SAVE.store(D);}
 function escDeck(s){return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function openDeckManager(mode='rogue'){EDR=false;EDM=mode==='training'?'training':'rogue';EDID=null;closeChoice();$('#pop').style.display='none';show('deckManager');renderDeckManager();}
-function deckIconArt(id){const key=deckBoxKey(id);if(key&&ownedDeckBoxes(D).some(d=>d.key===key))return '<div class="artw deckBoxIcon"><img src="./deck-boxes/'+key+'.webp" alt="" draggable="false" loading="lazy"></div>';const c=CARDS[id]||CARDS.k1;return c.type==='energy'?(energyFiles[c.e]?`<div class="artw" style="background-image:url('${arcaneAsset('assets/referencias/Cartas de energia/'+energyFiles[c.e]+' Card.png')}')"></div>`:`<div class="artw newEnergy ${c.e}">${gem(c.e)}</div>`):artHTML({...c,titles:[]});}
+function deckIconArt(id){const crest=crestKey(id);if(crest)return crestArt(crest);const key=deckBoxKey(id);if(key&&ownedDeckBoxes(D).some(d=>d.key===key))return '<div class="artw deckBoxIcon"><img src="./deck-boxes/'+key+'.webp" alt="" draggable="false" loading="lazy"></div>';const c=CARDS[id]||CARDS.k1;return c.type==='energy'?(energyFiles[c.e]?`<div class="artw" style="background-image:url('${arcaneAsset('assets/referencias/Cartas de energia/'+energyFiles[c.e]+' Card.png')}')"></div>`:`<div class="artw newEnergy ${c.e}">${gem(c.e)}</div>`):artHTML({...c,titles:[]});}
 
 function canViewEnemyCatalog(){return !window.referee&&window.ArcaneAccount?.canFrameArt?.()===true;}
 function syncEnemyCatalogAccess(){
@@ -5398,19 +5432,37 @@ function chooseDeckIcon(){
  if(EDR)return;
  const d=deckObj(),fromEditor=$('#col').classList.contains('on'),ids=[...new Set([d.king,...Object.keys(d.cards)])];
  const boxes=ownedDeckBoxes(D),finish=()=>{closeChoice();if(fromEditor)edRender();else{EDID=null;renderDeckManager();}};
- const option=(id,label)=>`<button type="button" data-dm-icon="${id}" aria-pressed="${d.icon===id}">${deckIconArt(id)}<span>${escDeck(label)}</span></button>`;
- openChoice(`<h2>Arte do deck</h2><p>Escolha a capa do seu deck.</p>
- <div class="dmIconSection"><h3>Caixas adquiridas</h3>${boxes.length?'<div class="dmIcons dmBoxIcons">'+boxes.map(box=>option('box:'+box.key,box.name)).join('')+'</div>':'<p>Compre um deck na loja para desbloquear a imagem da caixa como ícone.</p>'}</div>
- <div class="dmIconSection"><h3>Cartas do deck</h3><div class="dmIcons">${ids.map(id=>option(id,CARDS[id].name)).join('')}</div></div>
- <button id="dmIconCancel">Cancelar</button>`,finish);
- for(const b of modal.querySelectorAll('[data-dm-icon]'))b.onclick=()=>{
+ const groups=[
+  ['Emblemas',Object.entries(deckCrests).map(([key,[name]])=>['crest:'+key,name])],
+  ['Caixas',boxes.map(box=>['box:'+box.key,box.name])],
+  ['Cartas',ids.map(id=>[id,CARDS[id].name])]
+ ];
+ openChoice(`<h2>Arte do deck</h2><div class="crestTabs" role="group" aria-label="Tipo de capa">${groups.map(([label],i)=>`<button type="button" data-crest-tab="${i}">${label}</button>`).join('')}</div>
+ <div class="crestGallery"></div><div class="crestFooter"><span></span><button id="dmIconCancel">Cancelar</button></div>`,finish);
+ modal.querySelector('.decision').classList.add('crestPicker');
+ const gallery=modal.querySelector('.crestGallery'),tabs=[...modal.querySelectorAll('[data-crest-tab]')];
+ const caption=modal.querySelector('.crestFooter span');
+ function showGroup(i){
+  tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+  gallery.classList.toggle('symbols',i===0);
+  gallery.innerHTML=groups[i][1].map(([id,label])=>`<button type="button" data-dm-icon="${escDeck(id)}" aria-label="${escDeck(label)}" title="${escDeck(label)}" aria-pressed="${d.icon===id}">${deckIconArt(id)}${i?'<span>'+escDeck(label)+'</span>':''}</button>`).join('')||'<p>As caixas dos decks adquiridos na loja aparecem aqui.</p>';
+  gallery.scrollTop=0;
+  const current=groups[i][1].find(([id])=>id===d.icon);
+  caption.textContent=current?'Em uso · '+current[1]:['Escolha um emblema','Caixas adquiridas','Cartas do deck'][i];
+ }
+ tabs.forEach((b,i)=>b.onclick=()=>showGroup(i));
+ showGroup(0);
+ gallery.onclick=e=>{
+  const b=e.target.closest('[data-dm-icon]');
+  if(!b)return;
   const icon=b.dataset.dmIcon;
-  if(!validDeckIcon(D,icon)||(!deckBoxKey(icon)&&!ids.includes(icon)))return;
+  if(!validDeckIcon(D,icon)||(!crestKey(icon)&&!deckBoxKey(icon)&&!ids.includes(icon)))return;
   const old=d.icon;d.icon=icon;
   if(!SAVE.store(D)){d.icon=old;toast('Não foi possível salvar o ícone.');return;}
   finish();
  };
  $('#dmIconCancel').onclick=finish;
+ (gallery.querySelector('[aria-pressed=true]')||gallery.querySelector('button')).focus({preventScroll:true});
 }
 function clearDeck() {
   const d = deckObj();
@@ -6567,7 +6619,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 6.2.20</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 6.2.21</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -8223,8 +8275,8 @@ if (window !== top && location.search==='?referee') {
 
 </script>
   <section hidden id="net"><article></article></section>
-    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.2.20"></script><script src="./deck-shop.js"></script>
-<script src="./battle-pass.js"></script><script src="./account.js?v=6.2.20"></script>
+    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.2.21"></script><script src="./deck-shop.js"></script>
+<script src="./battle-pass.js"></script><script src="./account.js?v=6.2.21"></script>
 <link rel="stylesheet" href="./lore.css"><script src="./lore.js"></script>
 <link rel="stylesheet" href="./arena.css"><script src="./arena.js"></script>
 <link rel="stylesheet" href="./special.css"><script src="./summons.js"></script><script src="./events.js"></script>

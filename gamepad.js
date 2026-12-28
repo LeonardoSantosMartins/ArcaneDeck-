@@ -110,6 +110,7 @@ function sync(){
  let initial=choose(list,'#online,[data-game-mode][aria-pressed=true],.dmCover[aria-pressed=true],.nd:not(:disabled),[data-energy-slot],#guestLogin');
  if(battle())initial=choose(list,hand)||choose(list,'#table .slot[data-p="0"]');
  if(r?.id==='modal'&&q('.dmManageButtons',r))initial=choose(list,'[data-dm-option="edit"],[data-activate-ed]');
+ if(r?.id==='modal'&&q('.crestPicker',r))initial=choose(list,'[data-dm-icon][aria-pressed=true]')||choose(list,'[data-dm-icon]');
  if(r?.id==='col')initial=choose(list,'[data-ed="col"]');
  if(r?.id==='preferences')initial=choose(list,'#cinemaMode');
  if(r?.id==='accountGate'&&!q('#guestCreate',r)?.hidden)initial=choose(list,'[data-quick]');

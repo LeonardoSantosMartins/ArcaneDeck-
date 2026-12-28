@@ -1,5 +1,6 @@
-# Arcane Deck Web · Beta 6.2.20
+# Arcane Deck Web · Beta 6.2.21
 
+- Seleção de capa em index.html, arena.css e gamepad.js com 20 emblemas, caixas e cartas. Testes simulados de seleção, bloqueio de caixas e falha ao salvar passaram.
 - Editor usa a variante exibida no clique, arraste e A. X respeita a seleção manual. Estoque e controle simulados com variantes misturadas. Teste físico pendente.
 - Eventos em events.js, special.css e event-server/calendar.mjs. Vidas sobre o mapa e prévia dos prêmios das oito casas. Revelação final e retorno validados em simulação e guards.test.mjs. Entrega econômica por casa pendente de integração no evento oficial.
 - Bots por ranque, apenas com 1 a 4 perfis online confirmados pelo diretório da versão. Com 5 ou mais, somente PvP. Testes em tests/ranked-bots.js simulam entradas, saídas, duplicatas, pareamento e limites. Falta validar com cinco dispositivos reais.
