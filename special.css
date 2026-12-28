@@ -161,3 +161,25 @@
  #fortress .eventLifeHUD{margin:3px 5px;padding:4px 10px;gap:8px}
  #fortress .eventLife{padding-right:8px}
 }
+
+#summoning.fieldEvolution{background:none;display:block}
+#summoning.fieldEvolution .fieldFocus{inset:0;background:#0b0616;pointer-events:none}
+#summoning .evoStage{width:var(--ew);height:var(--eh);pointer-events:none;overflow:visible;isolation:isolate}
+#summoning .evoStage>*{position:absolute;pointer-events:none}
+#summoning .evoOld,#summoning .evoNew{inset:0;z-index:2;filter:drop-shadow(0 0 10px var(--light));transform-origin:center}
+#summoning .evoOld>.card,#summoning .evoNew>.card{margin:0;width:100%;height:100%}
+#summoning .evoGround{left:0;top:55%;width:100%;aspect-ratio:1;border:2px solid var(--light);border-radius:50%;box-shadow:0 0 18px var(--light),inset 0 0 12px var(--light);z-index:1}
+#summoning .evoOrbit{inset:8% -20%;border:2px dashed var(--light);border-radius:50%;box-shadow:0 0 10px var(--light);z-index:1}
+#summoning .evoBeam{inset:-35% -15%;background:linear-gradient(90deg,transparent,var(--light),#fff,var(--light),transparent);border-radius:35%;z-index:4;filter:blur(3px)}
+#summoning .evoWave{inset:10% -5%;border:2px solid var(--light);border-radius:50%;box-shadow:0 0 15px var(--light);z-index:3}
+#summoning .evoSpark{top:48%;left:50%;width:var(--size);height:var(--size);background:var(--spark);border-radius:50%;box-shadow:0 0 8px var(--spark);z-index:5}
+#summoning .spark-arcana,#summoning .spark-terra{border-radius:0}
+#summoning .spark-floresta{border-radius:100% 0}
+#summoning .spark-ar,#summoning .spark-chama{width:calc(var(--size)*2.3)}
+#summoning .evoName{bottom:110%;left:50%;transform:translateX(-50%);width:max-content;max-width:min(180px,40vw);padding:4px 9px;border:1px solid var(--light);border-radius:7px;background:#160d25f0;text-align:center;z-index:6;text-shadow:0 1px 3px #000}
+#summoning .evoName.below{bottom:auto;top:108%}
+#summoning .evoName small{font:600 9px system-ui;color:var(--light);letter-spacing:.03em}
+#summoning .evoName strong{font:600 clamp(11px,1.4vw,16px) Georgia;margin:2px 0;overflow-wrap:anywhere}
+#summoning.fieldEvolution>button{position:absolute;z-index:10}
+#summoning:not(.fieldEvolution) header{border-image:linear-gradient(90deg,transparent,var(--light),#fff2c5,var(--light),transparent) 1}
+#summoning:not(.fieldEvolution) header small,#summoning:not(.fieldEvolution) header span{color:var(--light)}

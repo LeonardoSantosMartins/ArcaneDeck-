@@ -405,3 +405,7 @@ html #menu.on #progressPage:not([hidden]){width:min(610px,94vw);max-height:94dvh
  #menu #modePage .modeChoice{transform:none!important}
  #menu #modePage .modeCard:after{display:none}
 }
+
+#shop .devPackReset,#battlePassPage .devPassPoints{min-height:32px;padding:5px 10px;font:600 12px/1.2 system-ui;border:1px solid #bb91e2;background:#38244e;color:#f0d8ff;border-radius:6px;white-space:normal}
+#shop .devPackReset{grid-column:1/-1;justify-self:end}
+#battlePassPage .devPassPoints{justify-self:end}

@@ -37,6 +37,14 @@ function credit(id,outcome,bot){
  D.battlePass={...p,points:p.points+gain,matches:{...p.matches,[id]:gain}};
  return gain;
 }
+function grantDevPoints(){
+ if(!devResources()||SAVE.blocked||D.purchase||$('#battlePassPage').hidden||!$('#menu').classList.contains('on'))return false;
+ const p=state(),gain=Math.min(50,max-p.points);
+ if(!gain)return false;
+ const before=structuredClone(D);D.battlePass={...p,points:p.points+gain};
+ if(!save()){D=before;render();toast('Não foi possível salvar os pontos.');return false;}
+ render();toast('+'+gain+' pontos do Passe · DEV');return true;
+}
 function pointsFor(id){return Object.hasOwn(state().matches,id)?state().matches[id]:0;}
 function name(r){
  if(r.gold)return r.gold+' moedas'+(r.boost?' + Elixir da Fortuna (5h)':'');
@@ -160,8 +168,9 @@ function render(initial=false){
  panel.classList.add('bpV2','bp2Lite');
  const active=coinBoostMultiplier(D)===3,stock=D.coinBoostItems||0;
  panel.innerHTML='<header class="bp2Header"><button type="button" class="bp2Back" data-bp-back>‹ Voltar</button><div class="bp2Heading">'+bpIcon('crown')+'<div><h2>Passe de Batalha</h2><small>Temporada 1 · '+levels.length+' níveis</small></div></div><div class="bp2Elixir">'+bpIcon('potion')+'<div><b>Elixir da Fortuna · 5h</b><small>'+escDeck(active?coinBoostStatus():'Inativo')+' · Estoque: '+stock+'</small></div><button type="button" data-bp-elixir '+(!stock||SAVE.blocked||D.purchase?'disabled':'')+'>'+(active?'+5h':'Ativar 5h')+'</button></div></header>'+
- '<section class="bp2Progress"><div class="bp2Badge"><small>Nível</small><b>'+level+'</b></div><div class="bp2ProgressMain"><div><b>'+bpNum(p.points)+' / '+bpNum(max)+' pts</b><small>'+(level===levels.length?'Concluído':(step-within)+' pts para o próximo nível')+'</small></div><progress max="'+max+'" value="'+Math.min(p.points,max)+'" aria-label="Progresso do passe"></progress></div><div class="bp2Available">'+bpIcon('chest')+'<div><b>'+available+(available===1?' disponível':' disponíveis')+'</b><small>'+claimedCount+' / '+levels.length+' resgatadas</small></div></div></section>'+
+ '<section class="bp2Progress"><div class="bp2Badge"><small>Nível</small><b>'+level+'</b></div><div class="bp2ProgressMain"><div><b>'+bpNum(p.points)+' / '+bpNum(max)+' pts</b><small>'+(level===levels.length?'Concluído':(step-within)+' pts para o próximo nível')+'</small></div><progress max="'+max+'" value="'+Math.min(p.points,max)+'" aria-label="Progresso do passe"></progress></div><div class="bp2Available">'+bpIcon('chest')+'<div><b>'+available+(available===1?' disponível':' disponíveis')+'</b><small>'+claimedCount+' / '+levels.length+' resgatadas</small></div></div>'+(devResources()?'<button type="button" class="devPassPoints" data-bp-dev '+(p.points>=max||SAVE.blocked||D.purchase?'disabled':'')+'>+50 pts · DEV</button>':'')+'</section>'+
  '<div class="bp2Board"><div class="bp2Lanes"><div class="bp2Lane bp2LanePremium">'+bpIcon('crown')+'<b>Passe<br>premium</b><small>Prévia</small><span class="bp2Inactive">'+bpIcon('lock')+' Inativo</span></div><div class="bp2LaneCenter">Nível</div><div class="bp2Lane bp2LaneFree">'+bpIcon('ticket')+'<b>Passe<br>gratuito</b><small>Recompensas</small></div></div><div class="bp2Viewport"><div class="bp2Track" tabindex="0" role="region" aria-label="Trilhas do passe">'+levels.map((r,i)=>'<div class="bp2Column" data-bp-level="'+(i+1)+'"></div>').join('')+'</div><button type="button" class="bp2Nav bp2Prev" data-bp-prev aria-label="Recompensas anteriores">‹</button><button type="button" class="bp2Nav bp2Next" data-bp-next aria-label="Próximas recompensas">›</button></div></div>';
+ const devButton=panel.querySelector('[data-bp-dev]');if(devButton)devButton.onclick=grantDevPoints;
  panel.querySelector('[data-bp-back]').onclick=()=>menuPage('home');
  panel.querySelector('[data-bp-elixir]').onclick=()=>activateCoinBoost();
  const track=panel.querySelector('.bp2Track'),prev=panel.querySelector('[data-bp-prev]'),next=panel.querySelector('[data-bp-next]');
