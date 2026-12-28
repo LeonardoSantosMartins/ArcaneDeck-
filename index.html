@@ -2005,7 +2005,7 @@ html #map{background:var(--wood-surface);background-size:cover}
 #victoryCache .vcTorn{animation:tear .31s ease-in both}
 @media(prefers-reduced-motion:reduce){#victoryCache .vcFlip{transition:none}#victoryCache .vcTorn{animation:none}}
 
-</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.6.3"></script><script src="./full-art-framing.js"></script><style>
+</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.6.4"></script><script src="./full-art-framing.js"></script><style>
 .boxTabs,.boxShelf{display:grid;gap:12px;margin:14px auto}
 .boxTabs{grid-template-columns:1fr 1.5fr;max-width:480px;gap:6px}
 .boxTabs button,.boxShelf button{color:#ffedc9;background:linear-gradient(#30223f,#140f20);border:1px solid #9b764e;border-radius:10px;padding:10px;cursor:pointer;font:bold 15px Georgia}
@@ -2036,7 +2036,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 </style><style>#chooseName:not([hidden]){display:grid;gap:10px;text-align:left}#chooseName input{padding:12px;width:100%;min-width:0;border-radius:8px;background:#181126;color:white;border:1px solid #ddba72;font-size:16px}#chooseName [role=status]{color:#ffcb94}#accountGate article:has(#chooseName:not([hidden])){max-height:92dvh;overflow:auto}#accountGate [hidden]{display:none!important}</style></head>
   <body>
-    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.6.3 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
+    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.6.4 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
     <div id="accountNotice" hidden><span></span><button id="accountRetrySync">Sincronizar</button></div>
     <div id="menu" class="screen" inert>
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
@@ -2045,7 +2045,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.6.3 · Verificação automática</small></div>
+        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.6.4 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
         <button onclick="openShop()">Loja de cartas</button>
@@ -6650,7 +6650,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 6.6.3</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 6.6.4</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -8306,8 +8306,8 @@ if (window !== top && location.search==='?referee') {
 
 </script>
   <section hidden id="net"><article></article></section>
-    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.6.3"></script><script src="./deck-shop.js"></script>
-<script src="./battle-pass.js"></script><script src="./account.js?v=6.6.3"></script>
+    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.6.4"></script><script src="./deck-shop.js"></script>
+<script src="./battle-pass.js"></script><script src="./account.js?v=6.6.4"></script>
 <link rel="stylesheet" href="./lore.css"><script src="./lore.js"></script>
 <link rel="stylesheet" href="./arena.css"><script src="./arena.js"></script>
 <link rel="stylesheet" href="./special.css"><script src="./summons.js"></script><script src="./events.js"></script>
@@ -8328,5 +8328,58 @@ if (window !== top && location.search==='?referee') {
 <dt>Exibir ⧉</dt><dd>Abrir esta ajuda.</dd></dl>
 <button type="button" data-gp-close>Voltar</button></dialog>
 <link rel="stylesheet" href="./gamepad.css"><script src="./gamepad.js"></script>
+<style id="compact-landscape">
+@media (orientation:landscape) and (max-height:540px){
+ html.mobileDevice{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ html.mobileDevice body{box-sizing:border-box}
+ html.mobileDevice body>.screen{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+ html.mobileDevice #menu.on:has(:is(#preferences,#progressPage):not([hidden])){padding:6px}
+ html.mobileDevice #menu.on :is(#preferences,#progressPage):not([hidden]){
+  box-sizing:border-box;max-width:100%;max-height:100%;min-width:0;margin:auto;padding:10px;gap:5px;overflow:auto
+ }
+ html.mobileDevice #menu.on #preferences:not([hidden]){width:min(740px,100%);grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content}
+ #menu.on #preferences>label{grid-column:1/-1;display:flex;align-items:center;justify-content:space-evenly;font-size:14px}
+ #menu.on #preferences .homeUpdate{flex-wrap:wrap;gap:5px}
+ #modal .decision.crestPicker{max-width:100%;max-height:100%;box-sizing:border-box}
+ #modal .crestPicker .crestGallery{flex:1 1 auto;grid-auto-rows:max-content;align-content:start;touch-action:pan-y}
+ #modal .crestGallery:not(.symbols) button[data-dm-icon]{height:auto;max-height:none;min-height:98px}
+ #modal .crestGallery:not(.symbols) .artw{flex:none;height:clamp(64px,19dvh,96px);max-height:none}
+ #shop.on .shopWrap.deckShop{margin:0 auto;padding:2px 0;gap:3px}
+ #shop.on .deckShop>header{padding:2px 6px}
+ #shop.on .deckShop>header :is(button,.purse),#shop.on .deckShop>.boxTabs button{font-size:13px;margin:0;padding:4px 10px;min-height:29px}
+ #shop.on .deckShop>.boxTabs{margin:0;padding:0;gap:5px}
+ #shop.on .deckCatalogue{grid-template-columns:minmax(145px,28%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:5px}
+ #shop.on .boxSidebar{display:flex;flex-direction:column;padding:4px}
+ #shop.on .boxSidebarHead,#shop.on .boxDeckSummary small:first-child{display:none}
+ #shop.on .boxNav{display:flex;flex-direction:column;overflow:auto;touch-action:pan-y;min-height:0}
+ #shop.on .boxNavItem{flex:none;width:100%;min-width:0}
+ #shop.on .boxDeckSummary{padding:3px 6px;gap:6px}
+ #shop.on .boxDeckSummary img{width:32px;height:43px}
+ #shop.on .boxDeckSummary h2{font-size:15px;margin:0}
+ #shop.on .boxDeckSummary p{font-size:12px;display:inline;margin:0 6px 0 0}
+ #shop.on .boxBrowse{flex-wrap:nowrap;align-items:center;gap:5px;padding:3px 5px}
+ #shop.on .boxSearch{min-width:72px;font-size:0;display:block}
+ #shop.on .boxSearch input{font-size:16px;padding:3px}
+ #shop.on .boxFilters{flex-wrap:nowrap;overflow-x:auto;max-width:68%;gap:2px}
+ #shop.on .boxFilters button{flex:none;font-size:11px;min-height:28px;padding:3px 5px}
+ #shop.on .boxGallery{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));padding:4px;gap:5px}
+ #shop.on .boxCheckout{padding:3px 6px;gap:4px}
+ #shop.on .boxCheckout strong{font-size:15px}
+ #shop.on .boxCheckout button{font-size:13px;min-height:32px;padding:4px 7px}
+ #shop.on .boxMain{overflow-y:auto}
+ #shop.on .boxGallery{min-height:72px}
+ #col :is(#grid,#dgrid){align-content:start;grid-auto-rows:max-content;touch-action:pan-y;padding-bottom:16px}
+ #col #fq{min-width:0;font-size:16px}
+ #inspect .folio .readPanel{min-height:0;padding:6px 3%}
+ #inspect .readPanel .readBody{min-height:0;overflow-y:auto;padding-bottom:16px}
+ #inspect .readPanel footer{flex:none}
+ #arcaneLore article figure:not(.atlasChart) img{max-height:48dvh;object-fit:contain}
+ #arcaneLore article p{font-size:16px;line-height:1.45}
+ #net:not([hidden]){inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);grid-template-rows:minmax(0,1fr);padding:5px}
+ #net:not([hidden]) article{max-height:100%;padding:8px;overflow-y:auto}
+ #net article :is(h2,h3,p){margin:4px 0}
+ #net article button{padding:5px 9px;min-height:32px;font-size:14px;margin:3px}
+}
+</style>
 </body>
 </html>
