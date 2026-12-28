@@ -36,7 +36,7 @@ aside{order:-1;width:230px;padding:8px;display:flex;flex-direction:column;gap:6p
 .card>*{position:absolute}.t-energy img{width:100%;height:100%;border-radius:5%/3.5%;display:block}
 .ttl{left:7%;top:4.4%;width:60%;height:6.3%;display:flex;align-items:center;font:italic bold 5.4cqw Georgia;color:#1a1224;white-space:nowrap;overflow:hidden}
 .hpv{left:66%;top:4.4%;width:21%;height:6.3%;display:flex;align-items:center;font:bold 4.6cqw Georgia;color:#a0101e}.el{left:87%;top:5.1%}.el .chip{width:6.6cqw;height:6.6cqw}
-.artw{left:6%;top:14.9%;width:88%;height:40.5%;background:center/cover}
+.card[data-cid="sereia_profundezas"]:not(.art-framing) .artw{background-position:38% center}.card[data-cid="pescador_costa"]:not(.art-framing) .artw{background-position:36% center}.card[data-cid="marinheira_real"]:not(.art-framing) .artw{background-position:65% center}.card[data-cid="lombre"]:not(.art-framing) .artw{background-position:46% center}.card[data-cid="hrim"]:not(.art-framing) .artw{background-position:52% center}.card[data-cid="jovem_hrim"]:not(.art-framing) .artw{background-position:25% center}.card[data-cid="historiadora_costeira"]:not(.art-framing) .artw{background-position:54% center}.card[data-cid="ferreiro_caranguejo"]:not(.art-framing) .artw{background-position:60% center}.card[data-cid="devota_oceano"]:not(.art-framing) .artw{background-position:40% center}.card[data-cid="coracao_mar"]:not(.art-framing) .artw{background-position:51% center}.card[data-cid="arauto_diluvio"]:not(.art-framing) .artw{background-position:45% center}.card[data-cid="canhao_mar"]:not(.art-framing) .artw{background-position:48% center}.card[data-cid="povo_costeiro"]:not(.art-framing) .artw{background-position:64% center}.card[data-cid="tartaruga_peregrina"]:not(.art-framing) .artw{background-position:40% center}.artw{left:6%;top:14.9%;width:88%;height:40.5%;background:center/cover}
 .tipo{left:7%;top:56%;width:86%;height:5.2%;display:flex;align-items:center;font:bold 3.6cqw Georgia;color:#d8b86a}
 .box{left:6.6%;width:86.8%;overflow:hidden;padding:1.6cqw 2.4cqw;font-size:4cqw;line-height:1.25}.b1{top:61.9%;height:19.3%}.b2{top:61.9%;height:27.3%}
 .mvr{display:flex;justify-content:space-between;align-items:center;font-weight:bold}.abr{font-size:3.1cqw;margin-top:.6cqw}.abr.big{font-size:4.4cqw}
@@ -2005,7 +2005,7 @@ html #map{background:var(--wood-surface);background-size:cover}
 #victoryCache .vcTorn{animation:tear .31s ease-in both}
 @media(prefers-reduced-motion:reduce){#victoryCache .vcFlip{transition:none}#victoryCache .vcTorn{animation:none}}
 
-</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.6.1"></script><script src="./full-art-framing.js"></script><style>
+</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.6.2"></script><script src="./full-art-framing.js"></script><style>
 .boxTabs,.boxShelf{display:grid;gap:12px;margin:14px auto}
 .boxTabs{grid-template-columns:1fr 1.5fr;max-width:480px;gap:6px}
 .boxTabs button,.boxShelf button{color:#ffedc9;background:linear-gradient(#30223f,#140f20);border:1px solid #9b764e;border-radius:10px;padding:10px;cursor:pointer;font:bold 15px Georgia}
@@ -2036,7 +2036,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 </style><style>#chooseName:not([hidden]){display:grid;gap:10px;text-align:left}#chooseName input{padding:12px;width:100%;min-width:0;border-radius:8px;background:#181126;color:white;border:1px solid #ddba72;font-size:16px}#chooseName [role=status]{color:#ffcb94}#accountGate article:has(#chooseName:not([hidden])){max-height:92dvh;overflow:auto}#accountGate [hidden]{display:none!important}</style></head>
   <body>
-    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.6.1 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
+    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.6.2 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
     <div id="accountNotice" hidden><span></span><button id="accountRetrySync">Sincronizar</button></div>
     <div id="menu" class="screen" inert>
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
@@ -2045,7 +2045,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.6.1 · Verificação automática</small></div>
+        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.6.2 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
         <button onclick="openShop()">Loja de cartas</button>
@@ -4627,7 +4627,7 @@ const energyFiles = {
   arcana: '6 Arcana',
 };
 const newArtIds=new Set(['dragao_brasa','dragao_prisma','dragao_renascido','dragao_bebe','dragao_ventos','dragao_guardiao','raiz_prisao','aureon','sylvara',...PLANT_CHAIN.map(x=>x.id)]);
-function newArt(c){if(c.seaPlaceholder)return './atlas.jpg';if(c.storyArt!=null)return './ilustracoes/vig_'+c.storyArt+'.jpg';if(EXP_IDS.has(c.id)&&!newArtIds.has(c.id))return `./ilustracoes/${c.id}.webp`;return './'+encodeURIComponent(({aureon:'Aureon, Rei dos Dragões',sylvara:'Sylvara, Rainha da Floresta'})[c.id]||c.name)+'.png';}
+function newArt(c){if(Object.hasOwn(seaArtFocus,c.id))return './ilustracoes/'+c.id+'.jpg';if(c.seaPlaceholder)return './atlas.jpg';if(c.storyArt!=null)return './ilustracoes/vig_'+c.storyArt+'.jpg';if(EXP_IDS.has(c.id)&&!newArtIds.has(c.id))return `./ilustracoes/${c.id}.webp`;return './'+encodeURIComponent(({aureon:'Aureon, Rei dos Dragões',sylvara:'Sylvara, Rainha da Floresta'})[c.id]||c.name)+'.png';}
 
 function artBackground(c){
   if(newArtIds.has(c.id)||EXP_IDS.has(c.id))return (c.customArt?`url('${c.customArt}'),`:'')+`url('${newArt(c)}')`;
@@ -6647,7 +6647,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 6.6.1</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 6.6.2</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -8303,8 +8303,8 @@ if (window !== top && location.search==='?referee') {
 
 </script>
   <section hidden id="net"><article></article></section>
-    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.6.1"></script><script src="./deck-shop.js"></script>
-<script src="./battle-pass.js"></script><script src="./account.js?v=6.6.1"></script>
+    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.6.2"></script><script src="./deck-shop.js"></script>
+<script src="./battle-pass.js"></script><script src="./account.js?v=6.6.2"></script>
 <link rel="stylesheet" href="./lore.css"><script src="./lore.js"></script>
 <link rel="stylesheet" href="./arena.css"><script src="./arena.js"></script>
 <link rel="stylesheet" href="./special.css"><script src="./summons.js"></script><script src="./events.js"></script>

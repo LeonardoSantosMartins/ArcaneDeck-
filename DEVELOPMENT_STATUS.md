@@ -1,5 +1,6 @@
-# Arcane Deck Web · Beta 6.6.1
+# Arcane Deck Web · Beta 6.6.2
 
+- 15 artes da Corte das Marés atualizadas, inclusive Hrim. Enquadramentos em index.html e full-art-framing.js. Restam as duas armadilhas e a ficha Tempestade com atlas provisório.
 - Nove classificações da Corte das Marés corrigidas em mares.js. Elemental Água registrado em index.html. Elemento Mares preservado.
 - Duas armadilhas automáticas em mares.js, index.html e archetypes.js. Tempestade é ficha exclusiva, sem pacote, criação ou deck. 23 cartas na Corte das Marés. IA de Maressa níveis 3 e 4 em mares-ai.js.
 - 71 verificações isoladas e 1.000 sorteios. Validar online e substituir artes provisórias das duas armadilhas e da ficha. Tempestade no Mar reage à entrada em coluna livre por efeito de criatura, não à anexação de energia.

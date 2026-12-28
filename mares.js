@@ -1,9 +1,10 @@
 // Corte das Marés. Registrar antes da montagem dos pacotes.
+const seaArtFocus={"sereia_profundezas":38,"pescador_costa":36,"marinheira_real":65,"lombre":46,"hrim":52,"jovem_hrim":25,"historiadora_costeira":54,"ferreiro_caranguejo":60,"devota_oceano":40,"coracao_mar":51,"arauto_diluvio":45,"reino_mares":50,"canhao_mar":48,"povo_costeiro":64,"tartaruga_peregrina":40};
 function registerSeaCards(){
  const opts=(rar,extra={})=>({rar,expansionKey:'mares',expansion:royalExpansions.mares.name,...extra});
  const active=(n,d)=>({n,d,act:1});
  const unit=(id,name,hp,ret,atk,cost,rar,cls,ab,move='Ataque')=>{
-  expCr(id,name,'mares',hp,ret,[M(move,atk,cost)],opts(rar,{classifications:Array.isArray(cls)?cls:[cls],seaActive:!!ab?.act,...(ab?{ab}:{}),seaPlaceholder:true}));
+  expCr(id,name,'mares',hp,ret,[M(move,atk,cost)],opts(rar,{classifications:Array.isArray(cls)?cls:[cls],seaActive:!!ab?.act,...(ab?{ab}:{})}));
  };
  // Ficha acessível pelo ID para renderização e sincronização, fora dos catálogos.
  expCr('tempestade','Tempestade','inc',1,0,[{n:'Ventos Violentos',d:1,cost:[]}],{classifications:[],token:true,seaPlaceholder:true});
@@ -28,7 +29,7 @@ function registerSeaCards(){
  unit('arauto_diluvio','Arauto do Dilúvio',5,1,2,'mares,inc','raro','Elemental Água',active('Profecia do Dilúvio','Uma vez por turno, busque uma criatura com Hrim no nome no deck e adicione à mão.'));
  unit('sereia_profundezas','Sereia das Profundezas',6,2,3,'mares,mares','super raro','Pessoa Animal',{n:'Cântico Abissal',d:'Todas as criaturas que não sejam Mares recebem −1 de vida.'});
  unit('historiadora_costeira','Historiadora Costeira',5,1,1,'inc','raro',['Guerreiro','Mágica'],active('Conhecimento Ancestral','Uma vez por turno, descarte uma Energia Mares da mão ou do campo. Busque uma Magia Ritual no deck e adicione à mão.'));
- const support=(id,name,type,d,rar,extra)=>expCard(id,name,type,d,opts(rar,{seaPlaceholder:true,...extra}));
+ const support=(id,name,type,d,rar,extra)=>expCard(id,name,type,d,opts(rar,{seaPlaceholder:type==='trap',...extra}));
  support('caranguejo_praia','Caranguejo na Praia','trap','Emboscada Costeira • Quando o adversário convocar uma criatura, cause 3 de dano a ela.','raro',{el:'mares',seaTrigger:'summon',flavor:'Um simples passeio pela praia pode terminar com uma dolorosa surpresa.'});
  support('tempestade_mar','Tempestade no Mar','trap','Quando uma criatura adversária for colocar uma carta do deck em uma coluna livre, cancele o efeito e convoque ali a ficha Tempestade (Incolor, 1 HP, recuo 0, Ventos Violentos: 1 de dano sem Energias).','super raro',{el:'mares',seaTrigger:'deck',flavor:'Nem mesmo os navegadores mais experientes conseguem desafiar a fúria do oceano.'});
  support('coracao_mar','Coração do Mar','spell','Devolva 5 Energias Mares anexadas às suas criaturas ao deck. Convoque Nerissa do deck, mão ou descarte.','super raro',{ritualTarget:'mares_feiticeira'});

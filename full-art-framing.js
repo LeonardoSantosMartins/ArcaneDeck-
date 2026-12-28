@@ -2,6 +2,21 @@
 (() => {
 'use strict';
 const presets=Object.freeze({
+  "sereia_profundezas": {"xPct":29,"yPct":0,"zoom":1,"rotationDeg":0},
+  "pescador_costa": {"xPct":34,"yPct":0,"zoom":1,"rotationDeg":0},
+  "marinheira_real": {"xPct":-37,"yPct":0,"zoom":1,"rotationDeg":0},
+  "lombre": {"xPct":10,"yPct":0,"zoom":1,"rotationDeg":0},
+  "hrim": {"xPct":-5,"yPct":0,"zoom":1,"rotationDeg":0},
+  "jovem_hrim": {"xPct":61,"yPct":0,"zoom":1,"rotationDeg":0},
+  "historiadora_costeira": {"xPct":-10,"yPct":0,"zoom":1,"rotationDeg":0},
+  "ferreiro_caranguejo": {"xPct":-24,"yPct":0,"zoom":1,"rotationDeg":0},
+  "devota_oceano": {"xPct":25,"yPct":0,"zoom":1,"rotationDeg":0},
+  "coracao_mar": {"xPct":-2,"yPct":0,"zoom":1,"rotationDeg":0},
+  "arauto_diluvio": {"xPct":12,"yPct":0,"zoom":1,"rotationDeg":0},
+  "reino_mares": {"xPct":0,"yPct":0,"zoom":1,"rotationDeg":0},
+  "canhao_mar": {"xPct":5,"yPct":0,"zoom":1,"rotationDeg":0},
+  "povo_costeiro": {"xPct":-34,"yPct":0,"zoom":1,"rotationDeg":0},
+  "tartaruga_peregrina": {"xPct":25,"yPct":0,"zoom":1,"rotationDeg":0},
   "elf_king": {"xPct":0,"yPct":28.2,"zoom":1.59,"rotationDeg":0},
   "aureon": {"xPct":-66.8,"yPct":1.2,"zoom":1.17,"rotationDeg":0},
   "caipora": {"xPct":-16,"yPct":-0.6,"zoom":0.99,"rotationDeg":0},
