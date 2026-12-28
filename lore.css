@@ -58,8 +58,8 @@
 @media(max-height:420px){#arcaneLoreVoice header{padding:6px 10px}#arcaneLoreVoice h2{font-size:19px}#arcaneLoreVoice .loreVoiceBody{padding:9px 12px;gap:6px}}
 
 #arcaneLore .atlas,#arcaneLore.mapping .loreLayout{display:none}
-#arcaneLore.mapping .atlas{display:grid;position:relative;flex:1;min-height:0;background:#041623;overflow:clip}
-#arcaneLore .atlasChart::before{content:"";position:absolute;inset:-100vmax;pointer-events:none;background:#032932 var(--ocean,none) center / 113.42cqmin 67.34cqmin repeat}
+#arcaneLore.mapping .atlas{display:grid;position:relative;flex:1;min-height:0;background:#032932;overflow:clip}
+#arcaneLore .atlasChart .atlasSea{position:absolute;inset:-70%;width:240%;height:240%;max-width:none;max-height:none;pointer-events:none;mask-image:radial-gradient(ellipse closest-side,#000 86%,transparent)}
 #arcaneLore .atlasChart img{position:relative;--fade:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent);--vertical:linear-gradient(transparent,#000 2%,#000 98%,transparent);-webkit-mask-image:var(--fade),var(--vertical);-webkit-mask-composite:source-in;mask-image:var(--fade),var(--vertical);mask-composite:intersect}
 #arcaneLore .atlasTerrain{position:relative;container-type:size;display:grid;place-items:center;min-height:0}
 #arcaneLore .atlasChart{position:absolute;left:50%;top:50%;width:calc(100cqmin / .45);aspect-ratio:1;transform:translate(-50%,-50%);transition:transform .85s cubic-bezier(.22,.7,.24,1)}

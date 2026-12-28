@@ -179,17 +179,31 @@ const back=q('[data-lore-close]'), heading=q('#loreBookTitle'), bookTitle=headin
 atlas.className='atlas';terrain.className='atlasTerrain';chart.className='atlasChart';
 image.alt='Atlas do mundo selvagem intocado';image.width=image.height=1254;
 routes.setAttribute('aria-label','Capítulos da região');
-// O canto noroeste só contém mar. Espelhar nas duas direções une as bordas da textura.
+// Uma superfície contínua, fixa em relação ao mapa, gerada só na primeira abertura.
 image.addEventListener('load',()=>{
- const sea=create('canvas'), w=320, h=190;
- sea.width=2*w;sea.height=2*h;
- const ctx=sea.getContext('2d');
- if(!ctx)return;
- for(const x of [1,-1])for(const y of [1,-1]){
-  ctx.setTransform(x,0,0,y,x<0?2*w:0,y<0?2*h:0);
-  ctx.drawImage(image,0,0,w,h,0,0,w,h);
+ const sea=create('canvas'), brush=create('canvas'), size=2304;
+ sea.width=sea.height=size;brush.width=brush.height=160;
+ const ctx=sea.getContext('2d'), pen=brush.getContext('2d');
+ if(!ctx||!pen)return;
+ // Áreas de água livre em coordenadas do atlas 1254 × 1254.
+ const water=[[0,0,310,180],[940,0,314,280],[0,1000,350,254],[1040,950,214,304]];
+ let seed=6305;
+ const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const fade=pen.createRadialGradient(80,80,30,80,80,80);
+ fade.addColorStop(0,'#000');fade.addColorStop(1,'transparent');
+ ctx.fillStyle='#032932';ctx.fillRect(0,0,size,size);
+ for(let y=0;y<size+60;y+=66)for(let x=0;x<size+60;x+=66){
+  if(x>800&&x<1504&&y>800&&y<1504)continue;
+  const [left,top,w,h]=water[Math.floor(random()*water.length)], span=110+random()*68;
+  pen.globalCompositeOperation='source-over';
+  pen.drawImage(image,left+random()*(w-span),top+random()*(h-span),span,span,0,0,160,160);
+  pen.globalCompositeOperation='destination-in';pen.fillStyle=fade;pen.fillRect(0,0,160,160);
+  ctx.save();ctx.translate(x+random()*36-18,y+random()*36-18);
+  ctx.rotate((random()-.5)*.85);
+  const radius=79+random()*32;
+  ctx.drawImage(brush,-radius,-radius,radius*2,radius*2);ctx.restore();
  }
- chart.style.setProperty('--ocean','url("'+sea.toDataURL('image/jpeg',.92)+'")');
+ sea.className='atlasSea';sea.setAttribute('aria-hidden','true');chart.prepend(sea);
 },{once:true});
 chart.append(image);terrain.append(chart);atlas.append(terrain,routes);dialog.append(atlas);
 let region=-1, drag=null;
