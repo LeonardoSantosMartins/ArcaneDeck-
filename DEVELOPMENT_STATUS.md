@@ -1,5 +1,6 @@
-# Arcane Deck Web · Beta 6.6.4
+# Arcane Deck Web · Beta 6.6.5
 
+- Redemoinho em etapas: devolver a mão, embaralhar, comprar separadamente e só então descartar a Magia. Cenários jogados diretamente no espaço da mesa, substituindo o anterior. Validar animações em dispositivos e online.
 - Ajuste de telas baixas em paisagem no index.html. Conferir no Safari físico após atualizar a versão.
 - Prévia acompanha a variante exibida. Corte das Marés com ritual na loja, quatro decks de IA e defesa do cais na prévia da Fortaleza. Evento fechado. Testes de composição e variantes em simulação.
 - 15 artes da Corte das Marés atualizadas, inclusive Hrim. Enquadramentos em index.html e full-art-framing.js. Restam as duas armadilhas e a ficha Tempestade com atlas provisório.

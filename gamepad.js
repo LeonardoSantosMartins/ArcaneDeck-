@@ -98,7 +98,7 @@ function sync(){
    if(u.alfa||u.sc)dest=choose(list,'#hand .handEligible');
    else if(u.sel?.t==='h'||u.moving){
     const legal=list.filter(e=>e.matches(targets));
-    dest=choose(list,'#pop [data-use]')||nearest(legal,point)||legal[0];
+    dest=nearest(legal,point)||legal[0];
    }else if(u.sel)dest=choose(list,actions);
    else dest=choose(list,hand);
    if(dest){mark(dest);return list;}

@@ -2005,7 +2005,7 @@ html #map{background:var(--wood-surface);background-size:cover}
 #victoryCache .vcTorn{animation:tear .31s ease-in both}
 @media(prefers-reduced-motion:reduce){#victoryCache .vcFlip{transition:none}#victoryCache .vcTorn{animation:none}}
 
-</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.6.4"></script><script src="./full-art-framing.js"></script><style>
+</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.6.5"></script><script src="./full-art-framing.js"></script><style>
 .boxTabs,.boxShelf{display:grid;gap:12px;margin:14px auto}
 .boxTabs{grid-template-columns:1fr 1.5fr;max-width:480px;gap:6px}
 .boxTabs button,.boxShelf button{color:#ffedc9;background:linear-gradient(#30223f,#140f20);border:1px solid #9b764e;border-radius:10px;padding:10px;cursor:pointer;font:bold 15px Georgia}
@@ -2036,7 +2036,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 </style><style>#chooseName:not([hidden]){display:grid;gap:10px;text-align:left}#chooseName input{padding:12px;width:100%;min-width:0;border-radius:8px;background:#181126;color:white;border:1px solid #ddba72;font-size:16px}#chooseName [role=status]{color:#ffcb94}#accountGate article:has(#chooseName:not([hidden])){max-height:92dvh;overflow:auto}#accountGate [hidden]{display:none!important}</style></head>
   <body>
-    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.6.4 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
+    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.6.5 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
     <div id="accountNotice" hidden><span></span><button id="accountRetrySync">Sincronizar</button></div>
     <div id="menu" class="screen" inert>
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
@@ -2045,7 +2045,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.6.4 · Verificação automática</small></div>
+        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.6.5 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
         <button onclick="openShop()">Loja de cartas</button>
@@ -3155,7 +3155,7 @@ function mkP(name, hp, deck, max, king = 'k1') {
   return p;
 }
 // ---------- run
-function draw(i) {
+function draw(i, revealAfterMotion=false) {
   const p = G.p[i];
   if (G.over) return false;
   if (!p.deck.length) {
@@ -3163,7 +3163,7 @@ function draw(i) {
     return false;
   }
   p.hand.push(p.deck.shift());
-  ANIMQ.push({ t: 'draw', pi: i });
+  ANIMQ.push({ t: 'draw', pi: i, ...(revealAfterMotion?{revealAfterMotion:true}:{}) });
   sfx('draw');
   return true;
 }
@@ -3519,6 +3519,40 @@ function queueHandReturn(p,refs){
 function returnHandToDeck(p){
  queueHandReturn(p,p.hand.map((_,i)=>i));
  p.deck.push(...p.hand.splice(0));
+}
+// Redemoinho resolves in visible stages on the authoritative game (including the referee).
+async function resolveRedemoinho(){
+ const match=G, effect=match?.whirlpool;
+ if(!effect)return;
+ const {pi,bench}=effect,p=match.p[pi],target=match.p[1-pi],id='redemoinho';
+ const active=()=>G===match&&!match.over&&match.whirlpool===effect;
+ const pause=async ms=>{await sleep(ms);return active();};
+ const discard=()=>{
+   if(G!==match||match.whirlpool!==effect)return;
+   if(raw(p,bench)?.support===id)put(p,bench,null);
+   p.disc.push(id);delete match.whirlpool;
+   ANIMQ.push({t:'fall',pi,s:bench,id});
+ };
+ try{
+   if(p.support?.id===id)delete p.support;
+   render();
+   if(!await pause(650))return;
+   const count=Math.min(60,target.hand.length);
+   returnHandToDeck(target);render();
+   const gap=Math.max(count>12?35:85,Math.min(50,Math.max(14,500/Math.max(1,count))));
+   if(!await pause(count?440+(count-1)*gap+140:160))return;
+   shuf(target.deck);render();
+   if(!await pause(850))return;
+   for(let n=0;n<2;n++){
+     if(!target.deck.length){discard();draw(1-pi);return;}
+     draw(1-pi,true);render();
+     if(!await pause(560))return;
+   }
+   discard();render();
+   await pause(760);
+ }finally{
+   if(G===match&&match.whirlpool===effect){discard();if(!match.over)render();}
+ }
 }
 function expTake(p,zone,refs,dest='hand',shuffle=false){if(zone==='hand'&&dest==='deck')queueHandReturn(p,refs);const cards=refs.map(k=>p[zone][k]);[...refs].sort((a,b)=>b-a).forEach(k=>p[zone].splice(k,1));p[dest].push(...cards);if(shuffle)shuf(p.deck);}
 function expDiscard(p,refs,k){expTake(p,'hand',refs.map(n=>n>k?n-1:n),'disc');}
@@ -4151,6 +4185,8 @@ function playFromHand(k,s){
  if(!p||G.over||G.cur!==0||busy||G.followUp||p.support)return;
  if(c?.pendingEffect)return toast('O efeito desta carta ainda está em definição.');
  if(openingSummonBlocked(c))return toast(openingSummonMessage);
+ if(c?.type==='scenario'&&s!=='sc')return toast('Coloque o Cenário no espaço de Cenário da mesa.');
+ if(s==='sc'&&c?.type!=='scenario')return toast('Este espaço é reservado para cartas de Cenário.');
  if(!isSupportCard(c))return go(pk=>play(0,k,s,pk));
  if(!SIDE.includes(s)||raw(p,s))return toast('Coloque a carta em um espaço livre do Banco.');
  if(c.type==='spell'&&p.spell)return toast('Limite de Magias atingido.');
@@ -4171,6 +4207,11 @@ function playFromHand(k,s){
  };
  const finish=r=>{
    if(G!==match||p.support!==stage)return;
+   if(r?.ok&&G.whirlpool?.pi===0){
+     closeChoice();markTurnActivity();
+     (async()=>{try{await resolveRedemoinho();}catch(e){console.error(e);}finally{if(G===match&&!G.over){busy=false;res(r);}}})();
+     return;
+   }
    release();busy=false;closeChoice();res(r);
  };
  const chooseEffect=target=>{
@@ -4222,6 +4263,14 @@ function play(i, k, s, pick) {
   if (['spell', 'item', 'trap'].includes(c.type) && !benchFree(p) && !(p.support?.id===id&&p.support.index===k))
     return no('Sem slot livre no Banco: magias, itens e armadilhas ocupam um slot.');
   const bench=isSupportCard(c)?p.support?.slot||benchFree(p):undefined;
+  if(id==='redemoinho'){
+    if(p.spell)return no('Limite de Magias atingido.');
+    if(G.whirlpool||!bench)return no('Magia indisponível.');
+    p.hand.splice(k,1);countSpell(p);put(p,bench,{support:id});
+    G.whirlpool={pi:i,bench};
+    log(p.name+' usa '+c.name+'.',i);sfx('spell');
+    return ok;
+  }
   if((id==='m2'||id==='chamas_selva'||EXP_IDS.has(id))&&!['energy','creature','trap'].includes(c.type))return playExpansion(i,k,s,pick,c,fr,bench);
   if (c.type == 'creature') {
     if(c.reactionOnly)return no('Esta criatura só pode ser convocada por sua habilidade de reação.');
@@ -4467,6 +4516,7 @@ async function runAI() {
     const step = async () => {
       if(!active())throw cancelled;
       markTurnActivity();
+      if(G.whirlpool){await resolveRedemoinho();if(!active())throw cancelled;}
       const support=ANIMQ.find(a=>a.pi===1&&a.t==='play'&&['item','spell'].includes(a.type));
       if(support&&!G.over){
         Stage.support(1,support.id,support.bench);
@@ -4780,7 +4830,7 @@ function validSlots() {
   if (s.t == 'h') {
     const c = CARDS[me.hand[s.i]];
     if(!c||openingSummonBlocked(c))return o;
-    if(c.type==='scenario')o.sc0='ok';
+    if(c.type==='scenario')return {sc0:'ok'};
     SIDE.forEach((x) => {
       const e = get(me, x);
       if (isSupportCard(c) && SIDE.includes(x) && !raw(me,x) && !me.support && (c.type!=='spell'||!me.spell))
@@ -5003,8 +5053,7 @@ document.addEventListener('click', (e) => {
   const me = G.p[0],
     q = (x) => e.target.closest(x),
     mvb = q('[data-mv]'),
-    abb = q('[data-ab]'),
-    use = q('[data-use]');
+    abb = q('[data-ab]');
   if (q('#modal') || $('#modal').classList.contains('on')) return;
 
   if(q('[data-king-exp]'))return go(pk=>newKingAbility(0,pk,q('[data-king-exp]').dataset.kingExp||'search'));
@@ -5020,7 +5069,6 @@ document.addEventListener('click', (e) => {
     return render();
   }
   if (abb) return go((pk) => ability(0, abb.dataset.ab, pk));
-  if (use) return go((pk) => play(0, +use.dataset.use, undefined, pk));
   if (q('[data-alfa]')) {
     UI.alfa = 1; UI.sc=0; refreshHandHighlights();
     return toast('Clique em uma carta destacada em verde para descartar.');
@@ -5060,6 +5108,7 @@ document.addEventListener('click', (e) => {
     s = sl.dataset.s;
   UI.alfa = UI.sc = 0; refreshHandHighlights();
   if (s == 'sc') {
+    if(sel?.t==='h'&&CARDS[me.hand[sel.i]]?.type==='scenario')return playFromHand(sel.i,'sc');
     if (G.scen && ((G.scen.camp && G.scen.o == 0)||['grande_riacho','deserto','vig_22'].includes(G.scen.id))) {
       UI.sel = { t: 'sc' };
       UI.mv = null;
@@ -5192,7 +5241,7 @@ function pop() {
       (openingSummonBlocked(c)?'<div class="hint">'+openingSummonMessage+'</div>':c.reactionOnly?'<div class="hint">Aguarde a derrota de Dragão Prismático.</div>':c.kind === 'ritual'
         ? '<div class="hint">Use '+Object.values(CARDS).find(m=>m.ritualTarget===c.id).name+'.</div>'
         : im
-          ? `<button data-use="${s.i}">✨ Usar</button>`
+          ? '<div class="hint">Coloque esta carta no espaço de Cenário da mesa. O Cenário anterior será descartado.</div>'
           : isSupportCard(c)?'<div class="hint">Coloque esta carta em um espaço livre do Banco para ativar o efeito.</div>':'<div class="hint">Clique num espaço destacado (ou arraste).</div>');
   } else if (s.t == 'sc') {
     el = document.querySelector('[data-s="sc"]');
@@ -6650,7 +6699,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 6.6.4</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 6.6.5</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -8306,8 +8355,8 @@ if (window !== top && location.search==='?referee') {
 
 </script>
   <section hidden id="net"><article></article></section>
-    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.6.4"></script><script src="./deck-shop.js"></script>
-<script src="./battle-pass.js"></script><script src="./account.js?v=6.6.4"></script>
+    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.6.5"></script><script src="./deck-shop.js"></script>
+<script src="./battle-pass.js"></script><script src="./account.js?v=6.6.5"></script>
 <link rel="stylesheet" href="./lore.css"><script src="./lore.js"></script>
 <link rel="stylesheet" href="./arena.css"><script src="./arena.js"></script>
 <link rel="stylesheet" href="./special.css"><script src="./summons.js"></script><script src="./events.js"></script>

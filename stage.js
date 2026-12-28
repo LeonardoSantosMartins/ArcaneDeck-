@@ -71,7 +71,8 @@ window.Stage=(()=>{
     const dk=slot(pi,'deck')?.getBoundingClientRect();if(!dk)return;
     const hand=pi?find('#ehand > .card:last-child'):find('#hand > [data-h]:last-child .card');
     const to=hand?.getBoundingClientRect()||handRect(pi,999,origins,dk);
-    movingBack(dk,to,t=>[{transform:t,opacity:1},{transform:'none',opacity:1,offset:.8},{transform:'none',opacity:0}],420);
+    if(a.revealAfterMotion&&hand)hand.animate([{opacity:0},{opacity:0}],{duration:420});
+     movingBack(dk,to,t=>[{transform:t,opacity:1},{transform:'none',opacity:1,offset:.8},{transform:'none',opacity:0}],420);
    },start-now);
    deckUntil[pi]=start+145;
   }
