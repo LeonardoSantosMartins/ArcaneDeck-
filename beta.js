@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-6.6.6',net=$('#net'),panel=net.firstElementChild;
+const version='beta-6.6.7',net=$('#net'),panel=net.firstElementChild;
 const guestProfile=window.ArcaneAccount.guest?.()===true;
 const key='arcane.beta.nickname.'+window.ArcaneAccount.uid();let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
@@ -697,7 +697,7 @@ window.addEventListener('offline',()=>{if(activeMatch())pause(conn,true);});
 window.addEventListener('online',reconnectPaused);
 if(!guestProfile)setTimeout(()=>{recoverRankedBot();recoverJournal();},0);else updatePresence(null);
 function info(){
-  return {profile,name:nick,title:deck.name,king:deck.king,cards:deck.cards,finishes:CardFinishes.snapshot(D,deck),points:ranked?readSeason().points:0,ready:false};
+  return {profile,name:nick,title:deck.name,king:deck.king,cards:deck.cards,finishCopies:CardFinishes.deckAllocation(D,deck),finishes:CardFinishes.snapshot(D,deck),points:ranked?readSeason().points:0,ready:false};
 }
 function valid(d){
   return d&&typeof d.profile==='string'&&uuidPattern.test(d.profile)&&typeof d.name==='string'&&/^[\p{L}\p{N} ._-]{1,22}$/u.test(d.name)&&typeof d.title==='string'&&d.title.length<=100&&
@@ -876,7 +876,7 @@ function paint(v,event=false){
   if(v.prompt){
     if(SIDE.includes(v.prompt.trapSlot)&&v.prompt.options?.length===2&&showTrapDecision(v.prompt.trapSlot,v.prompt.title))return;
     if(v.prompt.energySlots)return Stage.energyTargets(v.prompt.energySlots,index=>action("choice",index),v.prompt.summon);
-    const options=v.prompt.options.map((o,i)=>'<button class="'+(o.handEligible?'handEligible':'')+'" data-netpick="'+i+'" aria-pressed="'+!!o.selected+'" '+(o.disabled?'disabled':'')+'>'+(o.hidden?concealedCardHTML('hidden-creature'):o.id&&Object.hasOwn(CARDS,o.id)?cardHTML(CARDS[o.id]):'')+escDeck(o.label)+'</button>');
+    const options=v.prompt.options.map((o,i)=>'<button class="'+(o.handEligible?'handEligible':'')+'" data-netpick="'+i+'" aria-pressed="'+!!o.selected+'" '+(o.disabled?'disabled':'')+'>'+(o.hidden?concealedCardHTML('hidden-creature'):o.id&&Object.hasOwn(CARDS,o.id)?cardHTML(CARDS[o.id],null,undefined,Object.hasOwn(CardFinishes.labels,o.finish)?o.finish:'normal'):'')+escDeck(o.label)+'</button>');
     const destinations=v.prompt.destinations.map((d,i)=>'<button data-netdest="'+i+'" aria-pressed="'+!!d.selected+'">'+escDeck(d.label)+'</button>').join('');
     openChoice('<h2>'+escDeck(v.prompt.title)+'</h2>'+destinations+'<div class="netOptions">'+options.join('')+'</div>',null);
   }
@@ -974,7 +974,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   function watch(w){
    if(!w)return;
    w.addEventListener('statechange',()=>{
-    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!pending)notice.textContent='Beta 6.6.6 · Versão atual';},100);
+    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!pending)notice.textContent='Beta 6.6.7 · Versão atual';},100);
     if(w.state==='redundant'&&!pending)notice.textContent='Download interrompido. Tente verificar novamente.';
    });
   }
@@ -983,7 +983,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
    checking=true;checked=Date.now();notice.textContent='Verificando…';
    try{
     await reg.update();
-    if(!offer())notice.textContent=reg.installing?'Baixando atualização…':'Beta 6.6.6 · Versão atual';
+    if(!offer())notice.textContent=reg.installing?'Baixando atualização…':'Beta 6.6.7 · Versão atual';
    }catch{if(!pending)notice.textContent='Não foi possível verificar. Confira sua conexão.';}
    finally{checking=false;}
   }

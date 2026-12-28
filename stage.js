@@ -91,7 +91,7 @@ window.Stage=(()=>{
   if(concealedField(pi,s))return '<div class="bigc">'+concealedCardHTML(id)+'</div><div class="pst">'+(id==='hidden-trap'?'Armadilha oculta do adversário':'Criatura submersa · Identidade oculta')+'</div>';
   const p=G.p[pi],c=CARDS[id],unit=s==='k'?{hp:p.hp,max:p.max}:s==='sc'?null:get(p,s);
   if(!c)return '';
-  return infoHTML(c,unit,pi)+(c.type==='trap'?'<div class="hint">Sua armadilha está oculta no campo.</div>':pi===0&&G.cur!==0?'<div class="hint">Ações disponíveis no seu turno.</div>':'');
+  return infoHTML(c,unit,pi,fieldFinish(pi,s,id))+(c.type==='trap'?'<div class="hint">Sua armadilha está oculta no campo.</div>':pi===0&&G.cur!==0?'<div class="hint">Ações disponíveis no seu turno.</div>':'');
  }
  function refreshPreview(){
   const preview=find('.sideLook');if(!preview)return;

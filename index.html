@@ -1282,8 +1282,10 @@ button.mark:hover {
   opacity: 1;
   color: #b8a6c5;
 }
+#modal .pick .cardChoice.lock{filter:none;opacity:1;color:#b8a6c5}
+#modal .pick .cardChoice:disabled>.card,#modal .pick .lock .card{filter:brightness(.78)}
 .foxTop .lock .card {
-  filter: grayscale(0.85) brightness(0.56);
+  filter: brightness(0.78);
   cursor: not-allowed;
 }
 .foxTop button > span {
@@ -2005,7 +2007,7 @@ html #map{background:var(--wood-surface);background-size:cover}
 #victoryCache .vcTorn{animation:tear .31s ease-in both}
 @media(prefers-reduced-motion:reduce){#victoryCache .vcFlip{transition:none}#victoryCache .vcTorn{animation:none}}
 
-</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.6.6"></script><script src="./full-art-framing.js"></script><style>
+</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.6.7"></script><script src="./full-art-framing.js"></script><style>
 .boxTabs,.boxShelf{display:grid;gap:12px;margin:14px auto}
 .boxTabs{grid-template-columns:1fr 1.5fr;max-width:480px;gap:6px}
 .boxTabs button,.boxShelf button{color:#ffedc9;background:linear-gradient(#30223f,#140f20);border:1px solid #9b764e;border-radius:10px;padding:10px;cursor:pointer;font:bold 15px Georgia}
@@ -2036,7 +2038,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 </style><style>#chooseName:not([hidden]){display:grid;gap:10px;text-align:left}#chooseName input{padding:12px;width:100%;min-width:0;border-radius:8px;background:#181126;color:white;border:1px solid #ddba72;font-size:16px}#chooseName [role=status]{color:#ffcb94}#accountGate article:has(#chooseName:not([hidden])){max-height:92dvh;overflow:auto}#accountGate [hidden]{display:none!important}</style></head>
   <body>
-    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.6.6 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
+    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.6.7 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
     <div id="accountNotice" hidden><span></span><button id="accountRetrySync">Sincronizar</button></div>
     <div id="menu" class="screen" inert>
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
@@ -2045,7 +2047,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.6.6 · Verificação automática</small></div>
+        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.6.7 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
         <button onclick="openShop()">Loja de cartas</button>
@@ -2409,7 +2411,7 @@ O(
   'Enquanto em campo, as Feras Incolor de quem o jogou recebem +1 de dano nos golpes. Substitui o Cenário anterior.',
   {
     fx: (i) => {
-      if (G.scen) G.p[G.scen.o].disc.push(G.scen.id);
+      if (G.scen) addBattleCopy(G.p[G.scen.o],G.p[G.scen.o].disc,G.scen.id,G.scen.finish);
       G.scen = { id: 's1', o: i };
     },
   },
@@ -2424,7 +2426,7 @@ O(
   {
     camp: 1,
     fx: (i) => {
-      if (G.scen) G.p[G.scen.o].disc.push(G.scen.id);
+      if (G.scen) addBattleCopy(G.p[G.scen.o],G.p[G.scen.o].disc,G.scen.id,G.scen.finish);
       G.scen = { id: 's2', o: i, camp: 1 };
     },
   },
@@ -2940,10 +2942,79 @@ const deckObj = () => EDR ? {king:RUN.king,kingFinish:RUN.kingFinish,cards:RUN.d
 const $ = (s) => document.querySelector(s),
   sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let uid = 1;
+// Battle cards keep their immutable cosmetic copy in a sidecar; rules still use plain IDs.
+// WeakMaps never serialize the hidden deck or the opponent's hand.
+const battleZones=new WeakMap(),battlePending=new WeakMap();
+const validFinish=v=>Object.hasOwn(CardFinishes.labels,v)?v:'normal';
+function pendingCopies(p){if(!battlePending.has(p))battlePending.set(p,[]);return battlePending.get(p);}
+function claimCopy(p,id,token){
+ const q=pendingCopies(p),n=token?q.indexOf(token):q.findIndex(x=>x.id===id);
+ return n>=0?q.splice(n,1)[0]:{id,finish:'normal'};
+}
+function trackBattleZone(p,arr,records,energy=false){
+ const data={p,records,energy};battleZones.set(arr,data);
+ const key=x=>energy?'e_'+x:x;
+ const push=function(...values){
+   if(arr===p.disc&&G?.p?.includes(p)){
+     if(p.energyDiscardTurn!==G.tn){p.energyDiscardTurn=G.tn;p.energyDiscardCount=0;}
+     p.energyDiscardCount+=values.filter(id=>CARDS[id]?.type==='energy').length;
+   }
+   records.push(...values.map(x=>claimCopy(p,key(x))));
+   return Array.prototype.push.apply(arr,values);
+ };
+ const splice=function(start,...args){
+   const n=arr.length,i=Math.min(n,Math.max(0,start<0?n+Math.trunc(start):Math.trunc(start)||0));
+   const count=args.length?Math.min(n-i,Math.max(0,Math.trunc(args[0])||0)):n-i;
+   const removed=records.splice(i,count);
+   pendingCopies(p).push(...removed);
+   if(args.length>1)records.splice(i,0,...args.slice(1).map(x=>claimCopy(p,key(x))));
+   return Array.prototype.splice.call(arr,start,...args);
+ };
+ Object.defineProperties(arr,{push:{value:push},splice:{value:splice},shift:{value:()=>arr.length?splice(0,1)[0]:undefined},pop:{value:()=>arr.length?splice(-1,1)[0]:undefined}});
+ return arr;
+}
+function copyRecord(arr,k){return battleZones.get(arr)?.records[k];}
+function zoneFinish(p,zone,k){return validFinish(copyRecord(p[zone],k)?.finish??p.visibleFinishes?.[zone]?.[k]);}
+function addBattleCopy(p,arr,id,finish){
+ const data=battleZones.get(arr);
+ if(data){pendingCopies(data.p).unshift({id:data.energy?'e_'+id:id,finish:validFinish(finish)});}
+ arr.push(id);
+}
+function takeBattleCopy(p,arr,k){
+ const token=copyRecord(arr,k),id=arr.splice(k,1)[0];
+ if(token)claimCopy(battleZones.get(arr)?.p||p,token.id,token);
+ return {id,finish:validFinish(token?.finish)};
+}
+function fieldFinish(pi,s,id){
+ if(s==='k')return ownFinish(id,pi);
+ if(s==='sc')return validFinish(G?.scen?.finish);
+ const entry=G?.p[pi]&&raw(G.p[pi],s);
+ return validFinish(entry?.finish);
+}
+function makeBattleRecords(deck,counts={},legacy={}){
+ const remaining={};
+ return deck.map(id=>{
+   if(!remaining[id]){let left=deck.filter(x=>x===id).length;const list=[];
+     for(const v of CardFinishes.priority.filter(x=>x!=='normal')){
+       const requested=counts?.[id]?counts[id][v]:(legacy?.[id]===v?1:0);
+       const n=Number.isSafeInteger(requested)?Math.min(left,Math.max(0,requested)):0;
+       for(let j=0;j<n;j++)list.push(v);left-=n;
+     }
+     remaining[id]=list;
+   }
+   return {id,finish:remaining[id].shift()||'normal'};
+ });
+}
+function moveBattleCopies(p,from,refs,to){
+ const copies=refs.map(k=>({id:p[from][k],finish:zoneFinish(p,from,k)}));
+ [...refs].sort((a,b)=>b-a).forEach(k=>takeBattleCopy(p,p[from],k));
+ copies.forEach(x=>addBattleCopy(p,p[to],x.id,x.finish));
+}
 const shuf = (a) => {
   for (let i = a.length - 1; i > 0; i--) {
     const j = (Math.random() * (i + 1)) | 0;
     [a[i], a[j]] = [a[j], a[i]];
+    const records=battleZones.get(a)?.records;if(records)[records[i],records[j]]=[records[j],records[i]];
   }
   // Only real shuffles of a live player's deck emit a presentation event.
   const pi=G?.p?.findIndex(p=>p.deck===a)??-1;
@@ -2958,7 +3029,7 @@ const SIDE = ['b0', 'b1', 'b2', 'b3', 'b4'],
   },
   benchFree = (p) => SIDE.find((x) => !p.bench[+x[1]]),
   put = (p, s, v) => {
-    if (v?.c && v.owner == null) v.owner = G.p.indexOf(p);
+    if(v?.c){if(v.owner==null)v.owner=G.p.indexOf(p);if(v.finish==null)v.finish=claimCopy(p,v.c.id).finish;if(!battleZones.has(v.en))trackBattleZone(G.p[v.owner]||p,v.en,v.en.map(e=>({id:'e_'+e,finish:claimCopy(p,'e_'+e).finish})),true);}
     if(!SIDE.includes(s))throw Error('Coluna inválida: '+s);
     p.bench[+s[1]]=v;
 
@@ -3119,13 +3190,14 @@ const NORMAL_SUMMON_LIMIT=1;
 const canNormalSummon=p=>(p.normalSummons||0)<NORMAL_SUMMON_LIMIT;
 const openingSummonBlocked=c=>G?.tn===1&&(c?.kind==='evolution'||c?.kind==='ritual'||!!c?.ritualTarget);
 const openingSummonMessage='Quem começa não pode evoluir nem realizar Rituais no primeiro turno da partida.';
-function mkP(name, hp, deck, max, king = 'k1') {
+function mkP(name, hp, deck, max, king = 'k1', finishCopies={}, legacyFinishes={}, kingFinish='normal') {
   const p = {
     name,
     king,
     hp,
     max: max || hp,
-    deck: shuf(deck.slice()),
+    deck: deck.slice(),
+    kingFinish:validFinish(kingFinish),
     hand: [],
     disc: [],
 
@@ -3138,18 +3210,14 @@ function mkP(name, hp, deck, max, king = 'k1') {
     spell: false,
     alfa: false,
   };
-  // Count each Energy card discarded, including costs and destroyed creatures.
-  Object.defineProperty(p.disc,'push',{enumerable:false,value:function(...ids){
-    if(G&&G.p.includes(p)){
-      if(p.energyDiscardTurn!==G.tn){p.energyDiscardTurn=G.tn;p.energyDiscardCount=0;}
-      p.energyDiscardCount+=ids.filter(id=>CARDS[id]?.type==='energy').length;
-    }
-    return Array.prototype.push.apply(this,ids);
-  }});
+  trackBattleZone(p,p.deck,makeBattleRecords(deck,finishCopies,legacyFinishes));
+  trackBattleZone(p,p.hand,[]);
+  trackBattleZone(p,p.disc,[]);
+  shuf(p.deck);
   for (let t = 0; t < 30; t++) {
     p.deck.push(...p.hand.splice(0));
     shuf(p.deck);
-    p.hand = p.deck.splice(0, 5);
+    p.hand.push(...p.deck.splice(0, 5));
     if (p.hand.some(id=>basicCreature(id)&&!CARDS[id].reactionOnly)) break;
   }
   return p;
@@ -3318,9 +3386,21 @@ function concealedCardHTML(kind){
 }
 function fieldChoice(p,s,viewer){
  const u=get(p,s),hidden=concealedField(G.p.indexOf(p),s,viewer);
- return {id:u.c.id,ref:s,hidden:!!hidden,tag:'Coluna '+(+s[1]+1)+(hidden?' · Criatura submersa':' · '+u.hp+' HP')};
+ return {id:u.c.id,ref:s,hidden:!!hidden,finish:validFinish(u.finish),tag:'Coluna '+(+s[1]+1)+(hidden?' · Criatura submersa':' · '+u.hp+' HP')};
 }
-function choiceCardHTML(x){return x.hidden?concealedCardHTML('hidden-creature'):cardHTML(CARDS[x.id]);}
+function choiceViewer(){return window.referee?.choiceViewer?.()??0;}
+function choiceFinish(x){
+ if(x.finish!=null)return validFinish(x.finish);
+ const p=G?.p[choiceViewer()];if(!p)return 'normal';
+ if(x.id===p.king)return validFinish(p.kingFinish);
+ const ref=x.ref,tag=x.tag||'';
+ const zone=ref?.src||ref?.zone||(tag.includes('Descarte')?'disc':tag==='Mão'||tag==='Da mão'?'hand':tag.includes('Deck')?'deck':null);
+ const k=typeof ref==='number'?ref:ref?.n;
+ if(zone&&Number.isInteger(k)&&p[zone]?.[k]===x.id)return zoneFinish(p,zone,k);
+ if(typeof ref==='string'&&SIDE.includes(ref)&&get(p,ref)?.c.id===x.id)return fieldFinish(choiceViewer(),ref,x.id);
+ return 'normal';
+}
+function choiceCardHTML(x){return x.hidden?concealedCardHTML('hidden-creature'):cardHTML(CARDS[x.id],null,undefined,choiceFinish(x));}
 
 function interceptor(owner,lane,a){
   const d=G.p[owner];
@@ -3447,7 +3527,7 @@ function doAttack(i,tg,mi,use,source,lane=source,continuing=false){
   // A armadilha resolve antes de qualquer animação, som de ataque ou dano do golpe.
   let stopped=false,shield=0;
   if(rdy&&use!==false){
-    const t=CARDS[d.bench[+ts[1]].trap];d.disc.push(t.id);d.bench[+ts[1]]=null;
+    const t=CARDS[d.bench[+ts[1]].trap];addBattleCopy(d,d.disc,t.id,d.bench[+ts[1]].finish);d.bench[+ts[1]]=null;
     log(`🪤 ${t.name} ativada!`, 1-i);ANIMQ.push({t:'trigger',pi:1-i,s:ts,id:t.id});sfx('trap');
     if(t.id==='formacao')shield=Math.min(4,liveUnits(d).filter(x=>hasClass(x,'Fera')).length-1);
     if(t.dmg)dmg(i,source,t.dmg,1-i);
@@ -3508,8 +3588,8 @@ function move(i, from, to, idx) {
   return ok;
 }
 function expGroup(label,list,min=1,max=1){return {label,list,min,max};}
-function expPeek(p,limit,filter){return p.deck.slice(0,limit).map((id,ref)=>({id,ref,ok:filter(CARDS[id]),tag:filter(CARDS[id])?'Disponível':'Não corresponde'}));}
-function expZone(p,zone,filter=()=>true,limit=Infinity){return p[zone].slice(0,limit).flatMap((id,ref)=>filter(CARDS[id])?[{id,ref,tag:zone==='hand'?'Mão':zone==='disc'?'Descarte':'Deck'}]:[]);}
+function expPeek(p,limit,filter){return p.deck.slice(0,limit).map((id,ref)=>({id,ref,finish:zoneFinish(p,'deck',ref),ok:filter(CARDS[id]),tag:filter(CARDS[id])?'Disponível':'Não corresponde'}));}
+function expZone(p,zone,filter=()=>true,limit=Infinity){return p[zone].slice(0,limit).flatMap((id,ref)=>filter(CARDS[id])?[{id,ref,finish:zoneFinish(p,zone,ref),tag:zone==='hand'?'Mão':zone==='disc'?'Descarte':'Deck'}]:[]);}
 function expUnits(p,filter=()=>true,viewer=G.p.indexOf(p)){return crs(p).flatMap(s=>{const u=get(p,s);return filter(u)?[fieldChoice(p,s,viewer)]:[];});}
 // Public animation metadata only: never transmit the identities of returned cards.
 function queueHandReturn(p,refs){
@@ -3530,7 +3610,7 @@ async function resolveRedemoinho(){
  const discard=()=>{
    if(G!==match||match.whirlpool!==effect)return;
    if(raw(p,bench)?.support===id)put(p,bench,null);
-   p.disc.push(id);delete match.whirlpool;
+   addBattleCopy(p,p.disc,id,effect.finish);delete match.whirlpool;
    ANIMQ.push({t:'fall',pi,s:bench,id});
  };
  try{
@@ -3554,7 +3634,7 @@ async function resolveRedemoinho(){
    if(G===match&&match.whirlpool===effect){discard();if(!match.over)render();}
  }
 }
-function expTake(p,zone,refs,dest='hand',shuffle=false){if(zone==='hand'&&dest==='deck')queueHandReturn(p,refs);const cards=refs.map(k=>p[zone][k]);[...refs].sort((a,b)=>b-a).forEach(k=>p[zone].splice(k,1));p[dest].push(...cards);if(shuffle)shuf(p.deck);}
+function expTake(p,zone,refs,dest='hand',shuffle=false){if(zone==='hand'&&dest==='deck')queueHandReturn(p,refs);moveBattleCopies(p,zone,refs,dest);if(shuffle)shuf(p.deck);}
 function expDiscard(p,refs,k){expTake(p,'hand',refs.map(n=>n>k?n-1:n),'disc');}
 // Orbes Extraviados: one card per energy type, then a separate target for each.
 function orbesPlan(i){
@@ -3596,7 +3676,7 @@ function expPlan(i,k,s){
  switch(id){
  case 'coracao_mar':return seaRitual(i);
  case 'povo_costeiro':return plan([expGroup('Escolha até duas Magias',D(c=>c.type==='spell'&&/\bmares\b/i.test(c.name+' '+c.d)),1,2)],([refs])=>expTake(p,'deck',refs,'hand',true));
- case 'reino_mares':return plan([],()=>{if(G.scen)G.p[G.scen.o].disc.push(G.scen.id);G.scen={id,o:i};});
+ case 'reino_mares':return plan([],()=>{if(G.scen)addBattleCopy(G.p[G.scen.o],G.p[G.scen.o].disc,G.scen.id,G.scen.finish);G.scen={id,o:i};});
  case 'canhao_mar':{const u=get(p,s);return u?.c.el==='mares'&&!u.tool?plan([],()=>u.tool=id):null;}
  case 'm2':if(!benchFree(op))return null;return plan([expGroup('Escolha quem deslocar',V())],([[from]])=>{const to=benchFree(op);put(op,to,get(op,from));put(op,from,null);sfx('move')});
  case 'chamas_selva':return plan([expGroup('Escolha o alvo das chamas',V())],([[to]])=>{const flames=liveUnits(p).some(u=>u.c.el==='chama');dmg(1-i,to,5);if(flames)for(const x of crs(op))if(x!==to)dmg(1-i,x,1)});
@@ -3614,7 +3694,7 @@ function expPlan(i,k,s){
    return plan([expGroup('Escolha quantas cartas descartar',hand,1,max),{...expGroup('Pegue a mesma quantidade de Plantas Vivas e/ou Energias da Floresta',list,1,max),countFrom:0}],([a,b])=>{expDiscard(p,a,k);expTake(p,'deck',b,'hand',true);},([a,b])=>a.length===b.length);
  }
  case 'vig_6':return plan([{...expGroup('Escolha uma criatura sua',U()),fieldEnergy:true},expGroup('Escolha uma Energia Mares do deck',D(c=>c.id==='e_mares'))],([[t],[n]])=>{p.deck.splice(n,1);get(p,t).en.push('mares');shuf(p.deck);sfx('energy');});
- case 'vig_8':case 'vig_17':case 'vig_22':case 'bosque_energizado':return plan([],()=>{if(G.scen)G.p[G.scen.o].disc.push(G.scen.id);G.scen={id,o:i};});
+ case 'vig_8':case 'vig_17':case 'vig_22':case 'bosque_energizado':return plan([],()=>{if(G.scen)addBattleCopy(G.p[G.scen.o],G.p[G.scen.o].disc,G.scen.id,G.scen.finish);G.scen={id,o:i};});
  case 'colheita_selva':return plan([expGroup('Escolha até 2 cartas de Energia da Floresta ou Planta Viva',expPeek(p,5,c=>c.e==='floresta'||isLive(c)),0,2)],([a])=>expTake(p,'deck',a,'hand',true));
  case 'grimorio_vivo':return p.grimoire?null:plan([],()=>{p.grimoire=true;p.spell=false});
  case 'oferta_floral':return plan([expGroup('Descarte 2 cartas',H(),2,2),expGroup('Escolha uma criatura',D(creature))],([a,b])=>{expDiscard(p,a,k);expTake(p,'deck',b,'hand',true);});
@@ -3632,7 +3712,7 @@ function expPlan(i,k,s){
      FXQ.push({pi:1-i,s:t,t:'-'+n});if(v.hp<=0)leaveField(1-i,t,'destroy',i);
    });
  }
- case 'deserto':case 'ninho':return plan([],()=>{if(G.scen)G.p[G.scen.o].disc.push(G.scen.id);G.scen={id,o:i}});
+ case 'deserto':case 'ninho':return plan([],()=>{if(G.scen)addBattleCopy(G.p[G.scen.o],G.p[G.scen.o].disc,G.scen.id,G.scen.finish);G.scen={id,o:i}});
  case 'frasco':{
    const list=V(u=>!u.poison).map(x=>({...x,tag:'Rival · '+x.tag,ref:'1'+x.ref})).concat(U(u=>!u.poison).map(x=>({...x,tag:'Aliada · '+x.tag,ref:'0'+x.ref})));
    return plan([expGroup('Envenenar',list)],([[t]])=>applyCondition(get(t[0]==='1'?op:p,t.slice(1)),'poison'));
@@ -3669,8 +3749,8 @@ function playExpansion(i,k,s,pick,c,fr,bench){
  if(i===0&&pick===undefined&&plan.groups.length)return {multi:{title:c.name,groups:plan.groups}};
  let picks=pick??(c.id==='nuvens_orbes'?orbesAuto(i,plan.groups):idForFairy(c)?[plan.groups[0].list.slice(0,1).map(x=>x.ref),plan.groups[1].list.slice(0,1).map(x=>x.ref)]:expAuto(plan.groups));
  if(!expChoicesValid(plan.groups,picks)||plan.check&&!plan.check(picks))return no('Escolha cartas ou alvos válidos.');
- p.hand.splice(k,1);plan.run(picks);
- if(c.type==='spell'){countSpell(p);p.disc.push(c.id);}else if(c.type==='item')p.disc.push(c.id);
+ const played=takeBattleCopy(p,p.hand,k);plan.run(picks);
+ if(c.type==='spell'){countSpell(p);addBattleCopy(p,p.disc,c.id,played.finish);}else if(c.type==='item')addBattleCopy(p,p.disc,c.id,played.finish);else if(c.type==='scenario'&&G.scen?.id===c.id)G.scen.finish=played.finish;
  log(p.name+' usa '+c.name+'.', i);sfx(c.type==='spell'?'spell':c.type==='scenario'?'skillForest':'item');
  ANIMQ.push({t:'play',pi:i,s:c.type==='scenario'?'sc':p.support?.id===c.id?'disc':s,type:c.type,id:c.id,from:fr,bench});return ok;
 }
@@ -3739,7 +3819,7 @@ async function resolveLily(){
 }
 async function resolveDragon(){
  const match=G;while(G&&G===match&&!G.over&&G.dragonPending?.length){const ev=G.dragonPending.shift(),p=G.p[ev.i];
- const slots=fieldSlots.filter(s=>!raw(p,s)),moves=p.disc.flatMap((id,n)=>(CARDS[id].moves||[]).map((m,j)=>({id,ref:{n,j},tag:m.n+' · '+m.d+' de dano'})));
+ const slots=fieldSlots.filter(s=>!raw(p,s)),moves=p.disc.flatMap((id,n)=>(CARDS[id].moves||[]).map((m,j)=>({id,ref:{n,j},finish:zoneFinish(p,'disc',n),tag:m.n+' · '+m.d+' de dano'})));
  if(!slots.length||!moves.length||!p.hand.includes('dragao_renascido'))continue;
  const to=ev.i===1&&!window.referee&&p.king==='aureon'?slots.slice().sort((a,b)=>Number(!!get(G.p[0],a))-Number(!!get(G.p[0],b)))[0]:await reactionSlot(ev.i,slots);
  if(G!==match||G.over)return;if(to===null)continue;
@@ -4190,7 +4270,7 @@ function playFromHand(k,s){
  if(!isSupportCard(c))return go(pk=>play(0,k,s,pk));
  if(!SIDE.includes(s)||raw(p,s))return toast('Coloque a carta em um espaço livre do Banco.');
  if(c.type==='spell'&&p.spell)return toast('Limite de Magias atingido.');
- const stage={id,index:k,slot:s};p.support=stage;put(p,s,{support:id});
+ const stage={id,index:k,slot:s};p.support=stage;put(p,s,{support:id,finish:zoneFinish(p,'hand',k)});
  UI.sel=null;UI.mv=null;busy=true;
  log(p.name+' posiciona '+c.name+' no Banco.', 0);
  markTurnActivity();
@@ -4255,6 +4335,7 @@ function play(i, k, s, pick) {
   if(c.pendingEffect)return no('O efeito desta carta ainda está em definição.');
   if(openingSummonBlocked(c))return no(openingSummonMessage);
   let r, tsl;
+  const playedToken=copyRecord(p.hand,k),playedFinish=zoneFinish(p,'hand',k);
   if (s !== undefined && !SIDE.includes(s)) s = undefined;
   if(c.type==='scenario'&&liveUnits(G.p[1-i]).some(u=>u.c.id==='raiz_prisao'&&!frozen(u)))return no('Raiz Aprisionadora impede jogar Locais.');
   const fr = p.support?.id===id&&p.support.index===k ? rectOf(`[data-p="${i}"][data-s="${p.support.slot}"]`) : i
@@ -4266,8 +4347,8 @@ function play(i, k, s, pick) {
   if(id==='redemoinho'){
     if(p.spell)return no('Limite de Magias atingido.');
     if(G.whirlpool||!bench)return no('Magia indisponível.');
-    p.hand.splice(k,1);countSpell(p);put(p,bench,{support:id});
-    G.whirlpool={pi:i,bench};
+    takeBattleCopy(p,p.hand,k);countSpell(p);put(p,bench,{support:id,finish:playedFinish});
+    G.whirlpool={pi:i,bench,finish:playedFinish};
     log(p.name+' usa '+c.name+'.',i);sfx('spell');
     return ok;
   }
@@ -4293,13 +4374,13 @@ function play(i, k, s, pick) {
       if(recovery&&recovery.list.length&&i===0&&pick===undefined)return {multi:{title:c.ab.n,groups:[recovery]}};
       const recover=recovery?(pick??[recovery.list.slice(0,5).map(x=>x.ref)]):null;
       if(recovery&&!expChoicesValid([recovery],recover))return no('Escolha até 5 Energias válidas.');
-      const n = mkCr(c, i);
+      const n = mkCr(c, i);n.finish=playedFinish;
       n.en = o.en;
       n.roseLife=o.roseLife;
       if(c.el==='terra'&&o.cloudFlight)n.cloudFlight=true;
       if(c.el==='terra'&&dunesAttackBonus(o)){n.dunesRound=o.dunesRound;n.dunesDamage=o.dunesDamage;}
       if(c.id==='mamba'&&o.poison)n.poison=true;
-      n.tool = o.tool;
+      n.tool = o.tool;n.toolFinish=o.toolFinish;
       n.att = o.att;
       n.hit = o.hit;
       n.attacks = o.attacks;
@@ -4313,7 +4394,7 @@ function play(i, k, s, pick) {
       log(`${o.c.name} evolui para ${c.name}!`, i);
     } else {
       if (raw(p, s)) return no('Espaço ocupado.');
-      const n = mkCr(c);
+      const n = mkCr(c);n.finish=playedFinish;
       put(p, s, n);
       NEW.add(n.uid);
       log(`${p.name} convoca ${c.name}.`, i);
@@ -4325,7 +4406,7 @@ function play(i, k, s, pick) {
     if (p.attached >= p.maxAtt) return no('Limite de anexação de energia deste turno.');
     const cr = s && get(p, s);
     if (!cr) return no('Anexe a uma criatura.');
-    cr.en.push(c.e);
+    addBattleCopy(p,cr.en,c.e,playedFinish);
     p.attached++;
     log(`${p.name} anexa ${ENN[c.e]} a ${cr.c.name}.`, i);
   } else if (c.type == 'spell') {
@@ -4354,16 +4435,18 @@ function play(i, k, s, pick) {
     if (i == 0 && (!s || raw(p, s)))
       return no('Escolha um espaço livre do Banco para a armadilha.');
     tsl = i == 0 ? s : benchFree(p);
-    p.bench[+tsl[1]] = { trap: id };
+    p.bench[+tsl[1]] = { trap: id, finish:playedFinish };
     log(`${p.name} posiciona uma armadilha.`, i);
   } else {
     if (c.pick && i===0 && pick===undefined) {const list=c.pick(i);if(!list.length)return no(c.pickNo);return {choose:{title:c.name+' • Escolha uma carta',list}};}
     if ((r = c.fx(i, s, pick))) return no(r);
     log(`${p.name} usa ${c.name}.`, i);
   }
-  const playedIndex=p.hand.indexOf(id);if(playedIndex>=0)p.hand.splice(playedIndex,1);
+  const playedIndex=playedToken?battleZones.get(p.hand).records.indexOf(playedToken):p.hand.indexOf(id);if(playedIndex>=0)takeBattleCopy(p,p.hand,playedIndex);
   sfx(c.type==='creature'?(c.prev?'evolution':'summon'):c.type==='energy'?'energy':c.ritualTarget?'ritual':c.type==='trap'?'trap':c.type==='spell'?'spell':'item');
-  if (c.type == 'spell' || c.type == 'item') p.disc.push(id);
+  if (c.type == 'spell' || c.type == 'item') addBattleCopy(p,p.disc,id,playedFinish);
+  if(c.type==='scenario'&&G.scen?.id===id)G.scen.finish=playedFinish;
+  if(c.type==='tool'&&s&&get(p,s)?.tool===id)get(p,s).toolFinish=playedFinish;
   ANIMQ.push({
     t: 'play',
     pi: i,
@@ -4720,6 +4803,7 @@ function gem(e){
  return `<svg class="gem ${e}" viewBox="0 0 100 100" aria-hidden="true">${shape}</svg>`;
 }
 function ownFinish(id,pi=0){
+ if(G?.p[pi]?.king===id)return validFinish(G.p[pi].kingFinish);
  if(RUN?.online&&RUN.finishes)return RUN.finishes[pi]?.[id]||'normal';
  if(pi===1)return G?.enemyFinishes?.[id]||'normal';
  if(pi!==0||window.referee)return 'normal';
@@ -4876,27 +4960,27 @@ function slotHTML(pi, s, lbl, v) {
     h =
       cardHTML(CARDS[p.king], { hp: p.hp }, pi, ownFinish(p.king,pi)) +
       `<span class="khp hp-${hpState(p.hp,CARDS[p.king].hp)}">❤ ${p.hp}/${p.max}</span>`;
-  else if (s == 'sc') h = G.scen ? cardHTML(CARDS[G.scen.id],null,undefined,ownFinish(G.scen.id,G.scen.o===1?1:0)) : '';
+  else if (s == 'sc') h = G.scen ? cardHTML(CARDS[G.scen.id],null,undefined,validFinish(G.scen.finish)) : '';
   else if (s == 'deck')
     h = p.deck.length
       ? `<div class="card back" style="box-shadow:${stack(p.deck.length)}"><div class="cnt">${p.deck.length}</div></div>`
       : '';
   else if (s == 'disc')
     h = p.disc.length
-      ? cardHTML(CARDS[p.disc[p.disc.length - 1]],null,undefined,ownFinish(p.disc[p.disc.length-1],pi)).replace(
+      ? cardHTML(CARDS[p.disc[p.disc.length - 1]],null,undefined,zoneFinish(p,'disc',p.disc.length-1)).replace(
           'style="',
           'style="box-shadow:' + stack(p.disc.length) + ';',
         ) +
         `<div class="kb" style="top:auto;bottom:2px;font-size:13px;background:#000b;border-radius:8px;padding:0 5px">${p.disc.length}</div>`
       : '';
-  else if (raw(p,s)?.support) h=cardHTML(CARDS[raw(p,s).support],null,undefined,ownFinish(raw(p,s).support,pi))+'<span class="supportBadge">Em resolução</span>';
+  else if (raw(p,s)?.support) h=cardHTML(CARDS[raw(p,s).support],null,undefined,fieldFinish(pi,s,raw(p,s).support))+'<span class="supportBadge">Em resolução</span>';
   else if (raw(p, s) && raw(p, s).trap)
     h = `<div class="card back" aria-label="Armadilha oculta"></div>`;
   else if (raw(p,s)?.hiddenCreature||isSubmerged(pi,c))
     h = '<div class="cr">'+concealedCardHTML('hidden-creature')+(pi===1?submergedIndicators(raw(p,s)):indicators(c,pi,true))+'</div>';
   else if (c) {
     const bonus = fireBonus(pi, c);
-    h = `<div class="cr"><div class="ens">${c.en.map(chip).join('')}</div><div class="${NEW.has(c.uid) ? 'pop' : ''}">${cardHTML(c.c, c, pi, ownFinish(c.c.id,pi))}${creatureHealthBadge(c)}</div>${indicators(c, pi)}${bonus ? creatureMarkButton(creatureMarks(c,pi).find(m=>m.key==='fire')) : ''}</div>`;
+    h = `<div class="cr"><div class="ens">${c.en.map(chip).join('')}</div><div class="${NEW.has(c.uid) ? 'pop' : ''}">${cardHTML(c.c, c, pi, fieldFinish(pi,s,c.c.id))}${creatureHealthBadge(c)}</div>${indicators(c, pi)}${bonus ? creatureMarkButton(creatureMarks(c,pi).find(m=>m.key==='fire')) : ''}</div>`;
   }
   return `<div class="slot ${cl}" data-p="${pi}" data-s="${s}"${SIDE.includes(s)&&Number.isSafeInteger(raw(p,s)?.uid)?` data-field-unit="${raw(p,s).uid}"`: ''} style="left:${x}%;top:${y}%">${h || `<i>${lbl}</i>`}</div>`;
 }
@@ -4975,7 +5059,7 @@ function render() {
   if (!G) return;
   const v = validSlots(),
     me = G.p[0];
-  updateBattleBoard($('#board'),'<div class="card back"></div>'.repeat(Math.min(G.p[1].hand.length,9)),[...side(1,v,true),slotHTML(0,'sc','Cenário',v),...side(0,v,true)],`<button class="pass" ${G.cur || G.over || G.resolving ? 'disabled' : ''} onclick="endTurn()">${G.resolving?'Atacando…':'Passar turno'}</button>`,me.hand.map((id, i) => `<div data-h="${i}" draggable="${!RUN?.online}" ${me.support?.index===i?'hidden style="display:none"':''}>${cardHTML(CARDS[id],null,undefined,ownFinish(id)).replace('class="card', 'class="card' + (UI.sel && UI.sel.t == 'h' && UI.sel.i == i ? ' sel' : ''))}</div>`).join(''),lite);
+  updateBattleBoard($('#board'),'<div class="card back"></div>'.repeat(Math.min(G.p[1].hand.length,9)),[...side(1,v,true),slotHTML(0,'sc','Cenário',v),...side(0,v,true)],`<button class="pass" ${G.cur || G.over || G.resolving ? 'disabled' : ''} onclick="endTurn()">${G.resolving?'Atacando…':'Passar turno'}</button>`,me.hand.map((id, i) => `<div data-h="${i}" draggable="${!RUN?.online}" ${me.support?.index===i?'hidden style="display:none"':''}>${cardHTML(CARDS[id],null,undefined,zoneFinish(me,'hand',i)).replace('class="card', 'class="card' + (UI.sel && UI.sel.t == 'h' && UI.sel.i == i ? ' sel' : ''))}</div>`).join(''),lite);
   syncScenarioBackdrop();
   renderBattleTurns();
   window.Stage?.fieldFlips();
@@ -5017,7 +5101,7 @@ function askEnergies(c, cost, done, retreat = false) {
   openChoice(
     `<small>${c.c.name}</small><h2>${retreat ? 'Custo de recuo' : 'Custo de movimentação'}</h2>
     <p>Selecione energias anexadas que somem pelo menos ${cost}. Qualquer tipo é válido.</p>
-    <div class="row pick" style="flex-wrap:wrap;justify-content:center">${c.en.map((e, i) => `<button class="cardChoice" data-retreat-energy="${i}" aria-pressed="false">${cardHTML(CARDS['e_' + e])}<span>${ENN[e]} · ${i + 1}</span></button>`).join('')}</div>
+    <div class="row pick" style="flex-wrap:wrap;justify-content:center">${c.en.map((e, i) => `<button class="cardChoice" data-retreat-energy="${i}" aria-pressed="false">${cardHTML(CARDS['e_'+e],null,undefined,validFinish(copyRecord(c.en,i)?.finish))}<span>${ENN[e]} · ${i + 1}</span></button>`).join('')}</div>
     <p id="retreatCount" aria-live="polite">0/${cost} selecionadas</p>
     <div><button id="cancelRetreat">Cancelar</button><button id="confirmRetreat" disabled>Confirmar descarte</button></div>`,
     cancel,
@@ -5237,7 +5321,7 @@ function pop() {
       im = c.type === 'scenario';
     el = document.querySelector(`[data-h="${s.i}"]`);
     h =
-      infoHTML(c) +
+      infoHTML(c,null,0,zoneFinish(me,'hand',s.i)) +
       (openingSummonBlocked(c)?'<div class="hint">'+openingSummonMessage+'</div>':c.reactionOnly?'<div class="hint">Aguarde a derrota de Dragão Prismático.</div>':c.kind === 'ritual'
         ? '<div class="hint">Use '+Object.values(CARDS).find(m=>m.ritualTarget===c.id).name+'.</div>'
         : im
@@ -5245,16 +5329,16 @@ function pop() {
           : isSupportCard(c)?'<div class="hint">Coloque esta carta em um espaço livre do Banco para ativar o efeito.</div>':'<div class="hint">Clique num espaço destacado (ou arraste).</div>');
   } else if (s.t == 'sc') {
     el = document.querySelector('[data-s="sc"]');
-    if(G.scen?.id==='vig_22'){place(infoHTML(CARDS.vig_22)+`<button data-refuge ${G.scen.o!==0||me.refugeTurn===G.tn||me.elfAttackChain?'disabled':''}>Refúgio Botânico · Curar 5 HP</button>`,el,true);return;}
-    if(G.scen?.id==='deserto'){place(infoHTML(CARDS.deserto)+'<button data-desert>Recuperar Energia Arcana</button>',el,true);return;}
-    if(G.scen?.id==='grande_riacho'){h=infoHTML(CARDS.grande_riacho)+`<button data-riacho ${me.riachoRound===roundNo()?'disabled':''}>Grande Riacho · Curar 1 HP</button>`;place(h,el,true);return;}
+    if(G.scen?.id==='vig_22'){place(infoHTML(CARDS.vig_22,null,G.scen.o,validFinish(G.scen.finish))+`<button data-refuge ${G.scen.o!==0||me.refugeTurn===G.tn||me.elfAttackChain?'disabled':''}>Refúgio Botânico · Curar 5 HP</button>`,el,true);return;}
+    if(G.scen?.id==='deserto'){place(infoHTML(CARDS.deserto,null,G.scen.o,validFinish(G.scen.finish))+'<button data-desert>Recuperar Energia Arcana</button>',el,true);return;}
+    if(G.scen?.id==='grande_riacho'){h=infoHTML(CARDS.grande_riacho,null,G.scen.o,validFinish(G.scen.finish))+`<button data-riacho ${me.riachoRound===roundNo()?'disabled':''}>Grande Riacho · Curar 1 HP</button>`;place(h,el,true);return;}
     if (!G.scen || !G.scen.camp || G.scen.o != 0) {
       UI.sel = null;
       P.style.display = 'none';
       return;
     }
     h =
-      infoHTML(CARDS[G.scen.id]) +
+      infoHTML(CARDS[G.scen.id],null,G.scen.o,validFinish(G.scen.finish)) +
       (me.sc
         ? '<div class="hint">Campos Abertos já usado neste turno.</div>'
         : '<button data-sc>🌾 Campos Abertos (descartar 1 carta)</button>');
@@ -5276,7 +5360,7 @@ function pop() {
       return;
     }
     el = document.querySelector(`[data-p="0"][data-s="${s.s}"]`);
-    h = infoHTML(c.c, c, 0);
+    h = infoHTML(c.c,c,0,fieldFinish(0,s.s,c.c.id));
     const planned=readyMove(0,c);
     if(c.cannonPending)h+='<div class="hint">Canhão do Mar · recarga no próximo ataque disponível.</div>';
       c.c.moves.forEach((m, i) => {
@@ -6228,7 +6312,7 @@ function enPick(o, cb, onCancel) {
   m.classList.add('on');
   m.dataset.v = 1;
   const dr = () => {
-    m.innerHTML = `<h2>${o.title}</h2><p style="margin:0">Selecionadas: ${pk.length}/${o.n}</p><div class="row" style="font-size:34px;flex-wrap:wrap;max-width:80vw;max-height:50vh;overflow:auto;justify-content:center">${o.list.map((x) => `<span onclick="epk(${x.n})" style="cursor:pointer;padding:3px;${pk.includes(x.n) ? 'outline:3px solid gold;border-radius:50%' : ''}">${chip(CARDS[x.id].e)}</span>`).join('')}</div><div><button onclick="epo()">✔ Confirmar</button><button onclick="epc()">Cancelar</button></div>`;
+    m.innerHTML = `<h2>${o.title}</h2><p style="margin:0">Selecionadas: ${pk.length}/${o.n}</p><div class="row pick" style="flex-wrap:wrap;max-width:80vw;max-height:50vh;overflow:auto;justify-content:center">${o.list.map((x) => `<button class="cardChoice" onclick="epk(${x.n})" aria-pressed="${pk.includes(x.n)}">${choiceCardHTML({id:x.id,ref:x.n,tag:'Descarte'})}<span>${CARDS[x.id].name}</span></button>`).join('')}</div><div><button onclick="epo()">✔ Confirmar</button><button onclick="epc()">Cancelar</button></div>`;
   };
   window.epk = (n) => {
     pk = pk.includes(n) ? pk.filter((x) => x != n) : pk.length < o.n ? [...pk, n] : pk;
@@ -6450,7 +6534,7 @@ function askCerberosExtra(i,a){
  return new Promise(resolve=>{
   const pairs=cerberosEnergyPairs(a),selected=new Set();
   const finish=value=>{closeChoice();resolve(value);};
-  openChoice('<small>'+a.c.name+' · '+(a.attacks+1)+'º ataque</small><h2>Fúria Tríplice</h2><p>Descarte 2 Energias anexadas. Mantenha o custo de Mordida Tríplice.</p><div class="row pick" style="flex-wrap:wrap;justify-content:center">'+a.en.map((e,k)=>'<button class="cardChoice" data-cerberos-energy="'+k+'" aria-pressed="false">'+cardHTML(CARDS['e_'+e])+'<span>'+ENN[e]+' · '+(k+1)+'</span></button>').join('')+'</div><p id="cerberosExtraCount">0/2 Energias</p><div><button id="skipCerberos">Pular ataque extra</button><button id="payCerberos" disabled>Descartar e atacar</button></div>',()=>finish(null));
+  openChoice('<small>'+a.c.name+' · '+(a.attacks+1)+'º ataque</small><h2>Fúria Tríplice</h2><p>Descarte 2 Energias anexadas. Mantenha o custo de Mordida Tríplice.</p><div class="row pick" style="flex-wrap:wrap;justify-content:center">'+a.en.map((e,k)=>'<button class="cardChoice" data-cerberos-energy="'+k+'" aria-pressed="false">'+cardHTML(CARDS['e_'+e],null,undefined,validFinish(copyRecord(a.en,k)?.finish))+'<span>'+ENN[e]+' · '+(k+1)+'</span></button>').join('')+'</div><p id="cerberosExtraCount">0/2 Energias</p><div><button id="skipCerberos">Pular ataque extra</button><button id="payCerberos" disabled>Descartar e atacar</button></div>',()=>finish(null));
   const buttons=[...modal.querySelectorAll('[data-cerberos-energy]')];
   function update(){
     const available=pairs.filter(pair=>[...selected].every(k=>pair.includes(k)));
@@ -6512,27 +6596,28 @@ function leaveField(i, slot, reason,source) {
   stopBreath(unit);
   if(reason==='destroy'&&G.scen?.id==='ninho'&&isDragon(unit)&&home.nest!==roundNo()){
     const k=unit.en.findIndex(e=>isBasicEnergy('e_'+e));
-    if(k>=0){home.nest=roundNo();home.hand.push('e_'+unit.en.splice(k,1)[0]);}
+    if(k>=0){home.nest=roundNo();const copy=takeBattleCopy(home,unit.en,k);addBattleCopy(home,home.hand,'e_'+copy.id,copy.finish);}
   }
-  const attachments = unit.en.map((e) => 'e_' + e);
-  if (unit.tool) attachments.push(unit.tool);
+  const attachments=unit.en.map((e,k)=>({id:'e_'+e,finish:validFinish(copyRecord(unit.en,k)?.finish)}));
+  if(unit.tool)attachments.push({id:unit.tool,finish:validFinish(unit.toolFinish)});
+  const returnAttachments=zone=>attachments.forEach(x=>addBattleCopy(home,home[zone],x.id,x.finish));
   if (reason === 'jump') {
-    home.hand.push(...(unit.c.token?[]:[unit.c.id]), ...attachments);
+    if(!unit.c.token)addBattleCopy(home,home.hand,unit.c.id,unit.finish);returnAttachments('hand');
     sfx('skillJump');
     log(`Pulo • ${unit.c.name} volta à mão de ${home.name} com seus anexos.`, owner);
     return;
   }
   if (reason === 'return') {
-    if(!unit.c.token)home.hand.push(unit.c.id);
-    home.disc.push(...attachments);
+    if(!unit.c.token)addBattleCopy(home,home.hand,unit.c.id,unit.finish);
+    returnAttachments('disc');
     return;
   }
   if (reason === 'evolve') {
-    if(!unit.c.token)home.disc.push(unit.c.id);
+    if(!unit.c.token)addBattleCopy(home,home.disc,unit.c.id,unit.finish);
     return;
   }
   if (reason !== 'destroy' && reason !== 'discard') return unit;
-  home.disc.push(...(unit.c.token?[]:[unit.c.id]), ...attachments);
+  if(!unit.c.token)addBattleCopy(home,home.disc,unit.c.id,unit.finish);returnAttachments('disc');
   sfx(reason==='destroy'?'destroy':'move','fx',.18);
   log(
     `${unit.c.name} ${reason === 'destroy' ? 'foi derrotada' : 'saiu do campo'} e foi para o descarte.`,
@@ -6635,7 +6720,7 @@ function askWater(list) {
     openChoice(
       `<small>Homem Boto</small><h2>Retorno às Águas</h2>
     <p>Escolha até 2 energias Mares do descarte para devolver à mão.</p>
-    <div class="row pick water">${list.map((x, i) => `<button data-energy="${x.n}" aria-pressed="false">${chip('mares')} Mares · ${i + 1}</button>`).join('')}</div>
+    <div class="row pick water" style="--cw:100px;--ch:140px">${list.map((x, i) => `<button class="cardChoice" data-energy="${x.n}" aria-pressed="false">${choiceCardHTML({id:'e_mares',ref:x.n,tag:'Descarte'})}<span>Mares · ${i + 1}</span></button>`).join('')}</div>
     <div><button id="skip">Não recuperar</button><button id="take" disabled>Recuperar</button></div>`,
       () => finish([]),
     );
@@ -6662,7 +6747,7 @@ function askExtra(a) {
     openChoice(
       `<small>Cuca • 2º ataque</small><h2>Ataque Extra</h2>
     <p>Descarte 1 carta da mão. O próximo golpe causará <b>${power(0, a, a.c.moves[0]) - 1}</b> de dano antes das defesas.</p>
-    <div class="row pick">${p.hand.map((id, k) => `<button class="cardChoice handEligible" data-extra="${k}" aria-label="Descartar ${CARDS[id].name}">${cardHTML(CARDS[id])}</button>`).join('')}</div>
+    <div class="row pick">${p.hand.map((id, k) => `<button class="cardChoice handEligible" data-extra="${k}" aria-label="Descartar ${CARDS[id].name}">${choiceCardHTML({id,ref:k,tag:'Mão'})}</button>`).join('')}</div>
     <div><button id="skip">Pular ataque extra</button><button id="payExtra" disabled>Descartar e atacar</button></div>`,
       () => finish(null),
     );
@@ -6689,10 +6774,10 @@ function ritualChoice(o, finish, onCancel) {
   let hp = 0;
   openChoice(
     `<small>Magia de Ritual</small><h2>Chamado da Selva</h2>
- <div class="ceremony"><div class="summoned">${cardHTML(CARDS.boitata)}
+ <div class="ceremony"><div class="summoned">${choiceCardHTML({id:'boitata',ref:o.snake,tag:'Mão'})}
  <span>${o.slots.length===1?'Coluna '+(+o.slots[0][1]+1):'Escolha a coluna após confirmar'}</span></div>
  <div class="rites"><h3>1 · Escolha 3 Javalis da mão <b id="tributes">0/3</b></h3>
- <div class="row tribute">${o.boars.map((k, j) => `<button data-tribute="${k}" aria-pressed="false" class="cardChoice handEligible">${cardHTML(CARDS.javali)}<span>Javali ${j + 1}</span></button>`).join('')}</div>
+ <div class="row tribute">${o.boars.map((k, j) => `<button data-tribute="${k}" aria-pressed="false" class="cardChoice handEligible">${choiceCardHTML({id:'javali',ref:k,tag:'Mão'})}<span>Javali ${j + 1}</span></button>`).join('')}</div>
  <h3>2 · Sopro da Cobra de Fogo</h3><p>Sacrifique HP do seu Rei para dar o mesmo bônus de dano às aliadas com Fera <strong>e</strong> Mágica enquanto o Boitatá estiver em campo.</p>
  <div class="row payments">${[0, 5, 10, 15].map((n) => `<button data-hp="${n}" aria-pressed="${!n}" ${n >= o.hp ? 'disabled title="O Rei precisa manter 1 HP"' : ''}>${n ? n + ' HP' : 'Sem Sopro'}</button>`).join('')}</div>
  <p id="afterPay" aria-live="polite"></p></div></div>
@@ -6736,7 +6821,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 6.6.6</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 6.6.7</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -6783,7 +6868,7 @@ function showFox(list, finish) {
   openChoice(
     `<small>Raposa do Mato</small><h2>Astúcia</h2>
  <p>${found ? 'Escolha uma Fera Básica para levar à mão.' : list.length ? 'Nenhuma Fera Básica entre as cartas reveladas.' : 'O deck está vazio. Não há alvos válidos.'}</p>
- <div class="row pick foxTop">${list.map(({ id, ref, ok }) => `<button class="cardChoice ${ok ? '' : 'lock'}" data-top="${ref}" aria-pressed="false" ${ok ? '' : 'disabled'}>${cardHTML(CARDS[id])}<span>Topo ${ref + 1} · ${ok ? 'Elegível' : 'Indisponível'}</span></button>`).join('')}</div>
+ <div class="row pick foxTop">${list.map(({ id, ref, ok }) => `<button class="cardChoice ${ok ? '' : 'lock'}" data-top="${ref}" aria-pressed="false" ${ok ? '' : 'disabled'}>${choiceCardHTML({id,ref,tag:'Deck'})}<span>Topo ${ref + 1} · ${ok ? 'Elegível' : 'Indisponível'}</span></button>`).join('')}</div>
  <p>O deck será embaralhado ao concluir.</p><button id="foxDone" ${found ? 'disabled' : ''}>${found ? 'Levar à mão' : 'Concluir'}</button>`,
     found ? null : resolve,
   );
@@ -6844,8 +6929,9 @@ function submergedMarks(entry){
 }
 function submergedIndicators(entry){return '<div class="marks">'+submergedMarks(entry).map(creatureMarkButton).join('')+'</div>';}
 let inspectedField=null;
+function matchesInspectedField(f){const e=G?.p[f.pi]&&raw(G.p[f.pi],f.s);return !!e&&(f.trap?e.trap===f.trap:e.uid===f.uid);}
 function refreshFieldInspection(){
- if(inspectedField&&(!G||concealedField(inspectedField.pi,inspectedField.s)||raw(G.p[inspectedField.pi],inspectedField.s)?.uid!==inspectedField.uid)){
+ if(inspectedField&&(!G||concealedField(inspectedField.pi,inspectedField.s)||!matchesInspectedField(inspectedField))){
    inspectedField=null;
    if(inspector.open){inspector.innerHTML='';inspector.close();}
  }
@@ -6901,7 +6987,7 @@ function inspectCard(id, back, preview, enemyPreview=false, field=null) {
  <div class="readBody" tabindex="0">${!readOnly?craftingPanel(id,shown):''}<div class="facts">${[TIPO[c.type],FORMA[c.kind],ENN[c.el||c.e],c.hp&&(field?.unit?field.unit.hp+' / '+(field.unit.max||c.hp+(field.unit.lifeAura||0))+' HP':c.hp+' HP'),c.royalTitle,c.type==='creature'&&classNames(c),c.type==='creature'&&'Recuo '+(field?.unit?retreatCost(field.unit):c.ret)].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')}</div>
  ${c.type === 'creature' ? `<div class="cardFullRules">${c.kind==='ritual'?`<p><b>Convocação por Ritual</b> · Só pode ser convocada pela Magia de Ritual ${escDeck(Object.values(CARDS).find(m=>m.ritualTarget===c.id)?.name||'correspondente')}.</p>`:c.prev?`<p><b>Evolução</b> · Evolui de ${escDeck(CARDS[c.prev].name)}.</p>`:''}${c.moves.map(m=>`<p><b>${escDeck(m.n)} · ${dmgTxt(c,field?.unit,field?.pi,m)}</b><span class="costLine">${m.cost.map(e=>chip(e)).join('')} ${m.cost.map(e=>ENN[e]).join(' + ')}</span>${m.description||''}</p>`).join('')}${cardAbilities(c).map(ab=>`<p><b>${escDeck(ab.n)}</b> · ${escDeck(ab.d)}</p>`).join('')}${unitTitles(field?.unit||c).map(t=>`<p><b>${escDeck(t)}</b> · ${escDeck(TITULOS[t])}</p>`).join('')}</div>` : c.royalSkills?.length ? `<div class="cardFullRules">${c.royalSkills.map(a=>`<p><b>${escDeck(a.n)}</b><br>${escDeck(a.d)}</p>`).join('')}</div>` : `<p class="cardFullRules">${escDeck(c.d||'')}${c.type==='scenario'?' Ao jogar este Local, envie o Local anterior ao descarte.':c.type==='trap'?' Coloque esta Armadilha virada para baixo em um espaço livre do Banco.':''}</p>${c.flavor?'<p><em>'+escDeck(c.flavor)+'</em></p>':''}`}
  </div><footer>${back ? '<button data-pile-back>Voltar à pilha</button>' : ''}${canFrame?'<button type="button" data-framing-open>Ajustar imagem</button>':''}<button data-art-toggle aria-pressed="false" hidden>Ver arte completa</button><button data-close>Fechar</button></footer></div></section>`);
-  if(field?.s&&SIDE.includes(field.s))inspectedField={pi:field.pi,s:field.s,uid:field.unit?.uid};
+  if(field?.s&&SIDE.includes(field.s))inspectedField={pi:field.pi,s:field.s,uid:field.unit?.uid,trap:field.trap};
   inspector.scrollTop=0;
   const folio=inspector.querySelector('.folio'),art=folio.querySelector('.printView .artw'),canvas=folio.querySelector('.inspectArtwork'),toggle=folio.querySelector('[data-art-toggle]');
   const background=art?.style.backgroundImage||'';
@@ -6925,10 +7011,25 @@ function inspectCard(id, back, preview, enemyPreview=false, field=null) {
   if (back) inspector.querySelector('[data-pile-back]').onclick = back;
 }
 
+// Private inspection is a local read-only action, never a gameplay command.
+function inspectOwnFaceDown(s){
+ if(window.referee||!G||G.over||!$('#game').classList.contains('on')||!SIDE.includes(s)||document.querySelector('dialog[open]'))return false;
+ const p=G.p[0],entry=raw(p,s),unit=get(p,s),trap=typeof entry?.trap==='string'?entry.trap:null;
+ const id=trap||(unit&&isSubmerged(0,unit)?unit.c.id:null);
+ if(!CARDS[id])return false;
+ inspectCard(id,undefined,fieldFinish(0,s,id),false,{unit:trap?null:unit,pi:0,s,trap});return true;
+}
+window.addEventListener('click',e=>{
+ if(window.referee||window.arcaneMobile?.suppressClick&&e.detail!==0||e.target.closest('button,[data-creature-status],[data-equipment]'))return;
+ const panel=e.target.closest('#modal.on > .trapDecision'),slot=e.target.closest('#table .slot[data-p="0"]');
+ if(!panel&&(!slot||$('#modal').classList.contains('on')||slot.matches('.ok,.tgt')||!slot.querySelector('.card.back')))return;
+ if(inspectOwnFaceDown(panel?.dataset.trapSlot||slot?.dataset.s)){e.preventDefault();e.stopImmediatePropagation();}
+},true);
  // Right click uses the same large inspector as mobile, even while waiting.
  function inspectBattleTarget(target){
   const fieldSlot=target.closest('#table .slot');
   if(G&&fieldSlot&&concealedField(+fieldSlot.dataset.p,fieldSlot.dataset.s))return true;
+  if(fieldSlot?.dataset.p==='0'&&inspectOwnFaceDown(fieldSlot.dataset.s))return true;
   const card=target.closest('#table .slot .card[data-cid],#hand .card[data-cid]');
   const equipment=target.closest('#table [data-equipment]');
   if(!G||!$('#game').classList.contains('on')||(!card&&!equipment))return false;
@@ -6937,7 +7038,7 @@ function inspectCard(id, back, preview, enemyPreview=false, field=null) {
   const pi=slot?.dataset.s==='sc'?(G.scen?.o??0):Number(slot?.dataset.p||0);
   const p=G.p[pi];if(!p)return false;
   const unit=equipment?null:slot?.dataset.s==='k'?{hp:p.hp,max:p.max}:slot&&SIDE.includes(slot.dataset.s)?get(p,slot.dataset.s):null;
-  inspectCard(id,undefined,ownFinish(id,pi),pi===1,{unit,pi,s:slot?.dataset.s});
+  inspectCard(id,undefined,equipment?validFinish(get(p,slot.dataset.s)?.toolFinish):slot?fieldFinish(pi,slot.dataset.s,id):displayedFinish(card),pi===1,{unit,pi,s:slot?.dataset.s});
   return true;
  }
  document.addEventListener('contextmenu',e=>{
@@ -6947,18 +7048,18 @@ function inspectCard(id, back, preview, enemyPreview=false, field=null) {
 
 function viewPile(pi) {
   if (!G || ![0, 1].includes(pi)) return;
-  const ids = [...G.p[pi].disc].reverse();
+  const p=G.p[pi],ids=[...p.disc].reverse(),finishes=ids.map((_,n)=>zoneFinish(p,'disc',ids.length-1-n));
   const showPile = (scroll = 0) => {
     displayInspection(`<h2 id="inspectTitle">${pi ? 'Descarte adversário' : 'Seu descarte'} · ${ids.length}</h2>
    <p>${ids.length ? 'Da mais recente à mais antiga. Selecione para ampliar.' : 'Pilha vazia.'}</p>
-   <div class="pileGrid">${ids.map((id, n) => `<button class="viewCard" aria-label="Ampliar ${CARDS[id].name}" data-index="${n}">${cardHTML(CARDS[id],null,undefined,ownFinish(id,pi))}</button>`).join('')}</div><button data-close>Fechar</button>`);
+   <div class="pileGrid">${ids.map((id, n) => `<button class="viewCard" aria-label="Ampliar ${CARDS[id].name}" data-index="${n}">${cardHTML(CARDS[id],null,undefined,finishes[n])}</button>`).join('')}</div><button data-close>Fechar</button>`);
     const grid = inspector.querySelector('.pileGrid');
     grid.scrollTop = scroll;
     for (const btn of grid.children)
       btn.onclick = () => {
         const y = grid.scrollTop;
         const id=ids[btn.dataset.index];
-        inspectCard(id, () => showPile(y),ownFinish(id,pi),pi===1);
+        inspectCard(id,()=>showPile(y),finishes[btn.dataset.index],pi===1,{pi,unit:null});
       };
   };
   showPile();
@@ -8079,8 +8180,8 @@ function battle() {
     enemyFinishes:CardFinishes.enemyFinishes(profile),
     profile,
     p: [
-      mkP('Você', RUN.kingHp, playerDeck(), RUN.kingMax, RUN.king),
-      mkP(nm,hp,enemyDeck(RUN.lvl,boss),hp,profile.king),
+      mkP('Você', RUN.kingHp, playerDeck(), RUN.kingMax, RUN.king,CardFinishes.deckAllocation(D,{cards:RUN.deck,finishCopies:RUN.finishCopies},RUN.free?null:RUN,!!RUN.training),{},CardFinishes.representative(D,{king:RUN.king,kingFinish:RUN.kingFinish},RUN.king,RUN.free?null:RUN,!!RUN.training)),
+      mkP(nm,hp,enemyDeck(RUN.lvl,boss),hp,profile.king,{},CardFinishes.enemyFinishes(profile),CardFinishes.enemyFinishes(profile)[profile.king]),
     ],
     pending: [],
     cur: 0,
@@ -8257,7 +8358,9 @@ if (window !== top && location.search==='?referee') {
       e.preventDefault(); e.stopImmediatePropagation(); return;
     }
     const b = e.target.closest('[data-mobile-inspect]');
-    if (b) { e.preventDefault(); e.stopImmediatePropagation(); inspectCard(b.dataset.mobileInspect); }
+    if(b){e.preventDefault();e.stopImmediatePropagation();const sel=UI.sel;
+      const target=sel?.t==='h'?document.querySelector('#hand [data-h="'+sel.i+'"] .card'):sel?.t==='sc'?document.querySelector('#table [data-s="sc"] .card'):sel?.t==='k'?document.querySelector('#table [data-p="0"][data-s="k"] .card'):sel?.t==='c'?document.querySelector('#table [data-p="0"][data-s="'+sel.s+'"] .card[data-cid]'):null;
+      if(!target||!inspectBattleTarget(target))inspectCard(b.dataset.mobileInspect);}
   }, true);
   function clean(g) {
     clearTimeout(g.timer);
@@ -8392,8 +8495,8 @@ if (window !== top && location.search==='?referee') {
 
 </script>
   <section hidden id="net"><article></article></section>
-    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.6.6"></script><script src="./deck-shop.js"></script>
-<script src="./battle-pass.js"></script><script src="./account.js?v=6.6.6"></script>
+    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.6.7"></script><script src="./deck-shop.js"></script>
+<script src="./battle-pass.js"></script><script src="./account.js?v=6.6.7"></script>
 <link rel="stylesheet" href="./lore.css"><script src="./lore.js"></script>
 <link rel="stylesheet" href="./arena.css"><script src="./arena.js"></script>
 <link rel="stylesheet" href="./special.css"><script src="./summons.js"></script><script src="./events.js"></script>
@@ -8468,7 +8571,7 @@ if (window !== top && location.search==='?referee') {
 }
 /* Optional trap reaction: transparent input shield, green card frame and two local buttons. */
 #modal.on:has(>.trapDecision){background:transparent;backdrop-filter:none;overflow:hidden;z-index:71}
-#modal>.trapDecision{position:fixed;left:calc(50% - 48px);top:45%;width:96px;height:132px;outline:3px solid #63ff79;outline-offset:2px;box-shadow:0 0 14px 3px #36ed6599;border-radius:7px;pointer-events:none}
+#modal>.trapDecision{position:fixed;left:calc(50% - 48px);top:45%;width:96px;height:132px;outline:3px solid #63ff79;outline-offset:2px;box-shadow:0 0 14px 3px #36ed6599;border-radius:7px;pointer-events:auto;cursor:pointer}
 #modal>.trapDecision>h2{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #modal .trapActions{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);width:112px;display:flex;gap:0;border:2px solid #63ff79;border-radius:8px;background:#27163f;box-shadow:0 0 10px #36ed6566;overflow:hidden;pointer-events:auto}
 #modal .trapActions.above{top:auto;bottom:calc(100% + 5px)}

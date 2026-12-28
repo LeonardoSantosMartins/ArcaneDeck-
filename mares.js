@@ -42,7 +42,7 @@ function triggerSeaTrap(i,event){
  const side=1-i,p=G.p[side],slot=SIDE.find(s=>CARDS[raw(p,s)?.trap]?.seaTrigger===event);
  if(!slot||G.over)return false;
  const id=raw(p,slot).trap;
- put(p,slot,null);p.disc.push(id);
+ const finish=raw(p,slot).finish;put(p,slot,null);addBattleCopy(p,p.disc,id,finish);
  ANIMQ.push({t:'trigger',pi:side,s:slot,id});sfx('trap');
  log('Armadilha • '+CARDS[id].name,side);
  return true;
@@ -110,7 +110,7 @@ function paySea(p,refs,dest){
 }
 function seaRitual(i){
  const p=G.p[i],id='mares_feiticeira',slots=SIDE.filter(s=>!raw(p,s));
- const sources=['hand','deck','disc'].filter(z=>p[z].includes(id)).map(z=>({id,ref:z,tag:({hand:'Da mão',deck:'Deck',disc:'Descarte'})[z]}));
+ const sources=['hand','deck','disc'].filter(z=>p[z].includes(id)).map(z=>({id,ref:z,finish:zoneFinish(p,z,p[z].indexOf(id)),tag:({hand:'Da mão',deck:'Deck',disc:'Descarte'})[z]}));
  const groups=[expGroup('Devolva 5 Energias Mares ao deck',seaCosts(p,true,false),5,5),expGroup('Convoque Nerissa',sources),{...expGroup('Escolha a coluna',slots.map(ref=>({ref,id}))),summonSlot:true}];
  return {groups,run:([cost,[zone],[slot]])=>{
   p[zone].splice(p[zone].indexOf(id),1);paySea(p,cost,'deck');shuf(p.deck);

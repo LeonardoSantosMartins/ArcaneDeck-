@@ -113,7 +113,8 @@ function concealedUnitSnapshot(u,owner,viewer){
       options:buttons.map(b=>{
         const copy=b.cloneNode(true);
         copy.querySelectorAll('.card').forEach(c=>c.remove());
-        return {id:b.querySelector('[data-cid]')?.dataset.cid,hidden:!!b.querySelector('.card.back'),
+        const card=b.querySelector('[data-cid]'),hidden=!!b.querySelector('.card.back');
+        return {id:hidden?undefined:card?.dataset.cid,finish:!hidden&&card?displayedFinish(card):undefined,hidden,
           label:copy.textContent.trim()||b.querySelector('.chip')?.title||'Selecionar',
           selected:b.getAttribute('aria-pressed')==='true'||!!b.style.outline,
           handEligible:b.classList.contains('handEligible'),
@@ -150,8 +151,8 @@ function createReferee(players, publish, finishMatch) {
     const p=[G.p[other],G.p[1-other]].map((src,k)=>{
       const unit=u=>{
         if(!u)return null;
-        if(u.trap)return {trap:k?true:u.trap};
-        if(u.support)return {support:u.support};
+        if(u.trap)return k?{trap:true}:{trap:u.trap,finish:u.finish};
+        if(u.support)return {support:u.support,finish:u.finish};
         const hidden=concealedUnitSnapshot(u,other^k,other);if(hidden)return hidden;
         const v={...u,owner:u.owner^other,c:u.c.id};
         if(u.summoner!=null)v.summoner=u.summoner^other;
@@ -159,7 +160,8 @@ function createReferee(players, publish, finishMatch) {
         return v;
       };
       return {...src,bench:src.bench.map(unit),deck:src.deck.length,
-        hand:k?src.hand.length-(src.support?1:0):src.hand,support:k?null:src.support,trap:null};
+        hand:k?src.hand.length-(src.support?1:0):src.hand,support:k?null:src.support,trap:null,
+         visibleFinishes:{disc:src.disc.map((_,n)=>zoneFinish(src,'disc',n)),...(k?{}:{hand:src.hand.map((_,n)=>zoneFinish(src,'hand',n))})}};
     });
     const asking=$('#modal').classList.contains('on');
     const allowed=G.inactivityTurn!==G.tn&&(asking?deciding===other:!other&&!busy);
@@ -209,7 +211,7 @@ function createReferee(players, publish, finishMatch) {
     schedule();
     return true;
   }
-  window.referee={flip,act,schedule,activity:clock.reset,pauseClock:clock.pause,
+  window.referee={flip,act,schedule,activity:clock.reset,pauseClock:clock.pause,choiceViewer:()=>deciding,
     async choice(i,ask){
       deciding=i;
       try{return await ask();}finally{deciding=0;schedule();}
@@ -233,7 +235,7 @@ function createReferee(players, publish, finishMatch) {
   G={level:0,tn:0,cur:0,over:false,pending:[],scen:null,p:players.map(d=>{
     const hp=CARDS[d.king].hp;
     const cards=Object.entries(d.cards).flatMap(([id,n])=>Array(n).fill(id));
-    return mkP(d.name,hp,cards,hp,d.king);
+    return mkP(d.name,hp,cards,hp,d.king,d.finishCopies,CardFinishes.safeMap(d.finishes),CardFinishes.safeMap(d.finishes)[d.king]);
   })};
   stopMenuSlideshow();
   show('game');
