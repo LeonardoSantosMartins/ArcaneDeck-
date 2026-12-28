@@ -2045,7 +2045,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.2.11 · Verificação automática</small></div>
+        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.2.12 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
         <button onclick="openShop()">Loja de cartas</button>
@@ -2073,6 +2073,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
         <button id="openEnemyCatalog" type="button" hidden onclick="openEnemies()">Decks dos adversários</button>
         <button onclick="rules()">Manual de regras</button>
         <button type="button" id="openLoreVoice">Voz do narrador</button>
+        <button type="button" id="openGamepadHelp">Controles · Xbox</button>
         <button id="installGame">Instalar Arcane Deck</button>
         
         <button data-page="home">‹ Voltar</button>
@@ -6538,7 +6539,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 6.2.11</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 6.2.12</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -8194,5 +8195,7 @@ if (window !== top && location.search==='?referee') {
 <link rel="stylesheet" href="./lore.css"><script src="./lore.js"></script>
 <link rel="stylesheet" href="./arena.css"><script src="./arena.js"></script>
 <link rel="stylesheet" href="./special.css"><script src="./summons.js"></script><script src="./events.js"></script>
+<dialog id="gamepadHelp" aria-labelledby="gpTitle"><h2 id="gpTitle">Controle Xbox</h2><p>Conecte um controle compatível e pressione uma direção para começar. No Edge do Xbox, ative os controles de jogo no navegador.</p><dl><dt>Direcional / analógico esquerdo</dt><dd>Navegar</dd><dt>A</dt><dd>Selecionar / confirmar; escolha a carta e depois o espaço no campo</dd><dt>B</dt><dd>Voltar / cancelar quando permitido</dd><dt>X</dt><dd>Inspecionar cartas</dd><dt>Y</dt><dd>Passar turno</dd><dt>LB / RB</dt><dd>Alternar áreas ou opções</dd><dt>LT / RT e analógico direito</dt><dd>Rolar listas</dd><dt>Menu</dt><dd>Configurações quando disponível</dd></dl><p>Para digitar ou entrar com Google, use os controles de navegação e o teclado do navegador se necessário.</p><button type="button" data-gp-close>Voltar</button></dialog>
+<link rel="stylesheet" href="./gamepad.css"><script src="./gamepad.js"></script>
 </body>
 </html>
