@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-6.2.17',net=$('#net'),panel=net.firstElementChild;
+const version='beta-6.2.18',net=$('#net'),panel=net.firstElementChild;
 const guestProfile=window.ArcaneAccount.guest?.()===true;
 const key='arcane.beta.nickname.'+window.ArcaneAccount.uid();let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
@@ -13,10 +13,10 @@ nick=typeof D.onlineNickname==='string'?D.onlineNickname:'';
 const historyKey='arcane.beta.opponents.'+window.ArcaneAccount.uid();
 const uuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 let profile=D.onlineProfile,historyCache={};
-const seasonRanks=[['Júnior',0],['Pleno',100],['Sênior',225],['Técnico',375],['Pro',550],['Elite',750],['Master',1000]];
+const seasonRanks=[['Júnior',0],['Pleno',300],['Sênior',800],['Técnico',1500],['Pro',2400],['Elite',3500],['Master',RANK_TROPHY_LIMIT]];
 const seasonKey='arcane.beta.season.1.'+profile;
 const botJournalKey='arcane.beta.bot.'+profile;
-const rankedPoints=n=>Number.isSafeInteger(n)&&n>=0?Math.min(999999,n):0;
+const rankedPoints=n=>Number.isSafeInteger(n)&&n>=0?Math.min(RANK_TROPHY_LIMIT,n):0;
 const rankName=n=>seasonRanks.findLast(([,min])=>rankedPoints(n)>=min)[0];
 const rankIndex=n=>seasonRanks.findIndex(([name])=>name===rankName(n));
 const rankOutcome=w=>[-1,0,1].includes(w);
@@ -952,7 +952,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   function watch(w){
    if(!w)return;
    w.addEventListener('statechange',()=>{
-    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!pending)notice.textContent='Beta 6.2.17 · Versão atual';},100);
+    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!pending)notice.textContent='Beta 6.2.18 · Versão atual';},100);
     if(w.state==='redundant'&&!pending)notice.textContent='Download interrompido. Tente verificar novamente.';
    });
   }
@@ -961,7 +961,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
    checking=true;checked=Date.now();notice.textContent='Verificando…';
    try{
     await reg.update();
-    if(!offer())notice.textContent=reg.installing?'Baixando atualização…':'Beta 6.2.17 · Versão atual';
+    if(!offer())notice.textContent=reg.installing?'Baixando atualização…':'Beta 6.2.18 · Versão atual';
    }catch{if(!pending)notice.textContent='Não foi possível verificar. Confira sua conexão.';}
    finally{checking=false;}
   }

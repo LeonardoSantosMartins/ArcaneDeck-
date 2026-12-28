@@ -19,8 +19,9 @@ function accountPayload(data){
  if(new Blob([text]).size>ACCOUNT_MAX_BYTES)throw Error('O save chegou ao limite de tamanho da nuvem. Preserve uma cópia e contate o suporte.');
  return text;
 }
+const RANK_TROPHY_LIMIT=5000;
 function accountRank(value){
- return value&&Number.isSafeInteger(value.points)&&value.points>=0&&value.results&&typeof value.results==='object'&&!Array.isArray(value.results)?{points:Math.min(999999,value.points),results:value.results}:{points:0,results:{}};
+ return value&&Number.isSafeInteger(value.points)&&value.points>=0&&value.results&&typeof value.results==='object'&&!Array.isArray(value.results)?{points:Math.min(RANK_TROPHY_LIMIT,value.points),results:value.results}:{points:0,results:{}};
 }
 
 // Only recover a recent interactive login already authenticated by Firebase.
@@ -81,7 +82,7 @@ function mode(){try{return localStorage.getItem(GUEST_MODE_KEY)||'';}catch{retur
 function guestExists(){try{return localStorage.getItem(GUEST_SAVE_KEY)!==null;}catch{return false;}}
 function guestButtonLabel(){guestButton.textContent=guestExists()?'Continuar como convidado':'Entrar como convidado';}
 function loadBeta(){
- if(!betaLoad)betaLoad=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./beta.js?v=6.2.17';s.onload=resolve;s.onerror=()=>{s.remove();reject(Error('Não foi possível carregar o jogo.'));};document.body.append(s);}).catch(e=>{betaLoad=null;throw e;});
+ if(!betaLoad)betaLoad=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./beta.js?v=6.2.18';s.onload=resolve;s.onerror=()=>{s.remove();reject(Error('Não foi possível carregar o jogo.'));};document.body.append(s);}).catch(e=>{betaLoad=null;throw e;});
  return betaLoad;
 }
 function guestSettings(){
