@@ -50,6 +50,7 @@ window.Challenge=(()=>{
  const heartIcon='<svg class="lifeHeart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C10 19 2 13.5 2 7.5 2 1.5 9 1 12 6c3-5 10-4.5 10 1.5C22 13.5 14 19 12 21Z"/></svg>';
  const hourglassIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14M5 21h14M7 3c0 5 2 7 5 9-3 2-5 4-5 9m10-18c0 5-2 7-5 9 3 2 5 4 5 9"/></svg>';
  async function call(body){
+  if(window.ArcaneAccount?.guest?.())throw Error('Conta vinculada necessária.');
   const {getAuth}=await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js');
   const token=ArcaneAccount.ready()&&await getAuth().currentUser?.getIdToken();
   if(!token)throw Error();
@@ -136,6 +137,7 @@ window.Challenge=(()=>{
   map(preview);
  }
  open.onclick=async()=>{
+  if(window.ArcaneAccount?.guest?.())return unavailable('Vincule uma conta Google para participar dos desafios online.');
   if(dev()&&!endpoint){
    shell('Abrindo prévia DEV…');
    try{

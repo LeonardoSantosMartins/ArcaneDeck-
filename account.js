@@ -28,6 +28,14 @@ function freshGoogleLogin(intent,u,now=Date.now()){
  const at=intent?.at,signed=Date.parse(u?.metadata?.lastSignInTime||'');
  return ['popup','redirect'].includes(intent?.mode)&&Number.isFinite(at)&&at<=now&&now-at<=600000&&u?.providerData?.some(p=>p.providerId==='google.com')===true&&signed>=at-10000&&signed<=now+10000;
 }
+// Guest saves are isolated from cloud accounts and legacy migration.
+const GUEST_SAVE_KEY='arcane.guest.save.v1',GUEST_MODE_KEY='arcane.guest.mode.v1';
+function freshProfileAllowed(remote,requested,linking){return remote===null&&requested&&!linking;}
+function guestTransferDecision(remote,guest){
+ if(!guest)return 'none';
+ if(!remote)return 'import';
+ return JSON.parse(remote.payload).onlineProfile===guest.onlineProfile?'resume':'keep-cloud';
+}
 (()=>{
 'use strict';
 const gate=document.querySelector('#accountGate');
@@ -50,6 +58,78 @@ function readIntent(){try{const p=JSON.parse(sessionStorage.getItem(intentKey)||
 function clearIntent(){try{sessionStorage.removeItem(intentKey);}catch{}}
 function writeIntent(mode){try{sessionStorage.setItem(intentKey,JSON.stringify({mode,at:Date.now()}));}catch{}}
 let sessionId='',watch=null,displaced=false,popup=false,watchFailed=false;
+let guestMode=false,guestRaw=null,guestStarting=false,betaLoad=null;
+let authStage='Autenticação';
+const freshButton=gate.querySelector('#createCloudAccount');
+const guestButton=gate.querySelector('#guestLogin'),guestForm=gate.querySelector('#guestCreate'),linkButton=document.querySelector('#accountLink');
+const guestName=guestForm.querySelector('input'),guestPreview=guestForm.querySelector('[data-guest-preview]'),guestLetter=guestForm.querySelector('[data-guest-letter]');
+function mode(){try{return localStorage.getItem(GUEST_MODE_KEY)||'';}catch{return '';}}
+function guestExists(){try{return localStorage.getItem(GUEST_SAVE_KEY)!==null;}catch{return false;}}
+function guestButtonLabel(){guestButton.textContent=guestExists()?'Continuar como convidado':'Entrar como convidado';}
+function loadBeta(){
+ if(!betaLoad)betaLoad=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./beta.js';s.onload=resolve;s.onerror=()=>{s.remove();reject(Error('Não foi possível carregar o jogo.'));};document.body.append(s);}).catch(e=>{betaLoad=null;throw e;});
+ return betaLoad;
+}
+function guestSettings(){
+ document.querySelector('#accountName').textContent=D.onlineNickname;
+ document.querySelector('#accountEmail').textContent='Progresso apenas neste dispositivo';
+ document.querySelector('#accountType').textContent='Convidado';
+ document.querySelector('#accountAvatar').textContent='C';
+ document.querySelector('#accountLogout').textContent='Sair do convidado';
+ linkButton.hidden=false;
+ syncLabel('Progresso salvo neste dispositivo ✓');
+}
+function guestStore(data){
+ if(!guestMode||!ready)return false;
+ try{
+  if(localStorage.getItem(GUEST_SAVE_KEY)!==guestRaw)throw Error('O convidado foi alterado em outra aba. Reabra o jogo.');
+  const raw=accountPayload(data);if(raw!==guestRaw)localStorage.setItem(GUEST_SAVE_KEY,raw);
+  guestRaw=raw;syncLabel('Progresso salvo neste dispositivo ✓');return true;
+ }catch(e){SAVE.blocked=true;syncLabel(describe(e),true);toast('Não foi possível salvar o convidado. Preserve este dispositivo e reabra o jogo.');return false;}
+}
+async function enterGuest(name,resume=false){
+ if(starting||popup||guestStarting||ready)return;
+ guestStarting=true;guestButton.disabled=true;buttons(true);
+ try{
+  const old=localStorage.getItem(GUEST_SAVE_KEY);
+  let data;
+  if(old===null){
+   const n=cleanName(name);if(!n)throw Error('Escolha um nome válido de até 22 caracteres.');
+   data=prepare(SAVE.def());data.onlineNickname=n;
+  }else{data=prepare(JSON.parse(old));if(!cleanName(data.onlineNickname))throw Error('Nome do convidado inválido.');}
+  const raw=accountPayload(data);
+  if(localStorage.getItem(GUEST_SAVE_KEY)!==old)throw Error('O convidado foi alterado em outra aba.');
+  localStorage.setItem(GUEST_SAVE_KEY,raw);localStorage.setItem(GUEST_MODE_KEY,'guest');guestRaw=raw;
+  // A new page starts guest mode without starting Firebase or retaining cloud listeners.
+  if(!resume){clearIntent();location.reload();return;}
+  clearIntent();guestMode=true;D=data;ready=true;SAVE.blocked=false;
+  guestForm.hidden=true;message().textContent='Carregando seu duelista…';
+  await loadBeta();guestSettings();toMenu();lock(false);
+ }catch(e){ready=false;guestMode=false;lock(true);fail(e);}
+ finally{guestStarting=false;guestButton.disabled=false;guestButtonLabel();}
+}
+function showGuestForm(){
+ if(starting||popup||guestStarting||ready)return;
+ if(guestExists()){enterGuest();return;}
+ guestForm.hidden=false;guestButton.hidden=freshButton.hidden=true;login().hidden=alt.hidden=true;retry().hidden=true;
+ message().textContent='Crie seu duelista convidado';guestName.focus();
+}
+guestName.addEventListener('input',()=>{const n=guestName.value.trim();guestPreview.textContent=n||'Seu duelista';guestLetter.textContent=n.charAt(0).toUpperCase()||'?';});
+guestForm.addEventListener('submit',e=>{e.preventDefault();enterGuest(guestName.value);});
+guestForm.querySelector('[data-guest-back]').onclick=()=>{guestForm.hidden=true;guestButton.hidden=freshButton.hidden=false;login().hidden=alt.hidden=false;message().textContent='Escolha como deseja entrar.';};
+guestButton.onclick=showGuestForm;guestButtonLabel();
+freshButton.onclick=()=>{
+ if(starting||popup||guestStarting||ready)return;
+ if(!confirm('Escolher uma conta Google para criar um novo duelista? Nenhuma conta existente será apagada.'))return;
+ try{localStorage.setItem(GUEST_MODE_KEY,'fresh');clearIntent();location.reload();}catch(e){fail(e);}
+};
+function linkGuest(){
+ if(!guestMode||!ready||G&&!G.over||!document.querySelector('#net').hidden||D.purchase)return toast('Volte ao menu e conclua as ações pendentes.');
+ if(!guestStore(D))return;
+ if(!confirm('Vincular este convidado a uma conta Google? Seu progresso local será preservado até confirmar a transferência.'))return;
+ try{localStorage.setItem(GUEST_MODE_KEY,'link');clearIntent();location.reload();}catch(e){toast(describe(e));}
+}
+linkButton.onclick=linkGuest;
 function loseSession(){
  if(displaced)return;
  displaced=true;ready=false;signingOut=true;SAVE.blocked=true;
@@ -93,7 +173,7 @@ async function isArtOwner(u){
  }catch{return false;}
 }
 function canFrameArt(){
- return ready&&!conflict&&!signingOut&&!displaced&&artOwner&&artEnabled&&auth.currentUser?.uid===user.uid;
+ return ready&&!guestMode&&!conflict&&!signingOut&&!displaced&&artOwner&&artEnabled&&auth?.currentUser?.uid===user?.uid;
 }
 function setArtAccess(profile){
  const enabled=artOwner&&profile?.artDeveloper===true;
@@ -133,7 +213,12 @@ function syncLabel(text,error=false){
  const n=status();if(n){n.textContent=text;n.classList.toggle('accountError',error);}
  const s=document.querySelector('#accountNotice');if(s){s.hidden=!error;s.querySelector('span').textContent=text;}
 }
-function fail(e){console.error('Arcane account:',e);message().textContent=describe(e)+(e?.code?' ('+e.code+')':'');buttons(!auth||!!auth.currentUser||displaced||signingOut);retry().hidden=false;}
+function fail(e){
+ console.error('Arcane account:',authStage,e);if(guestMode&&ready)return;
+ message().textContent=describe(e)+(e?.code?' ('+e.code+')':'')+(e?.code==='permission-denied'?' · Etapa: '+authStage+'. Você pode entrar como convidado ou escolher outra conta.':'');
+ buttons(!auth||!!auth.currentUser||displaced||signingOut);retry().hidden=false;
+ guestButton.disabled=freshButton.disabled=false;
+}
 function getPending(uid){
  const raw=localStorage.getItem(outbox(uid));if(raw===null)return null;
  const e=JSON.parse(raw);
@@ -200,7 +285,7 @@ async function commit(entry){
    if(displaced||auth.currentUser?.uid!==uid)throw Error('Sessão alterada.');
    const snap=await tx.get(destination),current=snap.exists()?cloudEnvelope(snap.data()):null;
    verifySession(current);
-   if(current?.permanentName)identity.nickname=identity.displayName=current.permanentName;
+   if(current?.permanentName){delete identity.nickname;delete identity.displayName;}
    const decision=cloudDecision(current,entry);
    if(decision==='already')return current.revision;
    if(decision==='conflict'){const error=Error('Existe um progresso mais recente em outro dispositivo. Sua cópia local foi preservada.');error.conflict=true;throw error;}
@@ -219,6 +304,7 @@ function schedule(){
  clearTimeout(timer);timer=setTimeout(()=>{flush().catch(()=>{});},600);
 }
 async function flush(){
+ if(guestMode){if(!guestStore(D))throw Error('Não foi possível salvar o convidado.');return;}
  clearTimeout(timer);
  if(displaced)throw Error('Sessão encerrada.');
  if(conflict)throw Error('Resolva o conflito antes de sair.');
@@ -239,6 +325,7 @@ async function flush(){
  finally{inflight=null;}
 }
 function store(data){
+ if(guestMode)return guestStore(data);
  if(!ready||conflict||auth.currentUser?.uid!==user?.uid)return false;
  try{
    const text=accountPayload(data);
@@ -298,7 +385,7 @@ async function chooseName(u,existing){
  const form=gate.querySelector('#chooseName'),input=form.querySelector('input'),submit=form.querySelector('button');
  const notice=form.querySelector('[role=status]');
  message().textContent='Escolha seu nome de jogador';
- login().hidden=alt.hidden=true;form.hidden=false;
+ login().hidden=alt.hidden=guestButton.hidden=freshButton.hidden=true;form.hidden=false;
  notice.textContent=initial?'Esse nome já está em uso. Escolha outro.':'';
  input.focus();
  try{
@@ -319,69 +406,99 @@ async function chooseName(u,existing){
     }
    };
   });
- }finally{form.hidden=true;form.onsubmit=null;login().hidden=alt.hidden=false;}
+ }finally{form.hidden=true;form.onsubmit=null;login().hidden=alt.hidden=guestButton.hidden=freshButton.hidden=false;}
 }
 async function bootstrap(u,interactive=false){
- if(starting)return;starting=true;buttons(true);retry().hidden=true;
+ if(starting||guestMode||guestStarting)return;starting=true;buttons(true);guestButton.disabled=freshButton.disabled=true;retry().hidden=true;
  message().textContent='Carregando seu progresso…';
  try{
    user=u;ref=api.doc(db,'players',u.uid);
-   let remote=await enterSession(u,interactive);clearIntent();const cached=getPending(u.uid);
+   const selectedMode=mode(),linking=selectedMode==='link',freshRequested=selectedMode==='fresh';
+   const hadSession=localStorage.getItem(sessionKey(u.uid))!==null;
+   const transferRaw=linking?localStorage.getItem(GUEST_SAVE_KEY):null;
+   const transfer=transferRaw!==null?prepare(JSON.parse(transferRaw)):null;
+   authStage='Acesso ao perfil';let remote=await enterSession(u,interactive);clearIntent();
+   const freshStart=freshProfileAllowed(remote,freshRequested||hadSession,linking);
+   if(freshRequested&&remote&&!confirm('Este e-mail já possui uma conta. Abrir o progresso existente? Cancele para escolher outro e-mail.')){
+    await api.signOut(auth);location.reload();return;
+   }
+   if(freshStart&&!freshRequested&&!confirm('Seu perfil não foi encontrado no servidor. Criar outro do zero? Cópias locais pendentes serão preservadas.')){
+    await api.signOut(auth);localStorage.setItem(GUEST_MODE_KEY,'fresh');location.reload();return;
+   }
+   authStage='Recuperação de progresso';const cached=getPending(u.uid);
    if(cached){
      pendingRaw=cached.raw;pending=cached.entry;
-     // Validate the local save before uploading it.
-     prepare(JSON.parse(pending.payload));
-     if(cloudDecision(remote,pending)==='conflict'){
+     if(freshStart){
+       localStorage.setItem('arcane.account.recovery.'+u.uid+'.'+Date.now(),pendingRaw);clearPending(pending);
+     }else if(cloudDecision(remote,pending)==='conflict'){
        const backupKey='arcane.account.conflict.'+u.uid+'.'+Date.now();
        localStorage.setItem(backupKey,pendingRaw);
        if(!confirm('Há progresso diferente em outro dispositivo. Uma cópia local foi preservada. Carregar a versão da nuvem? Cancele para não alterar nenhum save.'))throw Error('Conflito preservado. Você pode tentar novamente.');
        clearPending(pending);
      }else{
-       await commit(pending);clearPending(pending);remote=await readRemote();verifySession(remote);
+       prepare(JSON.parse(pending.payload));await commit(pending);clearPending(pending);remote=await readRemote();verifySession(remote);
      }
    }
-   let data=prepare(remote?JSON.parse(remote.payload):migrateLegacy(u.uid));
+   const decision=guestTransferDecision(remote,transfer);
+   if(decision==='keep-cloud'&&!confirm('Este e-mail já possui progresso na nuvem. Abrir a conta existente? O convidado continuará salvo neste dispositivo, sem mesclar ou sobrescrever cartas.')){
+    await api.signOut(auth);localStorage.setItem(GUEST_MODE_KEY,'guest');location.reload();return;
+   }
+   if(decision==='import'&&!confirm('Transferir o progresso do convidado '+transfer.onlineNickname+' para '+(u.email||'esta conta Google')+'?')){
+    await api.signOut(auth);localStorage.setItem(GUEST_MODE_KEY,'guest');location.reload();return;
+   }
+   authStage='Criação ou gravação do perfil';let data=prepare(remote?JSON.parse(remote.payload):decision==='import'?transfer:freshStart?SAVE.def():migrateLegacy(u.uid));
    if(remote?.permanentName)data.onlineNickname=remote.permanentName;
    revision=remote?.revision||0;
    const payload=accountPayload(data);
    const identity=accountIdentity(data,u);
-   if(!remote||payload!==remote.payload||remote.email!==identity.email||remote.nickname!==identity.nickname||remote.displayName!==identity.displayName){
+   if(!remote||payload!==remote.payload||remote.email!==identity.email||(!remote.permanentName&&(remote.nickname!==identity.nickname||remote.displayName!==identity.displayName))){
      const entry={base:revision,writer,seq:++seq,payload};
      persistPending(entry);revision=await commit(entry);clearPending(entry);
    }
    if(auth.currentUser?.uid!==u.uid)throw Error('Sessão alterada.');
    // Metadata-only updates must not increment the save revision or overwrite progress.
-   if(Object.keys(loginDatePatch(remote,u)).length)await syncLoginDates(u);
+   authStage='Datas de login';if(Object.keys(loginDatePatch(remote,u)).length)await syncLoginDates(u);
    if(auth.currentUser?.uid!==u.uid)throw Error('Sessão alterada.');
    if(displaced)return;
-   const permanent=remote?.permanentName||await chooseName(u,remote?(data.onlineNickname||remote.nickname):'');
+   authStage='Reserva do nome';const permanent=remote?.permanentName||await chooseName(u,remote?(data.onlineNickname||remote.nickname):decision==='import'?data.onlineNickname:'');
    if(auth.currentUser?.uid!==u.uid||displaced)return;
    data.onlineNickname=permanent;
    identity.nickname=identity.displayName=permanent;
-   artOwner=await isArtOwner(u);
+   authStage='Permissões opcionais';artOwner=await isArtOwner(u);
    setArtAccess(remote);
-   watchSession();D=data;lastPayload=accountPayload(data);SAVE.blocked=false;ready=true;
+   authStage='Sessão e carregamento do jogo';watchSession();D=data;lastPayload=accountPayload(data);SAVE.blocked=false;ready=true;
    syncEnemyCatalogAccess();
    // Network/presence is initialized only after the authenticated save is available.
-   await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./beta.js';s.onload=resolve;s.onerror=()=>reject(Error('Não foi possível carregar o multiplayer.'));document.body.append(s);});
+   await loadBeta();
    if(auth.currentUser?.uid!==u.uid)throw Error('Sessão alterada.');
    if(displaced||watchFailed)return;
    syncAuthNickname(identity,u);
    if(auth.currentUser?.uid!==u.uid)throw Error('Sessão alterada.');
    document.querySelector('#accountEmail').textContent=u.email||'';
+   if(linking&&decision==='import'){
+    // Archive before removing the active local profile. Never delete an unrelated or newer snapshot.
+    try{if(localStorage.getItem(GUEST_SAVE_KEY)===transferRaw){localStorage.setItem('arcane.guest.linked.'+transfer.onlineProfile,transferRaw);localStorage.removeItem(GUEST_SAVE_KEY);}}catch(e){console.warn('Guest save retained',e);}
+   }
+   try{localStorage.removeItem(GUEST_MODE_KEY);}catch{}
+   linkButton.hidden=true;
    toMenu();syncLabel('Progresso salvo na nuvem ✓');lock(false);
    setTimeout(()=>window.ArcaneFriendInvite?.show(),0);
  }catch(e){if(e.displaced||displaced){loseSession();return;}ready=false;lock(true);fail(e);}
- finally{starting=false;}
+ finally{starting=false;guestButton.disabled=freshButton.disabled=false;guestButtonLabel();}
 }
 async function logout(){
  if(!ready||signingOut)return;
+ if(guestMode){
+  if(G&&!G.over||!document.querySelector('#net').hidden||D.purchase)return toast('Volte ao menu antes de sair.');
+  if(!guestStore(D))return;
+  try{localStorage.setItem(GUEST_MODE_KEY,'choose');location.reload();}catch(e){toast(describe(e));}return;
+ }
  if(G&&!G.over||!document.querySelector('#net').hidden){toast('Volte ao menu antes de sair da conta.');return;}
  signingOut=true;lock(true);message().textContent='Salvando antes de sair…';
  try{await flush();if(displaced)return;await api.signOut(auth);location.reload();}
  catch(e){if(displaced)return;signingOut=false;if(!conflict){lock(false);toast('Ainda há progresso pendente. Reconecte e tente novamente.');}}
 }
-window.ArcaneAccount={store,flush,logout,canFrameArt,ready:()=>ready,uid:()=>user?.uid||'',retry:()=>flush().catch(()=>{})};
+window.ArcaneAccount={store,flush,logout,canFrameArt,ready:()=>ready&&!guestMode,guest:()=>guestMode,linkGuest,uid:()=>guestMode?'guest:'+D.onlineProfile:user?.uid||'',retry:()=>flush().catch(()=>{})};
 window.addEventListener('online',()=>{if(ready&&pending)flush().catch(()=>{});});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&ready&&pending)flush().catch(()=>{});});
 document.querySelector('#accountLogout').onclick=logout;
@@ -398,7 +515,7 @@ async function start(){
    catch(e){if(!['auth/web-storage-unsupported','auth/unsupported-persistence-type'].includes(e?.code))throw e;await api.setPersistence(auth,api.browserSessionPersistence);}
    const provider=()=>{const p=new api.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return p;};
    async function signIn(mode){
-     if(starting||popup||displaced||signingOut)return;
+     if(starting||popup||displaced||signingOut||guestMode||guestStarting)return;
      buttons(true);retry().hidden=true;message().textContent='Escolha sua conta Google…';
      writeIntent(mode);popup=true;
      try{
@@ -417,7 +534,7 @@ async function start(){
    }
    let first=true;
    api.onAuthStateChanged(auth,u=>{
-     if(popup||displaced||signingOut)return;
+     if(popup||displaced||signingOut||guestMode||guestStarting)return;
      if(ready){if(u?.uid!==user?.uid){ready=false;SAVE.blocked=true;lock(true);buttons(true);retry().hidden=false;message().textContent='A conta mudou. Reabra pelo botão abaixo.';}return;}
      const initial=first;first=false;
      if(!u){
@@ -428,9 +545,10 @@ async function start(){
      if(!u.providerData.some(p=>p.providerId==='google.com')){clearIntent();message().textContent='Entre usando uma conta Google.';api.signOut(auth).catch(fail);return;}
      const interactive=initial&&(redirectResult?.user?.uid===u.uid||freshGoogleLogin(intent,u));
      if(!interactive)clearIntent();
+     if(['link','fresh','choose'].includes(mode())&&!interactive){buttons(false);message().textContent=mode()==='link'?'Escolha o e-mail Google para vincular seu convidado.':mode()==='fresh'?'Escolha uma conta Google para criar outro duelista.':'Escolha como deseja entrar.';return;}
      bootstrap(u,!!interactive);
    },fail);
  }catch(e){fail(e);}
 }
-start();
+if(mode()==='guest'&&guestExists())enterGuest(undefined,true);else start();
 })();

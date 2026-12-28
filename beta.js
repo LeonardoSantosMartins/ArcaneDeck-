@@ -1,6 +1,7 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-6.2.13',net=$('#net'),panel=net.firstElementChild;
+const version='beta-6.2.14',net=$('#net'),panel=net.firstElementChild;
+const guestProfile=window.ArcaneAccount.guest?.()===true;
 const key='arcane.beta.nickname.'+window.ArcaneAccount.uid();let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
 let nick='',deferred,loading=false,ranked=false;
@@ -146,7 +147,7 @@ function display(title,html,actions={}){
     if(b)b.onclick=fn;
   }
 }
-function presenceLabel(){return presenceCount===null?'Disponibilidade online: consultando ou indisponível':'Jogadores disponíveis: '+presenceCount;}
+function presenceLabel(){if(guestProfile)return 'Convidado · progresso local';return presenceCount===null?'Disponibilidade online: consultando ou indisponível':'Jogadores disponíveis: '+presenceCount;}
 function updatePresence(n){presenceCount=n;for(const el of document.querySelectorAll('[data-online-count]'))el.textContent=presenceLabel();for(const el of document.querySelectorAll('.rankPresence'))el.classList.toggle('hasPlayers',n>0);}
 function presenceMarkup(){return '<p data-online-count role="status">'+presenceLabel()+'</p>';}
 // Invitations use only the room code, never account IDs, emails or reconnect tokens.
@@ -164,10 +165,12 @@ function discardFriendInvite(){
  const banner=$('#friendInvitePending');if(banner)banner.hidden=true;
 }
 function openFriendInvite(){
+ if(guestProfile)return false;
  if(!pendingFriendInvite||phase||G||loading||!net.hidden||!$('#menu').classList.contains('on')||$('#modal').classList.contains('on')||D.purchase)return false;
  ranked=false;selectedMode='private';form(pendingFriendInvite);return true;
 }
 function showFriendInvite(){
+ if(guestProfile)return;
  const banner=$('#friendInvitePending');
  if(!pendingFriendInvite)return;
  if(banner){banner.hidden=false;banner.querySelector('span').textContent='Convite casual · Sala '+pendingFriendInvite;}
@@ -176,13 +179,13 @@ function showFriendInvite(){
 window.ArcaneFriendInvite={show:showFriendInvite};
 
 // One selected mode; the same Play button follows its card.
-let selectedMode='ranked';
+let selectedMode=guestProfile?'training':'ranked';
 function selectMode(id){
  const buttons=Array.from(document.querySelectorAll('#modePage [data-game-mode]'));
  const selected=buttons.find(x=>x.dataset.gameMode===id);
  if(!selected)return false;
  selectedMode=id;
- $('#modePlay').textContent=({training:'Escolher deck',ranked:'Jogar',private:'Abrir sala'})[id];
+ $('#modePlay').textContent=guestProfile&&id!=='training'?'Vincular conta':({training:'Escolher deck',ranked:'Jogar',private:'Abrir sala'})[id];
  for(const button of buttons){
    const active=button===selected;
    button.setAttribute('aria-pressed',String(active));
@@ -199,6 +202,7 @@ function menu(){
 function playSelectedMode(){
  if(loading||phase||!net.hidden||SAVE.blocked)return;
  if(selectedMode==='training')return openDeckManager('training');
+ if(guestProfile)return guestOnlineNotice();
  ranked=selectedMode==='ranked';form();
 }
 for(const button of document.querySelectorAll('#modePage [data-game-mode]')){
@@ -211,7 +215,9 @@ for(const button of document.querySelectorAll('#modePage [data-game-mode]')){
 }
 $('#modePlay').onclick=playSelectedMode;
 $('#modeHistory').onclick=history;
+function guestOnlineNotice(){display('Vincule sua conta','<p>O modo convidado salva somente neste dispositivo. Vincule um e-mail Google para jogar online e disputar troféus.</p>'+button('guestLink','Vincular conta')+button('back','Voltar'),{guestLink:()=>{net.hidden=true;window.ArcaneAccount.linkGuest();},back:menu});}
 function form(invite=null){
+ if(guestProfile)return guestOnlineNotice();
   const nameInput='<label>Jogador <input id="nick" readonly value="'+escDeck(nick)+'"></label>';
   if(ranked){
     const active=activeDeck('rogue');
@@ -287,7 +293,7 @@ async function loadPeer(){
   await peerLoad;
 }
 async function startPresence(){
-  if(presence||!window.ArcanePresence)return;
+  if(guestProfile||presence||!window.ArcanePresence)return;
   try{await loadPeer();if(presence)return;
     presence=ArcanePresence.create({version,profile,counts:updatePresence,
       state:()=>({rank:rankIndex(readSeason().points),status:rankSearching&&rankDirectory&&!rankAssigned?'searching':!phase&&!document.hidden&&$('#menu').classList.contains('on')?'idle':'busy'}),
@@ -390,6 +396,7 @@ function retryRank(session,advance=false,delay=1200){
   queueTimer=setTimeout(()=>tryRankSlot(session),delay);
 }
 async function startRankSearch(){
+  if(guestProfile)return guestOnlineNotice();
   if(!readNickname())return;
   deck=rankedActiveDeck();
   if(!deck){$('#error').textContent='Ative um deck válido de 40 a 60 cartas em Meus decks, com seu Rei e cartas disponíveis na coleção.';return;}
@@ -476,6 +483,7 @@ function joinRankSlot(session){
   queueTimer=setTimeout(()=>{if(pending()){rankStatus='Negociação de conexão expirou';next();}},12000);
 }
 async function connect(create){
+  if(guestProfile)return guestOnlineNotice();
   const fail=m=>$('#error').textContent=m;
   nick=D.onlineNickname;
   if(!/^[\p{L}\p{N} ._-]{1,22}$/u.test(nick))return fail('Use letras, números, espaços, ponto, hífen ou _ no apelido.');
@@ -666,7 +674,7 @@ setInterval(()=>{
 },4000);
 window.addEventListener('offline',()=>{if(activeMatch())pause(conn,true);});
 window.addEventListener('online',reconnectPaused);
-setTimeout(()=>{recoverRankedBot();recoverJournal();},0);
+if(!guestProfile)setTimeout(()=>{recoverRankedBot();recoverJournal();},0);else updatePresence(null);
 function info(){
   return {profile,name:nick,title:deck.name,king:deck.king,cards:deck.cards,finishes:CardFinishes.snapshot(D,deck),points:ranked?readSeason().points:0,ready:false};
 }
@@ -944,7 +952,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   function watch(w){
    if(!w)return;
    w.addEventListener('statechange',()=>{
-    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!pending)notice.textContent='Beta 6.2.13 · Versão atual';},100);
+    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!pending)notice.textContent='Beta 6.2.14 · Versão atual';},100);
     if(w.state==='redundant'&&!pending)notice.textContent='Download interrompido. Tente verificar novamente.';
    });
   }
@@ -953,7 +961,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
    checking=true;checked=Date.now();notice.textContent='Verificando…';
    try{
     await reg.update();
-    if(!offer())notice.textContent=reg.installing?'Baixando atualização…':'Beta 6.2.13 · Versão atual';
+    if(!offer())notice.textContent=reg.installing?'Baixando atualização…':'Beta 6.2.14 · Versão atual';
    }catch{if(!pending)notice.textContent='Não foi possível verificar. Confira sua conexão.';}
    finally{checking=false;}
   }
