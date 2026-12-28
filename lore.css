@@ -58,22 +58,21 @@
 @media(max-height:420px){#arcaneLoreVoice header{padding:6px 10px}#arcaneLoreVoice h2{font-size:19px}#arcaneLoreVoice .loreVoiceBody{padding:9px 12px;gap:6px}}
 
 #arcaneLore .atlas,#arcaneLore.mapping .loreLayout{display:none}
-#arcaneLore.mapping .atlas{display:grid;flex:1;min-height:0;grid-template-columns:1fr 30%;background:#091d28}
-#arcaneLore .atlasTerrain{container-type:size;display:grid;place-items:center;min-width:0;min-height:0;background:radial-gradient(#104452,#041623)}
-#arcaneLore .atlasChart{position:relative;width:min(100cqw,100cqh);aspect-ratio:1}
-#arcaneLore .atlasChart img{display:block;width:100%;height:100%}
-#arcaneLore .atlasChart button{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:clamp(24px,5cqw,36px);aspect-ratio:1;min-height:0;padding:0;border:2px solid #ffe29c;border-radius:50%;background:#301c37;color:#fff0bc;box-shadow:0 2px 5px #000,0 0 0 2px #482818aa;font:bold clamp(12px,2.4cqw,17px) Georgia}
-#arcaneLore .atlasChart button:is(.lit,:hover,:focus-visible,.selected){background:#ffdc87;color:#25162a;box-shadow:0 0 0 3px #562a1b,0 0 16px #ffce57;z-index:1}
-#arcaneLore .atlas nav{background:#21182c;overflow:auto;padding:8px 12px;border-left:1px solid #84633d}
-#arcaneLore .atlas h3{color:#f7dfa4;margin:8px 4px}
-#arcaneLore .atlas nav button{display:block;width:100%;text-align:left;font-size:15px;border:0;border-bottom:1px solid #59415a;border-radius:0;background:transparent}
-#arcaneLore .atlas nav button:is(:hover,:focus-visible){background:#483250}
-@media(max-width:700px) and (orientation:portrait){
- #arcaneLore.mapping .atlas{grid-template-columns:1fr;grid-template-rows:min(96vw,60dvh) 1fr}
-}
+#arcaneLore.mapping .atlas{display:grid;position:relative;flex:1;min-height:0;background:#041623;overflow:clip}
+#arcaneLore .atlasTerrain{container-type:size;display:grid;place-items:center;min-height:0}
+#arcaneLore .atlasChart{position:relative;width:min(100cqw,100cqh);aspect-ratio:1;transition:transform .85s cubic-bezier(.22,.7,.24,1)}
+#arcaneLore .atlasChart img{display:block;width:100%;height:100%;user-select:none}
+#arcaneLore .atlasChart button{position:absolute;transform:translate(-50%,-50%);width:clamp(25px,9cqw,42px);height:clamp(25px,9cqw,42px);min-height:0;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;opacity:1}
+#arcaneLore .atlasChart button[hidden]{display:none}
+#arcaneLore .atlasChart button:before{content:"";display:block;margin:auto;width:clamp(9px,1.6cqh,14px);aspect-ratio:1;background:#77509a;border:2px solid #fff6e8;border-radius:50%;box-shadow:0 1px 5px #230b36}
+#arcaneLore .atlasChart button:is(:hover,:focus-visible):before{background:#bb88ea;box-shadow:0 0 0 4px #fff7}
+#arcaneLore .near .atlasChart button{transform:translate(-50%,-50%) scale(.36);pointer-events:none}
+#arcaneLore .atlas nav{display:none}
+#arcaneLore .atlas.near nav{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);width:max-content;max-width:95%;max-height:40%;overflow:auto;display:flex;justify-content:center;gap:6px;padding:8px;border-radius:12px;background:#170e25e8;box-shadow:0 5px 20px #0008}
+#arcaneLore .atlas nav button{font-size:clamp(13px,2vw,17px);min-width:0}
 @media(max-height:480px){
  #arcaneLore.mapping .loreHead{padding:4px 10px}
  #arcaneLore.mapping .loreHead small{display:none}
  #arcaneLore.mapping .loreHead h2{font-size:17px}
- #arcaneLore .atlasChart button{width:min(24px,9cqh);font-size:11px}
 }
+@media(prefers-reduced-motion:reduce){#arcaneLore .atlasChart{transition:none}}

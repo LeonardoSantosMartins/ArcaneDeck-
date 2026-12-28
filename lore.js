@@ -160,44 +160,75 @@ play.addEventListener('click',()=>{
  if(supportsSpeech)synth.cancel();fallback=false;playing=true;generation++;controls(isPack()&&!supportsPack?'Pacotes indisponíveis; usando voz do dispositivo.':'Narrando o capítulo…');nextPart(generation);
 });
 stopBtn.addEventListener('click',()=>cancel(true,'Leitura interrompida.'));
-// Coordenadas percentuais do atlas na ordem dos capítulos.
-const locations=[[36,60],[13,40],[55,77],[62,21],[41,35],[27,43],[61,54],[66,35],[36,21],[70,46],[57,66],[67,14],[85,51],[46,55]];
+// x, y (% da imagem), região e capítulos (índice a partir de zero)
+const regions=[
+ [37.6,21,'Picos nevados',[8]],
+ [62.9,20.1,'Ilhas do norte',[3,11]],
+ [25.2,29.3,'Floresta das encostas',[1]],
+ [14.2,39.4,'Lagos do oeste',[12]],
+ [29.9,44.6,'Reino das Flores',[5]],
+ [44.3,39.4,'Silvavento',[4]],
+ [67.1,37.8,'Deserto das dunas',[7,9]],
+ [86.6,45.5,'Montanhas do leste',[6]],
+ [69.4,56.6,'Planícies da Caatinga',[10]],
+ [45.9,60.2,'Baía do Meteoro',[0,13]],
+ [54.7,76.5,'Campos do sul',[2]]
+];
 const atlas=create('section'), terrain=create('div'), chart=create('div'), image=create('img'), routes=create('nav');
 const back=q('[data-lore-close]'), heading=q('#loreBookTitle'), bookTitle=heading.textContent;
 atlas.className='atlas';terrain.className='atlasTerrain';chart.className='atlasChart';
 image.alt='Atlas do mundo selvagem intocado';image.width=image.height=1254;
-routes.setAttribute('aria-label','Pontos de interesse');
-routes.append(create('h3','Pontos de interesse'));
+routes.setAttribute('aria-label','Capítulos da região');
 chart.append(image);terrain.append(chart);atlas.append(terrain,routes);dialog.append(atlas);
-const pins=chapters.map((chapter,i)=>{
- const label=(i+1)+'. '+chapter.title;
- const pin=create('button',String(i+1)), route=create('button',label);
- pin.type=route.type='button';pin.title=label;pin.setAttribute('aria-label',label);
- const [x,y]=locations[i];pin.style.left=x+'%';pin.style.top=y+'%';
- pin.onclick=route.onclick=()=>{
-  if(!dialog.open||window.ArcaneAccount?.canOpenLore?.()!==true)return;
-  dialog.classList.remove('mapping');heading.textContent=bookTitle;
-  back.textContent='Mapa';back.setAttribute('aria-label','Voltar ao mapa');
-  showChapter(i);back.focus();
- };
- route.onfocus=route.onmouseenter=()=>pin.classList.add('lit');
- route.onblur=route.onmouseleave=()=>pin.classList.remove('lit');
- chart.append(pin);routes.append(route);return pin;
+let region=-1;
+const allowed=()=>dialog.open&&window.ArcaneAccount?.canOpenLore?.()===true;
+const pins=regions.map(([x,y,name],i)=>{
+ const pin=create('button');pin.type='button';pin.title=name;pin.setAttribute('aria-label',name);
+ pin.style.left=x+'%';pin.style.top=y+'%';pin.onclick=()=>visit(i);chart.append(pin);return pin;
 });
+function visit(i){
+ if(!allowed())return;
+ region=i;
+ const [x,y,name,ids]=regions[i];
+ heading.textContent=name;back.textContent='Mapa';back.setAttribute('aria-label','Voltar ao mapa');
+ atlas.classList.add('near');
+ chart.style.transform='scale(3.6) translate('+(50-x)+'%,'+(50-y)+'%)';
+ pins.forEach((pin,n)=>{pin.hidden=n!==i;pin.disabled=true;});
+ routes.replaceChildren();
+ ids.forEach(id=>{
+  const link=create('button',chapters[id].title);link.type='button';
+  link.onclick=()=>{
+   if(!allowed())return;
+   dialog.classList.remove('mapping');heading.textContent=bookTitle;
+   back.textContent='Região';back.setAttribute('aria-label','Voltar à região');
+   showChapter(id);back.focus();
+  };
+  routes.append(link);
+ });
+ routes.firstElementChild.focus({preventScroll:true});
+}
 function showMap(){
  cancel();
  if(!image.hasAttribute('src'))image.src='./atlas.jpg';
  dialog.classList.add('mapping');heading.textContent=image.alt;
  back.textContent='Voltar';back.setAttribute('aria-label','Voltar ao menu');
- pins.forEach((pin,i)=>pin.classList.toggle('selected',i===current));
- pins[current].focus();
+ atlas.classList.remove('near');chart.style.transform='';
+ pins.forEach(pin=>{pin.hidden=false;pin.disabled=false;});
+ const last=region;region=-1;
+ (pins[last]||back).focus({preventScroll:true});
 }
-back.onclick=()=>dialog.classList.contains('mapping')?dialog.close():showMap();
+function retreat(){
+ if(!dialog.classList.contains('mapping')){
+  cancel();dialog.classList.add('mapping');visit(regions.findIndex(r=>r[3].includes(current)));
+ }else if(region>=0)showMap();
+ else dialog.close();
+}
+back.onclick=retreat;
 q('[data-lore-prev]').addEventListener('click',()=>showChapter(current-1));
 q('[data-lore-next]').addEventListener('click',()=>showChapter(current+1));
 select.addEventListener('change',()=>showChapter(Number(select.value)));
 dialog.addEventListener('close',()=>{cancel();loreOpener?.focus();});
-dialog.addEventListener('cancel',e=>{if(!dialog.classList.contains('mapping')){e.preventDefault();showMap();}});
+dialog.addEventListener('cancel',e=>{if(region>=0){e.preventDefault();retreat();}});
 window.addEventListener('pagehide',()=>{stopPreview();cancel();});
 window.addEventListener('arcane-access-change',()=>{
  if(dialog.open&&window.ArcaneAccount?.canOpenLore?.()!==true)dialog.close();
