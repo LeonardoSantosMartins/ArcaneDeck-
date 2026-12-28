@@ -60,12 +60,10 @@ function recordCopy(data,id,finish='normal'){
  }
  return true;
 }
-// Existing dismantling consumes normal copies first; the actual finish is disclosed.
-function removeCopy(data,id){
+// Only remove the exact finish requested by the inspector.
+function removeCopy(data,id,finish){
+ if(!known(finish)||!copyCounts(data,id)[finish])return null;
  if(data.cardFinishCounts===undefined)initializeCounts(data);
- const counts=copyCounts(data,id);
- const finish=['normal','shiny','full','golden'].find(v=>counts[v]>0);
- if(!finish)return null;
  if(finish!=='normal'){
    const copies=data.cardFinishCounts[id];
    if(--copies[finish]===0)delete copies[finish];

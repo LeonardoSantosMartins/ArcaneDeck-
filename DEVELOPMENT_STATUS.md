@@ -1,5 +1,6 @@
-# Arcane Deck Web · Beta 6.2.16
+# Arcane Deck Web · Beta 6.2.17
 
+- Criação em index.html e card-finishes.js limitada à variante exibida. Reserva por variante na Run. Testes Node de montagem, desmontagem e estoque passaram nas quatro versões.
 - Xbox em gamepad.js, gamepad.css e index.html. B volta, Menu abre ajustes, Y ou Menu gerencia o deck, A/X alteram cópias, Y+A passa o turno. Testes de direção, seleção, ativação, cópias e retorno com controle simulado. Validar no Xbox físico e em partida online real.
 - Entrada em index.html, account.js e entrar.html. Verificação de atualização antes do login, convidado com nome automático e troca de conta após erro. Cache em sw.js e versão em beta.js. Simulação de recusa do Firestore, criação, retomada local e bloqueio DEV passou. Próximo passo é validar regras publicadas, login Google e Xbox físico.
 

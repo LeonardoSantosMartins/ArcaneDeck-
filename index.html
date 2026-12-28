@@ -2005,7 +2005,7 @@ html #map{background:var(--wood-surface);background-size:cover}
 #victoryCache .vcTorn{animation:tear .31s ease-in both}
 @media(prefers-reduced-motion:reduce){#victoryCache .vcFlip{transition:none}#victoryCache .vcTorn{animation:none}}
 
-</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js"></script><script src="./full-art-framing.js"></script><style>
+</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.2.17"></script><script src="./full-art-framing.js"></script><style>
 .boxTabs,.boxShelf{display:grid;gap:12px;margin:14px auto}
 .boxTabs{grid-template-columns:1fr 1.5fr;max-width:480px;gap:6px}
 .boxTabs button,.boxShelf button{color:#ffedc9;background:linear-gradient(#30223f,#140f20);border:1px solid #9b764e;border-radius:10px;padding:10px;cursor:pointer;font:bold 15px Georgia}
@@ -2036,7 +2036,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 </style><style>#chooseName:not([hidden]){display:grid;gap:10px;text-align:left}#chooseName input{padding:12px;width:100%;min-width:0;border-radius:8px;background:#181126;color:white;border:1px solid #ddba72;font-size:16px}#chooseName [role=status]{color:#ffcb94}#accountGate article:has(#chooseName:not([hidden])){max-height:92dvh;overflow:auto}#accountGate [hidden]{display:none!important}</style></head>
   <body>
-    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.2.16 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
+    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.2.17 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
     <div id="accountNotice" hidden><span></span><button id="accountRetrySync">Sincronizar</button></div>
     <div id="menu" class="screen" inert>
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
@@ -2045,7 +2045,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.2.16 · Verificação automática</small></div>
+        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.2.17 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
         <button onclick="openShop()">Loja de cartas</button>
@@ -5574,11 +5574,15 @@ function shopAccessChanged(){
 }
 function shopWallet(){return devResources()?coin('∞')+' · DEV':coin(D.gold)}
 function craftBalance(data,key){return data.craftEssence?.[key]||0;}
-function craftCapacity(data,id){
- const r=data.run, reserved=r?Math.max(0,(r.deck?.[id]||0)-pendingCount(r,id)):0;
- return Math.max(0,(data.col[id]||0)-reserved);
+function craftCapacity(data,id,finish){
+ const owned=CardFinishes.copyCounts(data,id)[finish]||0;
+ const run=data.run,n=run?.deck?.[id]||0;
+ if(!owned||!n)return owned;
+ const used=CardFinishes.allocation(data,id,n,run.finishCopies?.[id],run)[finish]||0;
+ const pending=CardFinishes.collectionCounts(data,id,run)[finish]-owned;
+ return Math.max(0,owned-Math.max(0,used-pending));
 }
-function craftChange(data,id,operation,qty,finish='normal'){
+function craftChange(data,id,operation,qty,finish){
  const c=CARDS[id],key=craftKind(c);
  if(!key||qty!==1||!['craft','dismantle'].includes(operation)||!Object.hasOwn(craftMultipliers,finish))return {ok:false,msg:'Carta, versão ou quantidade inválida.'};
  const gain=craftValues[c.rar][0],cost=craftCost(c,finish);
@@ -5586,11 +5590,12 @@ function craftChange(data,id,operation,qty,finish='normal'){
  const balance=craftBalance(data,key),copies=data.col[id]||0;
  if(!Number.isSafeInteger(amount))return {ok:false,msg:'Quantidade inválida.'};
  if(operation==='craft'&&(balance<amount||!Number.isSafeInteger(copies+qty)))return {ok:false,msg:'Essência insuficiente.'};
- if(operation==='dismantle'&&(qty>craftCapacity(data,id)||!Number.isSafeInteger(balance+amount)))return {ok:false,msg:'Cópias insuficientes ou reservadas na Run.'};
+ if(operation==='dismantle'&&(qty>craftCapacity(data,id,finish)||!Number.isSafeInteger(balance+amount)))return {ok:false,msg:'Cópias insuficientes ou reservadas na Run.'};
  const next=JSON.parse(JSON.stringify(data));
  if(amount)(next.craftEssence??={})[key]=balance+(operation==='craft'?-amount:amount);
  CardFinishes.initializeCounts(next);
- const removedFinish=operation==='dismantle'?CardFinishes.removeCopy(next,id):null;
+ const removedFinish=operation==='dismantle'?CardFinishes.removeCopy(next,id,finish):null;
+ if(operation==='dismantle'&&removedFinish!==finish)return {ok:false,msg:'Variante indisponível.'};
  if(operation==='craft'&&finish!=='normal'){
    if(!CardFinishes.recordCopy(next,id,finish))return {ok:false,msg:'Versão inválida.'};
    CardFinishes.grant(next,id,finish);
@@ -5623,37 +5628,40 @@ function renderCraftingWallet(){
  const el=$('#craftWallet');el.hidden=!craftingAllowed();
  if(!el.hidden)el.querySelector('.craftWalletBody').innerHTML='<div class="craftWalletGrid">'+craftKinds.map(key=>'<span>'+craftIcon(key)+'<span>'+escDeck(craftName(key))+'</span><b>'+(devResources()?'∞':craftBalance(D,key).toLocaleString('pt-BR'))+'</b></span>').join('')+'</div>';
 }
-function craftingPanel(id){
- if(!craftingAllowed())return '';
+function craftingPanel(id,finish){
+ if(!craftingAllowed()||!Object.hasOwn(craftMultipliers,finish))return '';
  const c=CARDS[id],key=craftKind(c);
  if(!key)return '<section class="craftPanel"><b>Criação de cartas</b><small>Reis, energias básicas, cartas exclusivas de evento e cartas com efeitos pendentes não podem ser montados nem desmontados.</small></section>';
- const gain=craftValues[c.rar][0],copies=D.col[id]||0,balance=craftBalance(D,key),capacity=craftCapacity(D,id),counts=CardFinishes.copyCounts(D,id);
- const unlimited=devResources(),fmt=n=>n.toLocaleString('pt-BR');
- const variants=Object.keys(craftMultipliers).map(finish=>{
-  const cost=craftCost(c,finish),available=unlimited||balance>=cost;
-  return '<button type="button" class="craftVariant craft-'+finish+'" data-craft-op="craft" data-craft-finish="'+finish+'" '+(SAVE.blocked||!available?'disabled':'')+' aria-label="Montar '+CardFinishes.labels[finish]+' por '+(unlimited?'zero essências na conta DEV':fmt(cost)+' essências')+'"><strong>'+CardFinishes.labels[finish]+'</strong><span class="craftVariantOwned">Na coleção: '+fmt(counts[finish])+'</span><span class="craftVariantCost">'+craftIcon(key)+' '+fmt(cost)+'</span><small>'+(unlimited?'Montar grátis · DEV':available?'Montar 1':'Faltam '+fmt(cost-balance))+'</small></button>';
- }).join('');
- const dismantled=['normal','shiny','full','golden'].find(v=>counts[v]>0);
- return '<section class="craftPanel" data-unlimited="'+unlimited+'"><h3>Criação de cartas</h3><div class="craftStats"><span>Na coleção <b>'+copies+'</b></span><span>'+craftIcon(key)+' '+escDeck(craftName(key))+' <b>'+(unlimited?'∞':fmt(balance))+'</b></span></div>'+
- '<div class="craftVariantGrid" aria-label="Escolha a versão para montar">'+variants+'</div>'+
- '<div class="craftActions craftDismantle"><button type="button" data-craft-op="dismantle" '+(!capacity||SAVE.blocked?'disabled':'')+'>Desmontar 1'+(dismantled?' · '+CardFinishes.labels[dismantled]:'')+' · +<span data-craft-gain>'+gain+'</span></button></div>'+
- '<small>'+(unlimited?'DEV · Os preços reais aparecem acima, mas a montagem não consome essência. ':'Cada montagem consome o custo indicado em essências da categoria. ')+(copies>capacity?'Reservadas na Run: '+(copies-capacity)+'. ':'')+'Desmontagem mantém o valor original da raridade e prioriza as variantes mais simples. Cada variante exige uma cópia própria para jogar.</small><div data-craft-message role="status"></div></section>';
+ const label=CardFinishes.labels[finish],owned=CardFinishes.copyCounts(D,id)[finish];
+ const gain=craftValues[c.rar][0],cost=craftCost(c,finish),balance=craftBalance(D,key);
+ const capacity=craftCapacity(D,id,finish),unlimited=devResources(),fmt=n=>n.toLocaleString('pt-BR');
+ const available=unlimited||balance>=cost;
+ const dismantle=owned?'<div class="craftActions craftDismantle"><button type="button" data-craft-op="dismantle" data-craft-finish="'+finish+'" '+(!capacity||SAVE.blocked?'disabled':'')+'>Desmontar 1 · '+label+' · +<span data-craft-gain>'+gain+'</span></button></div>':'';
+ return '<section class="craftPanel" data-unlimited="'+unlimited+'"><h3>Criação de cartas · '+label+'</h3>'+
+ '<div class="craftStats"><span>Na coleção <b>'+fmt(owned)+'</b></span><span>'+craftIcon(key)+' '+escDeck(craftName(key))+' <b>'+(unlimited?'∞':fmt(balance))+'</b></span></div>'+
+ '<div class="craftVariantGrid"><button type="button" class="craftVariant craft-'+finish+'" data-craft-op="craft" data-craft-finish="'+finish+'" '+(SAVE.blocked||!available?'disabled':'')+'><strong>Montar 1 · '+label+'</strong>'+
+ '<span class="craftVariantCost">'+craftIcon(key)+' '+fmt(cost)+'</span>'+
+ (unlimited?'<small>Grátis na conta DEV</small>':available?'':'<small>Faltam '+fmt(cost-balance)+'</small>')+'</button></div>'+
+ dismantle+(owned>capacity?'<small>Reservadas na Run: '+(owned-capacity)+'</small>':'')+
+ '<div data-craft-message role="status"></div></section>';
 }
 function bindCrafting(id,back,shown){
  const panel=inspector.querySelector('.craftPanel'),key=craftKind(CARDS[id]);
  if(!panel||!key||!craftingAllowed())return;
  const msg=panel.querySelector('[data-craft-message]');
  for(const button of panel.querySelectorAll('[data-craft-op]'))button.onclick=()=>{
-   if(!craftingAllowed()||SAVE.blocked)return;
-   const operation=button.dataset.craftOp,finish=button.dataset.craftFinish||'normal';
+   if(!craftingAllowed()||SAVE.blocked||button.disabled||!inspector.open||!inspector.contains(button))return;
+   const operation=button.dataset.craftOp,finish=button.dataset.craftFinish;
+   if(finish!==shown||inspector.querySelector('[data-finish][aria-pressed="true"]')?.dataset.finish!==shown)return;
    if(operation==='craft'&&panel.dataset.unlimited==='true'&&!devResources()){msg.textContent='Permissão DEV encerrada. Reabra a carta.';return;}
    const result=craftChange(D,id,operation,1,finish);
    if(!result.ok){msg.textContent=result.msg;return;}
+   if(operation==='craft'&&result.amount&&!confirm('Montar 1 × '+CARDS[id].name+' ('+CardFinishes.labels[shown]+') por '+result.amount+' de essência '+craftName(key)+'?'))return;
    if(operation==='dismantle'&&!confirm('Desmontar 1 × '+CARDS[id].name+' ('+CardFinishes.labels[result.removedFinish]+') por '+result.amount+' de essência '+craftName(key)+'? '+(result.removed?'Cópias excedentes serão removidas dos decks salvos. ':'')+'A quantidade da variante desmontada será reduzida.'))return;
    if(!SAVE.store(result.next)){msg.textContent='Não foi possível salvar.';return;}
-   D=result.next;edRender();inspectCard(id,back,result.createdFinish||shown);
+   D=result.next;edRender();inspectCard(id,back,shown);
    const feedback=inspector.querySelector('[data-craft-message]');
-   if(feedback)feedback.textContent=(operation==='craft'?'Montagem concluída · '+CardFinishes.labels[result.createdFinish]+'.':'Desmontagem concluída.')+(result.removed?' Cópias excedentes retiradas dos decks; revise a composição antes de jogar.':'');
+   if(feedback)feedback.textContent=(operation==='craft'?'Montagem concluída · '+CardFinishes.labels[result.createdFinish]+'.':'Desmontagem concluída · '+CardFinishes.labels[shown]+'.')+(result.removed?' Cópias excedentes retiradas dos decks; revise a composição antes de jogar.':'');
  };
 }
 
@@ -6557,7 +6565,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 6.2.16</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 6.2.17</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -6719,7 +6727,7 @@ function inspectCard(id, back, preview, enemyPreview=false, field=null) {
   displayInspection(`<section class="folio"><div class="printView">${cardHTML(c,field?.unit,field?.pi,shown)}</div>
  <div class="readPanel"><div class="inspectArtwork" aria-hidden="true"></div><header><div class="origin">${cardPackName(id)} · ${rarityTag(id)}</div>
  <h2 id="inspectTitle">${escDeck(c.name)}</h2>${readOnly?'<small class="finish-label">Acabamento '+(enemyPreview?'do adversário':'da carta')+' · '+CardFinishes.labels[shown]+'</small>':CardFinishes.controls(D,id,shown,canEquip,EDR&&$('#col').classList.contains('on')?RUN:null,isBasicEnergy(id))}</header>
- <div class="readBody" tabindex="0">${!readOnly?craftingPanel(id):''}<div class="facts">${[TIPO[c.type],FORMA[c.kind],ENN[c.el||c.e],c.hp&&(field?.unit?field.unit.hp+' / '+(field.unit.max||c.hp+(field.unit.lifeAura||0))+' HP':c.hp+' HP'),c.royalTitle,c.type==='creature'&&classNames(c),c.type==='creature'&&'Recuo '+(field?.unit?retreatCost(field.unit):c.ret)].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')}</div>
+ <div class="readBody" tabindex="0">${!readOnly?craftingPanel(id,shown):''}<div class="facts">${[TIPO[c.type],FORMA[c.kind],ENN[c.el||c.e],c.hp&&(field?.unit?field.unit.hp+' / '+(field.unit.max||c.hp+(field.unit.lifeAura||0))+' HP':c.hp+' HP'),c.royalTitle,c.type==='creature'&&classNames(c),c.type==='creature'&&'Recuo '+(field?.unit?retreatCost(field.unit):c.ret)].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')}</div>
  ${c.type === 'creature' ? `<div class="cardFullRules">${c.kind==='ritual'?`<p><b>Convocação por Ritual</b> · Só pode ser convocada pela Magia de Ritual ${escDeck(Object.values(CARDS).find(m=>m.ritualTarget===c.id)?.name||'correspondente')}.</p>`:c.prev?`<p><b>Evolução</b> · Evolui de ${escDeck(CARDS[c.prev].name)}.</p>`:''}${c.moves.map(m=>`<p><b>${escDeck(m.n)} · ${dmgTxt(c,field?.unit,field?.pi,m)}</b><span class="costLine">${m.cost.map(e=>chip(e)).join('')} ${m.cost.map(e=>ENN[e]).join(' + ')}</span>${m.description||''}</p>`).join('')}${cardAbilities(c).map(ab=>`<p><b>${escDeck(ab.n)}</b> · ${escDeck(ab.d)}</p>`).join('')}${unitTitles(field?.unit||c).map(t=>`<p><b>${escDeck(t)}</b> · ${escDeck(TITULOS[t])}</p>`).join('')}</div>` : c.royalSkills?.length ? `<div class="cardFullRules">${c.royalSkills.map(a=>`<p><b>${escDeck(a.n)}</b><br>${escDeck(a.d)}</p>`).join('')}</div>` : `<p class="cardFullRules">${escDeck(c.d||'')}${c.type==='scenario'?' Ao jogar este Local, envie o Local anterior ao descarte.':c.type==='trap'?' Coloque esta Armadilha virada para baixo em um espaço livre do Banco.':''}</p>`}
  </div><footer>${back ? '<button data-pile-back>Voltar à pilha</button>' : ''}${canFrame?'<button type="button" data-framing-open>Ajustar imagem</button>':''}<button data-art-toggle aria-pressed="false" hidden>Ver arte completa</button><button data-close>Fechar</button></footer></div></section>`);
   if(field?.s&&SIDE.includes(field.s))inspectedField={pi:field.pi,s:field.s,uid:field.unit?.uid};
@@ -8209,7 +8217,7 @@ if (window !== top && location.search==='?referee') {
 </script>
   <section hidden id="net"><article></article></section>
     <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js"></script><script src="./deck-shop.js"></script>
-<script src="./battle-pass.js"></script><script src="./account.js?v=6.2.16"></script>
+<script src="./battle-pass.js"></script><script src="./account.js?v=6.2.17"></script>
 <link rel="stylesheet" href="./lore.css"><script src="./lore.js"></script>
 <link rel="stylesheet" href="./arena.css"><script src="./arena.js"></script>
 <link rel="stylesheet" href="./special.css"><script src="./summons.js"></script><script src="./events.js"></script>
