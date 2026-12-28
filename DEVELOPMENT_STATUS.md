@@ -1,5 +1,6 @@
-# Arcane Deck Web · Beta 6.6.5
+# Arcane Deck Web · Beta 6.6.6
 
+- Armadilhas opcionais: decisão junto à carta virada para baixo, contorno verde e botões Usar/Negar; mesma interface local e online, sem mudar as armadilhas automáticas. Validar visual em partidas reais.
 - Redemoinho em etapas: devolver a mão, embaralhar, comprar separadamente e só então descartar a Magia. Cenários jogados diretamente no espaço da mesa, substituindo o anterior. Validar animações em dispositivos e online.
 - Ajuste de telas baixas em paisagem no index.html. Conferir no Safari físico após atualizar a versão.
 - Prévia acompanha a variante exibida. Corte das Marés com ritual na loja, quatro decks de IA e defesa do cais na prévia da Fortaleza. Evento fechado. Testes de composição e variantes em simulação.

@@ -2005,7 +2005,7 @@ html #map{background:var(--wood-surface);background-size:cover}
 #victoryCache .vcTorn{animation:tear .31s ease-in both}
 @media(prefers-reduced-motion:reduce){#victoryCache .vcFlip{transition:none}#victoryCache .vcTorn{animation:none}}
 
-</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.6.5"></script><script src="./full-art-framing.js"></script><style>
+</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.6.6"></script><script src="./full-art-framing.js"></script><style>
 .boxTabs,.boxShelf{display:grid;gap:12px;margin:14px auto}
 .boxTabs{grid-template-columns:1fr 1.5fr;max-width:480px;gap:6px}
 .boxTabs button,.boxShelf button{color:#ffedc9;background:linear-gradient(#30223f,#140f20);border:1px solid #9b764e;border-radius:10px;padding:10px;cursor:pointer;font:bold 15px Georgia}
@@ -2036,7 +2036,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 </style><style>#chooseName:not([hidden]){display:grid;gap:10px;text-align:left}#chooseName input{padding:12px;width:100%;min-width:0;border-radius:8px;background:#181126;color:white;border:1px solid #ddba72;font-size:16px}#chooseName [role=status]{color:#ffcb94}#accountGate article:has(#chooseName:not([hidden])){max-height:92dvh;overflow:auto}#accountGate [hidden]{display:none!important}</style></head>
   <body>
-    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.6.5 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
+    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.6.6 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
     <div id="accountNotice" hidden><span></span><button id="accountRetrySync">Sincronizar</button></div>
     <div id="menu" class="screen" inert>
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
@@ -2045,7 +2045,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.6.5 · Verificação automática</small></div>
+        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.6.6 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
         <button onclick="openShop()">Loja de cartas</button>
@@ -3387,7 +3387,7 @@ async function closeBattleTurn(i){
           if(!tg)continue;
           let result=doAttack(i,tg,mi,undefined,source,lane,fired);
           if(result.trap){
-            const use=await onlineChoice(1-i,()=>askTrap(CARDS[result.trap],a));
+            const use=await onlineChoice(1-i,()=>askTrap(CARDS[result.trap],a,result.trapSlot));
             if(!live())return;
             result=doAttack(i,tg,mi,use,source,lane,fired);
           }
@@ -3441,7 +3441,7 @@ function doAttack(i,tg,mi,use,source,lane=source,continuing=false){
   if(ocean?(!get(d,tg)||isSubmerged(1-i,get(d,tg))):!targets(i,a,lane).includes(tg))return no('Alvo fora da coluna.');
 
   const ts=SIDE.find(x=>{const t=CARDS[d.bench[+x[1]]?.trap];return t&&!t.seaTrigger&&(t.id!=='formacao'||hasClass(get(d,tg),'Fera'))&&(t.anyTrap||crs(d).filter(s=>hasClass(get(d,s),'Fera')).length>=3);}),rdy=!!ts;
-  if (rdy && use === undefined && (window.referee || 1 - i == 0)) return { ok: false, trap: d.bench[+ts[1]].trap };
+  if (rdy && use === undefined && (window.referee || 1 - i == 0)) return { ok: false, trap: d.bench[+ts[1]].trap, trapSlot:ts };
   a.att=true;
 
   // A armadilha resolve antes de qualquer animação, som de ataque ou dano do golpe.
@@ -6243,16 +6243,53 @@ function enPick(o, cb, onCancel) {
   m.escape=onCancel?window.epc:null;
   dr();
 }
-function askTrap(c, a) {
-  return new Promise((res) => {
-    const m = $('#modal');
-    m.classList.add('on');
-    m.dataset.v = '';
-    m.innerHTML = `<h2>🪤 Armadilha disponível</h2><p style="margin:0">${a.c.name} do adversário vai atacar. Usar <b>${c.name}</b> agora?</p><div class="row" style="--cw:150px;--ch:210px">${cardHTML(c)}</div><div><button id="ty">✔ Usar agora</button><button id="tn">Não usar</button></div>`;
-    const finish=use=>{closeChoice();res(use);};
-    m.escape=()=>finish(false);
-    $('#ty').onclick=()=>finish(true);
-    $('#tn').onclick=m.escape;
+// Keep the reaction on the board; the modal still owns input and the reaction clock.
+function positionTrapDecision(){
+  const panel=$('#modal.on > .trapDecision');
+  if(!panel||window.referee)return;
+  const card=document.querySelector('#table .slot[data-p="0"][data-s="'+panel.dataset.trapSlot+'"] > .card.back');
+  if(!card)return;
+  const r=card.getBoundingClientRect();
+  if(!r.width||!r.height)return;
+  Object.assign(panel.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+  const actions=panel.querySelector('.trapActions');
+  const buttonWidth=Math.max(r.width+10,112);
+  const center=Math.max(buttonWidth/2+4,Math.min(innerWidth-buttonWidth/2-4,r.left+r.width/2));
+  actions.style.width=buttonWidth+'px';
+  actions.style.left=(center-r.left)+'px';
+  // Prefer below the card; move above only if the viewport would clip the buttons.
+  actions.classList.toggle('above',r.bottom+actions.offsetHeight+8>innerHeight);
+}
+function showTrapDecision(slot,title,pick=null){
+  if(!SIDE.includes(slot))return false;
+  const m=$('#modal');
+  Stage.clearTargets();Stage.clearPreview();
+  $('#pop').style.display='none';
+  m.replaceChildren();m.classList.add('on');m.dataset.v='';
+  delete m.dataset.targetKind;
+  const panel=document.createElement('section');
+  panel.className='trapDecision';panel.dataset.trapSlot=slot;
+  panel.setAttribute('aria-label',title);panel.title=title;
+  const heading=document.createElement('h2');heading.textContent=title;
+  const actions=document.createElement('div');actions.className='trapActions';
+  ['Usar','Negar'].forEach((label,index)=>{
+    const b=document.createElement('button');
+    b.type='button';b.textContent=label;b.setAttribute('aria-label',label+' · '+title);
+    if(pick)b.onclick=()=>pick(index===0);
+    else b.dataset.netpick=String(index);
+    actions.append(b);
+  });
+  panel.append(heading,actions);m.append(panel);
+  m.escape=pick?()=>pick(false):null;
+  positionTrapDecision();
+  return true;
+}
+window.addEventListener('resize',()=>requestAnimationFrame(positionTrapDecision));
+window.visualViewport?.addEventListener('resize',()=>requestAnimationFrame(positionTrapDecision));
+function askTrap(c,a,slot){
+  return new Promise(resolve=>{
+    const finish=use=>{closeChoice();resolve(use);};
+    if(!showTrapDecision(slot,c.name+' · '+a.c.name+' vai atacar.',finish))finish(false);
   });
 }
 
@@ -6699,7 +6736,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 6.6.5</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 6.6.6</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -6716,7 +6753,7 @@ function rules() {
  <p>Ao passar o turno, suas criaturas atacam da esquerda para a direita. Cada uma usa o golpe disponível de maior dano, salvo se você marcar outro na carta. Sem energia suficiente ou sob Gelo, ela não ataca. A criatura da frente bloqueia o Rei. O Defensor mais próximo se move para proteger o Rei quando o golpe vem por um espaço vazio. Se o espaço estiver ocupado, ele permanece na própria coluna. A proteção pode ocorrer várias vezes. Voar evita essa interceptação. Se ninguém bloquear, o golpe atinge o Rei. Mergulhar vira a criatura para baixo no turno adversário e deixa os golpes da coluna passarem direto para o Rei. Golpes com alcance próprio seguem o texto da carta.</p>
  <p>Para mover uma criatura, selecione a origem e uma coluna vazia. Descarte energias anexadas à criatura movida conforme seu recuo. O Homem Boto só pode se mover uma vez por rodada. A interceptação do Defensor é gratuita.</p>
  <h3>5. Tipos de cartas e condições</h3>
- <p>Uma criatura possui uma forma (Básica, Evolução ou Ritual), um elemento e classificações, como Fera, Mágica, Planta Viva, Dragão e Serpente. Quando um efeito pedir uma carta da mão, as cartas disponíveis ficam destacadas em verde; as escolhidas em uma janela de seleção ficam douradas. Coloque Magias e Itens em um espaço livre do Banco, virados para cima. Eles ocupam esse espaço enquanto o efeito é resolvido e vão ao descarte após a resolução. Se cancelar antes de confirmar, a carta retorna à mão. Posicione Armadilhas viradas para baixo em um espaço livre no Banco. As armadilhas de Mares são automáticas. Tempestade no Mar intercepta convocações do deck por criaturas. A ficha desaparece ao sair do campo. Ferramentas são equipadas a criaturas. Um novo Local substitui o anterior.</p>
+ <p>Uma criatura possui uma forma (Básica, Evolução ou Ritual), um elemento e classificações, como Fera, Mágica, Planta Viva, Dragão e Serpente. Quando um efeito pedir uma carta da mão, as cartas disponíveis ficam destacadas em verde; as escolhidas em uma janela de seleção ficam douradas. Coloque Magias e Itens em um espaço livre do Banco, virados para cima. Eles ocupam esse espaço enquanto o efeito é resolvido e vão ao descarte após a resolução. Se cancelar antes de confirmar, a carta retorna à mão. Posicione Armadilhas viradas para baixo em um espaço livre no Banco. Quando uma Armadilha opcional puder reagir, escolha Usar ou Negar diretamente abaixo da carta destacada em verde. As armadilhas de Mares são automáticas. Tempestade no Mar intercepta convocações do deck por criaturas. A ficha desaparece ao sair do campo. Ferramentas são equipadas a criaturas. Um novo Local substitui o anterior.</p>
  <p>Uma criatura envenenada perde 1 HP a cada troca de turno. Uma criatura congelada não pode atacar nem utilizar habilidades enquanto estiver sob Gelo, que dura até o fim do próximo turno de seu controlador. Quando uma criatura for destruída, envie-a e suas cartas anexadas ao descarte, salvo efeitos específicos.</p>
  <h3>6. Títulos especiais</h3>${Object.entries(TITULOS).map(([t,d])=>`<p><b>${t}</b> · ${d}</p>`).join('')}
  <h3>7. Magias de Ritual</h3>
@@ -8355,8 +8392,8 @@ if (window !== top && location.search==='?referee') {
 
 </script>
   <section hidden id="net"><article></article></section>
-    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.6.5"></script><script src="./deck-shop.js"></script>
-<script src="./battle-pass.js"></script><script src="./account.js?v=6.6.5"></script>
+    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.6.6"></script><script src="./deck-shop.js"></script>
+<script src="./battle-pass.js"></script><script src="./account.js?v=6.6.6"></script>
 <link rel="stylesheet" href="./lore.css"><script src="./lore.js"></script>
 <link rel="stylesheet" href="./arena.css"><script src="./arena.js"></script>
 <link rel="stylesheet" href="./special.css"><script src="./summons.js"></script><script src="./events.js"></script>
@@ -8429,6 +8466,16 @@ if (window !== top && location.search==='?referee') {
  #net article :is(h2,h3,p){margin:4px 0}
  #net article button{padding:5px 9px;min-height:32px;font-size:14px;margin:3px}
 }
+/* Optional trap reaction: transparent input shield, green card frame and two local buttons. */
+#modal.on:has(>.trapDecision){background:transparent;backdrop-filter:none;overflow:hidden;z-index:71}
+#modal>.trapDecision{position:fixed;left:calc(50% - 48px);top:45%;width:96px;height:132px;outline:3px solid #63ff79;outline-offset:2px;box-shadow:0 0 14px 3px #36ed6599;border-radius:7px;pointer-events:none}
+#modal>.trapDecision>h2{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#modal .trapActions{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);width:112px;display:flex;gap:0;border:2px solid #63ff79;border-radius:8px;background:#27163f;box-shadow:0 0 10px #36ed6566;overflow:hidden;pointer-events:auto}
+#modal .trapActions.above{top:auto;bottom:calc(100% + 5px)}
+#modal .trapActions button,html.mobileDevice #modal .trapActions button:not(.cardChoice):not(.viewCard){flex:1 1 50%;min-width:0;min-height:30px;margin:0;padding:4px 2px;border:0;border-radius:0;background:linear-gradient(#382551,#1a102b);color:#fff;font:600 clamp(12px,1.7vw,18px)/1.1 system-ui;white-space:nowrap}
+#modal .trapActions button+button{border-left:1px solid #63ff79}
+#modal .trapActions button:is(:hover,:focus-visible){background:#245534;outline:2px solid #b6ffbd;outline-offset:-2px}
+@media(pointer:coarse){#modal .trapActions button,html.mobileDevice #modal .trapActions button:not(.cardChoice):not(.viewCard){min-height:38px}}
 </style>
 </body>
 </html>
