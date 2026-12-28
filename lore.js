@@ -179,6 +179,18 @@ const back=q('[data-lore-close]'), heading=q('#loreBookTitle'), bookTitle=headin
 atlas.className='atlas';terrain.className='atlasTerrain';chart.className='atlasChart';
 image.alt='Atlas do mundo selvagem intocado';image.width=image.height=1254;
 routes.setAttribute('aria-label','Capítulos da região');
+// O canto noroeste só contém mar. Espelhar nas duas direções une as bordas da textura.
+image.addEventListener('load',()=>{
+ const sea=create('canvas'), w=320, h=190;
+ sea.width=2*w;sea.height=2*h;
+ const ctx=sea.getContext('2d');
+ if(!ctx)return;
+ for(const x of [1,-1])for(const y of [1,-1]){
+  ctx.setTransform(x,0,0,y,x<0?2*w:0,y<0?2*h:0);
+  ctx.drawImage(image,0,0,w,h,0,0,w,h);
+ }
+ chart.style.setProperty('--ocean','url("'+sea.toDataURL('image/jpeg',.92)+'")');
+},{once:true});
 chart.append(image);terrain.append(chart);atlas.append(terrain,routes);dialog.append(atlas);
 let region=-1, drag=null;
 function pan(x,y){

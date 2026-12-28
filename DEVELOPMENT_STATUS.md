@@ -1,5 +1,6 @@
-# Arcane Deck Web · Beta 6.3.3
+# Arcane Deck Web · Beta 6.3.4
 
+- Mar contínuo ao redor do atlas, com textura do próprio mapa e transição suave nas quatro bordas.
 - Crônicas ocupa toda a janela no computador e no celular. O atlas mantém a proporção original.
 - Atlas de Crônicas em lore.js, lore.css e atlas.jpg. 11 regiões da referência com enquadramento fixo de 45% no eixo menor, arraste e navegação por foco e 14 capítulos, acesso DEV. Testar em conta real no celular.
 - Crônicas restrito à conta proprietária com artDeveloper no cliente (account.js, arena.js, lore.js). Menu e abertura direta testados com sessões simuladas. Validar login real e troca de conta em DEV. O conteúdo de lore.js continua público.
