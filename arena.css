@@ -321,3 +321,87 @@ html #menu.on #progressPage:not([hidden]){width:min(610px,94vw);max-height:94dvh
 .dmIconSection .dmIcons .artw{position:relative;width:100%;height:86px;margin:0;border-radius:4px;overflow:hidden;background-size:cover;background-position:center}
 .dmIconSection .dmIcons button[aria-pressed=true]{border:2px solid #f1cc7b;box-shadow:0 0 8px #efc86a55}
 .dmIconSection .dmIcons span{overflow-wrap:anywhere}
+
+/* Duel gallery: angled illustrated wings, selected card advances with its action. */
+#menu:has(#modePage:not([hidden])):before{background:radial-gradient(ellipse at 50% 54%,#302044bd,#140c24e8 60%,#0c0815f7)}
+#menu #modePage .modeGrid{position:relative;isolation:isolate;perspective:1200px;perspective-origin:50% 48%;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:clamp(9px,2.2vw,36px);padding:clamp(6px,2.5dvh,30px) clamp(4px,1.6vw,26px)}
+#modePage .modeGrid:before{content:"";position:absolute;inset:10% 0 1%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 68%,#a177dc19,transparent 65%)}
+#menu #modePage .modeChoice{--yaw:0deg;--scale:.81;--lift:0px;--depth:0px;position:relative;transform-origin:center;transform:translate3d(0,var(--lift),var(--depth)) rotateY(var(--yaw)) scale(var(--scale));transition:transform .48s cubic-bezier(.2,.75,.23,1),filter .3s;animation:none;filter:drop-shadow(0 12px 16px #0804119e)}
+#menu #modePage .modeChoice:first-child{--yaw:23deg;--scale:.89}
+#menu #modePage .modeChoice:last-child{--yaw:-23deg;--scale:.89}
+#menu #modePage .modeChoice.selected{--scale:1;--lift:-3px;--depth:16px;z-index:2;filter:drop-shadow(0 12px 18px #0008) drop-shadow(0 0 9px #e9bd6545)}
+#menu #modePage .modeChoice:first-child.selected{--yaw:17deg}
+#menu #modePage .modeChoice:last-child.selected{--yaw:-17deg}
+#menu #modePage .modeChoice:not(.selected):focus-within{--scale:.94;z-index:1}
+@media(hover:hover) and (pointer:fine){
+ #menu #modePage .modeChoice:not(.selected):hover{--scale:.95;--lift:-5px;z-index:1}
+ #menu #modePage .modeChoice.selected:hover{--lift:-6px}
+}
+#menu #modePage .modeCard{--cut:clamp(8px,1vw,15px);transition:background .3s;min-width:0;backface-visibility:hidden}
+#menu #modePage .modeChoice[data-mode-choice] .modeCard:before{background:linear-gradient(180deg,#10091d35,transparent 20%,transparent 42%,#150c29ab 69%,#100a20f5 93%),var(--poster) var(--focal) 30%/cover;filter:saturate(.84) brightness(.91);transition:filter .35s}
+#menu #modePage .modeChoice:is(.selected,:hover,:focus-within) .modeCard:before{filter:saturate(1.06) brightness(1.07)}
+#menu #modePage .modeChoice.selected .modeCard:after{content:"";position:absolute;inset:2px;pointer-events:none;clip-path:inherit;background:linear-gradient(125deg,transparent 20%,#ffe2a429 44%,transparent 65%);animation:duelPanelReveal .7s ease-out both}
+@keyframes duelPanelReveal{from{opacity:.8;transform:translateX(-30%)}to{opacity:0;transform:translateX(35%)}}
+#menu #modePage .modeCardCopy strong{font-size:clamp(17px,min(2.65vw,4.8dvh),41px);line-height:1.08;text-shadow:0 2px 5px #090512}
+#menu #modePage .modeCardCopy span{font-size:clamp(11px,min(1.2vw,2.1dvh),17px);line-height:1.35;text-shadow:0 1px 4px #08040f}
+#menu #modePage .modeAction:empty{visibility:hidden}
+#menu #modePage #modePlay{transition:filter .2s,box-shadow .2s;animation:duelPlayIn .3s ease-out both}
+#menu #modePage #modePlay:hover{filter:brightness(1.08);box-shadow:inset 0 -3px #c0853b,0 0 18px #ffcf7566}
+@keyframes duelPlayIn{from{opacity:.4;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+/* Consistent icon system: distinct mode accents, polished rank emblems and readable labels. */
+#modePage [data-mode-choice=ranked]{--badge-light:#ffdb95;--badge-dark:#634426}
+#modePage [data-mode-choice=private]{--badge-light:#c5a6f7;--badge-dark:#392553}
+#modePage [data-mode-choice=training]{--badge-light:#bce7a7;--badge-dark:#294c39}
+#menu #modePage .modeCardIcon{justify-self:end;align-self:end;place-items:center;width:auto}
+#menu #modePage .modeCardIcon svg{display:block;width:clamp(32px,6.9dvh,68px);height:auto;aspect-ratio:1;padding:clamp(6px,1.3dvh,12px);color:var(--badge-light);background:radial-gradient(circle at 35% 23%,var(--badge-dark),#140d25 75%);border:1px solid var(--badge-light);border-radius:50%;box-shadow:inset 0 0 0 3px #11091b9c,0 3px 9px #080510b0;filter:none;stroke-width:5.5}
+#menu #modePage .modeChoice.selected .modeCardIcon svg{box-shadow:inset 0 0 0 3px #11091b9c,0 0 13px #e6c47d55}
+#menu #modePage .arenaRail{border:1px solid #a988665e;border-radius:10px;background:linear-gradient(#2b1c3f,#170f25);padding:5px;box-shadow:inset 0 1px #e9c89614,0 3px 10px #08041066}
+#menu #modePage .arenaTrack{gap:3px}
+#menu #modePage .arenaTrack>span{min-width:0;gap:clamp(3px,.6vw,9px);padding:5px 2px;border:1px solid transparent;border-radius:7px;line-height:1.1}
+#menu #modePage .arenaTrack>span+span{border-left:1px solid #c0a7e21c}
+#menu #modePage .arenaTrack .rankCrest{width:clamp(24px,5.9dvh,50px);height:auto;flex:none}
+#menu #modePage .arenaTrack b{font:650 clamp(10px,1.15vw,15px)/1.1 system-ui;white-space:nowrap}
+#menu #modePage .arenaTrack .locked svg{filter:none;opacity:.72}
+#menu #modePage .arenaTrack .current{background:linear-gradient(#76552b35,#4d33553b);border-color:#e7be7588;color:#ffe5aa;text-shadow:none}
+#menu #modePage .arenaTrack .current svg{transform:scale(1.08);filter:drop-shadow(0 0 5px #ffd58b99)}
+:is(.arenaTrack,.arenaProfile) .crestFrame{stroke-width:2.4}
+:is(.arenaTrack,.arenaProfile) .crestInset{stroke-width:1.25}
+:is(.arenaTrack,.arenaProfile) .crestGlyph{stroke-width:2.8;stroke-linecap:round}
+#menu #home .arenaNav svg{height:auto;aspect-ratio:1;stroke-width:1.7;filter:drop-shadow(0 2px 3px #12081f);transition:transform .2s,filter .2s}
+#menu #home .arenaNav button:hover svg{filter:drop-shadow(0 0 7px #ffc97899)}
+@media(orientation:landscape) and (max-height:480px){
+ #menu #modePage .modeGrid{padding:3px;gap:8px;perspective:1500px}
+ #menu #modePage .modeChoice{--scale:.91;grid-template-rows:minmax(0,1fr) clamp(30px,8dvh,42px)}
+ #menu #modePage .modeChoice:first-child,#menu #modePage .modeChoice:last-child{--scale:.92}
+ #menu #modePage .modeChoice.selected{--scale:1;--depth:0px;--lift:0px}
+ #menu #modePage .modeCardCopy strong{font-size:clamp(14px,3.8dvh,23px)}
+ #menu #modePage .modeCardCopy span{font-size:10px;line-height:1.2}
+ #menu #modePage .modeCardIcon svg{width:30px;padding:5px}
+ #menu #modePage .arenaTrack .rankCrest{width:26px}
+}
+@media(orientation:portrait){
+ html #menu.on:has(#modePage:not([hidden])){overflow:auto;align-items:start}
+ html #menu.on #modePage:not([hidden]){height:auto;min-height:100%;grid-template-rows:auto auto minmax(0,1fr) auto}
+ #menu #modePage .modeGrid{grid-template-columns:1fr;perspective:none;gap:8px;padding:5px 2px}
+ #menu #modePage .modeChoice,#menu #modePage .modeChoice:first-child,#menu #modePage .modeChoice:last-child,#menu #modePage .modeChoice.selected{transform:none;filter:none;grid-template-rows:auto;gap:5px}
+ #menu #modePage .modeCard{grid-template-columns:70px minmax(0,1fr);grid-template-rows:auto auto auto;min-height:104px;padding:10px 12px;gap:4px 9px}
+ #menu #modePage .modeChoice.selected .modeCard{min-height:132px}
+ #menu #modePage .modeCardIcon{grid-area:1/1/4/2;place-items:center;align-self:center;width:100%}
+ #menu #modePage .modeCardIcon svg{width:40px;height:40px;padding:6px}
+ #menu #modePage .modeCardType,#menu #modePage .modeCardCopy,#menu #modePage .modeCard small{grid-column:2}
+ #menu #modePage .modeCardCopy strong{font-size:clamp(17px,4.5vw,25px)}
+ #menu #modePage .modeCardCopy span{display:block;font-size:12px;line-height:1.25}
+ #menu #modePage .modeChoice[data-mode-choice] .modeCard:before{background:linear-gradient(90deg,transparent,#140c25c9 34%,#100a20f5),var(--poster) 24% center/cover no-repeat,#100a20}
+ #menu #modePage .modeAction:empty{display:none}
+ #menu #modePage #modePlay{min-height:40px}
+ #menu #modePage .arenaRail{padding:4px 2px}
+ #menu #modePage .arenaTrack{gap:1px}
+ #menu #modePage .arenaTrack>span{flex-direction:column;gap:3px;padding:3px 0}
+ #menu #modePage .arenaTrack .rankCrest{width:clamp(20px,6.6vw,39px)}
+ #menu #modePage .arenaTrack b{font-size:clamp(8px,2.25vw,12px)}
+}
+@media(prefers-reduced-motion:reduce){
+ #menu #modePage .modeChoice,#menu #modePage .modeCard:before,#menu #modePage #modePlay{transition:none!important;animation:none!important}
+ #menu #modePage .modeChoice{transform:none!important}
+ #menu #modePage .modeCard:after{display:none}
+}
