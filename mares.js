@@ -3,7 +3,7 @@ function registerSeaCards(){
  const opts=(rar,extra={})=>({rar,expansionKey:'mares',expansion:royalExpansions.mares.name,...extra});
  const active=(n,d)=>({n,d,act:1});
  const unit=(id,name,hp,ret,atk,cost,rar,cls,ab,move='Ataque')=>{
-  expCr(id,name,'mares',hp,ret,[M(move,atk,cost)],opts(rar,{classifications:[cls],seaActive:!!ab?.act,...(ab?{ab}:{}),seaPlaceholder:true}));
+  expCr(id,name,'mares',hp,ret,[M(move,atk,cost)],opts(rar,{classifications:Array.isArray(cls)?cls:[cls],seaActive:!!ab?.act,...(ab?{ab}:{}),seaPlaceholder:true}));
  };
  // Ficha acessível pelo ID para renderização e sincronização, fora dos catálogos.
  expCr('tempestade','Tempestade','inc',1,0,[{n:'Ventos Violentos',d:1,cost:[]}],{classifications:[],token:true,seaPlaceholder:true});
@@ -15,19 +15,19 @@ function registerSeaCards(){
  Object.assign(CARDS.vig_11,opts('raro',{name:'Nadir, Guarda do Porto',ab:{n:'Patrulha Incansável',d:'+1 de ataque por nome diferente de criatura Mares no seu descarte.'}}));
  Object.assign(CARDS.liria,opts('super raro',{ab:{n:'Vazante do Lodo',d:'Ao ser convocada especialmente do deck, descarte todas as Energias das criaturas Mares dos dois lados. Cause 1 de dano ao Rei adversário por Energia descartada.'}}));
  Object.assign(CARDS.mares_feiticeira,opts('ultra raro',{kind:'ritual',basic:0,hp:9,ret:2,moves:[{n:'Fúria do Oceano',d:4,cost:[]}],ab:{n:'Fúria do Oceano',d:'Somente pelo ritual Coração do Mar. Ataque até 5 criaturas adversárias. Descarte 2 Energias Mares do deck por alvo.'}}));
- Object.assign(CARDS.hrim,opts('ultra raro',{kind:'evolution',basic:0,prev:'jovem_hrim',classifications:['Guerreiro','Maligno'],ab:{n:'Maldição do Dilúvio',d:'Todas as criaturas Mares em campo recebem −2 de ataque e de vida.'},extraAbilities:[{n:'Poder das Runas',d:'+1 de ataque e de vida por carta Mares no seu campo.'}]}));
- unit('jovem_hrim','Jovem Hrim',5,1,1,'mares','comum','Maligno',null,'Punho Rúnico');
+ Object.assign(CARDS.hrim,opts('ultra raro',{kind:'evolution',basic:0,prev:'jovem_hrim',classifications:['Guerreiro','Elemental Água'],ab:{n:'Maldição do Dilúvio',d:'Todas as criaturas Mares em campo recebem −2 de ataque e de vida.'},extraAbilities:[{n:'Poder das Runas',d:'+1 de ataque e de vida por carta Mares no seu campo.'}]}));
+ unit('jovem_hrim','Jovem Hrim',5,1,1,'mares','comum','Elemental Água',null,'Punho Rúnico');
  CARDS.jovem_hrim.d='Uma criatura que ainda não despertou todo o seu poder rúnico.';
- unit('lombre','Lombre, o Guarda',7,2,2,'mares,inc','super raro','Guerreiro',{n:'Autoridade Real',d:'Com Reino dos Mares em campo, desative os títulos das criaturas adversárias.'});
+ unit('lombre','Lombre, o Guarda',7,2,2,'mares,inc','super raro',['Pessoa Animal','Guerreiro'],{n:'Autoridade Real',d:'Com Reino dos Mares em campo, desative os títulos das criaturas adversárias.'});
  CARDS.lombre.titles=['Defensor'];
  unit('pescador_costa','Pescador da Costa',5,1,2,'mares,inc','raro','Guerreiro',active('Pesca Diária','Uma vez por rodada, descarte uma carta da mão para anexar uma Energia Mares do deck a esta criatura.'));
- unit('devota_oceano','Devota do Oceano',4,1,1,'mares','raro','Mágica',active('Devoção Sagrada','Uma vez por turno, busque Coração do Mar no deck e adicione à mão.'));
- unit('ferreiro_caranguejo','Ferreiro Caranguejo',6,2,2,'mares,inc','raro','Fera',active('Forja Costeira','Uma vez por turno, descarte uma Energia da mão ou do campo. Busque uma Ferramenta no deck e adicione à mão.'));
- unit('tartaruga_peregrina','Tartaruga Peregrina',8,3,3,'mares,inc,inc','comum','Fera',null,'Casco Errante');
+ unit('devota_oceano','Devota do Oceano',4,1,1,'mares','raro','Pessoa Animal',active('Devoção Sagrada','Uma vez por turno, busque Coração do Mar no deck e adicione à mão.'));
+ unit('ferreiro_caranguejo','Ferreiro Caranguejo',6,2,2,'mares,inc','raro','Pessoa Animal',active('Forja Costeira','Uma vez por turno, descarte uma Energia da mão ou do campo. Busque uma Ferramenta no deck e adicione à mão.'));
+ unit('tartaruga_peregrina','Tartaruga Peregrina',8,3,3,'mares,inc,inc','comum','Pessoa Animal',null,'Casco Errante');
  unit('marinheira_real','Marinheira Real',5,1,2,'mares','comum','Guerreiro',null,'Sabre Real');
- unit('arauto_diluvio','Arauto do Dilúvio',5,1,2,'mares,inc','raro','Maligno',active('Profecia do Dilúvio','Uma vez por turno, busque uma criatura com Hrim no nome no deck e adicione à mão.'));
- unit('sereia_profundezas','Sereia das Profundezas',6,2,3,'mares,mares','super raro','Mágica',{n:'Cântico Abissal',d:'Todas as criaturas que não sejam Mares recebem −1 de vida.'});
- unit('historiadora_costeira','Historiadora Costeira',5,1,1,'inc','raro','Mágica',active('Conhecimento Ancestral','Uma vez por turno, descarte uma Energia Mares da mão ou do campo. Busque uma Magia Ritual no deck e adicione à mão.'));
+ unit('arauto_diluvio','Arauto do Dilúvio',5,1,2,'mares,inc','raro','Elemental Água',active('Profecia do Dilúvio','Uma vez por turno, busque uma criatura com Hrim no nome no deck e adicione à mão.'));
+ unit('sereia_profundezas','Sereia das Profundezas',6,2,3,'mares,mares','super raro','Pessoa Animal',{n:'Cântico Abissal',d:'Todas as criaturas que não sejam Mares recebem −1 de vida.'});
+ unit('historiadora_costeira','Historiadora Costeira',5,1,1,'inc','raro',['Guerreiro','Mágica'],active('Conhecimento Ancestral','Uma vez por turno, descarte uma Energia Mares da mão ou do campo. Busque uma Magia Ritual no deck e adicione à mão.'));
  const support=(id,name,type,d,rar,extra)=>expCard(id,name,type,d,opts(rar,{seaPlaceholder:true,...extra}));
  support('caranguejo_praia','Caranguejo na Praia','trap','Emboscada Costeira • Quando o adversário convocar uma criatura, cause 3 de dano a ela.','raro',{el:'mares',seaTrigger:'summon',flavor:'Um simples passeio pela praia pode terminar com uma dolorosa surpresa.'});
  support('tempestade_mar','Tempestade no Mar','trap','Quando uma criatura adversária for colocar uma carta do deck em uma coluna livre, cancele o efeito e convoque ali a ficha Tempestade (Incolor, 1 HP, recuo 0, Ventos Violentos: 1 de dano sem Energias).','super raro',{el:'mares',seaTrigger:'deck',flavor:'Nem mesmo os navegadores mais experientes conseguem desafiar a fúria do oceano.'});
