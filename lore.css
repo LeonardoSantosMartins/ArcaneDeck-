@@ -81,3 +81,12 @@
  #arcaneLore.mapping .loreHead h2{font-size:17px}
 }
 @media(prefers-reduced-motion:reduce){#arcaneLore .atlasChart{transition:none}}
+
+#arcaneLore .atlas.near nav[hidden]{display:none}
+#arcaneLore .atlasPack{position:absolute;inset:0;padding:16px 5vw 40px;background:#160f22f5;overflow:auto}
+#arcaneLore .atlasPack h3{font-size:24px;margin:4px 0;color:#ffdf99}
+#arcaneLore .atlasPack h4{color:#edc17c;margin:20px 0 8px}
+#arcaneLore .atlasPack div{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:8px}
+#arcaneLore .atlasPack button{display:flex;align-items:center;gap:10px;text-align:left;padding:6px}
+#arcaneLore .atlasPack span{flex:0 0 54px;height:60px;background:center/cover;border-radius:4px}
+#arcaneLore .atlasPack small{margin-left:auto}

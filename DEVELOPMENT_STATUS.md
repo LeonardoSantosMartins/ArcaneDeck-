@@ -1,5 +1,6 @@
-# Arcane Deck Web · Beta 6.3.6
+# Arcane Deck Web · Beta 6.4.0
 
+- Loja com dez pacotes individuais e garantias por chave original em archetypes.js. Atlas DEV mostra o catálogo por região. Baía e ilhas compartilham Mares. Testes isolados com 142 IDs únicos, 1.000 sorteios e 10 garantias.
 - Atlas bloqueia arraste nativo. Arrastar 6 px sobre um ponto move o mapa. Validar em dispositivo real.
 - Mar do atlas gerado uma vez com amostras suaves de quatro trechos de água, sem espelhamento ou repetição em grade.
 - Crônicas ocupa toda a janela no computador e no celular. O atlas mantém a proporção original.

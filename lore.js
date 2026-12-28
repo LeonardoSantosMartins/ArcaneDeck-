@@ -179,7 +179,32 @@ const back=q('[data-lore-close]'), heading=q('#loreBookTitle'), bookTitle=headin
 atlas.className='atlas';terrain.className='atlasTerrain';chart.className='atlasChart';
 image.draggable=false;
 image.alt='Atlas do mundo selvagem intocado';image.width=image.height=1254;
-routes.setAttribute('aria-label','Capítulos da região');
+routes.setAttribute('aria-label','Capítulos e cartas da região');
+const catalog=create('section');
+catalog.className='atlasPack';catalog.hidden=true;atlas.append(catalog);
+function viewPack(key){
+ if(!allowed())return;
+ const pack=PACKS[key];
+ catalog.replaceChildren();
+ back.textContent='Região';back.setAttribute('aria-label','Voltar à região');
+ catalog.append(create('h3',pack.name),create('p',pack.tiers.flat().length+' cartas disponíveis · '+pack.price+' moedas por pacote de 3'));
+ pack.tiers.forEach((ids,n)=>{
+  if(!ids.length)return;
+  catalog.append(create('h4',TIERS[n]+' · '+ids.length));
+  const group=create('div');
+  ids.forEach(id=>{
+   const card=CARDS[id],btn=create('button'),art=create('span');
+   art.style.backgroundImage=artBackground(card);
+   btn.type='button';btn.append(art,create('strong',card.name),create('small','×'+(D.col[id]||0)));
+   btn.onclick=()=>{if(allowed())inspectCard(id,undefined,undefined,true);};
+   group.append(btn);
+  });
+  catalog.append(group);
+ });
+ catalog.hidden=false;routes.hidden=true;catalog.scrollTop=0;
+ catalog.querySelector('button')?.focus({preventScroll:true});
+}
+function hidePack(){catalog.hidden=true;routes.hidden=false;}
 // Uma superfície contínua, fixa em relação ao mapa, gerada só na primeira abertura.
 image.addEventListener('load',()=>{
  const sea=create('canvas'), brush=create('canvas'), size=2304;
@@ -254,7 +279,7 @@ const pins=regions.map(([x,y,name],i)=>{
 });
 function visit(i){
  if(!allowed())return;
- region=i;
+ hidePack();region=i;
  const [x,y,name,ids]=regions[i];
  heading.textContent=name;back.textContent='Mapa';back.setAttribute('aria-label','Voltar ao mapa');
  atlas.classList.add('near');
@@ -271,9 +296,16 @@ function visit(i){
   };
   routes.append(link);
  });
+ // A baía e as ilhas compartilham a Corte das Marés.
+ const key=name==='Baía do Meteoro'?'mares':Object.keys(packPlaces).find(k=>packPlaces[k]===name);
+ if(key){
+  const cards=create('button','Cartas · '+PACKS[key].tiers.flat().length);
+  cards.type='button';cards.onclick=()=>viewPack(key);routes.append(cards);
+ }
  routes.firstElementChild.focus({preventScroll:true});
 }
 function showMap(){
+ hidePack();
  cancel();
  if(!image.hasAttribute('src'))image.src='./atlas.jpg';
  dialog.classList.add('mapping');heading.textContent=image.alt;
@@ -284,6 +316,7 @@ function showMap(){
  (pins[last]||back).focus({preventScroll:true});
 }
 function retreat(){
+ if(!catalog.hidden){hidePack();back.textContent='Mapa';back.setAttribute('aria-label','Voltar ao mapa');routes.lastElementChild.focus();return;}
  if(!dialog.classList.contains('mapping')){
   cancel();dialog.classList.add('mapping');visit(regions.findIndex(r=>r[3].includes(current)));
  }else if(region>=0)showMap();

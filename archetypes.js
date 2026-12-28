@@ -751,18 +751,15 @@ for(const [key,[name,price,stars,guarantee]] of Object.entries(newShopPacks)){
     tiers:rarityLevels.map(rarity=>cards.filter(c=>c.rar===rarity).map(c=>c.id))};
 }
 
-// Only canonical packs are enumerable. Old save, map and pass IDs remain readable.
-for(const [key,other,label] of [["howl","rubra","Lua Cheia + Vigília Lunar"],["flora","rosas","Bosque Primordial + Reino das Flores"],["serpentes","nuvens","Presas Venenosas + Reino das Nuvens"],["dragoes","elfos","Ascensão Dracônica + Silvavento"]]){
- const p=PACKS[key],q=PACKS[other];
- p.sources=[key,other].map(id=>({id,king:crowns[id],limit:PACKS[id].guarantee}));
- p.name='Pacote · '+label;
- p.price=Math.max(p.price,q.price);
- p.stars=Math.max(p.stars,q.stars);
- p.tiers=p.tiers.map((ids,i)=>[...new Set([...ids,...q.tiers[i]])]);
- Object.defineProperty(PACKS,other,{value:p,enumerable:false});
-}
+// Uma coleção por pacote. Preservar as chaves de progresso e recompensas.
+const packPlaces={
+ rubra:'Picos nevados',mares:'Ilhas do norte',howl:'Floresta das encostas',
+ wild:'Lagos do oeste',rosas:'Reino das Flores',elfos:'Silvavento',
+ serpentes:'Deserto das dunas',dragoes:'Montanhas do leste',nuvens:'Planícies da Caatinga',
+ flora:'Campos do sul'
+};
 function packSources(key){
- return PACKS[key].sources||[{id:key,king:crowns[key],limit:PACKS[key].guarantee}];
+ return [{id:key,king:crowns[key],limit:PACKS[key].guarantee}];
 }
 function packProgress(key){
  return packSources(key).map(({id,king,limit})=>{
