@@ -412,20 +412,20 @@ html #menu.on #progressPage:not([hidden]){width:min(610px,94vw);max-height:94dvh
 
 /* Deck catalogue inspired by a traditional card-library layout, in Arcane Deck colors. */
 #shop:has(.deckCatalogue){overflow:hidden}
-#shop .shopWrap.deckShop{width:min(96%,1720px);height:100%;min-height:0;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;margin:0 auto;padding:9px 0 12px}
+#shop .shopWrap.deckShop{width:calc(100% - clamp(16px,3vw,48px));max-width:none;height:100%;min-height:0;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;margin:0 auto;padding:9px 0 12px}
 #shop .deckShop>header{flex:none}
 #shop .deckShop>.boxTabs{flex:none;margin:0 auto;width:min(100%,480px)}
-#shop .deckCatalogue{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(220px,27%) minmax(0,1fr);gap:10px;text-align:left}
+#shop .deckCatalogue{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(220px,26%) minmax(0,1fr);gap:10px;text-align:left}
 #shop .boxSidebar,#shop .boxMain{min-width:0;min-height:0;border:1px solid #b18d62;border-radius:9px;background:linear-gradient(145deg,#31213d,#1b1327 65%);box-shadow:inset 0 0 0 3px #120c1b,0 5px 16px #08041188;overflow:hidden}
-#shop .boxSidebar{display:flex;flex-direction:column;padding:9px;gap:9px}
+#shop .boxSidebar{order:0;width:100%;max-width:none;justify-self:stretch;align-self:stretch;display:flex;flex-direction:column;padding:9px;gap:9px}
 #shop .boxSidebarHead{padding:6px 7px 9px;border-bottom:1px solid #97724880;flex:none}
 #shop .boxSidebarHead small{font:10px system-ui;letter-spacing:.13em;color:#d9b67e}
 #shop .boxSidebarHead h2{font-size:clamp(17px,1.7vw,25px);line-height:1.15;color:#ffe4a9;margin:4px 0}
 #shop .boxSidebarHead span{font:12px system-ui;color:#c9b8d9}
-#shop .boxNav{overflow:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0;display:flex;flex-direction:column;gap:7px;scrollbar-width:thin;scrollbar-color:#a07bba #1a1126}
-#shop .boxNavItem{position:relative;isolation:isolate;display:grid;grid-template-columns:46px minmax(0,1fr) 12px;align-items:center;gap:8px;flex:none;min-height:64px;width:100%;margin:0;padding:5px 8px;color:#f9e5be;background:linear-gradient(90deg,#1b1225f7 0%,#201529d9 55%,#20152970),var(--royal-art) right 35%/cover;border:1px solid #8a6b8f;border-radius:5px;cursor:pointer;text-align:left}
+#shop .boxNav{width:100%;align-items:stretch;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0;display:flex;flex-direction:column;gap:7px;scrollbar-width:thin;scrollbar-color:#a07bba #1a1126}
+#shop .boxNavItem{position:relative;isolation:isolate;display:grid;grid-template-columns:62px minmax(0,1fr) 12px;align-items:center;gap:10px;flex:none;min-height:76px;width:100%;min-width:0;max-width:none;margin:0;padding:5px 9px;color:#f9e5be;background:linear-gradient(90deg,#1b1225f7 0%,#201529d9 55%,#20152970),var(--royal-art) right 35%/cover;border:1px solid #8a6b8f;border-radius:5px;cursor:pointer;text-align:left}
 #shop .boxNavItem[aria-pressed=true]{border-color:#ffdb8e;box-shadow:inset 0 0 0 1px #ffe7a66b,0 0 8px #eec16d35;background:linear-gradient(90deg,#34223df5,#392647a6 62%,#38264b25),var(--royal-art) right 35%/cover}
-#shop .boxNavItem img{width:46px;height:56px;object-fit:contain;filter:drop-shadow(0 2px 2px #0008)}
+#shop .boxNavItem img{width:62px;height:66px;object-fit:contain;filter:drop-shadow(0 2px 2px #0008)}
 #shop .boxNavItem span{min-width:0;display:grid;gap:3px}
 #shop .boxNavItem strong{font:600 clamp(13px,1.15vw,17px)/1.15 Georgia;overflow-wrap:anywhere}
 #shop .boxNavItem small{font:11px/1.3 system-ui;color:#e0d2e6;overflow-wrap:anywhere}
@@ -466,8 +466,8 @@ html #menu.on #progressPage:not([hidden]){width:min(610px,94vw);max-height:94dvh
  #shop .boxSidebar{padding:5px}
  #shop .boxSidebarHead{display:none}
  #shop .boxNav{flex-direction:row;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;gap:5px}
- #shop .boxNavItem{width:154px;grid-template-columns:34px minmax(0,1fr);min-height:52px;padding:4px 5px}
- #shop .boxNavItem img{width:34px;height:44px}
+ #shop .boxNavItem{width:174px;grid-template-columns:44px minmax(0,1fr);min-height:60px;padding:4px 5px}
+ #shop .boxNavItem img{width:44px;height:52px}
  #shop .boxNavItem>b{display:none}
  #shop .boxDeckSummary{padding:6px 9px;gap:8px}
  #shop .boxDeckSummary img{width:42px;height:56px}
@@ -541,3 +541,9 @@ html #menu.on #progressPage:not([hidden]){width:min(610px,94vw);max-height:94dvh
 .arenaRanks .trophyBalance span{font:13px system-ui;color:#d9c7e7}
 .arenaRanks .trophyCurrent{font-size:20px}
 .arenaRanks .trophyHint{font:12px/1.4 system-ui;color:#cdbddc;margin:12px auto 0;max-width:450px}
+
+/* Compact landscape devices keep the same full-width catalogue without oversized boxes. */
+@media(orientation:landscape) and (max-height:500px){
+ #shop .boxNavItem{grid-template-columns:50px minmax(0,1fr) 12px;min-height:66px;gap:7px}
+ #shop .boxNavItem img{width:50px;height:56px}
+}
