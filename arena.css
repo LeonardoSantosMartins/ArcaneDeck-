@@ -93,9 +93,9 @@ html #menu.on #modePage:not([hidden]){grid-template-rows:auto auto minmax(0,1fr)
 .arenaRail .rankCrest{width:clamp(24px,5.5dvh,52px)}
 #modePage .modeHeader{background:none;border:0;padding:0}
 #modePage .modeGrid{gap:clamp(8px,1.75vw,32px)}
-#modePage [data-mode-choice=ranked]{--poster:url('./ilustracoes/hrim.webp');--focal:47%}
-#modePage [data-mode-choice=private]{--poster:url('./ilustracoes/gralha.webp');--focal:32%}
-#modePage [data-mode-choice=training]{--poster:url('./ilustracoes/folhim.webp');--focal:58%}
+#modePage [data-mode-choice=ranked]{--poster:url('./ilustracoes/rei-dos-elfos.webp');--focal:47%}
+#modePage [data-mode-choice=private]{--poster:url('./ilustracoes/vig_0.jpg');--focal:32%}
+#modePage [data-mode-choice=training]{--poster:url('./ilustracoes/vig_20.jpg');--focal:58%}
 #menu #modePage .modeChoice[data-mode-choice] .modeCard:before{background:linear-gradient(#10091d70,transparent 24%,#1c103447 49%,#140c25eb 75%,#100a20 95%),var(--poster) var(--focal) 30%/cover;filter:saturate(.63) brightness(.83);transition:filter .3s}
 #menu #modePage .modeChoice:is(.selected,:hover) .modeCard:before{filter:saturate(1.12) brightness(1.04)}
 #menu #modePage .modeChoice.selected .modeCard{--modeEdge:#ffdd83}
@@ -191,9 +191,9 @@ html #menu.on:has(:is(#preferences,#progressPage):not([hidden])){overflow:hidden
 #table button[data-creature-status]:hover .sigil{filter:brightness(1.3)}
 
 /* Royal gallery */
-#accountGate:not([hidden]){background:linear-gradient(90deg,#0e0718e6,#2012348c 53%,#0e07186b),url('./ilustracoes/bravio.webp') center/cover}
+#accountGate:not([hidden]){background:linear-gradient(90deg,#0e0718e6,#2012348c 53%,#0e07186b),url('./ilustracoes/vig_19.jpg') center/cover}
 #accountGate>article{background:linear-gradient(145deg,#2f1b46f5,#100c1df7);box-shadow:0 20px 75px #0b0417b0,inset 0 0 0 4px #160b20,inset 0 0 0 5px #ca985966;border:1px solid #dfb56f;border-radius:16px}
-#deckManager.on{padding:clamp(14px,3vw,54px) max(4vw,env(safe-area-inset-left));gap:clamp(8px,2dvh,19px);--dm-size:clamp(142px,15vw,228px);background:linear-gradient(105deg,#160d24f7,#221334ed 50%,#2210399e),url('./ilustracoes/gralha.webp') center 32%/cover}
+#deckManager.on{padding:clamp(14px,3vw,54px) max(4vw,env(safe-area-inset-left));gap:clamp(8px,2dvh,19px);--dm-size:clamp(142px,15vw,228px);background:linear-gradient(105deg,#160d24f7,#221334ed 50%,#2210399e),url('./ilustracoes/vig_0.jpg') center 32%/cover}
 #deckManager.on .dmHead,#enemyCatalog .ecHead{padding:0 0 12px;background:transparent;align-items:center}
 #deckManager.on .dmHead h2,#enemyCatalog .ecHead h2{font:700 clamp(22px,4dvh,40px) Georgia;letter-spacing:0;color:#ffe9b6}
 #deckManager .dmHead p,#deckManager .dmNote,#enemyCatalog .ecHead p{font:clamp(12px,1.7dvh,17px) system-ui;color:#e1d5f0;margin:4px 0 0}
@@ -220,12 +220,12 @@ html #menu.on:has(:is(#preferences,#progressPage):not([hidden])){overflow:hidden
 #deckManager .deckShortcuts button,#deckManager .dmHead button,#trainingStart,#trainingCancel,#enemyCatalog .dmActions button{border-radius:9px;font:600 clamp(12px,1.8dvh,17px) system-ui;min-height:36px;margin:0;padding:.52em 1em}
 #deckManager .deckShortcuts .primary,#net #findRank,#trainingStart,#shop #dailyPackClaim:not(:disabled),#battlePassPage .bp2Claim:not(:disabled){border:1px solid #ffe4ad;background:linear-gradient(#ffeba8,#eaa74e);color:#321426;text-shadow:none;box-shadow:inset 0 -3px #a960314d,0 3px 12px #0b061641}
 #net>article,#modal .trainingChooser{background:linear-gradient(145deg,#342044,#160d24);border:1px solid #d5aa64;box-shadow:0 18px 60px #06020aa1}
-#net .seasonBar{background:linear-gradient(100deg,#100921ee,#120917cb),url('./ilustracoes/hrim.webp') center 30%/cover;border-color:#ccaf7955}
+#net .seasonBar{background:linear-gradient(100deg,#100921ee,#120917cb),url('./ilustracoes/rei-dos-elfos.webp') center 30%/cover;border-color:#ccaf7955}
 #net #back{color:#efdaa6}
 #trainingInfo strong{font:bold 18px Georgia}
 #trainingInfo p{margin-top:4px}
 #shop.on .shopWrap>header{padding:8px 10px;border-radius:10px}
-#shop .dailyPack{border:1px solid #d1a85b;background:linear-gradient(90deg,#251635f7,#271838de 55%,#36184696),url('./ilustracoes/liria.webp') center 35%/cover}
+#shop .dailyPack{border:1px solid #d1a85b;background:linear-gradient(90deg,#251635f7,#271838de 55%,#36184696),url('./ilustracoes/nimbelia.webp') center 35%/cover}
 #shop .shopShelf article.pack,#shop .boxShelf article{border-radius:12px;box-shadow:0 6px 18px #07031169}
 #col.on .bar{background:linear-gradient(95deg,#302047,#170e26);border-bottom:1px solid #cd9d5b8c}
 #col .bar :is(button,input,select){border-radius:7px}
