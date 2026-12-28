@@ -1,0 +1,53 @@
+{
+  "hosting": {
+    "site": "arcaedeck",
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "tests/**",
+      "event-server/server.mjs",
+      "event-server/engine.mjs",
+      "event-server/engine.test.mjs",
+      "event-server/guards.test.mjs",
+      "event-server/ledger.mjs",
+      "event-server/service.mjs",
+      "event-server/package.json",
+      "firestore.rules",
+      "ACCOUNT_SETUP.md",
+      "DEVELOPMENT_STATUS.md",
+      "AGENTS.md",
+      "README.md"
+    ],
+    "headers": [
+      {
+        "source": "/sw.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "/index.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "/",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ]
+  }
+}

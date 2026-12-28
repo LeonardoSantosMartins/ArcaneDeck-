@@ -6,3 +6,21 @@ The account gate starts before gameplay and loads beta.js only after a valid Goo
 Rank, online profile, nickname, history, coins, collection, decks, run, pass and boosters travel with the save. Match journals remain device-local. The owner-only Firestore rules isolate users but do not provide authoritative economy or anti-cheat. Existing peer-to-peer games are still client-authoritative. Do not trust balances for real-money purchases.
 
 Manual acceptance: sign in with Google in regular Chrome (not an embedded webview), verify players/{uid} is created; migrate a local save; buy a pack and wait for sync; open another browser with the same account; verify cards/coins/decks/rank; test another account isolation, logout, connection loss, concurrent devices, and old service worker update. Never publish real player data or Firebase admin keys. No live Firebase sign-in or browser test was performed by the code agent.
+
+## Xbox / redirect login (Firebase Hosting)
+
+The existing GitHub Pages site runs on leonardosantosmartins.github.io; Firebase Auth uses arcaedeck.firebaseapp.com. A browser that blocks third-party storage can return from Google with no authenticated session. Popup and redirect attempts on GitHub Pages cannot guarantee compatibility. Firebase recommends using the same origin for the site and auth helper: https://firebase.google.com/docs/auth/web/redirect-best-practices.
+
+The repository now includes a hosting-only firebase.json for the existing project. It retains event-server/calendar.mjs (the only public event module), excludes server implementation/tests and rules, and does not change authentication providers, Firestore rules, account UID or save path. Existing GitHub Pages deployment is unchanged.
+
+From an up-to-date local checkout, with Node/npm and Git installed, authenticate using an account authorized to deploy Hosting for the arcaedeck project:
+
+```powershell
+git pull origin main
+npx firebase-tools login
+npx firebase-tools deploy --only hosting --project arcaedeck
+````
+
+If the CLI reports that Hosting is not set up, enable Hosting in the Firebase console for the existing arcaedeck project; do not create a new project or overwrite the committed configuration with firebase init. Verify the default site ID and the authorized domain arcaedeck.firebaseapp.com. Open https://arcaedeck.firebaseapp.com/ (not the web.app alias) and test Entrar sem pop-up on Xbox. The authDomain already matches this address; Google uses the existing Firebase handler. Keep the current GitHub URL working for other players. The same Google account should load the same cloud save. Sync pending progress on the previous device first. A new origin has separate local settings and outbox; no automatic transfer of unconfirmed local progress.
+
+Hosting is not deployed by the GitHub commit. The owner must complete the CLI deployment. Do not post tokens, credentials, or login links in chat. Check Hosting usage limits in the Firebase console. Repeat Hosting deploy for future versions used on the Xbox. Manual verification of Google login and gameplay on the console is pending.
