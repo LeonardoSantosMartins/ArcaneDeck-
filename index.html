@@ -2007,7 +2007,7 @@ html #map{background:var(--wood-surface);background-size:cover}
 #victoryCache .vcTorn{animation:tear .31s ease-in both}
 @media(prefers-reduced-motion:reduce){#victoryCache .vcFlip{transition:none}#victoryCache .vcTorn{animation:none}}
 
-</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.7.4"></script><script src="./full-art-framing.js"></script><style>
+</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.7.5"></script><script src="./full-art-framing.js"></script><style>
 .boxTabs,.boxShelf{display:grid;gap:12px;margin:14px auto}
 .boxTabs{grid-template-columns:1fr 1.5fr;max-width:480px;gap:6px}
 .boxTabs button,.boxShelf button{color:#ffedc9;background:linear-gradient(#30223f,#140f20);border:1px solid #9b764e;border-radius:10px;padding:10px;cursor:pointer;font:bold 15px Georgia}
@@ -2043,7 +2043,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
 #modal.targetingEnergy button[data-energy-slot][aria-pressed=true]::after{content:'✓';background:#ffde7c;color:#201330;border-radius:50%;padding:3px 6px;font:bold 16px system-ui}
 </style></head>
   <body>
-    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.7.4 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
+    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.7.5 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
     <div id="accountNotice" hidden><span></span><button id="accountRetrySync">Sincronizar</button></div>
     <div id="menu" class="screen" inert>
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
@@ -2052,7 +2052,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.7.4 · Verificação automática</small></div>
+        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.7.5 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
         <button onclick="openShop()">Loja de cartas</button>
@@ -5196,6 +5196,44 @@ function updateBattleBoard(board,enemy,slots,pass,hand,lite){
  battleBoardCache={board,table:board.querySelector('#table'),enemy,slots,pass,hand};
 }
 
+/* A compact, read-only HUD. Counters describe remaining allowances, not
+   a guarantee of legal targets (the green card hints handle that). */
+const battleHudPaths={
+ energy:'M13 2 4 14h7l-1 8 10-13h-8z',
+ summon:'M4 6h16v14H4z M8 6V3h8v3 M12 10v6 M9 13h6',
+ spell:'M12 2l2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8z',
+ king:'m3 7 5 4 4-7 4 7 5-4-2 12H5z',
+ field:'M3 18 9 8l5 7 3-4 4 7z M17 4h.01',
+ hand:'M4 6h11v15H4z M8 3h12v15'
+};
+function battleHudIcon(kind){
+ return '<svg class="battleHudIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+battleHudPaths[kind]+'"/></svg>';
+}
+function battleStatusHTML(me){
+ const mine=G.cur===0&&!G.over,active=mine&&!G.resolving;
+ const turn=G.over?'Partida encerrada':G.resolving?'Resolvendo ataques':mine?'Seu turno':'Turno do rival';
+ const counter=(kind,label,used,max)=>{
+   max=Math.max(0,Number(max)||0);used=Math.max(0,Number(used)||0);
+   const left=Math.max(0,max-used);
+   return '<div class="battleHudStat '+(left===0?'isSpent':active?'isReady':'isIdle')+'"><span>'+battleHudIcon(kind)+'<span>'+label+'</span></span><b aria-label="'+left+' de '+max+' restantes">'+left+'<small>/'+max+'</small></b></div>';
+ };
+ const power=(kind,label,used,passive=false)=>{
+   const state=passive?'Passiva':used?'Usada':'Livre';
+   return '<div class="battleHudPower '+(passive?'isPassive':used?'isSpent':active?'isReady':'isIdle')+'"><span>'+battleHudIcon(kind)+'<span>'+escDeck(label)+'</span></span><b>'+state+'</b></div>';
+ };
+ return '<section class="battleHud" aria-label="Resumo da batalha">'+
+   '<header class="battleHudHeading"><small>'+escDeck(encLabel())+'</small><div><strong>Rodada '+roundNo()+'</strong><span class="battleHudRoundMark" aria-hidden="true">✦</span></div></header>'+
+   '<div class="battleHudTurn '+(G.over?'isEnded':G.resolving?'isResolving':mine?'isMine':'isRival')+'"><i aria-hidden="true"></i>'+turn+'</div>'+
+   '<div class="battleHudSection"><div class="battleHudLabel">AÇÕES RESTANTES</div>'+
+   counter('energy','Energia',me.attached,me.maxAtt)+
+   counter('summon','Convocação',me.normalSummons,NORMAL_SUMMON_LIMIT)+
+   counter('spell','Magia',me.castCount,me.grimoire?2:1)+'</div>'+
+   '<div class="battleHudSection battleHudPowers"><div class="battleHudLabel">HABILIDADES</div>'+
+   power('king',kingSkillName(me.king),me.king==='nimbelia'?cloudWingUsed(me):me.alfa,me.king==='elf_king')+
+   (me.king==='vig_0'?power('king','Convocação Lunar',me.lunarSummon):'')+
+   (G.scen?.camp&&G.scen.o===0?power('field','Campos',me.sc):'')+'</div>'+
+   '<footer class="battleHudEnemy"><span>'+battleHudIcon('hand')+'<span>Mão rival</span></span><b>'+G.p[1].hand.length+'</b></footer></section>';
+}
 function render() {
   const lite=!!window.arcaneMobile?.enabled&&!window.referee;
   if(!lite||ANIMQ.some(a=>a.t==='returnDeck'))window.Stage?.captureDeckOrigins();
@@ -5213,8 +5251,7 @@ function render() {
   syncScenarioBackdrop();
   renderBattleTurns();
   window.Stage?.fieldFlips();
-  $('#status').innerHTML =
-    `${encLabel()} · Rodada ${roundNo()}<br> ${G.over ? 'fim' : G.cur == 0 ? 'seu turno' : 'turno inimigo…'}<br>Energia: ${me.attached}/${me.maxAtt} · Magia: ${(me.castCount||0)+'/'+(me.grimoire?2:1)}<br>Convocações: ${me.normalSummons||0}/${NORMAL_SUMMON_LIMIT}<br>${me.king==='nimbelia'?kingSkillName(me.king)+' · '+(cloudWingUsed(me)?'usado':'livre'):kingSkillName(me.king)+' · '+(me.king==='elf_king'?'passiva':me.alfa?'usado':'livre')}${me.king==='vig_0'?' · Convocação Lunar: '+(me.lunarSummon?'usada':'livre'):''}${G.scen && G.scen.camp && G.scen.o == 0 ? ` · Campos: ${me.sc ? 'usado' : 'livre'}` : ''}<br>Mão inimiga: ${G.p[1].hand.length}`;
+  $('#status').innerHTML = battleStatusHTML(me);
   refreshHandHighlights();
   refreshActionHints();
   pop();
@@ -7067,7 +7104,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 6.7.4</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 6.7.5</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -8780,8 +8817,8 @@ if (window !== top && location.search==='?referee') {
 
 </script>
   <section hidden id="net"><article></article></section>
-    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.7.4"></script><script src="./deck-shop.js"></script>
-<script src="./battle-pass.js"></script><link rel="stylesheet" href="./lesson.css"><script src="./lesson.js"></script><script src="./account.js?v=6.7.4"></script>
+    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.7.5"></script><script src="./deck-shop.js"></script>
+<script src="./battle-pass.js"></script><link rel="stylesheet" href="./lesson.css"><script src="./lesson.js"></script><script src="./account.js?v=6.7.5"></script>
 <link rel="stylesheet" href="./lore.css"><script src="./lore.js"></script>
 <link rel="stylesheet" href="./arena.css"><script src="./arena.js"></script>
 <link rel="stylesheet" href="./special.css"><script src="./summons.js"></script><script src="./events.js"></script>

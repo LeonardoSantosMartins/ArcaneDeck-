@@ -1,5 +1,6 @@
-# Arcane Deck Web · Beta 6.7.4
+# Arcane Deck Web · Beta 6.7.5
 
+- HUD lateral da batalha redesenhado com cabeçalho de rodada, estado do turno, ícones e contadores de ações restantes, habilidades e mão rival. Layout compacto responsivo, mantendo histórico e controles. Contadores representam limites, não disponibilidade de alvos; destaques verdes das cartas seguem independentes. Testes de renderização lógica passaram; falta validar aparência no navegador e no celular.
 - Janelas de instruções do tutorial com dimensões responsivas ao conteúdo e à área segura da tela, sem rolagem horizontal. Corrigida a largura do botão Continuar (margens do botão global causavam overflow). Mantida a rolagem lateral intencional da seleção de cartas. 48 verificações de layout em Chromium isolado passaram em seis resoluções; validar partida completa e dispositivo físico.
 - Seleção direta no campo em index.html, stage.js, encantos-selva.js, duel.js e beta.js. Tutorial abreviado. Edge local com cura, cancelamento, múltiplos alvos e perspectivas simuladas. Pendente partida online entre dois dispositivos.
 - Tutorial com fundo escurecido e foco verde exclusivo na ação solicitada. Destaques normais voltam ao concluir.
