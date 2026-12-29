@@ -1,4 +1,6 @@
-# Arcane Deck Web · Beta 6.7.25
+# Arcane Deck Web · Beta 6.7.26
+
+- Eventos abre uma lista visual de desafios, mesmo com uma única entrada cadastrada (Desafio das Ressonâncias). O mapa é aberto apenas após selecionar a entrada autorizada; Voltar retorna à lista e depois ao menu. O evento oficial permanece em preparação e a prévia DEV continua restrita. Nenhum evento fictício, prêmio ou alteração de calendário/regras. O serviço oficial ainda suporta somente um desafio ativo por vez. Sintaxe e testes simulados de catálogo verificados; teste visual pendente.
 
 - Preços dos versos cosméticos ajustados para 600–1.200 moedas: Lua Cheia 600, Coração do Mar 750, Jardim Real 750, Lua Rubra 950 e Coroa Solar 1.200. Selo Arcano continua gratuito. Compras anteriores, seleção por deck e troca gratuita preservadas. Testes simulados de preço e compra e sintaxe verificados; validação visual pendente.
 

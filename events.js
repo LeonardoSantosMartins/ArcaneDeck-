@@ -33,7 +33,7 @@ window.Challenge=(()=>{
  const visible=()=>panel.classList.contains('on');
  document.body.append(panel);
  const find=q=>panel.querySelector(q),audio=new Audio();
- let clock,timer,state,base,selected,session,cameraObserver,working=false;
+ let clock,timer,state,base,selected,session,cameraObserver,working=false,catalogRequest=0;
  // Only the uninterrupted sequence of victories unlocks the next arena.
  function reachedCount(wins,n){
   let step=0;while(step<n&&wins.has(step))step++;return step;
@@ -68,10 +68,10 @@ window.Challenge=(()=>{
   if(!visible()||!state?.event)return;
   if(document.hidden)audio.pause();else if(audio.loop)audio.play().catch(()=>{});
  });
- function shell(title){
-  clearInterval(clock);cameraObserver?.disconnect();cameraObserver=null;panel.classList.remove('war');
+ function shell(title,back=showCatalog){
+  clearInterval(clock);cameraObserver?.disconnect();cameraObserver=null;panel.classList.remove('war','eventListing');
   panel.innerHTML='<header><button data-back>‹ Voltar</button><h2 id="fortressTitle"></h2><div class="eventEnd" hidden>'+clockIcon+'<span><small data-event-time-label>Termina em:</small><time></time></span></div></header>';
-  find('h2').textContent=title;find('button').onclick=()=>{stopMap();toMenu();open.focus({preventScroll:true})};
+  find('h2').textContent=title;find('button').onclick=()=>{stopMap();back()};
   if(!visible())show('fortress');
   find('button').focus({preventScroll:true});
  }
@@ -149,22 +149,56 @@ window.Challenge=(()=>{
   if(!dev()||!preview||preview.uid!==ArcaneAccount.uid())return;
   map(preview);
  }
- open.onclick=async()=>{
-  if(window.ArcaneAccount?.guest?.())return unavailable('Vincule uma conta Google para participar dos desafios online.');
-  if(dev()&&!endpoint){
-   shell('Abrindo prévia DEV…');
-   try{
-    const {calendar}=await import('./event-server/calendar.mjs');
-    if(visible())showPreview(calendar[0]);
-   }catch{unavailable('Não foi possível carregar o mapa de teste. Verifique a conexão.')}
-   return;
-  }
-  unavailable('Nenhum desafio disponível no momento.');
-  if(!endpoint)return;
-  find('p').textContent='Consultando o desafio…';
-  try{const data=await call({op:'status'});if(visible()&&data.event)map(data)}
-  catch{if(visible())unavailable('Não foi possível consultar o desafio. Tente novamente.')}
- };
+ function catalogRows(calendar,official,canTest,guest){
+  // The current server exposes at most one authorized active challenge.
+  const rows=calendar.map(event=>({event,official:official?.event?.id===event.id?official:null}));
+  if(official?.event&&!rows.some(row=>row.event.id===official.event.id))rows.push({event:official.event,official});
+  return rows.map(row=>({...row,mode:guest?'guest':row.official?'live':canTest?'preview':'closed'}));
+ }
+ function leaveCatalog(){catalogRequest++;stopMap();toMenu();open.focus({preventScroll:true});}
+ async function showCatalog(){
+  const request=++catalogRequest;
+  stopMap();state=null;working=false;
+  shell('Eventos',leaveCatalog);panel.classList.add('eventListing');
+  if(!visible())return;
+  const content=document.createElement('div');content.className='eventCatalogContent';
+  content.innerHTML='<div class="eventCatalogIntro"><small>ARCANE DECK</small><h3>Escolha seu evento</h3></div><div class="eventCatalogGrid" aria-label="Lista de eventos"></div><p class="eventCatalogNote" role="status">Carregando eventos…</p>';
+  panel.append(content);
+  const current=()=>request===catalogRequest&&visible()&&content.isConnected;
+  const grid=content.querySelector('.eventCatalogGrid'),note=content.querySelector('.eventCatalogNote');
+  try{
+   const {calendar}=await import('./event-server/calendar.mjs');
+   if(!current())return;
+   const guest=!!window.ArcaneAccount?.guest?.();
+   let official=null,failed=false;
+   if(endpoint&&!guest&&navigator.onLine){
+    try{official=await call({op:'status'});}catch{failed=true;}
+   }
+   if(!current())return;
+   const rows=catalogRows(calendar,official,dev()&&!endpoint,guest);
+   for(const {event:e,official:data,mode} of rows){
+    const tile=document.createElement('article');tile.className='eventCatalogTile';
+    const image=document.createElement('div');image.className='eventCatalogArt';
+    const cover=document.createElement('img');cover.src=e.map;cover.alt='';image.append(cover);
+    const info=document.createElement('div');info.className='eventCatalogInfo';
+    const status=document.createElement('small');status.className='eventCatalogStatus '+mode;
+    status.textContent=mode==='live'?'DISPONÍVEL':mode==='preview'?'PRÉVIA DEV':e.state==='closed'?'EM PREPARAÇÃO':'INDISPONÍVEL';
+    const title=document.createElement('h4');title.textContent=e.name;
+    const meta=document.createElement('p');meta.textContent=e.stages.length+' desafios · Entrada gratuita';
+    const button=document.createElement('button');button.type='button';button.dataset.eventId=e.id;
+    button.className='eventCatalogEnter';button.disabled=mode!=='live'&&mode!=='preview';
+    button.textContent=mode==='live'?'Entrar no evento':mode==='preview'?'Entrar na prévia':mode==='guest'&&e.state!=='closed'?'Vincule uma conta Google':e.state==='closed'?'Em preparação':'Indisponível';
+    button.onclick=()=>{
+     if(!current()||button.disabled)return;
+     if(mode==='preview'){if(!dev()||window.ArcaneAccount?.guest?.())return showCatalog();showPreview(e);}
+     else if(mode==='live'&&data&&navigator.onLine&&!window.ArcaneAccount?.guest?.())map(data);
+    };
+    info.append(status,title,meta,button);tile.append(image,info);grid.append(tile);
+   }
+   note.textContent=failed?'Não foi possível consultar os eventos online. Volte e tente novamente.':guest?'Vincule uma conta Google para participar dos eventos oficiais.':!rows.length?'Nenhum evento cadastrado no momento.':'';
+  }catch{if(current())note.textContent='Não foi possível carregar a lista de eventos. Volte e tente novamente.';}
+ }
+ open.onclick=showCatalog;
  function map(data){
   if(!data.event)return unavailable('Nenhum desafio disponível no momento.');
   state=data;base=performance.now();
@@ -175,7 +209,7 @@ window.Challenge=(()=>{
   const war=story.length>0&&step===n;
   const preferred=earned?n-1:data.focus;
   selected=test&&stageReached(preferred,step,n)?preferred:Math.min(step,n-1);
-  shell(e.name);
+  shell(e.name,showCatalog);
   panel.insertAdjacentHTML('beforeend',`<main><section class="peak" aria-label="Mapa do desafio"><div class="mapViewport" aria-label="Mapa com câmera automática"><div class="route"><svg viewBox="0 0 100 100" aria-hidden="true"></svg></div></div>
   <div class="eventLifeHUD" aria-label="Vida e recuperação"><span class="eventLife">${heartIcon}<strong data-event-life>Vidas: 1/1</strong></span><span class="eventRecovery">${hourglassIcon}<span><small data-recovery-label>Próxima tentativa</small><strong data-recovery-time>Disponível</strong></span></span></div></section>
   <aside><small>7 dias · Entrada gratuita</small><b></b><div class="rival"></div><h3></h3><p></p><div class="stageNav" aria-label="Navegar entre casas alcançadas"><button type="button" data-stage-prev aria-label="Casa anterior">‹ Anterior</button><button type="button" data-stage-next aria-label="Próxima casa">Próxima ›</button></div>
