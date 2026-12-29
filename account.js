@@ -49,9 +49,9 @@ lock(true);
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
    const offer=()=>{
-     if(!reg.waiting||gate.hidden)return;
+     if(!reg.waiting||gate.hidden||gate.querySelector('#entryUpdate'))return;
      const button=document.createElement('button');
-     button.type='button';button.textContent='Atualizar jogo';
+     button.type='button';button.id='entryUpdate';button.textContent='Atualizar jogo';
      button.onclick=()=>location.assign('./entrar.html');
      gate.querySelector('article').prepend(button);
    };
@@ -66,7 +66,7 @@ const legacyClaim='arcane.account.legacy.owner.v1';
 // Shared by tabs of the same browser, never reused for a new Google sign-in.
 const sessionKey=uid=>'arcane.session.v1.'+uid;
 const displacedNotice='arcane.session.displaced',intentKey='arcane.auth.intent.v1';
-const alt=document.createElement('button');alt.type='button';alt.id='googleRedirectLogin';alt.textContent='Entrar sem pop-up';alt.disabled=true;
+const alt=document.createElement('button');alt.type='button';alt.id='googleRedirectLogin';alt.textContent='Usar entrada sem pop-up';alt.disabled=true;
 login().after(alt);
 function buttons(disabled){login().disabled=alt.disabled=disabled;}
 function readIntent(){try{const p=JSON.parse(sessionStorage.getItem(intentKey)||'null');return p&&['popup','redirect'].includes(p.mode)&&Date.now()-p.at>=0&&Date.now()-p.at<=600000?p:null;}catch{return null;}}
@@ -82,7 +82,7 @@ function mode(){try{return localStorage.getItem(GUEST_MODE_KEY)||'';}catch{retur
 function guestExists(){try{return localStorage.getItem(GUEST_SAVE_KEY)!==null;}catch{return false;}}
 function guestButtonLabel(){guestButton.textContent=guestExists()?'Continuar como convidado':'Entrar como convidado';}
 function loadBeta(){
- if(!betaLoad)betaLoad=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./beta.js?v=6.7.12';s.onload=resolve;s.onerror=()=>{s.remove();reject(Error('Não foi possível carregar o jogo.'));};document.body.append(s);}).catch(e=>{betaLoad=null;throw e;});
+ if(!betaLoad)betaLoad=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./beta.js?v=6.7.13';s.onload=resolve;s.onerror=()=>{s.remove();reject(Error('Não foi possível carregar o jogo.'));};document.body.append(s);}).catch(e=>{betaLoad=null;throw e;});
  return betaLoad;
 }
 function guestSettings(){
@@ -681,7 +681,7 @@ async function start(){
      if(!u){
        clearIntent();buttons(false);
        let notice='';try{notice=sessionStorage.getItem(displacedNotice)||'';sessionStorage.removeItem(displacedNotice);}catch{}
-       message().textContent=notice||(initial&&redirectError?describe(redirectError):initial&&intent?'O Google não confirmou a sessão. Use Entrar com Google ou jogue como convidado.':'Entre com sua conta Google para jogar e salvar seu progresso.');return;
+       message().textContent=notice||(initial&&redirectError?describe(redirectError):initial&&intent?'O Google não confirmou a sessão. Use Entrar com Google ou jogue como convidado.':'Entre para sincronizar seu progresso ou jogue como convidado.');return;
      }
      if(!u.providerData.some(p=>p.providerId==='google.com')){clearIntent();message().textContent='Entre usando uma conta Google.';api.signOut(auth).catch(fail);return;}
      const interactive=initial&&(redirectResult?.user?.uid===u.uid||freshGoogleLogin(intent,u));

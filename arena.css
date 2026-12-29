@@ -770,3 +770,80 @@ html #menu.on #preferences:not([hidden]){height:min(650px,calc(100dvh - 92px));m
 #menu #modePage .modeChoice.offlineDisabled{filter:grayscale(.9) brightness(.6);transform:scale(.88);pointer-events:none}
 #menu #modePage .modeChoice.offlineDisabled .modeCard{cursor:not-allowed}
 #modeOfflineWarning{color:#e8ce9b}
+
+
+/* Entry experience: full-bleed game art and a responsive, integrated sign-in area. */
+#accountGate:not([hidden]){
+ --entry-gold:#e8c47d;--entry-muted:#b9afc5;
+ display:grid;grid-template-columns:minmax(0,1.3fr) minmax(320px,.75fr);
+ align-items:center;justify-items:center;gap:clamp(24px,5vw,90px);
+ padding:clamp(24px,6vw,100px);isolation:isolate;
+ background:linear-gradient(90deg,#10091b26 0%,#10091b44 34%,#10091bc9 62%,#10091b 91%),url('./ilustracoes/vig_19.jpg') 34% center/cover no-repeat,#10091b;
+}
+#accountGate:not([hidden])::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(0deg,#0b0715c9,transparent 40%,#10091b3b);box-shadow:inset 0 0 110px #0d0819a0}
+#accountGate .entryBrand{width:min(100%,680px);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;align-self:center;filter:drop-shadow(0 5px 20px #080411)}
+#accountGate .entryCrest{width:clamp(56px,8vw,108px);height:auto;color:var(--entry-gold);filter:drop-shadow(0 0 14px #edc67e5c)}
+#accountGate .entryWorld{font:600 clamp(10px,1.1vw,14px)/1.2 system-ui;letter-spacing:.28em;color:#f1dba8}
+#accountGate .entryBrand h1{font:700 clamp(48px,7.7vw,112px)/.87 Georgia,serif;letter-spacing:-.035em;color:#ffe6ae;margin:0;text-shadow:0 3px 0 #6c412c,0 6px 22px #0b0717}
+#accountGate .entryBrand h1 span{display:block;font-size:.87em;letter-spacing:.09em}
+#accountGate .entryOrnament{display:flex;align-items:center;justify-content:center;gap:10px;width:min(74%,300px);margin-top:10px;color:var(--entry-gold)}
+#accountGate .entryOrnament i{height:1px;flex:1;background:linear-gradient(90deg,transparent,currentColor)}
+#accountGate .entryOrnament i:last-child{transform:scaleX(-1)}
+#accountGate .entryOrnament b{display:block;width:7px;height:7px;border:1px solid currentColor;transform:rotate(45deg)}
+#accountGate>article.entryPanel,#accountGate>article.entryPanel:has(#guestCreate:not([hidden])),#accountGate>article.entryPanel:has(#chooseName:not([hidden])){
+ width:min(100%,460px);max-height:none;overflow:visible;box-sizing:border-box;text-align:left;min-width:0;
+ background:linear-gradient(145deg,#21172eec,#130f21fa);box-shadow:0 18px 65px #07041175,inset 0 1px 0 #f3d39422;
+ border:1px solid #b796685c;border-top:2px solid #d7ad72;border-radius:12px;padding:clamp(20px,3vw,38px);
+}
+#accountGate .entryHeader{margin-bottom:24px}
+#accountGate .entryHeader h2{font:700 clamp(24px,2.8vw,36px)/1.12 Georgia,serif;color:#ffe1a7;letter-spacing:0;margin:0 0 9px}
+#accountGate .entryHeader p{margin:0;color:#d5cbdc;font:400 13px/1.55 system-ui;overflow-wrap:anywhere}
+#accountGate .entryActions{display:grid;gap:12px}
+#accountGate .entryActions:not(:has(button:not([hidden]))),#accountGate .entryGoogle:not(:has(button:not([hidden]))),#accountGate .entryGuest:has(#guestLogin[hidden]),#accountGate .entryActions:not(:has(#googleLogin:not([hidden]))):not(:has(#googleRedirectLogin:not([hidden]))) .entrySeparator,#accountGate .entryActions:has(#guestLogin[hidden]) .entrySeparator{display:none!important}
+#accountGate .entryActions button{margin:0;min-height:44px;box-sizing:border-box;transition:background .18s,border-color .18s,filter .18s}
+#accountGate #googleLogin{display:flex;align-items:center;justify-content:center;gap:11px;border:1px solid #eee;background:#fff;color:#27232b;border-radius:7px;padding:12px;font:650 14px/1.25 system-ui}
+#accountGate #googleLogin svg{width:22px;height:22px;flex:none}
+#accountGate #googleRedirectLogin,#accountGate #createCloudAccount{display:block;min-height:32px;width:auto;max-width:100%;padding:6px 0;background:transparent;border:0;box-shadow:none;font:500 12px/1.4 system-ui;color:#cdbdd9;text-decoration:underline;text-underline-offset:3px;border-radius:4px}
+#accountGate #googleRedirectLogin{margin:7px auto 0}
+#accountGate #createCloudAccount{margin:0 auto}
+#accountGate #googleRedirectLogin:disabled{opacity:.45}
+#accountGate .entrySeparator{display:flex;align-items:center;gap:12px;color:#b6a4c1;font:12px system-ui}
+#accountGate .entrySeparator::before,#accountGate .entrySeparator::after{content:"";height:1px;flex:1;background:#ad8fb733}
+#accountGate #guestLogin{background:linear-gradient(180deg,#4b365d,#332440);color:#f7e4bd;border:1px solid #b39469;border-radius:7px;font:650 14px/1.3 system-ui}
+#accountGate .entryGuest small{text-align:center;color:var(--entry-muted);margin-top:7px;font:11px/1.4 system-ui}
+#accountGate .entryActions button:not(:disabled):hover{filter:brightness(1.12)}
+#accountGate button:focus-visible,#accountGate input:focus-visible{outline:2px solid #ffe3a0;outline-offset:3px}
+#accountGate button:disabled{opacity:.55;cursor:default}
+#accountGate .entryFooter{display:flex;justify-content:center;margin-top:22px;padding-top:12px;border-top:1px solid #b2956433}
+#accountGate .entryFooter small{font:11px/1.3 system-ui;color:#aa9ab6;letter-spacing:.035em}
+#accountGate #entryUpdate{margin:0 0 16px;background:linear-gradient(#ffe5a6,#d6a052);color:#2d1b22;border:1px solid #efd18a;border-radius:7px;font:650 14px system-ui}
+#accountGate #guestCreate,#accountGate #chooseName{gap:10px}
+#accountGate #guestCreate .guestCreateGrid{grid-template-columns:1fr}
+#accountGate #guestCreate .guestPreview{flex-direction:row;justify-content:flex-start}
+#accountGate #guestCreate .guestPreview [data-guest-letter]{width:44px;height:44px;flex:none}
+#accountGate #guestCreate h2{font:700 21px Georgia;color:#ffe1a7;margin:0 0 6px}
+@media(max-width:740px){
+ #accountGate:not([hidden]){grid-template-columns:minmax(0,1fr);align-content:safe center;gap:22px;padding:max(18px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));background:linear-gradient(180deg,#10091b22 0%,#10091b80 28%,#10091be8 62%,#10091b 100%),url('./ilustracoes/vig_19.jpg') center top/cover no-repeat,#10091b}
+ #accountGate .entryBrand{gap:7px}
+ #accountGate .entryCrest{width:55px}
+ #accountGate .entryBrand h1{font-size:clamp(35px,10vw,55px);line-height:.98}
+ #accountGate .entryBrand h1 span{display:inline;letter-spacing:.02em;font-size:1em}
+ #accountGate .entryWorld{font-size:10px;letter-spacing:.22em}
+ #accountGate .entryOrnament{margin-top:3px;width:150px}
+ #accountGate>article.entryPanel,#accountGate>article.entryPanel:has(#guestCreate:not([hidden])),#accountGate>article.entryPanel:has(#chooseName:not([hidden])){padding:22px;max-width:400px}
+ #accountGate .entryHeader{margin-bottom:17px}
+ #accountGate .entryHeader h2{font-size:25px}
+ #accountGate .entryActions{gap:10px}
+ #accountGate .entryFooter{margin-top:15px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #accountGate:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(240px,1fr);align-content:start;align-items:center;gap:20px;padding:14px 24px}
+ #accountGate .entryBrand h1{font-size:clamp(32px,7vw,65px)}
+ #accountGate .entryCrest{width:48px}
+ #accountGate>article.entryPanel,#accountGate>article.entryPanel:has(#guestCreate:not([hidden])),#accountGate>article.entryPanel:has(#chooseName:not([hidden])){padding:14px 18px}
+ #accountGate .entryHeader{margin-bottom:10px}
+ #accountGate .entryHeader h2{font-size:23px}
+ #accountGate .entryActions{gap:6px}
+ #accountGate .entryFooter{margin-top:8px;padding-top:6px}
+}
+@media(prefers-reduced-motion:reduce){#accountGate .entryActions button{transition:none}}

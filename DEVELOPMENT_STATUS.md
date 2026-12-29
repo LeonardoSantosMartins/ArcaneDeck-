@@ -1,4 +1,6 @@
-# Arcane Deck Web · Beta 6.7.12
+# Arcane Deck Web · Beta 6.7.13
+
+- Tela de entrada reformulada: arte existente em tela cheia, marca e emblema vetorial, composição assimétrica em desktop e empilhada em telas menores, Google como ação principal, convidado secundário e alternativas discretas. Mantidos IDs, formulários, recuperação, fluxo de autenticação e atualização. Versão em rodapé; nenhum dado de conta ou regra alterado. Sintaxe e estrutura verificadas, validação visual e login real pendentes.
 
 - Verificação automática ao entrar no menu e ao reconectar, sem botão no menu inicial. Atualização detectada direciona a Configurações e bloqueia navegação no próximo ponto seguro; instalação mantém sincronização de progresso, partida e recompensa pendentes protegidas. Sem conexão indicada pelo navegador, modos Ranqueada e Casual Privado são desabilitados, Treinamento é selecionado e buscas/salas ainda sem batalha são canceladas. Partidas existentes conservam a política de reconexão. Login Google inicial ainda depende de rede; convidado local continua sujeito ao cache instalado. Sintaxe e estrutura verificadas, testes de navegador/PWA e Firebase pendentes.
 
