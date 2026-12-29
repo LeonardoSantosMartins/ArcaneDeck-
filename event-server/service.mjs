@@ -19,6 +19,12 @@ export function service(ledger,calendar,create,now=Date.now){
   rate.push(time);limits.set(uid,rate);
   locks.add(uid);
   try{
+   if(input.op==='resetProgress'){
+    // Delete even outside an active event; invalidate any running engine first.
+    if(g){await g.engine.dispose();games.delete(uid);}
+    ledger.purge(uid);limits.delete(uid);
+    return {reset:true};
+   }
    if(g&&g.event!==e)finish(uid,g,'expired');
    if(!e)return {now:time};
    const status=()=>{

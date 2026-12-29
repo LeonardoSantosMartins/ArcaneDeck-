@@ -105,8 +105,6 @@ function syncLoreButton(){
 }
 window.addEventListener('arcane-access-change',syncLoreButton);
 syncLoreButton();
-const update=home.querySelector('.homeUpdate');
-$('#settingsUpdates').append(update);
 const pager=make('div','arenaPager');
 for(const [k,label,dir] of [['prev','Arte anterior',-1],['next','Próxima arte',1]]){
  const el=make('button','arenaSquare',ico(k));el.setAttribute('aria-label',label);el.title=label;

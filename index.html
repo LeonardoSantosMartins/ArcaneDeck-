@@ -2007,7 +2007,7 @@ html #map{background:var(--wood-surface);background-size:cover}
 #victoryCache .vcTorn{animation:tear .31s ease-in both}
 @media(prefers-reduced-motion:reduce){#victoryCache .vcFlip{transition:none}#victoryCache .vcTorn{animation:none}}
 
-</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.7.8"></script><script src="./full-art-framing.js"></script><style>
+</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.7.9"></script><script src="./full-art-framing.js"></script><style>
 .boxTabs,.boxShelf{display:grid;gap:12px;margin:14px auto}
 .boxTabs{grid-template-columns:1fr 1.5fr;max-width:480px;gap:6px}
 .boxTabs button,.boxShelf button{color:#ffedc9;background:linear-gradient(#30223f,#140f20);border:1px solid #9b764e;border-radius:10px;padding:10px;cursor:pointer;font:bold 15px Georgia}
@@ -2043,16 +2043,16 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
 #modal.targetingEnergy button[data-energy-slot][aria-pressed=true]::after{content:'✓';background:#ffde7c;color:#201330;border-radius:50%;padding:3px 6px;font:bold 16px system-ui}
 </style></head>
   <body>
-    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. O nome só poderá ser alterado ao apagar o progresso.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.7.8 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
+    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. O nome só poderá ser alterado ao apagar o progresso.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.7.9 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
     <div id="accountNotice" hidden><span></span><button id="accountRetrySync">Sincronizar</button></div>
     <div id="menu" class="screen" inert>
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
+        <div class="homeUpdate menuUpdateBar"><button id="checkVersion" type="button">Verificar versão</button><small id="versionInfo" role="status">Beta 6.7.9 · Verificação automática</small></div>
       <div class="menuPanel" id="home">
         <p class="sub">Reino das Cartas · BETA</p>
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.7.8 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
         <button onclick="openShop()">Loja de cartas</button>
@@ -2079,7 +2079,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
           <section class="settingsPane" id="settings-sound" role="tabpanel" aria-labelledby="settings-tab-sound"><header><h3>Som</h3><p>Personalize o áudio do jogo.</p></header><label class="settingsVolume"><span><strong>Música</strong><small>Trilha sonora e ambientação</small></span><output data-out="music"></output><input type="range" data-vol="music" min="0" max="100" step="1" aria-label="Música"></label><label class="settingsVolume"><span><strong>Efeitos sonoros</strong><small>Ataques, habilidades e recompensas</small></span><output data-out="fx"></output><input type="range" data-vol="fx" min="0" max="100" step="1" aria-label="Efeitos sonoros"></label><label class="settingsVolume"><span><strong>Interface</strong><small>Seleção de cartas e menus</small></span><output data-out="ui"></output><input type="range" data-vol="ui" min="0" max="100" step="1" aria-label="Interface"></label><div class="settingsRow"><label class="settingsToggle"><input type="checkbox" data-audio-mute> Silenciar tudo</label><button type="button" data-audio-test>Testar sons</button></div><div class="settingsRow"><div><strong>Voz do narrador</strong><small>Seleção de voz, velocidade e tom.</small></div><button type="button" id="openLoreVoice">Ajustar voz</button></div></section>
           <section class="settingsPane" id="settings-visual" role="tabpanel" aria-labelledby="settings-tab-visual" hidden><header><h3>Animação e qualidade</h3><p>Ajuste a apresentação e o desempenho.</p></header><label class="settingsRow"><span><strong>Animações de batalha</strong><small>Apresentação dos efeitos de convocação.</small></span><select id="cinemaMode"><option value="full">Completa</option><option value="fast">Rápida</option><option value="off">Desativada</option></select></label><label class="settingsRow"><span><strong>Efeitos visuais</strong><small>Economia reduz partículas e movimentos decorativos.</small></span><select id="visualQuality"><option value="full">Completa</option><option value="lite">Econômica</option></select></label><div class="settingsRow" id="settingsFullscreenRow" hidden><div><strong>Tela cheia</strong><small>Utilize toda a área da tela.</small></div><button type="button" data-fullscreen hidden>Tela cheia</button></div></section>
           <section class="settingsPane" id="settings-controls" role="tabpanel" aria-labelledby="settings-tab-controls" hidden><header><h3>Controles</h3><p>Jogue com mouse, toque ou controle.</p></header><div class="settingsRow"><label class="settingsToggle"><input type="checkbox" id="settingsGpHints" checked> Dicas do controle na batalha</label></div><div class="settingsRow"><div><strong>Controle Xbox</strong><small>Comandos de navegação e combate.</small></div><button type="button" id="openGamepadHelp">Ver comandos</button></div><div class="settingsHelp"><strong>Mouse e toque</strong><p>Selecione cartas e alvos com um clique ou toque. Arraste cartas da mão para o campo para jogar.</p></div></section>
-          <section class="settingsPane" id="settings-game" role="tabpanel" aria-labelledby="settings-tab-game" hidden><header><h3>Jogo</h3><p>Aprenda as regras, pratique e mantenha o jogo atualizado.</p></header><div class="settingsRow"><div><strong>Tutorial de batalha</strong><small>Reveja a primeira partida guiada.</small></div><button type="button" onclick="ArcaneLesson.start()">Iniciar tutorial</button></div><div class="settingsRow"><div><strong>Modo de treinamento</strong><small>Experimente decks e cartas contra a IA.</small></div><button type="button" onclick="openDeckManager('training')">Treinar</button></div><div class="settingsRow"><div><strong>Manual de regras</strong><small>Consulte as mecânicas e os títulos.</small></div><button type="button" onclick="rules()">Ler manual</button></div><button id="openEnemyCatalog" type="button" hidden onclick="openEnemies()">Decks dos adversários</button><button id="installGame" type="button">Instalar Arcane Deck</button><div id="settingsUpdates"></div></section>
+          <section class="settingsPane" id="settings-game" role="tabpanel" aria-labelledby="settings-tab-game" hidden><header><h3>Jogo</h3><p>Aprenda as regras, pratique e mantenha o jogo atualizado.</p></header><div class="settingsRow"><div><strong>Tutorial de batalha</strong><small>Reveja a primeira partida guiada.</small></div><button type="button" onclick="ArcaneLesson.start()">Iniciar tutorial</button></div><div class="settingsRow"><div><strong>Modo de treinamento</strong><small>Experimente decks e cartas contra a IA.</small></div><button type="button" onclick="openDeckManager('training')">Treinar</button></div><div class="settingsRow"><div><strong>Manual de regras</strong><small>Consulte as mecânicas e os títulos.</small></div><button type="button" onclick="rules()">Ler manual</button></div><button id="openEnemyCatalog" type="button" hidden onclick="openEnemies()">Decks dos adversários</button><button id="installGame" type="button">Instalar Arcane Deck</button></section>
           <section class="settingsPane" id="settings-account" role="tabpanel" aria-labelledby="settings-tab-account" hidden><header><h3>Dados da conta</h3><p>Acompanhe sua coleção e gerencie seu duelista.</p></header><div class="settingsRow"><div><strong>Meu progresso</strong><small>Coleção, raridades, troféus e configurações da conta.</small></div><button type="button" data-page="progressPage">Abrir perfil</button></div><div class="settingsHelp"><strong>Seus dados</strong><p>O perfil reúne as opções de sincronização, saída da conta e reinício de progresso.</p></div></section>
           </div>
         </div>
@@ -2098,7 +2098,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
           <div class="progressAccountBody">
             <div class="progressAccountRow"><div class="progressAccountCopy"><small id="accountEmail"></small><div id="accountSync" role="status"></div></div><button id="accountLogout" type="button">Sair da conta Google</button></div>
             <button id="accountLink" type="button" hidden>Vincular e-mail Google</button>
-            <div class="progressAccountRow progressResetRow"><div class="progressAccountCopy"><strong>Reiniciar duelista</strong><p>Libera o nome e apaga o progresso. A conta Google e os registros exclusivos do servidor permanecem.</p></div><button id="erase" type="button" onclick="resetSave()">Apagar progresso</button></div>
+            <div class="progressAccountRow progressResetRow"><div class="progressAccountCopy"><strong>Reiniciar duelista</strong><p>Libera o nome e apaga a coleção, eventos, ranque, passe e demais dados do jogo. Sua conta Google permanece.</p></div><button id="erase" type="button" onclick="resetSave()">Apagar progresso</button></div>
           </div>
         </details>
       </div>
@@ -3147,6 +3147,7 @@ function selectSettingsTab(id,focus=false){
 }
 function menuPage(id){
   if(id==='preferences')syncEnemyCatalogAccess();
+  if(id==='home')window.dispatchEvent(new Event('arcane-menu-home'));
   if(id==='progressPage'){menuKing();renderProgress();}
   if(id!=='battlePassPage'&&!$('#battlePassPage').hidden)window.BattlePass?.close();
   for(const panel of document.querySelectorAll('#menu .menuPanel')){
@@ -3178,7 +3179,7 @@ function toMenu() {
 
 }
 function resetSave() {
-  if (!confirm('Apagar o progresso deste perfil, incluindo nome, coleção, decks, moedas, ranque, Passe de Batalha e Rogue? Você escolherá um nome novamente. Registros exclusivos do servidor são preservados. Esta ação é irreversível.') || prompt('Digite APAGAR para confirmar.')!=='APAGAR') return;
+  if (!confirm('Apagar o progresso deste perfil, incluindo nome, coleção, decks, moedas, ranque, Passe de Batalha e Rogue? Você escolherá um nome novamente. Também serão apagadas as cartas e registros de eventos vinculados ao save. A conta Google permanece vinculada. Esta ação é irreversível.') || prompt('Digite APAGAR para confirmar.')!=='APAGAR') return;
   if(window.ArcaneAccount)return window.ArcaneAccount.resetProgress();
   const fresh=normalizeDecks({...SAVE.def(),battleIntro:'pending'});
   SAVE.blocked=false;
@@ -7146,7 +7147,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 6.7.8</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 6.7.9</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -8859,8 +8860,8 @@ if (window !== top && location.search==='?referee') {
 
 </script>
   <section hidden id="net"><article></article></section>
-    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.7.8"></script><script src="./deck-shop.js"></script>
-<script src="./battle-pass.js"></script><link rel="stylesheet" href="./lesson.css"><script src="./lesson.js"></script><script src="./account.js?v=6.7.8"></script>
+    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.7.9"></script><script src="./deck-shop.js"></script>
+<script src="./battle-pass.js"></script><link rel="stylesheet" href="./lesson.css"><script src="./lesson.js"></script><script src="./account.js?v=6.7.9"></script>
 <link rel="stylesheet" href="./lore.css"><script src="./lore.js"></script>
 <link rel="stylesheet" href="./arena.css"><script src="./arena.js"></script>
 <link rel="stylesheet" href="./special.css"><script src="./summons.js"></script><script src="./events.js"></script>

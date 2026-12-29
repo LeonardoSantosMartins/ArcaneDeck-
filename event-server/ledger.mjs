@@ -19,6 +19,16 @@ export class Ledger {
   try{const value=fn();this.db.exec('COMMIT');return value}
   catch(error){this.db.exec('ROLLBACK');throw error}
  }
+ // Called only by the authenticated event service. No cross-player deletion.
+ purge(uid){
+  return this.tx(()=>{
+   this.db.prepare('DELETE FROM audit WHERE id IN (SELECT id FROM matches WHERE uid=?)').run(uid);
+   this.db.prepare('DELETE FROM matches WHERE uid=?').run(uid);
+   this.db.prepare('DELETE FROM runs WHERE uid=?').run(uid);
+   this.db.prepare('DELETE FROM inventory WHERE uid=?').run(uid);
+   return true;
+  });
+ }
  status(uid,e){
   return this.db.prepare('SELECT step,ready,revision FROM runs WHERE uid=? AND event=?').get(uid,e.id)||{step:0,ready:0,revision:0};
  }

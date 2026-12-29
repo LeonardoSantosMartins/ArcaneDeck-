@@ -82,7 +82,7 @@ function mode(){try{return localStorage.getItem(GUEST_MODE_KEY)||'';}catch{retur
 function guestExists(){try{return localStorage.getItem(GUEST_SAVE_KEY)!==null;}catch{return false;}}
 function guestButtonLabel(){guestButton.textContent=guestExists()?'Continuar como convidado':'Entrar como convidado';}
 function loadBeta(){
- if(!betaLoad)betaLoad=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./beta.js?v=6.7.8';s.onload=resolve;s.onerror=()=>{s.remove();reject(Error('Não foi possível carregar o jogo.'));};document.body.append(s);}).catch(e=>{betaLoad=null;throw e;});
+ if(!betaLoad)betaLoad=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./beta.js?v=6.7.9';s.onload=resolve;s.onerror=()=>{s.remove();reject(Error('Não foi possível carregar o jogo.'));};document.body.append(s);}).catch(e=>{betaLoad=null;throw e;});
  return betaLoad;
 }
 function guestSettings(){
@@ -510,8 +510,25 @@ async function bootstrap(u,interactive=false){
  }catch(e){if(e.displaced||displaced){loseSession();return;}ready=false;lock(true);fail(e);}
  finally{starting=false;guestButton.disabled=freshButton.disabled=false;guestButtonLabel();}
 }
-// Reset only the authenticated profile, not the Google account or protected
-// server fields. Release the reservation in the very same transaction.
+// Delete only data belonging to this duelist. Keep other accounts on the browser.
+function clearDuelistLocal(uid,profile){
+ const exact=new Set([
+  outbox(uid),'arcane.beta.nickname.'+uid,'arcane.beta.opponents.'+uid,
+  'arcane.qa.fortress.'+uid,'arcane.beta.pending.'+profile,'arcane.beta.bot.'+profile,
+  'arcane.guest.linked.'+profile
+ ]);
+ const prefixes=['arcane.account.recovery.'+uid+'.','arcane.account.conflict.'+uid+'.'];
+ for(let i=localStorage.length-1;i>=0;i--){
+  const key=localStorage.key(i);
+  if(exact.has(key)||prefixes.some(p=>key.startsWith(p))||(key.startsWith('arcane.beta.season.')&&key.endsWith('.'+profile)))localStorage.removeItem(key);
+ }
+ if(localStorage.getItem(legacyClaim)===uid){
+  for(const key of [SAVE.k,SAVE.previous,SAVE.legacy,'arcane_adventure_v1','arcane_adventure_v2','arcane.beta.profile','arcane.beta.nickname','arcane.beta.opponents'])localStorage.removeItem(key);
+  localStorage.removeItem(legacyClaim);
+ }
+}
+// Replace all game fields, retaining only an administrative permission and
+// synchronization metadata. The Google identity is not deleted.
 async function resetProgress(){
  if(!ready||signingOut||starting||guestStarting||conflict||displaced)return;
  if(G&&!G.over||!document.querySelector('#net').hidden)return toast('Volte ao menu antes de apagar o progresso.');
@@ -521,11 +538,12 @@ async function resetProgress(){
    ready=false;signingOut=true;lock(true);
    localStorage.setItem(GUEST_MODE_KEY,'choose');
    localStorage.removeItem(GUEST_SAVE_KEY);
+   clearDuelistLocal('guest:'+D.onlineProfile,D.onlineProfile);
    clearIntent();location.replace(location.pathname+'?local=1');
   }catch(e){ready=true;signingOut=false;lock(false);toast(describe(e));}
   return;
  }
- const uid=user.uid,destination=ref;
+ const uid=user.uid,destination=ref,oldProfile=D.onlineProfile;
  const fresh=prepare({...SAVE.def(),battleIntro:'pending'}),payload=accountPayload(fresh);
  const nextWriter=crypto.randomUUID(),nextSession=crypto.randomUUID();
  signingOut=true;lock(true);message().textContent='Reiniciando seu duelista…';
@@ -542,12 +560,16 @@ async function resetProgress(){
      const name=current.permanentName;
      if(!name||cleanName(name)!==name)throw Error('Não foi possível identificar o nome reservado.');
      tx.delete(api.doc(db,'usernames','n-'+name.toLowerCase()));
-     tx.update(destination,{permanentName:api.deleteField(),nickname:'',displayName:'',
+     // A full replacement removes old game fields, including server-side
+     // event fields from the player document, without permitting new grants.
+     tx.set(destination,{nickname:'',displayName:'',
        payload,revision:current.revision+1,writer:nextWriter,seq:1,activeSession:nextSession,
-       updatedAt:api.serverTimestamp()});
+       updatedAt:api.serverTimestamp(),
+       ...(Object.hasOwn(current,'artDeveloper')?{artDeveloper:current.artDeveloper}:{})});
    });
    committed=true;watch?.();SAVE.blocked=true;
    localStorage.setItem(sessionKey(uid),nextSession);
+   try{clearDuelistLocal(uid,oldProfile);}catch(e){console.warn('Limpeza local incompleta',e);}
    localStorage.removeItem(GUEST_MODE_KEY);clearIntent();
    try{await api.updateProfile(auth.currentUser,{displayName:null});}catch(e){console.warn('Nome Auth será atualizado na próxima escolha.',e);}
    location.replace(location.pathname);
@@ -555,7 +577,7 @@ async function resetProgress(){
    if(committed){location.replace(location.pathname);return;}
    if(displaced||e.displaced){loseSession();return;}
    signingOut=false;
-   if(!conflict&&!watchFailed){ready=true;lock(false);toast(e.code==='permission-denied'?'Não foi possível apagar: as regras de redefinição do servidor precisam estar atualizadas. Nenhum nome foi liberado.':describe(e));}
+   if(!conflict&&!watchFailed){ready=true;lock(false);toast(e.code==='permission-denied'?'Exclusão recusada pelo Firebase. Publique as novas regras do Firestore. Seu progresso e nome não foram alterados.':describe(e));}
  }
 }
 async function logout(){

@@ -28,7 +28,8 @@ service cloud.firestore {
         return validName(old.permanentName)
           && !('permanentName' in next)
           && next.nickname == '' && next.displayName == ''
-          && changed.hasOnly(['permanentName','nickname','displayName','payload','revision','writer','seq','activeSession','updatedAt'])
+          && next.keys().hasOnly(['nickname','displayName','payload','revision','writer','seq','activeSession','updatedAt','artDeveloper'])
+          && !changed.hasAny(['artDeveloper'])
           && next.payload is string && next.payload != old.payload
           && next.revision == old.revision + 1
           && next.writer is string && next.writer != old.writer && next.seq == 1
@@ -38,12 +39,13 @@ service cloud.firestore {
       function validUpdate() {
         let changed = request.resource.data.diff(resource.data).affectedKeys();
         let next = request.resource.data;
-        return !changed.hasAny(['artDeveloper','eventProgress','eventLives','eventResults','eventInventory','resonances'])
+        return (('permanentName' in resource.data) && validReset())
+          || (!changed.hasAny(['artDeveloper','eventProgress','eventLives','eventResults','eventInventory','resonances'])
           && (('permanentName' in resource.data)
-            ? (!changed.hasAny(['permanentName', 'nickname', 'displayName']) || validReset())
+            ? !changed.hasAny(['permanentName', 'nickname', 'displayName'])
             : (!('permanentName' in next)
               || (next.nickname == next.permanentName && next.displayName == next.permanentName
-                && linked(userId, next.permanentName))));
+                && linked(userId, next.permanentName)))));
       }
       allow read: if own(userId);
       allow create: if own(userId) && !request.resource.data.keys().hasAny(['artDeveloper','permanentName','eventProgress','eventLives','eventResults','eventInventory','resonances']);

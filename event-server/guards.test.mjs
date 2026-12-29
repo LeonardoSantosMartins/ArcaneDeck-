@@ -51,3 +51,20 @@ test('clock, concurrent tabs, replay, cooldown, disconnect, award and expiry',as
  assert.equal((await send(args)).event,undefined);
  assert.equal(ledger.status('one',event).step,8);
 });
+
+test('authenticated event purge removes only that player, even outside the event',async()=>{
+ const ledger=new Ledger(':memory:');
+ const event={...calendar[0],start:0,end:10000,state:'active'};
+ for(const uid of ['one','two']){
+  const id=ledger.start(uid,event,0,{enemy:event.stages[0][1]},1);
+  ledger.db.prepare('INSERT INTO audit VALUES(?,?,?)').run(id,1,'test');
+  ledger.db.prepare('INSERT INTO inventory VALUES(?,?,?,?)').run(uid,event.id,'{}',1);
+ }
+ const api=service(ledger,[event],async()=>{throw Error('unused')},()=>20000);
+ assert.deepEqual(await api.request('one',{op:'resetProgress',uid:'two'}),{reset:true});
+ for(const table of ['runs','matches','inventory']){
+  assert.equal(ledger.db.prepare('SELECT count(*) n FROM '+table+' WHERE uid=?').get('one').n,0);
+  assert.equal(ledger.db.prepare('SELECT count(*) n FROM '+table+' WHERE uid=?').get('two').n,1);
+ }
+ assert.equal(ledger.db.prepare('SELECT count(*) n FROM audit').get().n,1);
+});

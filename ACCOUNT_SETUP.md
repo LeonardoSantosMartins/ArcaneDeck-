@@ -37,3 +37,7 @@ git pull origin main
 npx firebase-tools deploy --only firestore:rules --project arcaedeck
 ```
 Até lá as regras antigas recusam a transação inteira. Testar em conta descartável, incluindo outra aba antiga, reserva do nome liberado por outra conta e tentativas de excluir reservas de terceiros. Não apagar documentos manualmente. A implementação não foi testada no Firebase real.
+
+## Beta 6.7.9 — exclusão integral dos dados de jogo
+A nova transação substitui o documento players/{uid}, remove todos os campos antigos de jogo (inclusive eventos e ressonâncias nele armazenados) e libera o nome. Mantém apenas metadados de sincronização, permissão administrativa artDeveloper se existente e o login Google. Remove outbox, backups e journals locais identificados como pertencentes ao duelista; não apaga saves de outras contas.
+**É obrigatório publicar novamente firestore.rules** com `npx firebase-tools deploy --only firestore:rules --project arcaedeck`. Se as regras antigas estiverem ativas, a exclusão é recusada atomicamente. O servidor SQLite de eventos ainda está desativado no cliente (endpoint=null); foi adicionado resetProgress autenticado para purgar registros por UID, mas a integração coordenada com a exclusão Google e o deploy do serviço são requisitos antes de ativá-lo. Não anunciar exclusão global do inventário separado até validar a integração. Não há acesso administrativo ao Firebase neste agente.

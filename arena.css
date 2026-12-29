@@ -715,3 +715,28 @@ html.visualLite .card .goldenStars{animation:none!important}
  #preferences .settingsPane h3{font-size:18px}
  #preferences :is(.settingsRow,.settingsVolume,.settingsHelp){padding:6px 8px}
 }
+
+/* A stable settings frame: only the content scrolls when necessary. */
+html #menu.on #preferences:not([hidden]){height:min(650px,calc(100dvh - 92px));max-height:calc(100dvh - 92px);overflow:hidden;box-sizing:border-box}
+#preferences .settingsLayout{flex:1 1 0;min-height:0;align-items:stretch}
+#preferences .settingsTabs{align-content:start;overflow-y:auto;min-height:0}
+#preferences .settingsContent{min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;overscroll-behavior:contain;padding:0 3px 4px 0}
+#menu>.menuUpdateBar{position:absolute;top:max(7px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:8;display:flex;align-items:center;justify-content:center;gap:8px;width:max-content;max-width:calc(100% - 20px);padding:4px 8px;background:#181022ed;border:1px solid #9f815b85;border-radius:8px;box-sizing:border-box}
+#menu>.menuUpdateBar button{width:auto;height:auto;min-height:29px;margin:0;padding:5px 9px;border-radius:5px;font:650 11px/1.2 system-ui;color:#f8e5bc;background:#34243e;border:1px solid #94754e;white-space:nowrap}
+#menu>.menuUpdateBar small{min-width:0;overflow-wrap:anywhere;font:11px/1.25 system-ui;color:#d6c6df;text-align:left}
+#menu>.menuUpdateBar button.updateAvailable{background:linear-gradient(#ffe5a6,#d6a052);color:#2d1b22;border-color:#ffe7ac}
+#menu:has(#home:not([hidden])) .arenaBar{padding-top:calc(max(1.8dvh,env(safe-area-inset-top)) + 38px)}
+@media(max-width:600px){
+ #preferences .settingsLayout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ #preferences .settingsTabs{align-content:start;overflow:visible}
+ #menu>.menuUpdateBar{gap:5px}
+ #menu>.menuUpdateBar small{font-size:10px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ html.mobileDevice #menu.on #preferences:not([hidden]),html #menu.on #preferences:not([hidden]){height:calc(100dvh - 51px);max-height:calc(100dvh - 51px);margin:42px auto 0;padding:8px;gap:6px;overflow:hidden}
+ #preferences .settingsLayout{grid-template-columns:minmax(132px,25%) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ #preferences .settingsTabs{overflow-y:auto}
+ #menu:has(#home:not([hidden])) .arenaBar{padding-top:36px}
+ #menu>.menuUpdateBar{top:3px;padding:2px 6px}
+ #menu>.menuUpdateBar button{min-height:25px;padding:3px 7px}
+}
