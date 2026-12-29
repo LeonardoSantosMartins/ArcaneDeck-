@@ -111,3 +111,13 @@ html #menu.on #battlePassPage.bpV2:not([hidden]){--bp2-line:clamp(23px,5.8dvh,46
 #battlePassPage .bp2BonusProgress>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 8px}
 #menu #battlePassPage .bp2Bonus button{background:linear-gradient(#66bd7e,#23774d);border:1px solid #b4f5b4;border-radius:6px;color:#fff;font-size:clamp(10px,1.8dvh,14px);padding:5px 8px;white-space:nowrap}
 @media(max-width:550px){#battlePassPage .bp2Bonus{grid-template-columns:1fr auto;gap:4px}#battlePassPage .bp2BonusTitle{grid-column:1/-1}}
+
+/* Slot 61 is a repeatable reward, not an additional progression level. */
+#battlePassPage .bp2BonusVisual{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;text-align:center}
+#battlePassPage .bp2BonusVisual>.bp2Icon{width:min(52%,48px);height:auto;aspect-ratio:1;max-height:32%}
+#battlePassPage .bp2Remaining{font-size:clamp(18px,6dvh,52px);line-height:1;color:#fff0ae;font-variant-numeric:tabular-nums}
+#battlePassPage .bp2BonusTile small{font-size:clamp(8px,1.55dvh,12px);line-height:1.15;color:#f5e6c9}
+#battlePassPage .bp2BonusInfo{display:grid;gap:2px;min-width:0;padding:2px;overflow-wrap:anywhere}
+#battlePassPage .bp2BonusInfo strong{font-size:clamp(9px,1.8dvh,14px);color:#fff1c5}
+#menu #battlePassPage .bp2BonusTile .bp2Claim:disabled{opacity:.5}
+@media(max-height:420px){#battlePassPage .bp2BonusVisual>.bp2Icon{display:none}#battlePassPage .bp2BonusInfo{gap:0;padding:0}}
