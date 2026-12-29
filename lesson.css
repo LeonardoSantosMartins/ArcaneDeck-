@@ -1,0 +1,51 @@
+#battleLesson{
+ position:fixed;inset:0;margin:auto;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;
+ padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+ box-sizing:border-box;border:0;color:#fff2d4;background:radial-gradient(ellipse at 35% 45%,#443150,#160f24 75%);font:16px/1.42 system-ui;
+}
+#battleLesson[open]{display:grid;place-items:center}
+#battleLesson::backdrop{background:#100b1e}
+#battleLesson section{border:1px solid #ba9356;border-radius:14px;background:linear-gradient(150deg,#372448,#170f26);box-shadow:0 12px 38px #09041488}
+#battleLesson h2{font:600 clamp(19px,2vw,32px)/1.15 Georgia;color:#ffe5a6;margin:.55em 0}
+#battleLesson p{margin:.5em 0 1em}
+#battleLesson .lessonWelcome{text-align:center;max-width:560px;padding:clamp(16px,4vw,44px);max-height:100%;overflow:auto}
+#battleLesson button{cursor:pointer;touch-action:manipulation}
+#battleLesson button:not(:has(.card)):not([data-step^="slot:"]):not([data-step^="enemy:"]){padding:9px 13px;border:1px solid #c8a366;color:#ffe8af;background:#342244;border-radius:8px;font:600 14px system-ui;margin:3px}
+#battleLesson :is(.lessonGuide,.lessonWelcome) button:is([data-step=learn],[data-step=pass],[data-step=next],[data-step=finish]){background:linear-gradient(#ffedb5,#dfa550);color:#301629}
+#battleLesson .lessonLayout{display:grid;grid-template-columns:minmax(0,1fr) clamp(230px,28vw,390px);width:min(100%,1500px);height:100%;min-height:0;gap:12px;grid-template-rows:minmax(0,1fr)}
+#battleLesson .lessonField{display:grid;grid-template-rows:auto repeat(2,minmax(0,1fr)) auto minmax(0,1fr);gap:5px;min-width:0}
+#battleLesson .lessonBar,#battleLesson header{display:flex;justify-content:space-between;align-items:center;gap:6px;font:500 clamp(11px,1.1vw,16px) system-ui;color:#d4bedf}
+#battleLesson b{color:#ffe3a2;text-align:right}
+#battleLesson .lessonRow,#battleLesson .lessonHand{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;min-height:0}
+#battleLesson .lessonRow{padding:3px;border-radius:9px;background:#140c2188}
+#battleLesson .lessonHand{background:#08061055}
+#battleLesson button[data-step]:is(:has(.card),[data-step^="slot:"],[data-step^="enemy:"]){
+ position:relative;display:grid;place-items:center;grid-template-rows:minmax(0,1fr) auto;border:1px solid #99795566;background:#1a1427;border-radius:7px;margin:0;padding:2px;min-width:0;min-height:0;width:100%;height:100%;color:#fff1ce;opacity:1;container-type:size
+}
+#battleLesson button:disabled{cursor:default}
+#battleLesson button>.card{--cw:min(96cqw,calc(69cqh - 11px));--ch:calc(var(--cw)*1.4);pointer-events:none;display:block;width:var(--cw);height:var(--ch)}
+#battleLesson button>span{font:600 clamp(10px,1vw,14px)/1.1 system-ui;max-width:100%;text-align:center;overflow-wrap:anywhere}
+#battleLesson button.lessonHit{outline:2px solid #ffda81;outline-offset:-1px;background:#533817!important;box-shadow:0 0 14px #f8c46180;z-index:1}
+#battleLesson .lessonHit:after{content:'☝';position:absolute;right:1px;bottom:15%;font:clamp(22px,4dvh,36px)/1 system-ui;color:#ffdf82;text-shadow:0 2px 3px black;animation:lessonPoint 1s infinite alternate;pointer-events:none}
+@keyframes lessonPoint{to{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){#battleLesson .lessonHit:after{animation:none}}
+#battleLesson .lessonGuide{display:flex;flex-direction:column;min-height:0;padding:clamp(10px,1.5vw,22px);overflow:auto;font-size:clamp(14px,1.3vw,19px)}
+#battleLesson .lessonGuide>*{flex:none}
+#battleLesson progress{width:100%;accent-color:#edbb61;height:6px;margin:6px 0}
+#battleLesson .lessonGuide>button{margin-top:auto!important}
+#battleLesson .lessonLayout .lessonGuide>button.lessonHit[data-step]:has(.card){height:clamp(98px,36dvh,260px);width:85%;align-self:center}
+@media(max-height:450px){
+ #battleLesson .lessonGuide{padding:7px 10px;font-size:13px;line-height:1.3}
+ #battleLesson .lessonLayout{gap:7px}
+ #battleLesson .lessonField{gap:3px}
+ #battleLesson .lessonBar{font-size:10px}
+ #battleLesson .lessonGuide h2{margin:5px 0}
+ #battleLesson .lessonGuide p{margin:4px 0 8px}
+ #battleLesson header button[data-step=exit]{padding:4px 8px!important}
+}
+@media(orientation:portrait){
+ #battleLesson .lessonLayout{grid-template-columns:100%;grid-template-rows:minmax(0,1fr) minmax(190px,36dvh);gap:6px}
+ #battleLesson .lessonGuide{font-size:14px}
+ #battleLesson .lessonLayout .lessonGuide>button.lessonHit[data-step]:has(.card){height:96px}
+ #battleLesson .lessonRow,#battleLesson .lessonHand{gap:3px}
+}

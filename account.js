@@ -82,7 +82,7 @@ function mode(){try{return localStorage.getItem(GUEST_MODE_KEY)||'';}catch{retur
 function guestExists(){try{return localStorage.getItem(GUEST_SAVE_KEY)!==null;}catch{return false;}}
 function guestButtonLabel(){guestButton.textContent=guestExists()?'Continuar como convidado':'Entrar como convidado';}
 function loadBeta(){
- if(!betaLoad)betaLoad=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./beta.js?v=6.6.17';s.onload=resolve;s.onerror=()=>{s.remove();reject(Error('Não foi possível carregar o jogo.'));};document.body.append(s);}).catch(e=>{betaLoad=null;throw e;});
+ if(!betaLoad)betaLoad=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./beta.js?v=6.7.0';s.onload=resolve;s.onerror=()=>{s.remove();reject(Error('Não foi possível carregar o jogo.'));};document.body.append(s);}).catch(e=>{betaLoad=null;throw e;});
  return betaLoad;
 }
 function guestSettings(){
@@ -110,7 +110,7 @@ async function enterGuest(name,resume=false){
   let data;
   if(old===null){
    const n=cleanName(name);if(!n)throw Error('Escolha um nome válido de até 22 caracteres.');
-   data=prepare(SAVE.def());data.onlineNickname=n;
+   data=prepare({...SAVE.def(),battleIntro:'pending'});data.onlineNickname=n;
   }else{data=prepare(JSON.parse(old));if(!cleanName(data.onlineNickname))throw Error('Nome do convidado inválido.');}
   const raw=accountPayload(data);
   if(localStorage.getItem(GUEST_SAVE_KEY)!==old)throw Error('O convidado foi alterado em outra aba.');
@@ -119,7 +119,7 @@ async function enterGuest(name,resume=false){
   if(!resume){clearIntent();location.replace(location.pathname);return;}
   clearIntent();guestMode=true;D=data;ready=true;SAVE.blocked=false;
   guestForm.hidden=true;message().textContent='Carregando seu duelista…';
-  await loadBeta();guestSettings();toMenu();lock(false);
+  await loadBeta();guestSettings();toMenu();lock(false);window.ArcaneLesson?.offer();
  }catch(e){ready=false;guestMode=false;lock(true);fail(e);}
  finally{guestStarting=false;guestButton.disabled=false;guestButtonLabel();}
 }
@@ -357,8 +357,8 @@ function store(data){
 function migrateLegacy(uid){
  const owner=localStorage.getItem(legacyClaim);
  const raw=localStorage.getItem(SAVE.k)??localStorage.getItem(SAVE.previous)??localStorage.getItem(SAVE.legacy);
- if(!raw||owner&&owner!==uid)return SAVE.def();
- if(owner!==uid&&!confirm('Encontramos progresso antigo neste navegador. Vincular este progresso à conta '+(user.email||'Google')+'? Se cancelar, sua conta começará do zero e o save antigo permanecerá no navegador.'))return SAVE.def();
+ if(!raw||owner&&owner!==uid)return {...SAVE.def(),battleIntro:'pending'};
+ if(owner!==uid&&!confirm('Encontramos progresso antigo neste navegador. Vincular este progresso à conta '+(user.email||'Google')+'? Se cancelar, sua conta começará do zero e o save antigo permanecerá no navegador.'))return {...SAVE.def(),battleIntro:'pending'};
  const data=SAVE.migrate(JSON.parse(raw));
  const profile=localStorage.getItem('arcane.beta.profile');
  if(accountUuid.test(profile||'')){
@@ -470,7 +470,7 @@ async function bootstrap(u,interactive=false){
    if(decision==='import'&&!confirm('Transferir o progresso do convidado '+transfer.onlineNickname+' para '+(u.email||'esta conta Google')+'?')){
     await api.signOut(auth);localStorage.setItem(GUEST_MODE_KEY,'guest');location.reload();return;
    }
-   authStage='Criação ou gravação do perfil';let data=prepare(remote?JSON.parse(remote.payload):decision==='import'?transfer:freshStart?SAVE.def():migrateLegacy(u.uid));
+   authStage='Criação ou gravação do perfil';let data=prepare(remote?JSON.parse(remote.payload):decision==='import'?transfer:freshStart?{...SAVE.def(),battleIntro:'pending'}:migrateLegacy(u.uid));
    if(remote?.permanentName)data.onlineNickname=remote.permanentName;
    revision=remote?.revision||0;
    const payload=accountPayload(data);
@@ -505,7 +505,7 @@ async function bootstrap(u,interactive=false){
    }
    try{localStorage.removeItem(GUEST_MODE_KEY);}catch{}
    linkButton.hidden=true;
-   toMenu();syncLabel('Progresso salvo na nuvem ✓');lock(false);
+   toMenu();syncLabel('Progresso salvo na nuvem ✓');lock(false);window.ArcaneLesson?.offer();
    setTimeout(()=>window.ArcaneFriendInvite?.show(),0);
  }catch(e){if(e.displaced||displaced){loseSession();return;}ready=false;lock(true);fail(e);}
  finally{starting=false;guestButton.disabled=freshButton.disabled=false;guestButtonLabel();}
