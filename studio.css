@@ -632,3 +632,15 @@ html #menu.on #modePage:not([hidden]){display:grid;width:100%;height:100%;max-wi
 #modal .handCostActions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
 #modal .handCostActions button{margin:0;min-height:36px;padding:7px 11px;font:600 12px system-ui}
 @media(max-width:580px){#modal .handCostBar{gap:7px;padding:7px 9px;flex-wrap:wrap;justify-content:space-between}#modal .handCostActions button{min-height:32px;padding:5px 8px}}
+
+/* Match intro: actual deck emblem and title above the duelist name. */
+.matchIntro .introDeckRow{display:flex;align-items:center;gap:9px;min-width:0;color:#f1d3a0}
+.matchIntro .introIdentity-1 .introDeckRow{flex-direction:row-reverse}
+.matchIntro .introDeckIcon{width:clamp(32px,4.1vw,54px);height:clamp(32px,4.1vw,54px);flex:none;display:grid;place-items:center;overflow:hidden;border:1px solid var(--side-color);border-radius:6px;background:#100c1bdd;box-shadow:0 2px 7px #0008}
+.matchIntro .introDeckIcon .artw{width:100%;height:100%;margin:0;border:0;background-size:cover;background-position:center;position:relative;overflow:hidden}
+.matchIntro .introDeckIcon img,.matchIntro .introDeckIcon svg{width:100%;height:100%;object-fit:contain}
+.matchIntro .introDeckIcon .titleBadge{display:none}
+.matchIntro .introDeckTitle{font:650 clamp(12px,1.45vw,19px)/1.15 system-ui;overflow-wrap:anywhere;min-width:0}
+.matchIntro .introIdentity strong{font-size:clamp(16px,2.7vw,42px);overflow-wrap:anywhere}
+@media(max-width:600px) and (orientation:portrait){.matchIntro .introDeckIcon{width:32px;height:32px}.matchIntro .introDeckTitle{font-size:13px}.matchIntro .introIdentity strong{font-size:clamp(19px,5vw,28px)}.matchIntro .introIdentity{top:26%}.matchIntro .introIdentity-1{top:auto;bottom:14%}}
+@media(max-height:480px) and (orientation:landscape){.matchIntro .introDeckIcon{width:28px;height:28px}.matchIntro .introDeckTitle{font-size:12px}.matchIntro .introIdentityCopy{gap:3px}}

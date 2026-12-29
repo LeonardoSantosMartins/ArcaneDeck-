@@ -1,4 +1,6 @@
-# Arcane Deck Web · Beta 6.7.18
+# Arcane Deck Web · Beta 6.7.19
+
+- A apresentação VS mostra nome e ícone real dos decks acima dos nomes dos duelistas. Metadados do deck são capturados ao iniciar treino, Rogue ou ranqueada contra bot; duelos online usam o roster, com validação dos identificadores de ícone e renderização de texto sem HTML remoto. Ícones de caixas conhecidos podem ser visualizados sem desbloqueá-los. Modos sem metadados usam o Rei como referência. Ajustes de tipografia e responsividade; duração mantida. Sintaxe validada, teste visual e online pendente.
 
 - Custos de efeitos que selecionam exclusivamente cartas da mão (incluindo Troca de Suprimentos e Oferta Floral) usam agora a mão original no tabuleiro, com contador, confirmação, cancelamento e marcações de seleção. Etapas de busca no deck mantêm a galeria de cartas. Seleção utiliza índices originais para distinguir cópias e respeita cartas elegíveis; o protocolo online transmite o prompt e preserva a validação do árbitro. Sintaxe verificada; testes visuais e online pendentes.
 

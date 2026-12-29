@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-6.7.18',net=$('#net'),panel=net.firstElementChild;
+const version='beta-6.7.19',net=$('#net'),panel=net.firstElementChild;
 const guestProfile=window.ArcaneAccount.guest?.()===true;
 const key='arcane.beta.nickname.'+window.ArcaneAccount.uid();let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
@@ -135,7 +135,7 @@ function eligible(d){
   return !!d&&CARDS[d.king]?.type==='king'&&!!D.col[d.king]&&!deckIssues(d.cards).length;
 }
 function onlineDecks(){return D.rogueDecks.filter(eligible)}
-function snapshot(d){return d?{id:d.id,name:d.name,king:d.king,kingFinish:d.kingFinish,cards:{...d.cards},finishCopies:CardFinishes.deckAllocation(D,d)}:null}
+function snapshot(d){return d?{id:d.id,name:d.name,icon:validDeckIcon(D,d.icon)?d.icon:d.king,king:d.king,kingFinish:d.kingFinish,cards:{...d.cards},finishCopies:CardFinishes.deckAllocation(D,d)}:null}
 function rankedActiveDeck(){const d=activeDeck('rogue');return eligible(d)?snapshot(d):null;}
 
 const button=(id,label,disabled=false)=>'<button id="'+id+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
@@ -394,7 +394,7 @@ function launchRankedBot(opponent){
   phase='bot';match=crypto.randomUUID();
   const botMatch=match;
   const k=CARDS[deck.king];
-  const botRun={free:true,rankedBot:true,botTier:opponent.tier,freeEnemy:opponent.id,king:k.id,kingFinish:deck.kingFinish,kingHp:k.hp,kingMax:k.hp,deck:{...deck.cards},finishCopies:CardFinishes.deckAllocation(D,deck),lvl:0,
+  const botRun={free:true,rankedBot:true,botTier:opponent.tier,freeEnemy:opponent.id,deckTitle:deck.name,deckIcon:deck.icon,king:k.id,kingFinish:deck.kingFinish,kingHp:k.hp,kingMax:k.hp,deck:{...deck.cards},finishCopies:CardFinishes.deckAllocation(D,deck),lvl:0,
     onResult:(winner,why,forfeited)=>finishRankedBot(botRun,botMatch,opponent,winner,why,forfeited)};
   try{localStorage.setItem(botJournalKey,JSON.stringify({match:botMatch,rank:opponent.tier}));}catch{}
   RUN=botRun;net.hidden=true;presence?.refresh();
@@ -742,7 +742,7 @@ window.addEventListener('offline',()=>{
 window.addEventListener('online',()=>{syncModeConnection();reconnectPaused();if(!window.ArcaneUpdate?.pending())openFriendInvite();});
 if(!guestProfile)setTimeout(()=>{recoverRankedBot();recoverJournal();},0);else updatePresence(null);
 function info(){
-  return {profile,name:nick,title:deck.name,king:deck.king,cards:deck.cards,finishCopies:CardFinishes.deckAllocation(D,deck),finishes:CardFinishes.snapshot(D,deck),points:ranked?readSeason().points:0,ready:false};
+  return {profile,name:nick,title:deck.name,icon:deck.icon||deck.king,king:deck.king,cards:deck.cards,finishCopies:CardFinishes.deckAllocation(D,deck),finishes:CardFinishes.snapshot(D,deck),points:ranked?readSeason().points:0,ready:false};
 }
 function valid(d){
   return d&&typeof d.profile==='string'&&uuidPattern.test(d.profile)&&typeof d.name==='string'&&/^[\p{L}\p{N} ._-]{1,22}$/u.test(d.name)&&typeof d.title==='string'&&d.title.length<=100&&
@@ -758,7 +758,7 @@ function receive(m){
     if(m.t==='sync')return sync();
     if(phase==='lobby'){
       if(m.t==='deck'&&valid(m.d)){
-        roster[1]={...m.d,finishes:CardFinishes.safeMap(m.d.finishes),points:rankedPoints(m.d.points),ready:ranked};roster[0].ready=ranked;
+        roster[1]={...m.d,icon:publicDeckIcon(m.d.icon,m.d.king),finishes:CardFinishes.safeMap(m.d.finishes),points:rankedPoints(m.d.points),ready:ranked};roster[0].ready=ranked;
         if(ranked){finishRankSearch();sync();return begin();}
       }else if(m.t==='ready'&&roster[1])roster[1].ready=m.ready===true;
       else if(m.t==='deck')return rankSearching?retryRank(queueSession):error('Deck inválido. Confira o deck da coleção.');
@@ -907,7 +907,7 @@ function paint(v,event=false){
   RUN.finishes=event?[{},{}]:[CardFinishes.safeMap(roster?.[seat]?.finishes),CardFinishes.safeMap(roster?.[1-seat]?.finishes)];
   const {p,tn,cur,scen,followUp}=data;
   G={p,tn,cur,scen,followUp,actionHints:data.actionHints,resolving:!!data.resolving,pending:[],over:false};
-  if(event){if(fresh&&tn===1)Stage.versus(p)}else if(introMatch!==match){introMatch=match;if(!matchStarted)matchStarted=Date.now();Stage.versus(p);}
+  if(event){if(fresh&&tn===1)Stage.versus(p)}else if(introMatch!==match){introMatch=match;if(!matchStarted)matchStarted=Date.now();Stage.versus(p,[roster?.[seat],roster?.[1-seat]]);}
   if(!event)saveJournal();
   closeChoice();
   UI=data.ui;busy=!v.allowed;
@@ -1062,7 +1062,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   function watch(w){
    if(!w)return;
    w.addEventListener('statechange',()=>{
-    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!updatePending)notice.textContent='Beta 6.7.18 · Versão atual';},100);
+    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!updatePending)notice.textContent='Beta 6.7.19 · Versão atual';},100);
     if(w.state==='redundant'){
      if(updatePending&&!loading&&!offer()){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Download interrompido. Reconecte e tente novamente.';}
      else if(!updatePending)notice.textContent='Não foi possível baixar a atualização.';
@@ -1073,7 +1073,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
    if(checking||loading||offer())return;
    if(!navigator.onLine){
     if(updatePending){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Reconecte à internet para baixar a atualização obrigatória.';}
-    else{check.textContent='Verificar atualização';check.disabled=false;notice.textContent='Beta 6.7.18 · Sem conexão para verificar atualizações.';}
+    else{check.textContent='Verificar atualização';check.disabled=false;notice.textContent='Beta 6.7.19 · Sem conexão para verificar atualizações.';}
     return;
    }
    checking=true;checked=Date.now();notice.textContent='Verificando atualizações…';
@@ -1082,7 +1082,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
     await reg.update();
     if(!offer()){
      if(updatePending){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Atualização obrigatória ainda não disponível para instalação. Tente novamente.';}
-     else notice.textContent='Beta 6.7.18 · Versão atual';
+     else notice.textContent='Beta 6.7.19 · Versão atual';
     }
    }catch{
     if(updatePending){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Falha ao verificar. Confira a conexão e tente novamente.';}

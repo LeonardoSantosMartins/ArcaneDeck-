@@ -260,7 +260,7 @@ window.Stage=(()=>{
   clearTargets();
   document.querySelectorAll('.sideLook,.matchIntro,.turnCaption,.resolution').forEach(n=>n.remove());
  }
- function versus(players){
+ function versus(players,decks=[]){
   if(window.referee)return;
   reset();
   const screen=document.createElement('button'),duration=reduced()?1800:3500;
@@ -277,10 +277,14 @@ window.Stage=(()=>{
    const player=document.createElement('strong'),subtitle=document.createElement('small');
    if(!i&&name==='Você')name=D?.onlineNickname||name;
    player.textContent=name;subtitle.textContent=card?.name||'';
-   const mark=document.createElement('span');mark.className='introSideMark';mark.setAttribute('aria-hidden','true');
-   mark.innerHTML='<svg viewBox="0 0 48 48" fill="none"><path d="M24 3 42 13v22L24 45 6 35V13Z"/><path d="M24 10 34 17v14L24 38 14 31V17Z"/><path d="M24 13 29 24 24 35 19 24Z M14 24h5m10 0h5"/></svg>';
-   const copy=document.createElement('span');copy.className='introIdentityCopy';copy.append(side,player,subtitle);
-   label.append(mark,copy);screen.append(label);
+   const meta=decks[i],deckRow=document.createElement('span');deckRow.className='introDeckRow';
+   const mark=document.createElement('span');mark.className='introDeckIcon';mark.setAttribute('aria-hidden','true');
+   mark.innerHTML=deckIconArt(publicDeckIcon(meta?.icon,king),true);
+   const deckTitle=document.createElement('span');deckTitle.className='introDeckTitle';
+   deckTitle.textContent=typeof meta?.title==='string'&&meta.title.trim()?meta.title.trim().slice(0,100):card?.name||'';
+   deckRow.append(mark,deckTitle);
+   const copy=document.createElement('span');copy.className='introIdentityCopy';copy.append(side,deckRow,player,subtitle);
+   label.append(copy);screen.append(label);
   });
   const mode=RUN?.event?'EVENTO':RUN?.ranked||RUN?.rankedBot?'RANQUEADA':RUN?.online?'CASUAL PRIVADO':RUN?.training?'TREINAMENTO':RUN?.free?'DUELO LIVRE':'BATALHA';
   const header=document.createElement('span');header.className='introHeader';
