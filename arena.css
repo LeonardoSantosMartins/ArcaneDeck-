@@ -725,7 +725,7 @@ html #menu.on #preferences:not([hidden]){height:min(650px,calc(100dvh - 92px));m
 #menu>.menuUpdateBar button{width:auto;height:auto;min-height:29px;margin:0;padding:5px 9px;border-radius:5px;font:650 11px/1.2 system-ui;color:#f8e5bc;background:#34243e;border:1px solid #94754e;white-space:nowrap}
 #menu>.menuUpdateBar small{min-width:0;overflow-wrap:anywhere;font:11px/1.25 system-ui;color:#d6c6df;text-align:left}
 #menu>.menuUpdateBar button.updateAvailable{background:linear-gradient(#ffe5a6,#d6a052);color:#2d1b22;border-color:#ffe7ac}
-#menu:has(#home:not([hidden])) .arenaBar{padding-top:calc(max(1.8dvh,env(safe-area-inset-top)) + 38px)}
+#menu:has(#home:not([hidden])) .arenaBar{padding-top:max(1.8dvh,env(safe-area-inset-top))}
 @media(max-width:600px){
  #preferences .settingsLayout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
  #preferences .settingsTabs{align-content:start;overflow:visible}
@@ -733,10 +733,10 @@ html #menu.on #preferences:not([hidden]){height:min(650px,calc(100dvh - 92px));m
  #menu>.menuUpdateBar small{font-size:10px}
 }
 @media(max-height:540px) and (orientation:landscape){
- html.mobileDevice #menu.on #preferences:not([hidden]),html #menu.on #preferences:not([hidden]){height:calc(100dvh - 51px);max-height:calc(100dvh - 51px);margin:42px auto 0;padding:8px;gap:6px;overflow:hidden}
+ html.mobileDevice #menu.on #preferences:not([hidden]),html #menu.on #preferences:not([hidden]){height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);margin:auto;padding:8px;gap:6px;overflow:hidden}
  #preferences .settingsLayout{grid-template-columns:minmax(132px,25%) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
  #preferences .settingsTabs{overflow-y:auto}
- #menu:has(#home:not([hidden])) .arenaBar{padding-top:36px}
+ #menu:has(#home:not([hidden])) .arenaBar{padding-top:4px}
  #menu>.menuUpdateBar{top:3px;padding:2px 6px}
  #menu>.menuUpdateBar button{min-height:25px;padding:3px 7px}
 }
@@ -757,3 +757,16 @@ html #menu.on #preferences:not([hidden]){height:min(650px,calc(100dvh - 92px));m
 #menu #preferences #accountProfile .progressAccountBody button{max-width:100%;height:auto;flex:0 0 auto}
 #menu #preferences #accountProfile #erase{background:#3c202c;color:#ffc3c9;border-color:#9f535f}
 @media(max-width:380px){#preferences #accountProfile #stats.progressMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Mandatory updates live only in settings; other controls remain visible but inactive. */
+#preferences .settingsUpdate{display:flex;flex:none;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border:1px solid #98734e80;background:#1e142d;border-radius:8px;min-width:0}
+#preferences .settingsUpdate>div{display:grid;gap:3px;min-width:0;text-align:left}
+#preferences .settingsUpdate small{color:#d6c6df;font-size:11px;overflow-wrap:anywhere}
+#preferences .settingsUpdate button{flex:none;width:auto;max-width:50%;min-height:30px;padding:6px 10px;font:650 12px/1.2 system-ui;white-space:normal}
+#preferences .settingsUpdate button[hidden],#modeOfflineWarning[hidden]{display:none!important}
+#menu.updatePending #preferences .settingsUpdate{border-color:#e9be70;background:#38273f}
+#menu.updatePending #preferences .settingsUpdate button{background:linear-gradient(#ffe5a6,#d6a052);color:#2d1b22;border-color:#ffe7ac}
+#menu.updatePending #preferences .settingsLayout[inert]{opacity:.45;pointer-events:none}
+#menu #modePage .modeChoice.offlineDisabled{filter:grayscale(.9) brightness(.6);transform:scale(.88);pointer-events:none}
+#menu #modePage .modeChoice.offlineDisabled .modeCard{cursor:not-allowed}
+#modeOfflineWarning{color:#e8ce9b}

@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-6.7.11',net=$('#net'),panel=net.firstElementChild;
+const version='beta-6.7.12',net=$('#net'),panel=net.firstElementChild;
 const guestProfile=window.ArcaneAccount.guest?.()===true;
 const key='arcane.beta.nickname.'+window.ArcaneAccount.uid();let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
@@ -148,7 +148,7 @@ function display(title,html,actions={}){
     if(b)b.onclick=fn;
   }
 }
-function presenceLabel(){if(guestProfile)return 'Convidado · progresso local';return presenceCount===null?'Disponibilidade online: consultando ou indisponível':'Online: '+(onlineCount??'…')+' · Disponíveis: '+presenceCount;}
+function presenceLabel(){if(!navigator.onLine)return 'Sem conexão · Somente treinamento';if(guestProfile)return 'Convidado · progresso local';return presenceCount===null?'Disponibilidade online: consultando ou indisponível':'Online: '+(onlineCount??'…')+' · Disponíveis: '+presenceCount;}
 function updatePresence(n,total=null){onlineCount=total;presenceCount=n;for(const el of document.querySelectorAll('[data-online-count]'))el.textContent=presenceLabel();for(const el of document.querySelectorAll('.rankPresence'))el.classList.toggle('hasPlayers',n>0);}
 function presenceMarkup(){return '<p data-online-count role="status">'+presenceLabel()+'</p>';}
 // Invitations use only the room code, never account IDs, emails or reconnect tokens.
@@ -166,7 +166,7 @@ function discardFriendInvite(){
  const banner=$('#friendInvitePending');if(banner)banner.hidden=true;
 }
 function openFriendInvite(){
- if(guestProfile)return false;
+ if(guestProfile||!navigator.onLine||window.ArcaneUpdate?.pending())return false;
  if(!pendingFriendInvite||phase||G||loading||!net.hidden||!$('#menu').classList.contains('on')||$('#modal').classList.contains('on')||D.purchase)return false;
  ranked=false;selectedMode='private';form(pendingFriendInvite);return true;
 }
@@ -180,10 +180,25 @@ function showFriendInvite(){
 window.ArcaneFriendInvite={show:showFriendInvite};
 
 // One selected mode; the same Play button follows its card.
-let selectedMode=guestProfile?'training':'ranked';
+let selectedMode=guestProfile||!navigator.onLine?'training':'ranked';
+function syncModeConnection(){
+ const offline=!navigator.onLine;
+ for(const b of document.querySelectorAll('#modePage [data-game-mode]')){
+  const disabled=offline&&b.dataset.gameMode!=='training';
+  b.disabled=disabled;b.setAttribute('aria-disabled',String(disabled));
+  b.closest('.modeChoice').classList.toggle('offlineDisabled',disabled);
+  b.title=disabled?'Requer conexão com a internet':'';
+ }
+ $('#modeOfflineWarning').hidden=!offline;
+ $('#friendInviteAccept').disabled=offline;
+ if(offline&&selectedMode!=='training')selectMode('training');
+ for(const el of document.querySelectorAll('[data-online-count]'))el.textContent=presenceLabel();
+}
+function offlineOnly(){toast('Sem conexão com a internet. Apenas o treinamento está disponível.');}
 function selectMode(id){
  const buttons=Array.from(document.querySelectorAll('#modePage [data-game-mode]'));
- const selected=buttons.find(x=>x.dataset.gameMode===id);
+ if(!navigator.onLine&&id!=='training')return false;
+ const selected=buttons.find(x=>x.dataset.gameMode===id&&!x.disabled);
  if(!selected)return false;
  selectedMode=id;
  $('#modePlay').textContent=guestProfile&&id!=='training'?'Vincular conta':({training:'Escolher deck',ranked:'Jogar',private:'Abrir sala'})[id];
@@ -196,13 +211,15 @@ function selectMode(id){
  return true;
 }
 function menu(){
- net.hidden=true;
+ if(window.ArcaneUpdate?.locked())return;
+ net.hidden=true;syncModeConnection();
  $('#modeRankName').textContent='Temporada 1 · '+rankName(readSeason().points);
  menuPage('modePage');selectMode(selectedMode);
 }
 function playSelectedMode(){
- if(loading||phase||!net.hidden||SAVE.blocked)return;
+ if(loading||phase||!net.hidden||SAVE.blocked||window.ArcaneUpdate?.locked())return;
  if(selectedMode==='training')return openDeckManager('training');
+ if(!navigator.onLine){syncModeConnection();return offlineOnly();}
  if(guestProfile)return guestOnlineNotice();
  ranked=selectedMode==='ranked';form();
 }
@@ -210,14 +227,17 @@ for(const button of document.querySelectorAll('#modePage [data-game-mode]')){
  button.onclick=()=>selectMode(button.dataset.gameMode);
  button.addEventListener('keydown',e=>{
    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
-   const buttons=Array.from(document.querySelectorAll('#modePage [data-game-mode]')),i=buttons.indexOf(button),direction=e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1;
+   const buttons=Array.from(document.querySelectorAll('#modePage [data-game-mode]:not(:disabled)')),i=buttons.indexOf(button),direction=e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1;
    const next=buttons[(i+direction+buttons.length)%buttons.length];e.preventDefault();selectMode(next.dataset.gameMode);next.focus();
  });
 }
 $('#modePlay').onclick=playSelectedMode;
+syncModeConnection();
 $('#modeHistory').onclick=history;
 function guestOnlineNotice(){display('Vincule sua conta','<p>O modo convidado salva somente neste dispositivo. Vincule um e-mail Google para jogar online e disputar troféus.</p>'+button('guestLink','Vincular conta')+button('back','Voltar'),{guestLink:()=>{net.hidden=true;window.ArcaneAccount.linkGuest();},back:menu});}
 function form(invite=null){
+ if(window.ArcaneUpdate?.pending()){net.hidden=true;return;}
+ if(!navigator.onLine){menu();return offlineOnly();}
  if(guestProfile)return guestOnlineNotice();
   const nameInput='<label>Jogador <input id="nick" readonly value="'+escDeck(nick)+'"></label>';
   if(ranked){
@@ -340,10 +360,11 @@ function pickRankedBot(random=Math.random){
   return profile&&{...profile,tier};
 }
 function botAvailable(){
-  return !!(rankSearching&&rankDirectory&&!rankAssigned&&!conn?.open&&presence?.ready()&&
+  return !!(navigator.onLine&&rankSearching&&rankDirectory&&!rankAssigned&&!conn?.open&&presence?.ready()&&
     Number.isSafeInteger(onlineCount)&&onlineCount>0&&onlineCount<window.ArcanePresence.botCutoff);
 }
 async function startRankedBot(session){
+  if(!navigator.onLine||window.ArcaneUpdate?.pending())return;
   if(!rankPending(session)||botCheck===session)return;
   clearTimeout(timeout);
   const retry=()=>{if(rankPending(session))timeout=setTimeout(()=>startRankedBot(session),Math.max(1500,rankStarted+rankSearchMs-Date.now()));};
@@ -417,6 +438,8 @@ function retryRank(session,advance=false,delay=1200){
   queueTimer=setTimeout(()=>tryRankSlot(session),delay);
 }
 async function startRankSearch(){
+  if(window.ArcaneUpdate?.pending()){net.hidden=true;return;}
+  if(!navigator.onLine){menu();return offlineOnly();}
   if(guestProfile)return guestOnlineNotice();
   if(!readNickname())return;
   deck=rankedActiveDeck();
@@ -504,6 +527,8 @@ function joinRankSlot(session){
   queueTimer=setTimeout(()=>{if(pending()){rankStatus='Negociação de conexão expirou';next();}},12000);
 }
 async function connect(create){
+  if(window.ArcaneUpdate?.pending()){net.hidden=true;return;}
+  if(!navigator.onLine){menu();return offlineOnly();}
   if(guestProfile)return guestOnlineNotice();
   const fail=m=>$('#error').textContent=m;
   nick=D.onlineNickname;
@@ -693,8 +718,15 @@ setInterval(()=>{
  if(Date.now()-lastSeen>18000)return pause(conn,!navigator.onLine);
  send({t:'ping'});
 },4000);
-window.addEventListener('offline',()=>{if(activeMatch())pause(conn,true);});
-window.addEventListener('online',reconnectPaused);
+window.addEventListener('offline',()=>{
+ syncModeConnection();
+ if(activeMatch())return pause(conn,true);
+ // Preserve ongoing ranked bot results, but cancel any queue or room not yet in battle.
+ if(['searching','connecting','waiting','lobby','bot-loading'].includes(phase)||(!phase&&!net.hidden)){
+  leave();menu();offlineOnly();
+ }
+});
+window.addEventListener('online',()=>{syncModeConnection();reconnectPaused();if(!window.ArcaneUpdate?.pending())openFriendInvite();});
 if(!guestProfile)setTimeout(()=>{recoverRankedBot();recoverJournal();},0);else updatePresence(null);
 function info(){
   return {profile,name:nick,title:deck.name,king:deck.king,cards:deck.cards,finishCopies:CardFinishes.deckAllocation(D,deck),finishes:CardFinishes.snapshot(D,deck),points:ranked?readSeason().points:0,ready:false};
@@ -944,72 +976,123 @@ document.addEventListener('click',e=>{
 document.addEventListener('fullscreenchange',()=>{
   if(document.fullscreenElement)screen.orientation?.unlock?.();
 });
-const check=$('#checkVersion'),notice=$('#versionInfo');
-// Check automatically, install only after an explicit click at a safe point.
-function showUpdateAvailable(available){
- $('#menu').classList.toggle('updatePending',available);
- $('#modeUpdateWarning').hidden=!available;
- check.textContent=available?'Atualizar jogo':'Verificar versão';
- check.classList.toggle('updateAvailable',available);
- if(available)notice.textContent='Nova versão disponível.';
+const check=$('#checkVersion'),notice=$('#versionInfo'),updateTitle=$('#updateTitle');
+const preferences=$('#preferences'),settingsLayout=preferences.querySelector('.settingsLayout'),settingsBack=preferences.querySelector('.settingsHead [data-page="home"]');
+let updatePending=false,updateLocked=false;
+window.ArcaneUpdate={pending:()=>updatePending,locked:()=>updateLocked};
+function safeUpdatePoint(){
+ return !document.hidden&&!G&&!phase&&net.hidden&&!D.purchase&&$('#accountGate').hidden&&$('#menu').classList.contains('on')&&!$('#modal').classList.contains('on')&&!document.querySelector('dialog[open]');
 }
+function enforceUpdate(){
+ if(!updatePending||updateLocked||!safeUpdatePoint())return;
+ updateLocked=true;
+ $('#menu').classList.add('updatePending');
+ menuPage('preferences');selectSettingsTab('game');
+ settingsBack.disabled=true;settingsLayout.inert=true;
+ if(!check.disabled)check.focus({preventScroll:true});
+}
+function showUpdateAvailable(message){
+ updatePending=true;
+ $('#modeUpdateWarning').hidden=false;
+ check.hidden=false;check.classList.add('updateAvailable');
+ updateTitle.textContent='Atualização obrigatória';
+ if(message)notice.textContent=message;
+ // A queue or private room without an active match must not start on an old build.
+ if(['searching','connecting','waiting','lobby','bot-loading'].includes(phase)){leave();}
+ else if(!phase&&!net.hidden&&$('#menu').classList.contains('on'))net.hidden=true;
+ enforceUpdate();
+}
+document.addEventListener('click',e=>{
+ if(!updateLocked||!$('#accountGate').hidden||e.target.closest('#settingsUpdate'))return;
+ e.preventDefault();e.stopImmediatePropagation();
+},true);
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
-  let pending=false,reloadReady=false,checked=0,checking=false,activationTimer;
-  const safe=()=>!document.hidden&&!G&&!phase&&net.hidden&&!D.purchase&&$('#menu').classList.contains('on')&&!$('#modal').classList.contains('on')&&!document.querySelector('dialog[open]');
+  let reloadReady=false,checked=0,checking=false,activationTimer;
   function unlock(message){
-   clearTimeout(activationTimer);loading=false;$('#menu').inert=false;check.disabled=false;
+   clearTimeout(activationTimer);loading=false;check.disabled=false;
    if(message)notice.textContent=message;
+   enforceUpdate();
   }
   async function activate(){
-   if(loading||!pending||(!reg.waiting&&!reloadReady))return;
-   if(!safe()){notice.textContent='Volte ao menu e conclua as ações pendentes.';return;}
-   loading=true;check.disabled=true;$('#menu').inert=true;
+   if(loading||!updatePending||(!reg.waiting&&!reloadReady))return;
+   if(!safeUpdatePoint()){notice.textContent='Conclua as ações pendentes para atualizar.';return;}
+   loading=true;check.disabled=true;
    notice.textContent='Salvando progresso e atualizando…';
    try{
     await window.ArcaneAccount.flush();
-    if(!safe()){unlock('Atualização adiada. Tente novamente.');return;}
+    if(!safeUpdatePoint()){unlock('Atualização adiada. Tente novamente.');return;}
     if(reloadReady){location.reload();return;}
     if(!reg.waiting){unlock('Atualização adiada. Tente novamente.');return;}
     reg.waiting.postMessage('activate');
     activationTimer=setTimeout(()=>unlock('A atualização não respondeu. Tente novamente.'),20000);
-   }catch{unlock('Sincronize seu progresso antes de atualizar.');}
+   }catch{unlock('Não foi possível sincronizar. Reconecte e tente atualizar novamente.');}
   }
   function offer(){
-   if(reloadReady)return true;
-   if(!reg.waiting||!navigator.serviceWorker.controller)return false;
-   pending=true;showUpdateAvailable(true);return true;
+   if(reloadReady||reg.waiting&&navigator.serviceWorker.controller){
+    if(!loading){check.textContent='Atualizar jogo';check.disabled=false;}
+    if(!updatePending||!loading)showUpdateAvailable('Nova versão disponível. Atualize para continuar.');
+    return true;
+   }
+   if(reg.installing&&navigator.serviceWorker.controller&&reg.installing.state!=='redundant'){
+    check.textContent='Baixando atualização…';check.disabled=true;
+    showUpdateAvailable('Baixando a nova versão. Aguarde a conclusão.');
+    return true;
+   }
+   return false;
   }
   function watch(w){
    if(!w)return;
    w.addEventListener('statechange',()=>{
-    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!pending)notice.textContent='Beta 6.7.11 · Versão atual';},100);
-    if(w.state==='redundant'&&!pending)notice.textContent='Download interrompido. Tente verificar novamente.';
+    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!updatePending)notice.textContent='Beta 6.7.12 · Versão atual';},100);
+    if(w.state==='redundant'){
+     if(updatePending&&!loading&&!offer()){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Download interrompido. Reconecte e tente novamente.';}
+     else if(!updatePending)notice.textContent='Não foi possível baixar a atualização.';
+    }
    });
   }
   async function verify(){
    if(checking||loading||offer())return;
-   checking=true;checked=Date.now();notice.textContent='Verificando…';
+   if(!navigator.onLine){
+    if(updatePending){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Reconecte à internet para baixar a atualização obrigatória.';}
+    else notice.textContent='Beta 6.7.12 · Offline';
+    return;
+   }
+   checking=true;checked=Date.now();notice.textContent='Verificando atualizações…';
+   if(updatePending)check.disabled=true;
    try{
     await reg.update();
-    if(!offer())notice.textContent=reg.installing?'Baixando atualização…':'Beta 6.7.11 · Versão atual';
-   }catch{if(!pending)notice.textContent='Não foi possível verificar. Confira sua conexão.';}
-   finally{checking=false;}
+    if(!offer()){
+     if(updatePending){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Atualização obrigatória ainda não disponível para instalação. Tente novamente.';}
+     else notice.textContent='Beta 6.7.12 · Versão atual';
+    }
+   }catch{
+    if(updatePending){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Falha ao verificar. Confira a conexão e tente novamente.';}
+    else notice.textContent='Não foi possível verificar. Confira a conexão.';
+   }finally{checking=false;enforceUpdate();}
   }
-  check.onclick=()=>pending?activate():verify();
-  window.addEventListener('arcane-menu-home',()=>{if(!document.hidden&&!offer())verify();});
-  window.addEventListener('online',()=>{if(!document.hidden)verify();});
-  watch(reg.installing);reg.onupdatefound=()=>watch(reg.installing);
-  if(!offer())verify();
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-checked>300000)verify();});
-  setInterval(()=>{if(!document.hidden&&Date.now()-checked>300000)verify();},60000);
+  check.onclick=()=>{if(!updatePending)return;if(reloadReady||reg.waiting)activate();else verify();};
+  const onMenu=()=>{if(document.hidden)return;enforceUpdate();if(!loading)verify();};
+  window.addEventListener('arcane-menu-home',onMenu);
+  window.addEventListener('arcane-menu-enter',onMenu);
+  window.addEventListener('arcane-access-change',()=>{if($('#accountGate').hidden)onMenu();});
+  window.addEventListener('online',onMenu);
+  window.addEventListener('offline',()=>{if(!loading)verify();});
+  // A modal, pending reward or active duel is never interrupted to install.
+  const observer=new MutationObserver(()=>enforceUpdate());
+  for(const [node,attr] of [[$('#menu'),'class'],[net,'hidden'],[$('#modal'),'class'],[$('#accountGate'),'hidden']])observer.observe(node,{attributes:true,attributeFilter:[attr]});
+  document.addEventListener('close',()=>setTimeout(enforceUpdate,0),true);
+  watch(reg.installing);reg.addEventListener('updatefound',()=>{watch(reg.installing);offer();});
+  onMenu();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){enforceUpdate();if(Date.now()-checked>300000)verify();}});
+  setInterval(()=>{if(!document.hidden){enforceUpdate();if(Date.now()-checked>300000)verify();}},60000);
   navigator.serviceWorker.ready.then(r=>r.active?.postMessage('media'));
   let controlled=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
-   if(loading){clearTimeout(activationTimer);if(!G&&!phase)location.reload();else{reloadReady=pending=true;unlock('Atualização instalada. Reabra o jogo após a partida.');}}
-   else if(controlled||pending){reloadReady=pending=true;showUpdateAvailable(true);notice.textContent='Nova versão pronta. Atualize para recarregar.';}
+   if(loading){clearTimeout(activationTimer);if(!G&&!phase)location.reload();else{reloadReady=true;showUpdateAvailable('Atualização instalada. Reabra após a partida.');unlock();}}
+   else if(controlled||updatePending){reloadReady=true;offer();}
    controlled=!!navigator.serviceWorker.controller;
   });
- }).catch(()=>{notice.textContent='Cache offline indisponível.';check.disabled=true});
-}else check.hidden=true;
+ }).catch(()=>{notice.textContent='Atualização automática indisponível neste navegador.';check.hidden=true;});
+}else notice.textContent='Atualização automática indisponível neste navegador.';
 })();

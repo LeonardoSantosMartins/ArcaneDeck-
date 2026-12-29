@@ -1,4 +1,6 @@
-# Arcane Deck Web · Beta 6.7.11
+# Arcane Deck Web · Beta 6.7.12
+
+- Verificação automática ao entrar no menu e ao reconectar, sem botão no menu inicial. Atualização detectada direciona a Configurações e bloqueia navegação no próximo ponto seguro; instalação mantém sincronização de progresso, partida e recompensa pendentes protegidas. Sem conexão indicada pelo navegador, modos Ranqueada e Casual Privado são desabilitados, Treinamento é selecionado e buscas/salas ainda sem batalha são canceladas. Partidas existentes conservam a política de reconexão. Login Google inicial ainda depende de rede; convidado local continua sujeito ao cache instalado. Sintaxe e estrutura verificadas, testes de navegador/PWA e Firebase pendentes.
 
 - Texto de boas-vindas do tutorial atualizado com o deck inicial Matilha da Lua Cheia; botões Sim/Não coerentes com a pergunta. O ataque mantém o deslocamento existente e ganha inclinação em perspectiva nos eixos X/Y e rotação Z em função do alvo resolvido, com retorno à posição original e respeito ao movimento reduzido. Nenhuma regra de combate ou save alterada. Validação estrutural, teste visual em navegador pendente.
 
