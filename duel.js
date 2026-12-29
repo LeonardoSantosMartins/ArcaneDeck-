@@ -238,7 +238,7 @@ function createReferee(players, publish, finishMatch) {
   G={level:0,tn:0,cur:0,over:false,pending:[],scen:null,p:players.map(d=>{
     const hp=CARDS[d.king].hp;
     const cards=Object.entries(d.cards).flatMap(([id,n])=>Array(n).fill(id));
-    return mkP(d.name,hp,cards,hp,d.king,d.finishCopies,CardFinishes.safeMap(d.finishes),CardFinishes.safeMap(d.finishes)[d.king]);
+    const p=mkP(d.name,hp,cards,hp,d.king,d.finishCopies,CardFinishes.safeMap(d.finishes),CardFinishes.safeMap(d.finishes)[d.king]);p.cardBack=cardBackId(d.cardBack);return p;
   })};
   stopMenuSlideshow();
   show('game');

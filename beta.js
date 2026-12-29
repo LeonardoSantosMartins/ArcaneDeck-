@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-6.7.21',net=$('#net'),panel=net.firstElementChild;
+const version='beta-6.7.22',net=$('#net'),panel=net.firstElementChild;
 const guestProfile=window.ArcaneAccount.guest?.()===true;
 const key='arcane.beta.nickname.'+window.ArcaneAccount.uid();let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
@@ -742,7 +742,7 @@ window.addEventListener('offline',()=>{
 window.addEventListener('online',()=>{syncModeConnection();reconnectPaused();if(!window.ArcaneUpdate?.pending())openFriendInvite();});
 if(!guestProfile)setTimeout(()=>{recoverRankedBot();recoverJournal();},0);else updatePresence(null);
 function info(){
-  return {profile,name:nick,title:deck.name,icon:deck.icon||deck.king,king:deck.king,cards:deck.cards,finishCopies:CardFinishes.deckAllocation(D,deck),finishes:CardFinishes.snapshot(D,deck),points:ranked?readSeason().points:0,ready:false};
+  return {profile,name:nick,title:deck.name,icon:deck.icon||deck.king,cardBack:equippedCardBack(D),king:deck.king,cards:deck.cards,finishCopies:CardFinishes.deckAllocation(D,deck),finishes:CardFinishes.snapshot(D,deck),points:ranked?readSeason().points:0,ready:false};
 }
 function valid(d){
   return d&&typeof d.profile==='string'&&uuidPattern.test(d.profile)&&typeof d.name==='string'&&/^[\p{L}\p{N} ._-]{1,22}$/u.test(d.name)&&typeof d.title==='string'&&d.title.length<=100&&
@@ -758,7 +758,7 @@ function receive(m){
     if(m.t==='sync')return sync();
     if(phase==='lobby'){
       if(m.t==='deck'&&valid(m.d)){
-        roster[1]={...m.d,icon:publicDeckIcon(m.d.icon,m.d.king),finishes:CardFinishes.safeMap(m.d.finishes),points:rankedPoints(m.d.points),ready:ranked};roster[0].ready=ranked;
+        roster[1]={...m.d,icon:publicDeckIcon(m.d.icon,m.d.king),cardBack:cardBackId(m.d.cardBack),finishes:CardFinishes.safeMap(m.d.finishes),points:rankedPoints(m.d.points),ready:ranked};roster[0].ready=ranked;
         if(ranked){finishRankSearch();sync();return begin();}
       }else if(m.t==='ready'&&roster[1])roster[1].ready=m.ready===true;
       else if(m.t==='deck')return rankSearching?retryRank(queueSession):error('Deck inválido. Confira o deck da coleção.');
@@ -1063,7 +1063,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   function watch(w){
    if(!w)return;
    w.addEventListener('statechange',()=>{
-    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!updatePending)notice.textContent='Beta 6.7.21 · Versão atual';},100);
+    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!updatePending)notice.textContent='Beta 6.7.22 · Versão atual';},100);
     if(w.state==='redundant'){
      if(updatePending&&!loading&&!offer()){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Download interrompido. Reconecte e tente novamente.';}
      else if(!updatePending)notice.textContent='Não foi possível baixar a atualização.';
@@ -1074,7 +1074,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
    if(checking||loading||offer())return;
    if(!navigator.onLine){
     if(updatePending){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Reconecte à internet para baixar a atualização obrigatória.';}
-    else{check.textContent='Verificar atualização';check.disabled=false;notice.textContent='Beta 6.7.21 · Sem conexão para verificar atualizações.';}
+    else{check.textContent='Verificar atualização';check.disabled=false;notice.textContent='Beta 6.7.22 · Sem conexão para verificar atualizações.';}
     return;
    }
    checking=true;checked=Date.now();notice.textContent='Verificando atualizações…';
@@ -1083,7 +1083,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
     await reg.update();
     if(!offer()){
      if(updatePending){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Atualização obrigatória ainda não disponível para instalação. Tente novamente.';}
-     else notice.textContent='Beta 6.7.21 · Versão atual';
+     else notice.textContent='Beta 6.7.22 · Versão atual';
     }
    }catch{
     if(updatePending){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Falha ao verificar. Confira a conexão e tente novamente.';}

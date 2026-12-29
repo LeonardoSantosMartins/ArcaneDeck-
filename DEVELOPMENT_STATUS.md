@@ -1,4 +1,6 @@
-# Arcane Deck Web · Beta 6.7.21
+# Arcane Deck Web · Beta 6.7.22
+
+- Loja ganha aba Cosméticos com seis versos vetoriais de cartas: Selo Arcano gratuito e Lua Cheia (120), Coração do Mar (160), Jardim Real (160), Lua Rubra (200), Coroa Solar (300). Compra por moedas do jogo, desbloqueio permanente e troca gratuita por conta; reset retorna ao clássico. Verso equipado aplicado ao deck, mão adversária e cartas ocultas em batalha, inclusive no transporte de cartas e nos duelos online; bots e aberturas usam o clássico. Identificadores são validados e não afetam regras. Artes embutidas no CSS para offline. Testes simulados de compra/equipar e sintaxe passaram; teste visual e sincronização real pendentes.
 
 - Preparação da Ranqueada exibe o ícone efetivamente selecionado no deck ativo, reutilizando o renderizador do editor, incluindo brasões, cartas e caixas desbloqueadas. Na ausência de ícone válido, utiliza o Rei. Ajuste restrito à apresentação, sem alterar o deck ou pareamento. Sintaxe e teste simulado de seleção verificados; validação visual pendente.
 

@@ -30,9 +30,9 @@ window.Stage=(()=>{
   const region=find(pi?'#ehand':'#hand')?.getBoundingClientRect();
   return {left:region?region.left+(region.width-dk.width)/2:innerWidth/2-dk.width/2,top:region?region.top:pi?0:innerHeight-dk.height/2,width:dk.width,height:dk.height};
  }
- function movingBack(from,to,frames,ms){
+ function movingBack(from,to,frames,ms,pi){
   if(!from?.width||!to?.width)return;
-  const node=document.createElement('div');node.className='card back deckMotion';node.setAttribute('aria-hidden','true');
+  const node=document.createElement('div');node.className='card back deckMotion';node.dataset.cardBack=battleCardBack(pi);node.setAttribute('aria-hidden','true');
   Object.assign(node.style,{position:'fixed',left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px',margin:'0',zIndex:'65',pointerEvents:'none',transformOrigin:'top left'});
   node.style.setProperty('--cw',to.width+'px');node.style.setProperty('--ch',to.height+'px');
   document.body.append(node);
@@ -52,7 +52,7 @@ window.Stage=(()=>{
     const index=Number(a.indices?.[j]??j);
     deckLater(()=>{const dk=slot(pi,'deck')?.getBoundingClientRect();if(!dk)return;
      const from=handRect(pi,index,origins,dk);
-     movingBack(from,dk,t=>[{transform:t,opacity:1},{transform:'translate(0,0) scale(1)',opacity:1,offset:.85},{transform:'none',opacity:0}],duration);
+     movingBack(from,dk,t=>[{transform:t,opacity:1},{transform:'translate(0,0) scale(1)',opacity:1,offset:.85},{transform:'none',opacity:0}],duration,pi);
     },start-now+j*gap);
    }
    deckUntil[pi]=start+(count-1)*gap+duration;
@@ -62,7 +62,7 @@ window.Stage=(()=>{
     // Split and interleave two visible packets; no card face or deck order is exposed.
     for(let j=0;j<(window.arcaneMobile?.enabled?3:6);j++){
      const side=j%2?1:-1,dx=side*dk.width*.58,dy=(j%3-1)*dk.height*.09;
-     movingBack(dk,dk,()=>[{transform:'none',opacity:.9},{transform:'translate('+dx+'px,'+dy+'px) rotate('+side*13+'deg)',offset:.35,opacity:1},{transform:'translate('+(-dx*.12)+'px,'+(j%3)*2+'px) rotate('+(-side*4)+'deg)',offset:.72,opacity:1},{transform:'none',opacity:0}],540+j*26);
+     movingBack(dk,dk,()=>[{transform:'none',opacity:.9},{transform:'translate('+dx+'px,'+dy+'px) rotate('+side*13+'deg)',offset:.35,opacity:1},{transform:'translate('+(-dx*.12)+'px,'+(j%3)*2+'px) rotate('+(-side*4)+'deg)',offset:.72,opacity:1},{transform:'none',opacity:0}],540+j*26,pi);
     }
    },start-now);
    deckUntil[pi]=start+690;
@@ -72,7 +72,7 @@ window.Stage=(()=>{
     const hand=pi?find('#ehand > .card:last-child'):find('#hand > [data-h]:last-child .card');
     const to=hand?.getBoundingClientRect()||handRect(pi,999,origins,dk);
     if(a.revealAfterMotion&&hand)hand.animate([{opacity:0},{opacity:0}],{duration:420});
-     movingBack(dk,to,t=>[{transform:t,opacity:1},{transform:'none',opacity:1,offset:.8},{transform:'none',opacity:0}],420);
+     movingBack(dk,to,t=>[{transform:t,opacity:1},{transform:'none',opacity:1,offset:.8},{transform:'none',opacity:0}],420,pi);
    },start-now);
    deckUntil[pi]=start+145;
   }
@@ -196,7 +196,7 @@ window.Stage=(()=>{
   return entry?.trap?entry.trap:entry?.support||entry?.c?.id;
  }
  function previewHTML(pi,s,id){
-  if(concealedField(pi,s))return '<div class="bigc">'+concealedCardHTML(id)+'</div><div class="pst">'+(id==='hidden-trap'?'Armadilha oculta do adversário':'Criatura submersa · Identidade oculta')+'</div>';
+  if(concealedField(pi,s))return '<div class="bigc">'+concealedCardHTML(id,pi)+'</div><div class="pst">'+(id==='hidden-trap'?'Armadilha oculta do adversário':'Criatura submersa · Identidade oculta')+'</div>';
   const p=G.p[pi],c=CARDS[id],unit=s==='k'?{hp:p.hp,max:p.max}:s==='sc'?null:get(p,s);
   if(!c)return '';
   return infoHTML(c,unit,pi,fieldFinish(pi,s,id))+(c.type==='trap'?'<div class="hint">Sua armadilha está oculta no campo.</div>':pi===0&&G.cur!==0?'<div class="hint">Ações disponíveis no seu turno.</div>':'');
