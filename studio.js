@@ -42,7 +42,7 @@ window.Studio=(()=>{
  }
  function action(a){
   if(reduced()||document.hidden)return;
-  const c=CARDS[a.id],source=slot(a.pi,a.s),dest=slot(a.pi,a.s),el=c?.el||c?.e||'inc';
+  const c=CARDS[a.id],source=slot(a.pi,a.bench||a.s),dest=slot(a.pi,a.bench||a.s),el=c?.el||c?.e||'inc';
   if(a.t==='trigger')burst(dest,'arcana','Armadilha',0,true);
   if(a.t==='fall'&&dest&&c){
    const end=slot(a.pi,'disc');if(!end)return;

@@ -1,5 +1,6 @@
-# Arcane Deck Web · Beta 6.6.7
+# Arcane Deck Web · Beta 6.6.8
 
+- Animação do descarte para Magias, Itens, Armadilhas ativadas e Cenários substituídos, mantendo a variante da carta e o topo anterior até a chegada. Destaques verdes respeitam os limites de anexação de Energia e uso de Magia. Validar visual em dispositivos e online.
 - Variantes por cópia durante batalha, em vez de um acabamento por ID; escolhas e inspeção privada de cartas próprias viradas para baixo. Protocolo envia somente variantes da própria mão, descarte público e cartas reveladas. Validar partidas completas e efeitos de anexos.
 - Armadilhas opcionais: decisão junto à carta virada para baixo, contorno verde e botões Usar/Negar; mesma interface local e online, sem mudar as armadilhas automáticas. Validar visual em partidas reais.
 - Redemoinho em etapas: devolver a mão, embaralhar, comprar separadamente e só então descartar a Magia. Cenários jogados diretamente no espaço da mesa, substituindo o anterior. Validar animações em dispositivos e online.

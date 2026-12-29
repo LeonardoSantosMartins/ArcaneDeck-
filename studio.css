@@ -489,3 +489,7 @@ html #menu.on #modePage:not([hidden]){display:grid;width:100%;height:100%;max-wi
 @media(max-width:440px){#guestCreate .guestCreateGrid{grid-template-columns:1fr}.guestPreview{padding:8px}.guestPreview [data-guest-letter]{width:42px;height:42px}}
 
 #accountGate #createCloudAccount{background:none;border:1px solid #a6876b;color:#e4caac;font:600 13px system-ui;border-radius:8px}
+
+/* Public discard pile changes its visible top only after the card lands. */
+#table .slot.discardReceiving > :is(.card,.kb):not(.discardPrior){visibility:hidden!important}
+#table .slot .discardPrior{pointer-events:none}

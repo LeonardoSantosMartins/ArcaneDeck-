@@ -183,7 +183,7 @@ function niraVision(i,u,pick){
  return ok;
 }
 function dunesArrival(i){
- if(G.scen)addBattleCopy(G.p[G.scen.o],G.p[G.scen.o].disc,G.scen.id,G.scen.finish);
+ discardScenario();
  G.scen={id:'nuvens_vila',o:i};
  const targets=G.p.flatMap((p,pi)=>crs(p).map(s=>({pi,s,u:get(p,s)}))).filter(x=>x.u.c.el!=='terra');
  // This is damage from a Local, not an attack: exactly two per affected creature.

@@ -42,7 +42,7 @@ function triggerSeaTrap(i,event){
  const side=1-i,p=G.p[side],slot=SIDE.find(s=>CARDS[raw(p,s)?.trap]?.seaTrigger===event);
  if(!slot||G.over)return false;
  const id=raw(p,slot).trap;
- const finish=raw(p,slot).finish;put(p,slot,null);addBattleCopy(p,p.disc,id,finish);
+ const finish=raw(p,slot).finish;put(p,slot,null);discardUsedCard(side,id,finish,slot,160);
  ANIMQ.push({t:'trigger',pi:side,s:slot,id});sfx('trap');
  log('Armadilha • '+CARDS[id].name,side);
  return true;

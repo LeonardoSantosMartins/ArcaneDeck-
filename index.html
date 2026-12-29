@@ -2007,7 +2007,7 @@ html #map{background:var(--wood-surface);background-size:cover}
 #victoryCache .vcTorn{animation:tear .31s ease-in both}
 @media(prefers-reduced-motion:reduce){#victoryCache .vcFlip{transition:none}#victoryCache .vcTorn{animation:none}}
 
-</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.6.7"></script><script src="./full-art-framing.js"></script><style>
+</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.6.8"></script><script src="./full-art-framing.js"></script><style>
 .boxTabs,.boxShelf{display:grid;gap:12px;margin:14px auto}
 .boxTabs{grid-template-columns:1fr 1.5fr;max-width:480px;gap:6px}
 .boxTabs button,.boxShelf button{color:#ffedc9;background:linear-gradient(#30223f,#140f20);border:1px solid #9b764e;border-radius:10px;padding:10px;cursor:pointer;font:bold 15px Georgia}
@@ -2038,7 +2038,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 </style><style>#chooseName:not([hidden]){display:grid;gap:10px;text-align:left}#chooseName input{padding:12px;width:100%;min-width:0;border-radius:8px;background:#181126;color:white;border:1px solid #ddba72;font-size:16px}#chooseName [role=status]{color:#ffcb94}#accountGate article:has(#chooseName:not([hidden])){max-height:92dvh;overflow:auto}#accountGate [hidden]{display:none!important}</style></head>
   <body>
-    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.6.7 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
+    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.6.8 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
     <div id="accountNotice" hidden><span></span><button id="accountRetrySync">Sincronizar</button></div>
     <div id="menu" class="screen" inert>
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
@@ -2047,7 +2047,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.6.7 · Verificação automática</small></div>
+        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.6.8 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
         <button onclick="openShop()">Loja de cartas</button>
@@ -2411,7 +2411,7 @@ O(
   'Enquanto em campo, as Feras Incolor de quem o jogou recebem +1 de dano nos golpes. Substitui o Cenário anterior.',
   {
     fx: (i) => {
-      if (G.scen) addBattleCopy(G.p[G.scen.o],G.p[G.scen.o].disc,G.scen.id,G.scen.finish);
+      discardScenario();
       G.scen = { id: 's1', o: i };
     },
   },
@@ -2426,7 +2426,7 @@ O(
   {
     camp: 1,
     fx: (i) => {
-      if (G.scen) addBattleCopy(G.p[G.scen.o],G.p[G.scen.o].disc,G.scen.id,G.scen.finish);
+      discardScenario();
       G.scen = { id: 's2', o: i, camp: 1 };
     },
   },
@@ -3527,7 +3527,7 @@ function doAttack(i,tg,mi,use,source,lane=source,continuing=false){
   // A armadilha resolve antes de qualquer animação, som de ataque ou dano do golpe.
   let stopped=false,shield=0;
   if(rdy&&use!==false){
-    const t=CARDS[d.bench[+ts[1]].trap];addBattleCopy(d,d.disc,t.id,d.bench[+ts[1]].finish);d.bench[+ts[1]]=null;
+    const t=CARDS[d.bench[+ts[1]].trap];discardUsedCard(1-i,t.id,d.bench[+ts[1]].finish,ts,160);d.bench[+ts[1]]=null;
     log(`🪤 ${t.name} ativada!`, 1-i);ANIMQ.push({t:'trigger',pi:1-i,s:ts,id:t.id});sfx('trap');
     if(t.id==='formacao')shield=Math.min(4,liveUnits(d).filter(x=>hasClass(x,'Fera')).length-1);
     if(t.dmg)dmg(i,source,t.dmg,1-i);
@@ -3610,8 +3610,7 @@ async function resolveRedemoinho(){
  const discard=()=>{
    if(G!==match||match.whirlpool!==effect)return;
    if(raw(p,bench)?.support===id)put(p,bench,null);
-   addBattleCopy(p,p.disc,id,effect.finish);delete match.whirlpool;
-   ANIMQ.push({t:'fall',pi,s:bench,id});
+   discardUsedCard(pi,id,effect.finish,bench);delete match.whirlpool;
  };
  try{
    if(p.support?.id===id)delete p.support;
@@ -3633,6 +3632,14 @@ async function resolveRedemoinho(){
  }finally{
    if(G===match&&match.whirlpool===effect){discard();if(!match.over)render();}
  }
+}
+// Rules resolve once; the public discard pile is revealed when the animation lands.
+function discardUsedCard(pi,id,finish,source,delay=0){
+ addBattleCopy(G.p[pi],G.p[pi].disc,id,finish);
+ ANIMQ.push({t:'discard',pi,id,finish:validFinish(finish),source,delay});
+}
+function discardScenario(){
+ if(G.scen){const {o,id,finish}=G.scen;discardUsedCard(o,id,finish,'sc');}
 }
 function expTake(p,zone,refs,dest='hand',shuffle=false){if(zone==='hand'&&dest==='deck')queueHandReturn(p,refs);moveBattleCopies(p,zone,refs,dest);if(shuffle)shuf(p.deck);}
 function expDiscard(p,refs,k){expTake(p,'hand',refs.map(n=>n>k?n-1:n),'disc');}
@@ -3676,7 +3683,7 @@ function expPlan(i,k,s){
  switch(id){
  case 'coracao_mar':return seaRitual(i);
  case 'povo_costeiro':return plan([expGroup('Escolha até duas Magias',D(c=>c.type==='spell'&&/\bmares\b/i.test(c.name+' '+c.d)),1,2)],([refs])=>expTake(p,'deck',refs,'hand',true));
- case 'reino_mares':return plan([],()=>{if(G.scen)addBattleCopy(G.p[G.scen.o],G.p[G.scen.o].disc,G.scen.id,G.scen.finish);G.scen={id,o:i};});
+ case 'reino_mares':return plan([],()=>{discardScenario();G.scen={id,o:i};});
  case 'canhao_mar':{const u=get(p,s);return u?.c.el==='mares'&&!u.tool?plan([],()=>u.tool=id):null;}
  case 'm2':if(!benchFree(op))return null;return plan([expGroup('Escolha quem deslocar',V())],([[from]])=>{const to=benchFree(op);put(op,to,get(op,from));put(op,from,null);sfx('move')});
  case 'chamas_selva':return plan([expGroup('Escolha o alvo das chamas',V())],([[to]])=>{const flames=liveUnits(p).some(u=>u.c.el==='chama');dmg(1-i,to,5);if(flames)for(const x of crs(op))if(x!==to)dmg(1-i,x,1)});
@@ -3694,7 +3701,7 @@ function expPlan(i,k,s){
    return plan([expGroup('Escolha quantas cartas descartar',hand,1,max),{...expGroup('Pegue a mesma quantidade de Plantas Vivas e/ou Energias da Floresta',list,1,max),countFrom:0}],([a,b])=>{expDiscard(p,a,k);expTake(p,'deck',b,'hand',true);},([a,b])=>a.length===b.length);
  }
  case 'vig_6':return plan([{...expGroup('Escolha uma criatura sua',U()),fieldEnergy:true},expGroup('Escolha uma Energia Mares do deck',D(c=>c.id==='e_mares'))],([[t],[n]])=>{p.deck.splice(n,1);get(p,t).en.push('mares');shuf(p.deck);sfx('energy');});
- case 'vig_8':case 'vig_17':case 'vig_22':case 'bosque_energizado':return plan([],()=>{if(G.scen)addBattleCopy(G.p[G.scen.o],G.p[G.scen.o].disc,G.scen.id,G.scen.finish);G.scen={id,o:i};});
+ case 'vig_8':case 'vig_17':case 'vig_22':case 'bosque_energizado':return plan([],()=>{discardScenario();G.scen={id,o:i};});
  case 'colheita_selva':return plan([expGroup('Escolha até 2 cartas de Energia da Floresta ou Planta Viva',expPeek(p,5,c=>c.e==='floresta'||isLive(c)),0,2)],([a])=>expTake(p,'deck',a,'hand',true));
  case 'grimorio_vivo':return p.grimoire?null:plan([],()=>{p.grimoire=true;p.spell=false});
  case 'oferta_floral':return plan([expGroup('Descarte 2 cartas',H(),2,2),expGroup('Escolha uma criatura',D(creature))],([a,b])=>{expDiscard(p,a,k);expTake(p,'deck',b,'hand',true);});
@@ -3712,7 +3719,7 @@ function expPlan(i,k,s){
      FXQ.push({pi:1-i,s:t,t:'-'+n});if(v.hp<=0)leaveField(1-i,t,'destroy',i);
    });
  }
- case 'deserto':case 'ninho':return plan([],()=>{if(G.scen)addBattleCopy(G.p[G.scen.o],G.p[G.scen.o].disc,G.scen.id,G.scen.finish);G.scen={id,o:i}});
+ case 'deserto':case 'ninho':return plan([],()=>{discardScenario();G.scen={id,o:i}});
  case 'frasco':{
    const list=V(u=>!u.poison).map(x=>({...x,tag:'Rival · '+x.tag,ref:'1'+x.ref})).concat(U(u=>!u.poison).map(x=>({...x,tag:'Aliada · '+x.tag,ref:'0'+x.ref})));
    return plan([expGroup('Envenenar',list)],([[t]])=>applyCondition(get(t[0]==='1'?op:p,t.slice(1)),'poison'));
@@ -3750,9 +3757,10 @@ function playExpansion(i,k,s,pick,c,fr,bench){
  let picks=pick??(c.id==='nuvens_orbes'?orbesAuto(i,plan.groups):idForFairy(c)?[plan.groups[0].list.slice(0,1).map(x=>x.ref),plan.groups[1].list.slice(0,1).map(x=>x.ref)]:expAuto(plan.groups));
  if(!expChoicesValid(plan.groups,picks)||plan.check&&!plan.check(picks))return no('Escolha cartas ou alvos válidos.');
  const played=takeBattleCopy(p,p.hand,k);plan.run(picks);
- if(c.type==='spell'){countSpell(p);addBattleCopy(p,p.disc,c.id,played.finish);}else if(c.type==='item')addBattleCopy(p,p.disc,c.id,played.finish);else if(c.type==='scenario'&&G.scen?.id===c.id)G.scen.finish=played.finish;
+ if(c.type==='spell')countSpell(p);
+ if(isSupportCard(c))discardUsedCard(i,c.id,played.finish,bench);else if(c.type==='scenario'&&G.scen?.id===c.id)G.scen.finish=played.finish;
  log(p.name+' usa '+c.name+'.', i);sfx(c.type==='spell'?'spell':c.type==='scenario'?'skillForest':'item');
- ANIMQ.push({t:'play',pi:i,s:c.type==='scenario'?'sc':p.support?.id===c.id?'disc':s,type:c.type,id:c.id,from:fr,bench});return ok;
+ ANIMQ.push({t:'play',pi:i,s:c.type==='scenario'?'sc':p.support?.id===c.id?'disc':s,type:c.type,id:c.id,finish:played.finish,from:fr,bench});return ok;
 }
 function expansionChoice(o,finish,onCancel){
  const match=G,chosen=[],groups=o.groups;let stage=0;const cancel=()=>{closeChoice();if(onCancel)onCancel();else if(G===match)render();};
@@ -4444,7 +4452,7 @@ function play(i, k, s, pick) {
   }
   const playedIndex=playedToken?battleZones.get(p.hand).records.indexOf(playedToken):p.hand.indexOf(id);if(playedIndex>=0)takeBattleCopy(p,p.hand,playedIndex);
   sfx(c.type==='creature'?(c.prev?'evolution':'summon'):c.type==='energy'?'energy':c.ritualTarget?'ritual':c.type==='trap'?'trap':c.type==='spell'?'spell':'item');
-  if (c.type == 'spell' || c.type == 'item') addBattleCopy(p,p.disc,id,playedFinish);
+  if(isSupportCard(c))discardUsedCard(i,id,playedFinish,bench);
   if(c.type==='scenario'&&G.scen?.id===id)G.scen.finish=playedFinish;
   if(c.type==='tool'&&s&&get(p,s)?.tool===id)get(p,s).toolFinish=playedFinish;
   ANIMQ.push({
@@ -4454,6 +4462,7 @@ function play(i, k, s, pick) {
     type: c.type,
     bench,
     id,
+    finish:playedFinish,
     from: fr,
   });
   return ok;
@@ -4602,7 +4611,7 @@ async function runAI() {
       if(G.whirlpool){await resolveRedemoinho();if(!active())throw cancelled;}
       const support=ANIMQ.find(a=>a.pi===1&&a.t==='play'&&['item','spell'].includes(a.type));
       if(support&&!G.over){
-        Stage.support(1,support.id,support.bench);
+        Stage.support(1,support.id,support.bench,1250,support.finish);
         await wait(1250);
       }
       render();await resolveLily();await resolveSelva();await resolveDragon();await resolvePlantGrowth();
@@ -4914,6 +4923,8 @@ function validSlots() {
   if (s.t == 'h') {
     const c = CARDS[me.hand[s.i]];
     if(!c||openingSummonBlocked(c))return o;
+    if(c.type==='energy'&&me.attached>=me.maxAtt)return o;
+    if(c.type==='spell'&&me.spell)return o;
     if(c.type==='scenario')return {sc0:'ok'};
     SIDE.forEach((x) => {
       const e = get(me, x);
@@ -5051,6 +5062,7 @@ function updateBattleBoard(board,enemy,slots,pass,hand,lite){
 function render() {
   const lite=!!window.arcaneMobile?.enabled&&!window.referee;
   if(!lite||ANIMQ.some(a=>a.t==='returnDeck'))window.Stage?.captureDeckOrigins();
+  window.Stage?.prepareDiscards(ANIMQ);
   window.arcaneMobile?.beforeRender?.();
   window.Stage?.refreshPreview();
   refreshFieldInspection();
@@ -5060,6 +5072,7 @@ function render() {
   const v = validSlots(),
     me = G.p[0];
   updateBattleBoard($('#board'),'<div class="card back"></div>'.repeat(Math.min(G.p[1].hand.length,9)),[...side(1,v,true),slotHTML(0,'sc','Cenário',v),...side(0,v,true)],`<button class="pass" ${G.cur || G.over || G.resolving ? 'disabled' : ''} onclick="endTurn()">${G.resolving?'Atacando…':'Passar turno'}</button>`,me.hand.map((id, i) => `<div data-h="${i}" draggable="${!RUN?.online}" ${me.support?.index===i?'hidden style="display:none"':''}>${cardHTML(CARDS[id],null,undefined,zoneFinish(me,'hand',i)).replace('class="card', 'class="card' + (UI.sel && UI.sel.t == 'h' && UI.sel.i == i ? ' sel' : ''))}</div>`).join(''),lite);
+  window.Stage?.refreshDiscards();
   syncScenarioBackdrop();
   renderBattleTurns();
   window.Stage?.fieldFlips();
@@ -5322,7 +5335,7 @@ function pop() {
     el = document.querySelector(`[data-h="${s.i}"]`);
     h =
       infoHTML(c,null,0,zoneFinish(me,'hand',s.i)) +
-      (openingSummonBlocked(c)?'<div class="hint">'+openingSummonMessage+'</div>':c.reactionOnly?'<div class="hint">Aguarde a derrota de Dragão Prismático.</div>':c.kind === 'ritual'
+      (openingSummonBlocked(c)?'<div class="hint">'+openingSummonMessage+'</div>':c.type==='energy'&&me.attached>=me.maxAtt?'<div class="hint">Limite de anexação de Energia atingido neste turno.</div>':c.type==='spell'&&me.spell?'<div class="hint">Limite de Magias atingido neste turno.</div>':c.reactionOnly?'<div class="hint">Aguarde a derrota de Dragão Prismático.</div>':c.kind === 'ritual'
         ? '<div class="hint">Use '+Object.values(CARDS).find(m=>m.ritualTarget===c.id).name+'.</div>'
         : im
           ? '<div class="hint">Coloque esta carta no espaço de Cenário da mesa. O Cenário anterior será descartado.</div>'
@@ -6130,6 +6143,7 @@ function runAnims() {
         if(Number.isInteger(a.roll)&&a.roll>=1&&a.roll<=6)toast('🎲 Flecha Venenosa · D6: '+a.roll+' — '+(a.roll%2?'Ímpar: Veneno aplicado!':'Par: falhou.'));
         return;
       }
+      if(a.t==='discard'){window.Stage?.discardMotion(a);return;}
       window.Summons?.accept(a);
       window.Stage?.animate(a);
       window.Studio?.action(a);
@@ -6821,7 +6835,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 6.6.7</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 6.6.8</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -8495,8 +8509,8 @@ if (window !== top && location.search==='?referee') {
 
 </script>
   <section hidden id="net"><article></article></section>
-    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.6.7"></script><script src="./deck-shop.js"></script>
-<script src="./battle-pass.js"></script><script src="./account.js?v=6.6.7"></script>
+    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.6.8"></script><script src="./deck-shop.js"></script>
+<script src="./battle-pass.js"></script><script src="./account.js?v=6.6.8"></script>
 <link rel="stylesheet" href="./lore.css"><script src="./lore.js"></script>
 <link rel="stylesheet" href="./arena.css"><script src="./arena.js"></script>
 <link rel="stylesheet" href="./special.css"><script src="./summons.js"></script><script src="./events.js"></script>
