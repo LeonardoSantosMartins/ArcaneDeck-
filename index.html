@@ -2007,7 +2007,7 @@ html #map{background:var(--wood-surface);background-size:cover}
 #victoryCache .vcTorn{animation:tear .31s ease-in both}
 @media(prefers-reduced-motion:reduce){#victoryCache .vcFlip{transition:none}#victoryCache .vcTorn{animation:none}}
 
-</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.6.16"></script><script src="./full-art-framing.js"></script><style>
+</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.6.17"></script><script src="./full-art-framing.js"></script><style>
 .boxTabs,.boxShelf{display:grid;gap:12px;margin:14px auto}
 .boxTabs{grid-template-columns:1fr 1.5fr;max-width:480px;gap:6px}
 .boxTabs button,.boxShelf button{color:#ffedc9;background:linear-gradient(#30223f,#140f20);border:1px solid #9b764e;border-radius:10px;padding:10px;cursor:pointer;font:bold 15px Georgia}
@@ -2038,7 +2038,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 </style><style>#chooseName:not([hidden]){display:grid;gap:10px;text-align:left}#chooseName input{padding:12px;width:100%;min-width:0;border-radius:8px;background:#181126;color:white;border:1px solid #ddba72;font-size:16px}#chooseName [role=status]{color:#ffcb94}#accountGate article:has(#chooseName:not([hidden])){max-height:92dvh;overflow:auto}#accountGate [hidden]{display:none!important}</style></head>
   <body>
-    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.6.16 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
+    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.6.17 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
     <div id="accountNotice" hidden><span></span><button id="accountRetrySync">Sincronizar</button></div>
     <div id="menu" class="screen" inert>
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
@@ -2047,7 +2047,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.6.16 · Verificação automática</small></div>
+        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.6.17 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
         <button onclick="openShop()">Loja de cartas</button>
@@ -2664,6 +2664,9 @@ const ARCANE_AUDIO=(()=>{
   gold:(b,t)=>{[0,.07,.14].forEach((x,i)=>{tone(b,t+x,1600+i*260,1150,.14,.075,'sine');tone(b,t+x,2500+i*320,1800,.095,.035);});},
   pack:(b,t)=>{noise(b,t,4100,700,.3,.14);notes(b,t+.15,[392,523,659,784,1047],.08,.085,.28);},
   rare:(b,t)=>{notes(b,t,[523,659,784,1047,1319],.085,.09,.38);tone(b,t+.18,262,523,.5,.075);},
+  packRare:(b,t)=>{notes(b,t,[523,659,784],.085,.075,.24);},
+  packSuper:(b,t)=>{notes(b,t,[392,587,784,988,1175],.09,.08,.38);tone(b,t,196,392,.54,.065,'sine');noise(b,t+.22,1800,5200,.33,.045);},
+  packUltra:(b,t)=>{tone(b,t,98,196,.7,.11,'sine');noise(b,t,700,4800,.48,.07);notes(b,t+.10,[392,523,659,784,1047,1319],.085,.085,.44);[262,392,523,659].forEach(f=>tone(b,t+.58,f,f,.62,.038,'triangle'));tone(b,t+.59,1568,1560,.50,.055,'sine');},
   boss:(b,t)=>{tone(b,t,66,49,.85,.18,'triangle');tone(b,t+.12,98,73,.7,.12,'triangle');noise(b,t,230,95,.8,.13,'lowpass');},
   god:(b,t)=>{tone(b,t,49,31,1.25,.18,'triangle');tone(b,t+.15,73,55,.95,.12,'triangle');notes(b,t+.35,[147,156,117],.2,.09,.6);noise(b,t,150,700,1.0,.11,'lowpass');},
   win:(b,t)=>{notes(b,t,[262,330,392,523,392,523,659],.13,.1,.36);[262,330,392,523].forEach(f=>tone(b,t+.9,f,f, .65,.045,'triangle'));},
@@ -6995,7 +6998,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 6.6.16</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 6.6.17</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -7641,9 +7644,33 @@ function rarityTag(id) {
   const i = TIERS.findIndex((r) => r.toLowerCase() === CARDS[id].rar);
   return i < 0 ? '' : `<span class="tier t${i}">${TIERS[i]}</span>`;
 }
-function rewardTile(item, n, label = '+1 cópia') {
+// Presentation rarity: premium finishes share the Ultra Rare celebration.
+function packRewardRank(item){
+ if(item.finish==='full'||item.finish==='golden')return 4;
+ return ({comum:0,incomum:1,raro:2,'super raro':3,'ultra raro':4})[CARDS[item.id]?.rar]??0;
+}
+function sortedPackRewards(items){return items.slice().sort((a,b)=>packRewardRank(a)-packRewardRank(b));}
+function packRewardSound(rank){return rank>=4?'packUltra':rank===3?'packSuper':rank===2?'packRare':'draw';}
+function packRewardInterval(rank){return rank>=4?1220:rank===3?820:rank===2?530:430;}
+function packRewardHTML(loot){
+ return '<div class="received packRewards">'+sortedPackRewards(loot).map((x,i)=>rewardTile(x,i,'+1 cópia',true)).join('')+'</div>';
+}
+// Only new openings play the fanfare, not repeated inspection of receipts.
+function animatePackSummary(root){
+ const cards=[...root.querySelectorAll('.packRewards > [data-pack-rank]')];
+ const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ let offset=0;
+ for(const tile of cards){
+   const rank=Number(tile.dataset.packRank),delay=reduced?0:offset;
+   tile.style.setProperty('--reward-delay',delay+'ms');
+   if(!reduced)tile.classList.add('packRewardEntering');
+   setTimeout(()=>{if(tile.isConnected&&root.isConnected&&!document.hidden&&(!root.matches('#modal')||root.classList.contains('on')))sfx(packRewardSound(rank));},offset+100);
+   offset+=packRewardInterval(rank);
+ }
+}
+function rewardTile(item, n, label = '+1 cópia', pack=false) {
   const {id,converted,finish='normal'}=item;
-  return `<div class="rewardTile">${rarityTag(id)}
+  return `<div class="rewardTile${pack?' packRank-'+packRewardRank(item):''}"${pack?' data-pack-rank="'+packRewardRank(item)+'"':''}>${rarityTag(id)}
  <button class="viewCard" aria-label="Ampliar ${CARDS[id].name}" style="--delay:${Math.min(n,5) * 100}ms" onclick="inspectCard('${id}',undefined,'${Object.hasOwn(CardFinishes.labels,finish)?finish:'normal'}')">${cardHTML(CARDS[id],null,undefined,finish)}</button>
  <strong>${CARDS[id].name}${finish!=='normal'?' · '+(CardFinishes.labels[finish]||''):''}</strong>
  ${converted ? `<span class="exchange">Convertida · ${coin('+'+rewardConversionGold(item))}</span>` : `<span>${label}</span>`}</div>`;
@@ -7700,12 +7727,23 @@ function showVictoryCache(id,automatic=false){
  }
  function summary(packs,animate=false){
    const complete=receipt.packs.every(p=>p.opened);
-   const entries=packs.flatMap(p=>p.loot.map(x=>({...x,key:p.key})));
+   const entries=sortedPackRewards(packs.flatMap(p=>p.loot.map(x=>({...x,key:p.key}))));
    shell(complete?'Tesouro das Coleções · '+allLoot().length+' cartas':'Cartas recebidas',
-     '<p class="vcNote">As cartas já estão na sua coleção. Reis repetidos são convertidos em moedas.</p><div class="vcGrid">'+entries.map((x,i)=>'<article class="vcTile"><small>'+escDeck(PACKS[x.key].name)+'</small><div class="vcFlip" style="--flip-delay:'+Math.min(i*45,1450)+'ms"><div class="card back"></div>'+cardHTML(CARDS[x.id],null,undefined,x.finish)+'</div><strong>'+escDeck(CARDS[x.id].name)+'</strong><small>'+escDeck(CardFinishes.labels[x.finish]||'Normal')+' · '+(x.converted?'Convertida em '+rewardConversionGold(x)+' moedas':escDeck(CARDS[x.id].rar||'Carta'))+'</small></article>').join('')+'</div>',
+     '<p class="vcNote">As cartas já estão na sua coleção. Reis repetidos são convertidos em moedas.</p><div class="vcGrid">'+entries.map((x,i)=>'<article class="vcTile packRank-'+packRewardRank(x)+'"><small>'+escDeck(PACKS[x.key].name)+'</small><div class="vcFlip" style="--flip-delay:'+Math.min(i*85,2100)+'ms"><div class="card back"></div>'+cardHTML(CARDS[x.id],null,undefined,x.finish)+'</div><strong>'+escDeck(CARDS[x.id].name)+'</strong><small>'+escDeck(CardFinishes.labels[x.finish]||'Normal')+' · '+(x.converted?'Convertida em '+rewardConversionGold(x)+' moedas':escDeck(CARDS[x.id].rar||'Carta'))+'</small></article>').join('')+'</div>',
      '<button id="vcBack">Voltar aos pacotes</button>'+(complete?'<button class="vcPrimary" id="vcDone">Concluir</button>':''));
    $('#vcBack').onclick=menu;if(complete)$('#vcDone').onclick=finish;
-   if(animate){const el=root();requestAnimationFrame(()=>requestAnimationFrame(()=>{if(el.isConnected){el.classList.add('vcRevealed');sfx('rare');}}));}
+   if(animate){
+     const el=root(),tiles=[...el.querySelectorAll('.vcFlip')];
+     const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+     let offset=0;
+     for(const [i,x] of entries.entries()){
+       const rank=packRewardRank(x);
+       tiles[i].style.setProperty('--flip-delay',(reduced?0:offset)+'ms');
+       setTimeout(()=>{if(el.isConnected&&dialog.open&&!document.hidden)sfx(packRewardSound(rank));},offset+(reduced?0:270));
+       offset+=packRewardInterval(rank);
+     }
+     requestAnimationFrame(()=>requestAnimationFrame(()=>{if(el.isConnected)el.classList.add('vcRevealed');}));
+   }
    else root().classList.add('vcInstant','vcRevealed');
  }
  function openOne(pack){
@@ -7897,8 +7935,9 @@ function buyPack(key,freeDaily=false,count=1) {
   openShop();
 }
 function packBundleRewards(loot){
- return '<div class="bundleRewards">'+Array.from({length:Math.ceil(loot.length/3)},(_,n)=>'<section><h3>Pacote '+(n+1)+'</h3><div class="received">'+loot.slice(n*3,n*3+3).map((x,i)=>rewardTile(x,i)).join('')+'</div></section>').join('')+'</div>';
+ return '<div class="bundleRewards">'+Array.from({length:Math.ceil(loot.length/3)},(_,n)=>'<section><h3>Pacote '+(n+1)+'</h3>'+packRewardHTML(loot.slice(n*3,n*3+3))+'</section>').join('')+'</div>';
 }
+const animatedBundleReceipts=new WeakSet();
 function showPurchase() {
   const receipt = D.purchase;
   const { pack, loot, adjusted } = receipt;
@@ -7907,10 +7946,11 @@ function showPurchase() {
   modal.dataset.v = '';
   modal.innerHTML = `<section class="rewardSummary">
  <small>${receipt.daily?'Presente diário · Pacote gratuito':receipt.count===5?'Lote de 5 pacotes · 15 cartas':'Pacote aberto'}</small><h2>${PACKS[pack].name}</h2>
- ${receipt.count===5?packBundleRewards(loot):'<div class="received">'+loot.map((x,i)=>rewardTile(x,i)).join('')+'</div>'}
+ ${receipt.count===5?packBundleRewards(loot):packRewardHTML(loot)}
  ${adjusted?.length ? `<p>Excedentes da Run convertidos em ouro temporário<br>${adjusted.map((id) => CARDS[id].name + ' +'+(receipt.adjustedGold?.[id]??exchange(id))).join(' · ')}</p>` : ''}
  <p>${receipt.daily?'Custo: grátis':receipt.paid===0?'Sem custo · DEV':'Compra '+coin('−' + (receipt.paid ?? PACKS[pack].price))} &nbsp; Carteira ${shopWallet()}</p>
  <button id="continueReward">Continuar</button></section>`;
+  if(receipt.count===5&&!animatedBundleReceipts.has(receipt)){animatedBundleReceipts.add(receipt);animatePackSummary(modal);}
   $('#continueReward').onclick = () => {
     if (D.purchase !== receipt || inspector.open) return;
     delete D.purchase;
@@ -8315,7 +8355,7 @@ function showReceipt() {
    t === 'heal'
      ? `<div class="healInfo">+${gain} HP</div><p>${CARDS[RUN.king].name} · ${RUN.kingHp} / ${RUN.kingMax} HP</p>`
      : `<p>${start === undefined ? 'Recompensa já registrada na versão anterior.' : 'Recompensas temporárias do Rogue. Edite o deck para usar as cartas.'}</p>
- <div class="received">${entries.map((x, i) => rewardTile(x, i)).join('')}</div>`
+ ${Object.hasOwn(PACKS,t)?packRewardHTML(entries):'<div class="received">'+entries.map((x,i)=>rewardTile(x,i)).join('')+'</div>'}`
  }
  <div><button id="editReward" onclick="editRunDeck()">Editar deck</button><button id="continueReward">Continuar</button></div></section>`;
   $('#continueReward').onclick = () => {
@@ -8669,8 +8709,8 @@ if (window !== top && location.search==='?referee') {
 
 </script>
   <section hidden id="net"><article></article></section>
-    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.6.16"></script><script src="./deck-shop.js"></script>
-<script src="./battle-pass.js"></script><script src="./account.js?v=6.6.16"></script>
+    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.6.17"></script><script src="./deck-shop.js"></script>
+<script src="./battle-pass.js"></script><script src="./account.js?v=6.6.17"></script>
 <link rel="stylesheet" href="./lore.css"><script src="./lore.js"></script>
 <link rel="stylesheet" href="./arena.css"><script src="./arena.js"></script>
 <link rel="stylesheet" href="./special.css"><script src="./summons.js"></script><script src="./events.js"></script>

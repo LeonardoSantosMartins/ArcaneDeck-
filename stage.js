@@ -326,6 +326,7 @@ window.Stage=(()=>{
  window.addEventListener('keydown',e=>{if(e.key==='Escape')clearPreview()});
  function sealed(receipt,key,entries,finish){
   if(opened.has(receipt)||entries.length!==3||!Object.hasOwn(PACKS,key))return false;
+  const ordered=sortedPackRewards(entries);
   const m=find('#modal');m.classList.add('on');m.dataset.v='';
   m.innerHTML='<div class="opening"><button class="pack '+key+'" id="tearPack">'+packWrapper(key)+'<span>Toque para abrir</span></button></div>';
   const root=m.firstElementChild,b=find('#tearPack');
@@ -335,17 +336,20 @@ window.Stage=(()=>{
    b.disabled=true;b.classList.add('torn');sfx('pack');
    const wait=ms=>new Promise(resolve=>setTimeout(resolve,reduced()?80:ms));
    await wait(310);if(!root.isConnected)return;
-   root.innerHTML='<div class="revealRow">'+entries.map(()=>'<div class="turnCard"><div class="card back"></div></div>').join('')+'</div>';
+   root.innerHTML='<div class="revealRow">'+ordered.map(()=>'<div class="turnCard"><div class="card back"></div></div>').join('')+'</div>';
    await wait(470);
-   for(const [i,x] of entries.entries()){
+   for(const [i,x] of ordered.entries()){
     if(!root.isConnected)return;
     const cell=root.querySelectorAll('.turnCard')[i];
     cell.insertAdjacentHTML('beforeend',cardHTML(CARDS[x.id],null,undefined,x.finish||'normal'));
     cell.classList.add('revealed');
-    const rare=CARDS[x.id].rar==='ultra raro'||x.finish==='golden';
-    if(rare)cell.classList.add('foilShine');
-    sfx(rare?'rare':'draw');
-    await wait(570);
+    const rank=packRewardRank(x);
+    cell.classList.add('packRank-'+rank);
+    if(rank>=3)cell.classList.add('foilShine');
+    // Let the card turn toward the player before its sound.
+    await wait(240);if(!root.isConnected)return;
+    sfx(packRewardSound(rank));
+    await wait(Math.max(330,packRewardInterval(rank)-240));
    }
    await wait(540);if(!root.isConnected)return;
    if(entries.some(x=>x.converted))sfx('gold');

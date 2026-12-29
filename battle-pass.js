@@ -284,7 +284,8 @@ function claimBonus(){
  D.battlePass={...p,bonus:{...p.bonus,pending:p.bonus.pending.slice(1)}};
  if(!save()){D=before;render();toast('Resgate não salvo. Confira a sincronização.');return false;}
  render();
- openChoice('<h2>Pacote extra · '+escDeck(PACKS[key].name)+'</h2><div class="received">'+loot.map((x,i)=>rewardTile(x,i)).join('')+'</div><button onclick="closeChoice()">Continuar</button>',closeChoice);
+ openChoice('<h2>Pacote extra · '+escDeck(PACKS[key].name)+'</h2>'+packRewardHTML(loot)+'<button onclick="closeChoice()">Continuar</button>',closeChoice);
+ animatePackSummary(modal);
  return true;
 }
 function claim(n){
@@ -307,7 +308,10 @@ function claim(n){
  D.battlePass={...p,claimed:{...p.claimed,[n]:true}};
  if(!save()){D=before;render();toast('Resgate não salvo. Confira a sincronização.');return false;}
  render();
- if(loot.length)openChoice('<h2>'+escDeck(name(r))+'</h2>'+(r.count===5?packBundleRewards(loot):'<div class="received">'+loot.map((x,i)=>rewardTile(x,i)).join('')+'</div>')+'<button onclick="closeChoice()">Continuar</button>',closeChoice);
+ if(loot.length){
+  openChoice('<h2>'+escDeck(name(r))+'</h2>'+(r.count===5?packBundleRewards(loot):r.pack?packRewardHTML(loot):'<div class="received">'+loot.map((x,i)=>rewardTile(x,i)).join('')+'</div>')+'<button onclick="closeChoice()">Continuar</button>',closeChoice);
+  if(r.pack)animatePackSummary(modal);
+ }
  else toast('Recompensa recebida: '+name(r));
  return true;
 }

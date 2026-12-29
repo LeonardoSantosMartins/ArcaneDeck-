@@ -493,3 +493,21 @@ html #menu.on #modePage:not([hidden]){display:grid;width:100%;height:100%;max-wi
 /* Public discard pile changes its visible top only after the card lands. */
 #table .slot.discardReceiving > :is(.card,.kb):not(.discardPrior){visibility:hidden!important}
 #table .slot .discardPrior{pointer-events:none}
+
+/* Collectible pack reveal: violet Super Rare halo; gold Ultra Rare halo.
+   Full Art and Golden use the same Ultra Rare rank without changing drop odds. */
+.packRank-3{--pack-glow:#c29aff;--pack-glow-soft:#a05bfb88}
+.packRank-4{--pack-glow:#fff2ab;--pack-glow-soft:#ffae458e}
+.revealRow .turnCard:is(.packRank-3,.packRank-4).revealed>.card:nth-child(2),
+#victoryCache .vcRevealed .vcTile:is(.packRank-3,.packRank-4) .vcFlip>.card:nth-child(2){
+ box-shadow:0 0 10px 2px var(--pack-glow),0 0 30px 8px var(--pack-glow-soft);
+}
+.packRewards>.rewardTile:is(.packRank-3,.packRank-4)>.viewCard{
+ border-radius:6px;box-shadow:0 0 9px 2px var(--pack-glow),0 0 22px 6px var(--pack-glow-soft);
+}
+.packRewards>.rewardTile.packRank-4>.viewCard{box-shadow:0 0 12px 3px var(--pack-glow),0 0 34px 9px var(--pack-glow-soft)}
+.packRewards{padding:20px 15px}
+.received.packRewards>.rewardTile.packRewardEntering{animation:packRewardEnter .38s ease-out var(--reward-delay,0ms) both}
+.received.packRewards>.rewardTile.packRewardEntering>.viewCard{animation:none}
+@keyframes packRewardEnter{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.received.packRewards>.rewardTile.packRewardEntering{animation:none}}
