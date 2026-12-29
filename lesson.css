@@ -39,3 +39,25 @@
 #lessonGuide[hidden]{display:none!important}
 #lessonGuide:has([data-step=advance]) p{overflow:auto;min-height:0}
 #lessonGuide button,#lessonGuide header,#lessonGuide strong{flex:none}
+
+/* The guide sizes to its text, not to the old generic aside/button geometry. */
+#lessonGuide{
+ --lesson-left:max(8px,env(safe-area-inset-left));
+ --lesson-right:max(8px,env(safe-area-inset-right));
+ left:var(--lesson-left);
+ width:min(400px,42vw,calc(100vw - var(--lesson-left) - var(--lesson-right)));
+ min-width:0;max-width:calc(100vw - var(--lesson-left) - var(--lesson-right));
+ height:auto;max-height:calc(100dvh - max(7px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));
+ display:flex;flex-direction:column;align-items:stretch;gap:6px;
+ overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+}
+#lessonGuide.lessonRight{left:auto;right:var(--lesson-right)}
+#lessonGuide>*{min-width:0;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere}
+#lessonGuide header{flex-wrap:wrap;gap:4px}
+#lessonGuide p,#lessonGuide:has([data-step=advance]) p{overflow:visible;flex:none;min-height:0;margin:0}
+#lessonGuide button{margin:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#lessonGuide button[data-step=advance]{width:100%;margin:2px 0 0;min-height:32px}
+#battleLesson .lessonWelcome{width:min(100%,560px);min-width:0;overflow-x:hidden;overflow-wrap:anywhere}
+#battleLesson .lessonWelcome button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(max-height:480px){#lessonGuide{width:min(45vw,340px,calc(100vw - var(--lesson-left) - var(--lesson-right)));gap:3px;padding:6px 9px;line-height:1.3}#lessonGuide button[data-step=advance]{min-height:28px;padding:4px 6px}}
+@media(orientation:portrait){#lessonGuide{width:min(400px,calc(100vw - var(--lesson-left) - var(--lesson-right)));font-size:clamp(13px,3.6vw,17px)}}
