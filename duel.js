@@ -169,7 +169,7 @@ function createReferee(players, publish, finishMatch) {
     const mirror=a=>({...a,pi:a.pi^seat});
     return JSON.parse(JSON.stringify({revision,p,tn:G.tn,cur:other,resolving:!!G.resolving,
       scen:G.scen&&{...G.scen,o:G.scen.o^other},followUp:other?null:G.followUp,
-      ui:other?{}:UI,allowed,prompt:asking&&allowed?promptData():null,
+      ui:other?{}:UI,allowed,actionHints:allowed&&!asking&&!other?actionHints():null,prompt:asking&&allowed?promptData():null,
       effects:effects.map(mirror),animations:animations.map(mirror).filter(a=>a.type!=='trap'||!a.pi),
       sounds, hint:hints[seat], skippedTurn:G.inactivityTurn||0,
       turnTime:clockView&&{side:clockView.side^seat,remaining:clockView.remaining}}));
