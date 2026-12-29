@@ -82,7 +82,7 @@ function mode(){try{return localStorage.getItem(GUEST_MODE_KEY)||'';}catch{retur
 function guestExists(){try{return localStorage.getItem(GUEST_SAVE_KEY)!==null;}catch{return false;}}
 function guestButtonLabel(){guestButton.textContent=guestExists()?'Continuar como convidado':'Entrar como convidado';}
 function loadBeta(){
- if(!betaLoad)betaLoad=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./beta.js?v=6.7.16';s.onload=resolve;s.onerror=()=>{s.remove();reject(Error('Não foi possível carregar o jogo.'));};document.body.append(s);}).catch(e=>{betaLoad=null;throw e;});
+ if(!betaLoad)betaLoad=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./beta.js?v=6.7.17';s.onload=resolve;s.onerror=()=>{s.remove();reject(Error('Não foi possível carregar o jogo.'));};document.body.append(s);}).catch(e=>{betaLoad=null;throw e;});
  return betaLoad;
 }
 function guestSettings(){
@@ -378,6 +378,12 @@ function prepare(data){
  if(!data.rankedHistory||typeof data.rankedHistory!=='object'||Array.isArray(data.rankedHistory))data.rankedHistory={};
  return data;
 }
+function freshResetDuelist(oldProfile){
+ // Construct a new save, never merge the previous one.
+ const data=prepare(SAVE.def());
+ if(!accountUuid.test(data.onlineProfile)||data.onlineProfile===oldProfile)throw Error('Não foi possível criar um novo perfil.');
+ return data;
+}
 function cleanName(value){
  const n=String(value||'').normalize('NFC').trim().replace(/\s+/gu,' ');
  return /^[A-Za-z0-9À-ÖØ-öø-ÿ._ -]{1,22}$/.test(n)&&/[A-Za-z0-9À-ÖØ-öø-ÿ]/.test(n)?n:'';
@@ -515,9 +521,15 @@ function clearDuelistLocal(uid,profile){
  const exact=new Set([
   outbox(uid),'arcane.beta.nickname.'+uid,'arcane.beta.opponents.'+uid,
   'arcane.qa.fortress.'+uid,'arcane.beta.pending.'+profile,'arcane.beta.bot.'+profile,
-  'arcane.guest.linked.'+profile
+  'arcane.guest.linked.'+profile,
+  'arcane.qa.fortress.guest:'+profile,'arcane.beta.nickname.guest:'+profile,'arcane.beta.opponents.guest:'+profile,
+  outbox('guest:'+profile)
  ]);
- const prefixes=['arcane.account.recovery.'+uid+'.','arcane.account.conflict.'+uid+'.'];
+ const prefixes=['arcane.account.recovery.'+uid+'.','arcane.account.conflict.'+uid+'.',
+  'arcane.account.recovery.guest:'+profile+'.','arcane.account.conflict.guest:'+profile+'.'];
+ // Remove a leftover linked-guest copy only if it belongs to this exact duelist.
+ const guest=localStorage.getItem(GUEST_SAVE_KEY);
+ if(guest!==null){let same=false;try{same=JSON.parse(guest)?.onlineProfile===profile;}catch{}if(same)localStorage.removeItem(GUEST_SAVE_KEY);}
  for(let i=localStorage.length-1;i>=0;i--){
   const key=localStorage.key(i);
   if(exact.has(key)||prefixes.some(p=>key.startsWith(p))||(key.startsWith('arcane.beta.season.')&&key.endsWith('.'+profile)))localStorage.removeItem(key);
@@ -577,7 +589,7 @@ async function renameDuelist(){
 }
 async function resetProgress(){
  if(!ready||signingOut||starting||guestStarting||conflict||displaced)return;
- if(G&&!G.over||!document.querySelector('#net').hidden)return toast('Volte ao menu antes de apagar o progresso.');
+ if(G&&!G.over||!document.querySelector('#net').hidden||D.purchase)return toast('Volte ao menu e conclua a abertura de pacotes antes de apagar o progresso.');
  if(guestMode){
   try{
    if(localStorage.getItem(GUEST_SAVE_KEY)!==guestRaw)throw Error('O convidado foi alterado em outra aba. Reabra o jogo.');
@@ -590,7 +602,7 @@ async function resetProgress(){
   return;
  }
  const uid=user.uid,destination=ref,oldProfile=D.onlineProfile;
- const fresh=prepare({...SAVE.def(),battleIntro:'pending'}),payload=accountPayload(fresh);
+ const fresh=freshResetDuelist(oldProfile),payload=accountPayload(fresh);
  const nextWriter=crypto.randomUUID(),nextSession=crypto.randomUUID();
  signingOut=true;lock(true);message().textContent='Reiniciando seu duelista…';
  let committed=false;

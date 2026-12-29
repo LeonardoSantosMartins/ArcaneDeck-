@@ -44,3 +44,7 @@ A nova transação substitui o documento players/{uid}, remove todos os campos a
 
 ## Beta 6.7.10 — alterar nome sem perder progresso
 Em Configurações > Dados da conta, Alterar nome troca a reserva do nome antigo pela do novo na mesma transação Firestore, mantendo coleção, UID, perfil de jogo, troféus e demais campos. Nomes ocupados são rejeitados sem liberar o antigo. Mudança apenas de maiúsculas conserva a reserva existente. Convidados alteram o nome local. O responsável deve publicar as regras atualizadas com `npx firebase-tools deploy --only firestore:rules --project arcaedeck`. Validar no emulador/servidor com dois UIDs, nome ocupado, nome liberado, troca de caixa, sessão concorrente e reset. A publicação das regras e testes reais não foram realizados pelo agente.
+
+### Beta 6.7.17 — reset integral
+
+O novo payload não mescla o anterior: pontos/resgates/bônus do Passe de Batalha, variantes, troféus, histórico, essências, caixas e demais recompensas reiniciam. Deck inicial normal e 60 moedas são recursos de um novo jogador. Campos de eventos no documento do jogador são removidos pela substituição integral. O endpoint oficial de eventos continua nulo; o banco externo não pode ser limpo pelo cliente atual. Antes de ativar eventos, integrar a purga autenticada e testar a remoção remota. Executar `node tests/reset-progress.js` e testar Google com regras publicadas e convidado. Preferências de áudio/controles/qualidade são do dispositivo.

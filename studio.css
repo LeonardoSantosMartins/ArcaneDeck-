@@ -106,7 +106,7 @@
 @keyframes focusGlow{to{filter:drop-shadow(0 0 8px #ffcf6999)}}
 
 /* Match presentation and field previews */
-.matchIntro{--intro-time:2150ms;position:fixed;display:block;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;z-index:90000;background:#0b0815!important;color:#fff;isolation:isolate;text-shadow:0 2px 8px #000;cursor:pointer;box-shadow:none;touch-action:manipulation}
+.matchIntro{--intro-time:3500ms;position:fixed;display:block;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;z-index:90000;background:#0b0815!important;color:#fff;isolation:isolate;text-shadow:0 2px 8px #000;cursor:pointer;box-shadow:none;touch-action:manipulation}
 .matchIntro:focus-visible{outline:2px solid #f5dba7;outline-offset:-4px}
 .matchIntro .duelist{position:absolute;inset:0 39% 0 0;clip-path:polygon(0 0,100% 0,64% 100%,0 100%);background:#10233e;overflow:hidden}
 .matchIntro .introArt-1{inset:0 0 0 39%;background:#37151d;clip-path:polygon(36% 0,100% 0,100% 100%,0 100%)}

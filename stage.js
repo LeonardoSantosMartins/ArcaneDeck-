@@ -263,7 +263,7 @@ window.Stage=(()=>{
  function versus(players){
   if(window.referee)return;
   reset();
-  const screen=document.createElement('button'),duration=reduced()?1300:2150;
+  const screen=document.createElement('button'),duration=reduced()?1800:3500;
   screen.className='matchIntro';screen.type='button';
   screen.setAttribute('aria-label','Apresentação dos duelistas. Toque para começar a batalha.');
   screen.style.setProperty('--intro-time',duration+'ms');
