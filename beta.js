@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-6.7.13',net=$('#net'),panel=net.firstElementChild;
+const version='beta-6.7.14',net=$('#net'),panel=net.firstElementChild;
 const guestProfile=window.ArcaneAccount.guest?.()===true;
 const key='arcane.beta.nickname.'+window.ArcaneAccount.uid();let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
@@ -139,10 +139,14 @@ function snapshot(d){return d?{id:d.id,name:d.name,king:d.king,kingFinish:d.king
 function rankedActiveDeck(){const d=activeDeck('rogue');return eligible(d)?snapshot(d):null;}
 
 const button=(id,label,disabled=false)=>'<button id="'+id+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
-function display(title,html,actions={}){
+function display(title,html,actions={},view=''){
   net.hidden=false;
   panel.classList.toggle('rankedPanel',title===roomTitle()&&ranked);
-  panel.innerHTML='<small>ARCANE DECK　 /　 BETA</small><h2>'+title+'</h2>'+html;
+  panel.dataset.duelView=view;
+  const result=['win','loss','draw'].includes(view);
+  const kicker=result?(ranked?'RESULTADO · RANQUEADA':'RESULTADO · CASUAL') : view==='ranked'?'COMPETITIVO · TEMPORADA 1':view==='search'?'PAREAMENTO':view==='private'?'DUELO COM AMIGOS':'ARCANE DECK';
+  const emblem=result?'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3 56 16 56 46 32 61 8 46 8 16Z" class="resultFrame"/><path d="M32 10 49 20 49 42 32 53 15 42 15 20Z" class="resultInset"/><path class="resultGlyph" d="'+(view==='win'?'M18 27 26 35 46 18 M23 42h18':view==='loss'?'M22 18 42 38 M42 18 22 38 M23 46h18':'M20 26h24 M20 37h24')+'"/></svg>':'';
+  panel.innerHTML='<header class="duelHeading">'+emblem+'<small>'+kicker+'</small><h2>'+title+'</h2></header>'+html;
   for(const [id,fn] of Object.entries(actions)){
     const b=panel.querySelector('#'+id);
     if(b)b.onclick=fn;
@@ -243,14 +247,15 @@ function form(invite=null){
   if(ranked){
     const active=activeDeck('rogue');
     const deckName=escDeck(active?.name||'Nenhum deck ativo');
-    display(roomTitle(),'<div class="rankForm">'+seasonBar()+'<div class="rankPresence'+(presenceCount>0?' hasPlayers':'')+'"><span class="presenceDot" aria-hidden="true"></span><span data-online-count role="status">'+presenceLabel()+'</span></div><div class="rankFields"><label class="rankField" for="nick"><span>Jogador</span><input id="nick" readonly value="'+escDeck(nick)+'"></label><div class="rankField rankDeck"><span>Deck ativo</span><strong title="'+deckName+'">'+deckName+'</strong></div></div><p id="error" role="status"></p><div class="rankActions">'+button('findRank','Entrar na partida')+button('back','Voltar')+'</div></div>',{findRank:startRankSearch,back:menu});
+    const deckArt=active?.king&&CARDS[active.king]?artHTML(CARDS[active.king]):'';
+    display('Ranqueada','<div class="rankForm"><div class="rankOverview">'+seasonBar()+'<div class="rankPresence'+(presenceCount>0?' hasPlayers':'')+'"><span class="presenceDot" aria-hidden="true"></span><span data-online-count role="status">'+presenceLabel()+'</span></div></div><div class="rankFields"><div class="duelIdentity"><span class="duelAvatar" aria-hidden="true">'+escDeck(nick.charAt(0).toUpperCase())+'</span><div><small>Duelista</small><strong>'+escDeck(nick)+'</strong></div></div><div class="rankDeckShow"><div class="duelDeckArt">'+deckArt+'</div><div><small>Deck ativo</small><strong>'+deckName+'</strong>'+(active?'<small>'+escDeck(CARDS[active.king]?.name||'')+' · '+dsize(active.cards)+' cartas</small>':'')+'</div></div></div><p id="error" role="status"></p><div class="rankActions">'+button('findRank','Entrar na partida')+button('back','Voltar')+'</div></div>',{findRank:startRankSearch,back:menu},'ranked');
     return;
   }
   if(invite){
     display('Convite de amigo', '<p>Você recebeu um convite para uma batalha casual.</p><strong class="code">'+escDeck(invite)+'</strong>'+nameInput+'<input id="code" type="hidden" value="'+escDeck(invite)+'"><p id="error" role="status"></p><small>Sem troféus ou recompensas. O anfitrião precisa estar na sala.</small>'+button('join','Aceitar convite')+button('back','Recusar'),{join:()=>connect(false),back:()=>{discardFriendInvite();menu();}});
     return;
   }
-  display(roomTitle(),nameInput+button('create','Criar sala e convidar amigo')+'<hr><label>Código <input id="code" maxlength="6" placeholder="ABC482" autocapitalize="characters"></label>'+button('join','Entrar na sala')+'<p id="error" role="status"></p><small>Compartilhe o link da sala com seu amigo. O anfitrião processa a batalha.</small>'+button('back','Voltar'),{create:()=>connect(true),join:()=>connect(false),back:menu});
+  display('Casual privado','<div class="duelIdentity privateIdentity"><span class="duelAvatar" aria-hidden="true">'+escDeck(nick.charAt(0).toUpperCase())+'</span><div><small>Duelista</small><strong>'+escDeck(nick)+'</strong></div></div><div class="privateOptions"><section><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 40 13v22L24 43 8 35V13Z M24 15v18 M15 24h18"/></svg><h3>Criar sala</h3><p>Compartilhe o convite com um amigo.</p>'+button('create','Criar sala')+'</section><section><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 39V9h22v30 M20 24h23 M36 17l7 7-7 7 M7 39h36"/></svg><h3>Entrar em uma sala</h3><label for="code">Código do convite</label><input id="code" maxlength="6" placeholder="ABC482" autocapitalize="characters" autocomplete="off" spellcheck="false">'+button('join','Entrar na sala')+'</section></div><p id="error" role="status"></p><footer class="duelActions">'+button('back','Voltar')+'</footer>',{create:()=>connect(true),join:()=>connect(false),back:menu},'private');
 }
 $('#online').onclick=menu;
 $('#friendInviteAccept').onclick=()=>openFriendInvite();
@@ -285,7 +290,9 @@ function send(m){
   conn.send(m.t==='state'||m.t==='end'?localPacket(m):m);
 }
 function progress(msg){
-  display(roomTitle(),'<p class="pulse">'+escDeck(msg)+'</p>'+(rankSearching?'<output id="queueClock" role="timer" aria-live="off"></output>':'')+(rankSearching?'<p id="rankPolicy" role="status"></p>'+button('skipRank','Pular · Jogar contra bot'):'')+button('cancelNet','Cancelar'),{skipRank:()=>startRankedBot(queueSession),cancelNet:leave});
+  if(rankSearching){
+   display('Buscando adversário','<div class="queueStage"><div class="queueSigil" aria-hidden="true"><i></i><i></i><svg viewBox="0 0 64 64"><path d="M32 6 54 18v28L32 58 10 46V18Z M32 17 42 32 32 47 22 32Z M32 17v30 M22 32h20"/></svg></div><p class="queueStatus">'+escDeck(msg)+'</p><div class="queueTime"><output id="queueClock" role="timer" aria-live="off"></output></div><p id="rankPolicy" role="status"></p></div><footer class="duelActions">'+button('skipRank','Jogar contra bot')+button('cancelNet','Cancelar busca')+'</footer>',{skipRank:()=>startRankedBot(queueSession),cancelNet:leave},'search');
+  }else display(roomTitle(),'<p class="pulse">'+escDeck(msg)+'</p>'+button('cancelNet','Cancelar'),{cancelNet:leave});
   updateClocks();
 }
 function updateClocks(){
@@ -297,7 +304,7 @@ function updateClocks(){
     const canBot=botAvailable(),remaining=Math.ceil(Math.max(0,rankStarted+rankSearchMs-Date.now())/1000);
     const skip=$('#skipRank'),note=$('#rankPolicy');
     if(skip){skip.hidden=!canBot;skip.style.display=canBot?'':'none';skip.disabled=!canBot||botCheck===queueSession;}
-    queue.style.display=canBot?'':'none';
+    queue.style.display=canBot?'':'none';queue.parentElement.hidden=!canBot;
     queue.textContent='0:'+String(remaining).padStart(2,'0');
     const status=rankAssigned||conn?.open?'Conectando ao adversário…':
       !presence?.ready()||onlineCount===null?'Verificando jogadores online…':
@@ -400,6 +407,12 @@ function recordBotResult(id,botRank,winner){
   }
   return warning;
 }
+function trophyResult(id){
+ const delta=readSeason().results[id];
+ if(!Number.isSafeInteger(delta))return '';
+ return '<div class="trophyResult '+(delta<0?'negative':delta>0?'positive':'')+'"><small>Variação de troféus</small><strong>'+(delta>0?'+':'')+delta.toLocaleString('pt-BR')+'</strong></div>';
+}
+function resultActions(html){return '<footer class="duelActions">'+html+'</footer>';}
 function finishRankedBot(run,id,opponent,winner,why,forfeited){
   if(RUN!==run||phase!=='bot'||!rankOutcome(winner))return;
   phase='end';
@@ -407,10 +420,10 @@ function finishRankedBot(run,id,opponent,winner,why,forfeited){
   const warning=recordBotResult(id,opponent.tier,winner);
   const gold=awardRankGold(id,outcome,true,forfeited);
   display(outcome==='win'?'Vitória':outcome==='draw'?'Empate':'Derrota',
-    '<p>Bot · '+escDeck(opponent.enemy)+' · '+escDeck(seasonRanks[opponent.tier][0])+'</p><p>'+escDeck(why)+'</p>'+
-    rankGoldResult(gold,outcome,true)+passResult(id)+seasonBar()+
-    (warning?'<p>'+escDeck(warning)+'</p>':'')+button('nextRank','Buscar outra partida')+button('exit','Menu principal'),
-    {nextRank:()=>{leave();form();},exit:leave});
+    '<div class="resultDetails"><div class="resultRival"><div class="duelDeckArt">'+artHTML(CARDS[opponent.king])+'</div><div><small>Adversário · Bot · '+escDeck(seasonRanks[opponent.tier][0])+'</small><strong>'+escDeck(opponent.enemy)+'</strong></div></div><p class="resultReason">'+escDeck(why)+'</p></div>'+
+    '<div class="resultProgress">'+trophyResult(id)+seasonBar()+'</div><div class="resultRewards">'+rankGoldResult(gold,outcome,true)+passResult(id)+'</div>'+
+    (warning?'<p>'+escDeck(warning)+'</p>':'')+resultActions(button('nextRank','Buscar outra partida')+button('exit','Menu principal')),
+    {nextRank:()=>{leave();form();},exit:leave},outcome);
   if(outcome==='win')showVictoryCache(id,true);
   presence?.refresh();
 }
@@ -853,8 +866,12 @@ function summary(){
   const draw=result.winner===-1;
   if(presentedMatch!==match){presentedMatch=match;if(!draw){const won=result.winner===seat;Studio.finale(won,roster[seat].king,roster[seat].name);sfx(won?"win":"loss");}}
   const w=roster[result.winner],sec=result.seconds;
-  display(draw?'Empate':result.winner===seat?'Vitória':'Derrota','<p>'+(draw?'Partida empatada':escDeck(w.name)+' venceu com '+escDeck(CARDS[w.king].name))+' · '+Math.floor(sec/60)+'m '+sec%60+'s</p><p>'+escDeck(result.why)+'</p><p>Contra '+escDeck(roster[1-seat].name)+' · '+score(roster[1-seat].profile)+'</p>'+rankGoldResult(gold,outcomeFor(result.winner,seat),false)+(ranked?passResult(match)+seasonBar():'')+(rankResult?'<p>'+escDeck(rankResult)+'</p>':'')+(ranked?button('nextRank','Buscar outra partida'):result.abandon?'' :button('again',ready[seat]?'Aguardando…':ready[1-seat]?'Aceitar revanche':'Revanche',ready[seat])+button('return','Retornar ao lobby'))+button('exit','Menu principal'),{
-    nextRank:()=>{leave();form();},again:()=>host?vote(0,'again'):send({t:'again'}),return:()=>host?vote(0,'lobby'):send({t:'lobby'}),exit:leave});
+  const outcome=outcomeFor(result.winner,seat);
+  display(draw?'Empate':result.winner===seat?'Vitória':'Derrota',
+    '<div class="resultDetails"><div class="resultRival"><div class="duelDeckArt">'+artHTML(CARDS[rival.king])+'</div><div><small>Adversário · '+Math.floor(sec/60)+'m '+sec%60+'s</small><strong>'+escDeck(rival.name)+'</strong><small>'+escDeck(CARDS[rival.king].name)+'</small></div></div><p class="resultReason">'+escDeck(result.why)+'</p><small>'+escDeck(score(rival.profile))+'</small></div>'+
+    (ranked?'<div class="resultProgress">'+trophyResult(match)+seasonBar()+'</div><div class="resultRewards">'+rankGoldResult(gold,outcome,false)+passResult(match)+'</div>':'')+
+    (rankResult?'<p>'+escDeck(rankResult)+'</p>':'')+resultActions((ranked?button('nextRank','Buscar outra partida'):result.abandon?'':button('again',ready[seat]?'Aguardando…':ready[1-seat]?'Aceitar revanche':'Revanche',ready[seat])+button('return','Retornar ao lobby'))+button('exit','Menu principal')),
+    {nextRank:()=>{leave();form();},again:()=>host?vote(0,'again'):send({t:'again'}),return:()=>host?vote(0,'lobby'):send({t:'lobby'}),exit:leave},outcome);
   if(ranked&&result.winner===seat)showVictoryCache(match,true);
 }
 let introMatch;
@@ -1044,7 +1061,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   function watch(w){
    if(!w)return;
    w.addEventListener('statechange',()=>{
-    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!updatePending)notice.textContent='Beta 6.7.13 · Versão atual';},100);
+    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!updatePending)notice.textContent='Beta 6.7.14 · Versão atual';},100);
     if(w.state==='redundant'){
      if(updatePending&&!loading&&!offer()){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Download interrompido. Reconecte e tente novamente.';}
      else if(!updatePending)notice.textContent='Não foi possível baixar a atualização.';
@@ -1055,7 +1072,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
    if(checking||loading||offer())return;
    if(!navigator.onLine){
     if(updatePending){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Reconecte à internet para baixar a atualização obrigatória.';}
-    else notice.textContent='Beta 6.7.13 · Offline';
+    else notice.textContent='Beta 6.7.14 · Offline';
     return;
    }
    checking=true;checked=Date.now();notice.textContent='Verificando atualizações…';
@@ -1064,7 +1081,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
     await reg.update();
     if(!offer()){
      if(updatePending){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Atualização obrigatória ainda não disponível para instalação. Tente novamente.';}
-     else notice.textContent='Beta 6.7.13 · Versão atual';
+     else notice.textContent='Beta 6.7.14 · Versão atual';
     }
    }catch{
     if(updatePending){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Falha ao verificar. Confira a conexão e tente novamente.';}

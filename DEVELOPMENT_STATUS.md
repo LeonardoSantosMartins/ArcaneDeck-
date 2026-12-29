@@ -1,4 +1,6 @@
-# Arcane Deck Web · Beta 6.7.13
+# Arcane Deck Web · Beta 6.7.14
+
+- Reformulação visual das cinco telas solicitadas: preparação ranqueada, busca, casual privado, resultados online e seleção de treino. Resultados exibem a variação de troféus registrada quando disponível, sem inventar recompensas. Treino apresenta os reis dos dois decks e seleção por lista ou setas. Preservados fluxo de conexão, regras e ações existentes. Sintaxe e estrutura verificadas; teste visual e partidas reais pendentes.
 
 - Tela de entrada reformulada: arte existente em tela cheia, marca e emblema vetorial, composição assimétrica em desktop e empilhada em telas menores, Google como ação principal, convidado secundário e alternativas discretas. Mantidos IDs, formulários, recuperação, fluxo de autenticação e atualização. Versão em rodapé; nenhum dado de conta ou regra alterado. Sintaxe e estrutura verificadas, validação visual e login real pendentes.
 

@@ -847,3 +847,122 @@ html #menu.on #preferences:not([hidden]){height:min(650px,calc(100dvh - 92px));m
  #accountGate .entryFooter{margin-top:8px;padding-top:6px}
 }
 @media(prefers-reduced-motion:reduce){#accountGate .entryActions button{transition:none}}
+
+
+/* Duel surfaces: separate visual identities with shared navigation, no extra modal frames. */
+#net>article[data-duel-view]:not([data-duel-view=""]){
+ --duel-accent:#e7c48b;position:relative;width:min(760px,100%);padding:clamp(14px,3vw,32px);
+ background:linear-gradient(150deg,#241a35,#100d1c 72%);border:1px solid #a98c645c;border-top:2px solid var(--duel-accent);border-radius:13px;
+ box-shadow:0 24px 80px #030207c9;text-align:left;box-sizing:border-box;overflow:auto;
+}
+#net>article[data-duel-view="ranked"]{background:linear-gradient(100deg,#171123f5 30%,#171123dc 100%),url('./ilustracoes/rei-dos-elfos.webp') center 28%/cover}
+#net>article[data-duel-view="private"]{background:linear-gradient(105deg,#171123f8,#171123e8),url('./ilustracoes/vig_0.jpg') center/cover}
+#net>article[data-duel-view="search"]{width:min(620px,100%);text-align:center;background:radial-gradient(ellipse at 50% 45%,#47315b90,#130e20 72%)}
+#net .duelHeading{display:grid;gap:5px;margin:0 0 20px;text-align:center}
+#net .duelHeading small{font:600 11px/1.4 system-ui;letter-spacing:.18em;color:var(--duel-accent,#d4b783)}
+#net .duelHeading h2{font:700 clamp(27px,4vw,43px)/1.05 Georgia,serif;color:#ffe7b6;margin:0}
+#net .rankForm{grid-template-columns:1fr 1fr;align-items:stretch;gap:14px}
+#net .rankOverview{display:grid;align-content:center;gap:9px;min-width:0}
+#net .rankForm .seasonBar{margin:0;min-height:104px;box-sizing:border-box}
+#net .rankForm .rankFields{display:grid;grid-column:auto;grid-row:auto;gap:10px;min-width:0}
+#net .duelIdentity,#net .rankDeckShow,#net .resultRival{display:flex;align-items:center;gap:12px;min-width:0;text-align:left;padding:10px;background:#0e0b18a0;border:1px solid #a889613d;border-radius:8px}
+#net .duelIdentity>div,#net .rankDeckShow>div:last-child,#net .resultRival>div:last-child{min-width:0;display:grid;gap:3px;flex:1}
+#net .duelIdentity strong,#net .rankDeckShow strong,#net .resultRival strong{font:650 15px/1.25 system-ui;color:#f4e8d1;overflow-wrap:anywhere}
+#net .duelIdentity small,#net .rankDeckShow small,#net .resultRival small{font:11px/1.3 system-ui;color:#bcb0c8}
+#net .duelAvatar{flex:none;display:grid;place-items:center;width:42px;height:42px;background:linear-gradient(145deg,#60456f,#231832);border:1px solid #c6a36e;border-radius:50%;font:700 23px Georgia;color:#ffe4a9}
+#net .duelDeckArt{width:78px;height:57px;flex:none;border-radius:6px;overflow:hidden;border:1px solid #a98b5a}
+#net .duelDeckArt .artw,#modal .trainingPortrait .artw{width:100%;height:100%;background-size:cover;background-position:center;margin:0;position:relative;border:0}
+#net .duelDeckArt .titleBadge,#modal .trainingPortrait .titleBadge{display:none}
+#net .rankActions,#net .duelActions{grid-column:1/-1;display:flex;justify-content:center;align-items:stretch;gap:9px;flex-wrap:wrap;margin-top:6px}
+#net .rankActions button,#net .duelActions button,#net .privateOptions button{width:auto;max-width:100%;min-height:43px;margin:0;padding:10px 18px;font:650 14px/1.2 system-ui;border-radius:7px}
+#net .rankActions #findRank,#net .duelActions :is(#nextRank,#skipRank,#again),#net .privateOptions #create,#modal .trainingActions #trainingStart{background:linear-gradient(#ffedb4,#dba255);border:1px solid #ffe1a0;color:#301b27;box-shadow:inset 0 -2px #8e4c344d;flex:1}
+#net .duelActions :is(#exit,#back,#cancelNet,#return),#net .rankActions #back,#net .privateOptions #join,#modal .trainingActions #trainingCancel{background:#2a203a;border:1px solid #a4875e;color:#f0dfc1;box-shadow:none}
+#net .rankForm #error,#net>article[data-duel-view="private"] #error{grid-column:1/-1;font:12px/1.4 system-ui;color:#ffb7a4;margin:0}
+#net>article[data-duel-view="private"] #error:empty,#net .resultRewards:empty,#net .queueTime[hidden]{display:none}
+#net .privateIdentity{margin:0 auto 14px;width:100%;box-sizing:border-box}
+#net .privateOptions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#net .privateOptions section{display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:0;padding:17px;border:1px solid #a58a654c;border-radius:9px;background:linear-gradient(150deg,#33244080,#15101f);text-align:left}
+#net .privateOptions svg{width:38px;height:38px;fill:none;stroke:#e5c38d;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+#net .privateOptions h3{font:700 23px/1.1 Georgia;color:#f5ddb0;margin:0}
+#net .privateOptions p,#net .privateOptions label{font:12px/1.4 system-ui;color:#c6b9d0;margin:0}
+#net .privateOptions button{margin-top:auto;flex:none}
+#net .privateOptions input{width:100%;max-width:none;box-sizing:border-box;margin:0;text-transform:uppercase;font:600 16px system-ui;letter-spacing:.12em}
+#net .queueStage{display:grid;justify-items:center;gap:8px;padding:10px 6px 16px}
+#net .queueSigil{width:clamp(85px,15vh,145px);aspect-ratio:1;position:relative;display:grid;place-items:center;color:#edcc90}
+#net .queueSigil svg{width:66%;height:66%;fill:#d7a97614;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;filter:drop-shadow(0 0 14px #e1b97166)}
+#net .queueSigil i{position:absolute;inset:3px;border:1px solid #d8b77940;border-top:2px solid #eac78a;border-radius:50%;animation:duelOrbit 2.8s linear infinite}
+#net .queueSigil i:nth-child(2){inset:13%;border-top-color:transparent;border-bottom:2px solid #ac8cdf;animation-direction:reverse;animation-duration:4s}
+@keyframes duelOrbit{to{transform:rotate(360deg)}}
+#net .queueStatus,#net #rankPolicy{margin:0;font:13px/1.4 system-ui;color:#d1c4dc}
+#net .queueTime{min-width:120px;padding:4px 14px;border-radius:7px;background:#0e0a17a0;border:1px solid #aa8a593e}
+#net #queueClock{font:700 clamp(28px,5vw,43px)/1.15 system-ui;letter-spacing:.05em;margin:0;color:#ffe2a7}
+#net>article[data-duel-view="win"]{--duel-accent:#edc578;background:radial-gradient(ellipse at 50% 0,#62442c99,#181222 55%)}
+#net>article[data-duel-view="loss"]{--duel-accent:#d59598;background:radial-gradient(ellipse at 50% 0,#5d304590,#191222 55%)}
+#net>article[data-duel-view="draw"]{--duel-accent:#b9b3e1;background:radial-gradient(ellipse at 50% 0,#49446999,#191222 55%)}
+#net>article:is([data-duel-view="win"],[data-duel-view="loss"],[data-duel-view="draw"]){width:min(640px,100%)}
+#net .duelHeading svg{width:65px;height:65px;justify-self:center;fill:none;stroke:var(--duel-accent);stroke-width:1.5;stroke-linejoin:round;filter:drop-shadow(0 0 12px #c99a7960)}
+#net .resultFrame{fill:#231725;stroke-width:1.3}
+#net .resultInset{fill:#e2b77712;stroke-width:.7}
+#net .resultGlyph{stroke-width:2.5;stroke-linecap:round}
+#net .resultDetails{display:grid;gap:8px;text-align:center}
+#net .resultReason{font:13px/1.4 system-ui;color:#d4c9dc;margin:0}
+#net .resultProgress{display:flex;align-items:stretch;gap:9px;margin:13px 0}
+#net .resultProgress .seasonBar{flex:1;min-width:0;margin:0;width:auto}
+#net .trophyResult{display:grid;align-content:center;justify-items:center;gap:6px;min-width:90px;padding:9px 12px;background:#0d0a17b0;border:1px solid #aa8a594f;border-radius:9px;text-align:center}
+#net .trophyResult small{font:11px/1.2 system-ui;color:#cbbdd2}
+#net .trophyResult strong{font:700 32px/1 system-ui;color:#eed7ad;font-variant-numeric:tabular-nums}
+#net .trophyResult.negative strong{color:#f3a8ac}#net .trophyResult.positive strong{color:#a9dcb4}
+#net .resultRewards{padding:10px 14px;margin:10px 0;background:#251c32;border:1px solid #9e835b4d;border-radius:9px;text-align:left}
+#net .resultRewards h3{font:700 15px/1.3 system-ui;color:#f3dab0;margin:0 0 5px}
+#net .resultRewards p{font:13px/1.4 system-ui;margin:4px 0}
+/* Training uses a single versus panel, with the selected kings as the artwork. */
+#modal>.decision:has(>.trainingChooser){padding:0!important;border:0!important;background:none!important;box-shadow:none!important;width:min(820px,95vw);max-width:95vw;max-height:94dvh;overflow:auto}
+#modal .trainingChooser{width:100%;max-width:none;max-height:none;padding:clamp(12px,2.8vw,28px);gap:14px;border:1px solid #ab936c66;border-top:2px solid #e5c28b;border-radius:12px;background:linear-gradient(150deg,#241a34,#120e20);box-shadow:0 18px 65px #05030bb0;box-sizing:border-box;color:#f4e6cc}
+#modal .trainingHeading{text-align:center;display:grid;gap:5px}
+#modal .trainingHeading small{font:600 11px/1.3 system-ui;letter-spacing:.13em;color:#cab189}
+#modal .trainingHeading h2{font:700 clamp(23px,4vw,36px)/1.1 Georgia;margin:0;color:#ffe4b2}
+#modal .trainingVersus{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
+#modal .trainingSide{min-width:0;overflow:hidden;border:1px solid #ad8f645e;border-radius:9px;text-align:left;background:#100d1b}
+#modal .trainingPortrait{height:clamp(80px,18vh,180px);overflow:hidden;background:#21162f}
+#modal .trainingSideCopy{padding:9px 12px;display:grid;gap:4px}
+#modal .trainingSideCopy small{font:11px/1.3 system-ui;color:#c1b1ce;overflow-wrap:anywhere}
+#modal .trainingSideCopy strong{font:700 clamp(14px,2.2vw,20px)/1.15 Georgia;color:#ffe4b0;overflow-wrap:anywhere}
+#modal .trainingVS{display:grid;place-items:center;width:35px;height:35px;color:#e7c68f;font:700 16px Georgia;letter-spacing:.03em;border:1px solid #b49a71;border-radius:50%;background:#30203e}
+#modal .trainingSelection{display:grid;gap:7px;text-align:left}
+#modal .trainingSelection label{font:600 12px system-ui;color:#d6c7df}
+#modal .trainingNav{display:grid;grid-template-columns:38px minmax(0,1fr) 38px;gap:6px}
+#modal .trainingNav select{min-width:0;width:100%;font:600 13px system-ui;color:#f6e8d1;background:#1c1429;border:1px solid #9b805d;border-radius:6px;padding:7px}
+#modal .trainingNav button{width:100%;min-height:36px;margin:0;padding:0;font:700 22px Georgia;background:#352542;border:1px solid #a68b63;color:#ffe3ab;border-radius:6px}
+#modal .trainingSelection p{font:12px/1.4 system-ui;color:#cec0d7;margin:0;overflow-wrap:anywhere}
+#modal .trainingActions{display:flex;gap:9px;justify-content:center}
+#modal .trainingActions button{margin:0;min-height:40px;padding:8px 18px;font:650 14px system-ui;border-radius:7px}
+@media(max-width:540px){
+ #net .rankForm{grid-template-columns:1fr}
+ #net .privateOptions{grid-template-columns:1fr}
+ #net .privateOptions section{padding:12px}
+ #net .duelHeading{margin-bottom:12px}
+ #net .resultProgress .seasonBar{grid-template-columns:45px minmax(0,1fr);gap:6px;padding:7px}
+ #net .trophyResult{min-width:62px;padding:7px}
+ #net .trophyResult strong{font-size:25px}
+ #modal .trainingVersus{gap:5px}
+ #modal .trainingVS{width:25px;height:25px;font-size:11px}
+ #modal .trainingSideCopy{padding:7px}
+ #modal .trainingNav{grid-template-columns:30px minmax(0,1fr) 30px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #net>article[data-duel-view]:not([data-duel-view=""]){padding:12px 16px;max-height:calc(100dvh - 12px)}
+ #net .duelHeading{margin-bottom:9px;gap:3px}
+ #net .duelHeading h2{font-size:27px}
+ #net .duelHeading svg{width:39px;height:39px}
+ #net .queueStage{padding:0 0 6px;gap:4px}
+ #net .queueSigil{width:72px}
+ #net .rankForm{gap:7px}
+ #net .rankForm .seasonBar{min-height:74px}
+ #net .privateOptions section{padding:10px}
+ #net .resultProgress{margin:7px 0}
+ #net .resultRewards{margin:5px 0}
+ #modal .trainingChooser{gap:8px;padding:10px 14px}
+ #modal .trainingPortrait{height:75px}
+ #modal .trainingHeading h2{font-size:24px}
+}
+@media(prefers-reduced-motion:reduce){#net .queueSigil i{animation:none}}
