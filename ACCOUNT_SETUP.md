@@ -27,3 +27,13 @@ Hosting is not deployed by the GitHub commit. The owner must complete the CLI de
 
 ## Beta 6.2.14: convidados e recuperação
 Convidado usa arcane.guest.save.v1 no navegador, sem autenticação Firebase; jogo local e treinamento disponíveis. Online exige conta Google. Vinculação pelo menu Meu progresso; importa somente para perfil inexistente confirmado pelo servidor, com consentimento. Perfil existente e cópias locais são preservados. Criar outra conta permite escolher um e-mail diferente; não redefine perfil existente nem contorna regras. Se um perfil previamente usado não existir, oferece criação de novo após confirmação. Erro de permissão não significa ausência: mantém a conta e oferece convidado. DEV exige UID Google autorizado e artDeveloper no servidor; regras inalteradas. Teste Xbox/Firebase real pendente.
+
+## Reiniciar progresso (Beta 6.7.6)
+A transação substitui o save, gira sessão e escritor, remove permanentName e exclui somente a reserva de nome do mesmo UID. Preserva a conta Google e campos de servidor protegidos (eventos, inventário exclusivo e permissões DEV). O jogador escolhe nome novamente e recebe o tutorial. Convidados removem apenas seu save local.
+
+O responsável pelo Firebase deve publicar as regras antes do reset Google funcionar:
+```powershell
+git pull origin main
+npx firebase-tools deploy --only firestore:rules --project arcaedeck
+```
+Até lá as regras antigas recusam a transação inteira. Testar em conta descartável, incluindo outra aba antiga, reserva do nome liberado por outra conta e tentativas de excluir reservas de terceiros. Não apagar documentos manualmente. A implementação não foi testada no Firebase real.

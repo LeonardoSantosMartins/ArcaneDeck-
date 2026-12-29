@@ -82,7 +82,7 @@ function mode(){try{return localStorage.getItem(GUEST_MODE_KEY)||'';}catch{retur
 function guestExists(){try{return localStorage.getItem(GUEST_SAVE_KEY)!==null;}catch{return false;}}
 function guestButtonLabel(){guestButton.textContent=guestExists()?'Continuar como convidado':'Entrar como convidado';}
 function loadBeta(){
- if(!betaLoad)betaLoad=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./beta.js?v=6.7.5';s.onload=resolve;s.onerror=()=>{s.remove();reject(Error('Não foi possível carregar o jogo.'));};document.body.append(s);}).catch(e=>{betaLoad=null;throw e;});
+ if(!betaLoad)betaLoad=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./beta.js?v=6.7.6';s.onload=resolve;s.onerror=()=>{s.remove();reject(Error('Não foi possível carregar o jogo.'));};document.body.append(s);}).catch(e=>{betaLoad=null;throw e;});
  return betaLoad;
 }
 function guestSettings(){
@@ -420,7 +420,7 @@ async function chooseName(u,existing){
     const n=cleanName(input.value);
     if(!n){notice.textContent='Use de 1 a 22 caracteres, com pelo menos uma letra ou número.';return;}
     input.value=n;
-    if(!confirm('Usar “'+n+'” como nome permanente? Não será possível alterá-lo depois.'))return;
+    if(!confirm('Usar “'+n+'” como nome permanente? Só poderá escolher outro ao apagar o progresso.'))return;
     submit.disabled=true;input.disabled=true;notice.textContent='Reservando nome…';
     try{resolve(await reserveName(u,n))}
     catch(error){
@@ -510,6 +510,54 @@ async function bootstrap(u,interactive=false){
  }catch(e){if(e.displaced||displaced){loseSession();return;}ready=false;lock(true);fail(e);}
  finally{starting=false;guestButton.disabled=freshButton.disabled=false;guestButtonLabel();}
 }
+// Reset only the authenticated profile, not the Google account or protected
+// server fields. Release the reservation in the very same transaction.
+async function resetProgress(){
+ if(!ready||signingOut||starting||guestStarting||conflict||displaced)return;
+ if(G&&!G.over||!document.querySelector('#net').hidden)return toast('Volte ao menu antes de apagar o progresso.');
+ if(guestMode){
+  try{
+   if(localStorage.getItem(GUEST_SAVE_KEY)!==guestRaw)throw Error('O convidado foi alterado em outra aba. Reabra o jogo.');
+   ready=false;signingOut=true;lock(true);
+   localStorage.setItem(GUEST_MODE_KEY,'choose');
+   localStorage.removeItem(GUEST_SAVE_KEY);
+   clearIntent();location.replace(location.pathname+'?local=1');
+  }catch(e){ready=true;signingOut=false;lock(false);toast(describe(e));}
+  return;
+ }
+ const uid=user.uid,destination=ref;
+ const fresh=prepare({...SAVE.def(),battleIntro:'pending'}),payload=accountPayload(fresh);
+ const nextWriter=crypto.randomUUID(),nextSession=crypto.randomUUID();
+ signingOut=true;lock(true);message().textContent='Reiniciando seu duelista…';
+ let committed=false;
+ try{
+   await flush();await profileJob;
+   if(displaced||auth.currentUser?.uid!==uid)throw Error('Sessão alterada.');
+   ready=false;clearTimeout(timer);
+   await api.runTransaction(db,async tx=>{
+     const snap=await tx.get(destination),current=snap.exists()?cloudEnvelope(snap.data()):null;
+     if(!current||auth.currentUser?.uid!==uid||displaced)throw Error('Perfil ou sessão alterados.');
+     verifySession(current);
+     if(current.revision!==revision)throw Error('O progresso mudou em outro dispositivo. Reabra o jogo.');
+     const name=current.permanentName;
+     if(!name||cleanName(name)!==name)throw Error('Não foi possível identificar o nome reservado.');
+     tx.delete(api.doc(db,'usernames','n-'+name.toLowerCase()));
+     tx.update(destination,{permanentName:api.deleteField(),nickname:'',displayName:'',
+       payload,revision:current.revision+1,writer:nextWriter,seq:1,activeSession:nextSession,
+       updatedAt:api.serverTimestamp()});
+   });
+   committed=true;watch?.();SAVE.blocked=true;
+   localStorage.setItem(sessionKey(uid),nextSession);
+   localStorage.removeItem(GUEST_MODE_KEY);clearIntent();
+   try{await api.updateProfile(auth.currentUser,{displayName:null});}catch(e){console.warn('Nome Auth será atualizado na próxima escolha.',e);}
+   location.replace(location.pathname);
+ }catch(e){
+   if(committed){location.replace(location.pathname);return;}
+   if(displaced||e.displaced){loseSession();return;}
+   signingOut=false;
+   if(!conflict&&!watchFailed){ready=true;lock(false);toast(e.code==='permission-denied'?'Não foi possível apagar: as regras de redefinição do servidor precisam estar atualizadas. Nenhum nome foi liberado.':describe(e));}
+ }
+}
 async function logout(){
  if(!ready||signingOut)return;
  if(guestMode){
@@ -522,7 +570,7 @@ async function logout(){
  try{await flush();if(displaced)return;await api.signOut(auth);location.reload();}
  catch(e){if(displaced)return;signingOut=false;if(!conflict){lock(false);toast('Ainda há progresso pendente. Reconecte e tente novamente.');}}
 }
-window.ArcaneAccount={store,flush,logout,canFrameArt,canOpenLore,ready:()=>ready&&!guestMode,guest:()=>guestMode,linkGuest,uid:()=>guestMode?'guest:'+D.onlineProfile:user?.uid||'',retry:()=>flush().catch(()=>{})};
+window.ArcaneAccount={store,flush,logout,resetProgress,canFrameArt,canOpenLore,ready:()=>ready&&!guestMode,guest:()=>guestMode,linkGuest,uid:()=>guestMode?'guest:'+D.onlineProfile:user?.uid||'',retry:()=>flush().catch(()=>{})};
 window.addEventListener('online',()=>{if(ready&&pending)flush().catch(()=>{});});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&ready&&pending)flush().catch(()=>{});});
 document.querySelector('#accountLogout').onclick=logout;

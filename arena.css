@@ -594,3 +594,42 @@ html #menu.on #progressPage:not([hidden]){width:min(610px,94vw);max-height:94dvh
 .crestFooter{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#e4cfad;font:14px/1.3 Georgia;text-align:left}
 #modal .crestFooter button{margin:0;padding:8px 18px}
 @media(max-height:500px){#modal .decision.crestPicker{gap:6px;padding:12px 16px}#modal .crestPicker h2{font-size:20px}#modal .crestPicker .crestTabs button{padding:5px}#modal .crestGallery.symbols{grid-template-columns:repeat(5,minmax(0,58px));justify-content:center;gap:6px;padding:6px}}
+
+/* Duelist profile: focus on actual permanent collection and ranked progress. */
+html #menu.on #progressPage:not([hidden]){width:min(720px,94vw);gap:12px;overflow-x:hidden}
+#progressPage .progressHero{display:grid;gap:12px;padding:14px;border:1px solid #ae895a;border-radius:12px;background:radial-gradient(ellipse at 12% 0,#59416b,#24182f 75%);box-shadow:inset 0 0 0 2px #e6bf7d0c}
+#progressPage .progressHero .progressAvatar{width:46px;height:46px;border-radius:10px;background:linear-gradient(145deg,#785845,#35243e);border-color:#d7b375;font:700 24px Georgia}
+#progressPage .progressHero .progressIdentity strong{font:700 21px/1.15 Georgia;color:#fff0cc}
+#progressPage .progressTotals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border-top:1px solid #d0ad7040;padding-top:11px}
+#progressPage .progressTotals>div{display:grid;gap:3px;text-align:center;min-width:0}
+#progressPage .progressTotals>div+div{border-left:1px solid #d0ad702c}
+#progressPage .progressTotals strong{font:700 clamp(20px,4vw,29px)/1 Georgia;color:#ffe1a0;font-variant-numeric:tabular-nums}
+#progressPage .progressTotals small{font:11px/1.3 system-ui;color:#d8c8df;overflow-wrap:anywhere}
+#progressPage .progressCollection{display:grid;gap:8px}
+#progressPage .progressCollection h3{font:600 19px Georgia;color:#ffe0a4;margin:0}
+#progressPage #stats.progressMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0}
+#progressPage #stats .progressSpecial{--accent:#d6b78c;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 8px;min-width:0;padding:10px;border:1px solid color-mix(in srgb,var(--accent) 45%,#372942);background:linear-gradient(150deg,#302339,#17101f);border-radius:8px;box-shadow:inset 0 2px var(--accent)}
+#progressPage #stats .progressSpecial svg{width:23px;height:23px;color:var(--accent)}
+#progressPage #stats .progressSpecial strong{font:700 26px/1 Georgia;color:var(--accent);text-align:right}
+#progressPage #stats .progressSpecial small{grid-column:1/-1;font:600 11px/1.3 system-ui;color:#e6d8e7;overflow-wrap:anywhere}
+#progressPage #stats .ultra{--accent:#ffbb75}
+#progressPage #stats .super{--accent:#ceadff}
+#progressPage #stats .full{--accent:#a9deff}
+#progressPage #stats .golden{--accent:#f9d36f}
+#progressPage #stats .shiny{--accent:#9ce2ce}
+#progressPage #stats .event{--accent:#f3a3b7}
+#progressPage .progressNote{font:11px/1.35 system-ui;color:#bfb0c8;margin:0}
+#progressPage .progressDeck #kingSwitch{display:flex;align-items:center;text-align:left}
+#progressPage .progressDeck #kingSwitch>span:nth-child(2){flex:1}
+#progressPage details.accountSettings{border-top:1px solid #a7855740}
+#progressPage details.accountSettings[open]{display:grid;gap:7px}
+#progressPage details.accountSettings #accountLink[hidden]{display:none!important}
+#progressPage #accountEmail{overflow-wrap:anywhere}
+@media(max-width:520px),(max-height:620px){
+ html #menu.on #progressPage:not([hidden]){gap:8px;padding:10px}
+ #progressPage .progressHero{padding:9px;gap:8px}
+ #progressPage #stats .progressSpecial{padding:7px;gap:4px}
+ #progressPage #stats .progressSpecial svg{width:18px;height:18px}
+ #progressPage #stats .progressSpecial strong{font-size:23px}
+}
+@media(max-width:350px){#progressPage #stats.progressMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}}

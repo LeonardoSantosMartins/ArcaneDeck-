@@ -2007,7 +2007,7 @@ html #map{background:var(--wood-surface);background-size:cover}
 #victoryCache .vcTorn{animation:tear .31s ease-in both}
 @media(prefers-reduced-motion:reduce){#victoryCache .vcFlip{transition:none}#victoryCache .vcTorn{animation:none}}
 
-</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.7.5"></script><script src="./full-art-framing.js"></script><style>
+</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.7.6"></script><script src="./full-art-framing.js"></script><style>
 .boxTabs,.boxShelf{display:grid;gap:12px;margin:14px auto}
 .boxTabs{grid-template-columns:1fr 1.5fr;max-width:480px;gap:6px}
 .boxTabs button,.boxShelf button{color:#ffedc9;background:linear-gradient(#30223f,#140f20);border:1px solid #9b764e;border-radius:10px;padding:10px;cursor:pointer;font:bold 15px Georgia}
@@ -2043,7 +2043,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
 #modal.targetingEnergy button[data-energy-slot][aria-pressed=true]::after{content:'✓';background:#ffde7c;color:#201330;border-radius:50%;padding:3px 6px;font:bold 16px system-ui}
 </style></head>
   <body>
-    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.7.5 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
+    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. O nome só poderá ser alterado ao apagar o progresso.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.7.6 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
     <div id="accountNotice" hidden><span></span><button id="accountRetrySync">Sincronizar</button></div>
     <div id="menu" class="screen" inert>
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
@@ -2052,7 +2052,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.7.5 · Verificação automática</small></div>
+        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.7.6 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
         <button onclick="openShop()">Loja de cartas</button>
@@ -2087,19 +2087,15 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
         <button data-page="home">‹ Voltar</button>
       </div>
       <div class="menuPanel" id="progressPage" hidden>
-        <header class="progressHead"><div><small>ARCANE DECK · PERFIL</small><h2>Meu progresso</h2></div><button type="button" data-page="preferences">‹ Voltar</button></header>
-        <div id="stats" class="progressMetrics" aria-label="Resumo da coleção">
-          <div><small>Cartas diferentes</small><strong id="progressUnique">0</strong><span>Na coleção</span></div>
-          <div><small>Cartas no deck ativo</small><strong id="progressDeckSize">0</strong><span id="progressDeckRange">40–60 cartas</span></div>
-        </div>
-        <section class="progressSection"><h3>Deck ativo</h3>
+        <header class="progressHead"><div><small>PERFIL DO DUELISTA</small><h2>Minha coleção</h2></div><button type="button" data-page="preferences">‹ Voltar</button></header>
+        <section class="progressHero"><div class="progressIdentity"><span class="progressAvatar" id="accountAvatar" aria-hidden="true">G</span><div><strong id="accountName"></strong><small id="accountType">Conta Google</small></div></div><div class="progressTotals"><div><strong id="progressUnique">0</strong><small>Cartas diferentes</small></div><div><strong id="progressCopies">0</strong><small>Cópias na coleção</small></div><div><strong id="progressTrophies">0</strong><small>Troféus</small></div></div></section>
+        <section class="progressCollection"><h3>Cartas especiais</h3><div id="stats" class="progressMetrics" aria-label="Cartas especiais na coleção"></div><p class="progressNote">Raridades e acabamentos podem se sobrepor. Cópias temporárias do Rogue não entram na contagem.</p></section>
+        <section class="progressSection progressDeck"><h3>Deck ativo</h3>
           <button id="kingSwitch" onclick="openDeckManager('rogue')" title="Gerenciar deck ativo">
-            <span id="activeKingArt"></span><span><small>Rei equipado</small><strong id="activeKing"></strong><em id="kingAbility"></em><span id="progressDeckName"></span></span><span aria-hidden="true">›</span>
-          </button>
-          <button id="victoryCacheMenu" hidden onclick="showVictoryCache()">Baús de todas as coleções</button>
+            <span id="activeKingArt"></span><span><strong id="activeKing"></strong><em id="kingAbility"></em><span id="progressDeckName"></span><small><span id="progressDeckSize">0</span> cartas <span id="progressDeckRange"></span></small></span><span aria-hidden="true">›</span>
+          </button><button id="victoryCacheMenu" hidden onclick="showVictoryCache()">Baús de todas as coleções</button>
         </section>
-        <section class="progressSection accountSettings"><h3>Minha conta</h3><div class="progressIdentity"><span class="progressAvatar" id="accountAvatar" aria-hidden="true">G</span><div><small id="accountType">Conta Google</small><strong id="accountName"></strong><small id="accountEmail"></small></div></div><div id="accountSync" role="status"></div><button id="accountLink" type="button" hidden>Vincular e-mail Google</button><button id="accountLogout">Sair da conta Google</button></section>
-        <details class="progressDanger"><summary>Gerenciar dados do jogo</summary><p>Apagar progresso é uma ação destrutiva. Confira a confirmação antes de continuar.</p><button id="erase" onclick="resetSave()">Apagar progresso</button></details>
+        <details class="progressDanger accountSettings"><summary>Configurações da conta</summary><small id="accountEmail"></small><div id="accountSync" role="status"></div><button id="accountLink" type="button" hidden>Vincular e-mail Google</button><button id="accountLogout">Sair da conta Google</button><p>Apagar progresso libera o nome e reinicia o duelista. A conta Google e registros exclusivos do servidor permanecem.</p><button id="erase" onclick="resetSave()">Apagar progresso</button></details>
       </div>
       <div class="forestCaption">
         <div class="menuExpansionTitles"><div class="menuExpansionSlide"><small>Caipora</small><h2>Guardiões Selvagens</h2></div><div class="menuExpansionSlide" aria-hidden="true"><small></small><h2></h2></div></div>
@@ -3091,15 +3087,37 @@ function show(id) {
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id == id));
   window.arcaneOrientation?.();if(id==='menu') startMenuSlideshow(); else stopMenuSlideshow();
 }
-function renderProgress(){
-  const unique=Object.keys(D.col||{}).filter(id=>CARDS[id]&&!isBasicEnergy(id)&&D.col[id]>0).length;
-  const size=dsize(D.deck?.cards||{});
-  $('#progressUnique').textContent=unique.toLocaleString('pt-BR');
-  $('#progressDeckSize').textContent=size.toLocaleString('pt-BR');
-  $('#progressDeckRange').textContent=size<40?'Mínimo: 40 cartas':size>60?'Máximo: 60 cartas':'40–60 cartas';
-  $('#progressDeckName').textContent=D.deck?.name||'Gerenciar deck';
-  victoryCacheMenu();
+function progressCollectionStats(data){
+ const stats={unique:0,copies:0,ultra:0,super:0,full:0,golden:0,event:0,shiny:0};
+ for(const [id,n] of Object.entries(data.col||{})){
+   const c=CARDS[id];if(!c||isBasicEnergy(id)||!Number.isSafeInteger(n)||n<=0)continue;
+   stats.unique++;stats.copies+=n;
+   if(c.rar==='ultra raro')stats.ultra+=n;
+   if(c.rar==='super raro')stats.super+=n;
+   if(c.eventExclusive||c.type==='resonance')stats.event+=n;
+   const counts=CardFinishes.copyCounts(data,id);
+   stats.full+=counts.full;stats.golden+=counts.golden;stats.shiny+=counts.shiny;
+ }
+ return stats;
 }
+function progressSpecialTile(kind,label,count){
+ const symbols={ultra:'M12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9Z',super:'m12 2 9 10-9 10L3 12Z M8 12h8',full:'M5 3h14v18H5z M8 16l3-4 3 3 2-5 2 6',golden:'M3 7l5 4 4-7 4 7 5-4-2 12H5z',event:'M5 22V2m0 2q4-3 8 0t7 0v10q-4 3-8 0t-7 0',shiny:'M12 2l2 7 8 3-8 3-2 7-2-7-8-3 8-3z'};
+ return '<div class="progressSpecial '+kind+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="'+symbols[kind]+'"/></svg><strong>'+count.toLocaleString('pt-BR')+'</strong><small>'+label+'</small></div>';
+}
+function renderProgress(){
+ const s=progressCollectionStats(D),size=dsize(D.deck?.cards||{});
+ $('#progressUnique').textContent=s.unique.toLocaleString('pt-BR');
+ $('#progressCopies').textContent=s.copies.toLocaleString('pt-BR');
+ $('#progressTrophies').textContent=(D.rankedSeason?.points||0).toLocaleString('pt-BR');
+ $('#stats').innerHTML=[['ultra','Ultra Raras'],['super','Super Raras'],['full','Full Arts'],['golden','Douradas'],['shiny','Brilhantes'],['event','De eventos na coleção']].map(([k,label])=>progressSpecialTile(k,label,s[k])).join('');
+ $('#progressDeckSize').textContent=size.toLocaleString('pt-BR');
+ $('#progressDeckRange').textContent=size<40?'· mínimo 40':size>60?'· máximo 60':'';
+ $('#progressDeckName').textContent=D.deck?.name||'Gerenciar deck';
+ const name=D.onlineNickname||'';
+ $('#accountAvatar').textContent=name.charAt(0).toUpperCase()||'D';
+ victoryCacheMenu();
+}
+
 function menuPage(id){
   if(id==='preferences')syncEnemyCatalogAccess();
   if(id==='progressPage'){menuKing();renderProgress();}
@@ -3133,12 +3151,9 @@ function toMenu() {
 
 }
 function resetSave() {
-  if (!confirm('Apagar todo o progresso deste perfil, incluindo coleção, decks e Modo Rogue (run, cartas e moedas)? Esta ação é irreversível.') || prompt('Digite APAGAR para confirmar.')!=='APAGAR') return;
-  const fresh=normalizeDecks(SAVE.def());
-  if(window.ArcaneAccount){
-    for(const key of ['onlineProfile','rankedSeason','rankedHistory','onlineNickname'])fresh[key]=D[key];
-    if(!SAVE.store(fresh))return;D=fresh;toMenu();toast('Progresso da conta reiniciado.');return;
-  }
+  if (!confirm('Apagar o progresso deste perfil, incluindo nome, coleção, decks, moedas, ranque, Passe de Batalha e Rogue? Você escolherá um nome novamente. Registros exclusivos do servidor são preservados. Esta ação é irreversível.') || prompt('Digite APAGAR para confirmar.')!=='APAGAR') return;
+  if(window.ArcaneAccount)return window.ArcaneAccount.resetProgress();
+  const fresh=normalizeDecks({...SAVE.def(),battleIntro:'pending'});
   SAVE.blocked=false;
   if(!SAVE.store(fresh))return;
   D=fresh;
@@ -3152,7 +3167,7 @@ function resetSave() {
     return;
   }
   toMenu();
-  toast('Progresso apagado, incluindo o Modo Rogue.');
+  window.ArcaneLesson?.offer();
 }
 // ---------- decks
 function energies() {
@@ -7104,7 +7119,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 6.7.5</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 6.7.6</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -8817,8 +8832,8 @@ if (window !== top && location.search==='?referee') {
 
 </script>
   <section hidden id="net"><article></article></section>
-    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.7.5"></script><script src="./deck-shop.js"></script>
-<script src="./battle-pass.js"></script><link rel="stylesheet" href="./lesson.css"><script src="./lesson.js"></script><script src="./account.js?v=6.7.5"></script>
+    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.7.6"></script><script src="./deck-shop.js"></script>
+<script src="./battle-pass.js"></script><link rel="stylesheet" href="./lesson.css"><script src="./lesson.js"></script><script src="./account.js?v=6.7.6"></script>
 <link rel="stylesheet" href="./lore.css"><script src="./lore.js"></script>
 <link rel="stylesheet" href="./arena.css"><script src="./arena.js"></script>
 <link rel="stylesheet" href="./special.css"><script src="./summons.js"></script><script src="./events.js"></script>
