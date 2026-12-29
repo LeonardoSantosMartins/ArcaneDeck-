@@ -115,7 +115,8 @@ html #menu.on :is(#preferences,#progressPage):not([hidden]){max-height:94dvh;wid
 #menu.on #preferences:not([hidden]){display:grid;grid-template-columns:1fr 1fr}
 #preferences :is(h2,.homeUpdate),#preferences>button[data-page=home]{grid-column:1/-1}
 #menu #preferences .menuRow{width:100%;margin:0}
-#menu #preferences button,#menu #progressPage button:not(#kingSwitch){width:100%;margin:0;min-height:36px;height:100%;font:600 clamp(12px,1.9dvh,18px) system-ui;text-transform:none;letter-spacing:0;border-radius:8px}
+#menu #preferences button,#menu #progressPage button:not(#kingSwitch){width:100%;margin:0;min-height:36px;font:600 clamp(12px,1.9dvh,18px) system-ui;text-transform:none;letter-spacing:0;border-radius:8px}
+#menu #preferences button{height:100%}
 #menu #preferences .homeUpdate{width:100%;display:flex;gap:12px;align-items:center;justify-content:center;margin:0}
 #menu #preferences #checkVersion{width:auto;padding:.3em .6em;font-size:12px}
 #preferences h2,#progressPage h2,#deckManager .dmHead h2,#shop .shopIntro h1{color:#ffe8ab;font-family:Georgia;text-shadow:0 2px 6px #120818}
@@ -622,7 +623,7 @@ html #menu.on #progressPage:not([hidden]){width:min(720px,94vw);gap:12px;overflo
 #progressPage .progressDeck #kingSwitch{display:flex;align-items:center;text-align:left}
 #progressPage .progressDeck #kingSwitch>span:nth-child(2){flex:1}
 #progressPage details.accountSettings{border-top:1px solid #a7855740}
-#progressPage details.accountSettings[open]{display:grid;gap:7px}
+#progressPage details.accountSettings[open]{display:block}
 #progressPage details.accountSettings #accountLink[hidden]{display:none!important}
 #progressPage #accountEmail{overflow-wrap:anywhere}
 @media(max-width:520px),(max-height:620px){
@@ -633,3 +634,27 @@ html #menu.on #progressPage:not([hidden]){width:min(720px,94vw);gap:12px;overflo
  #progressPage #stats .progressSpecial strong{font-size:23px}
 }
 @media(max-width:350px){#progressPage #stats.progressMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Account actions must retain intrinsic height, independent of the menu grid. */
+html #menu.on #progressPage:not([hidden])> *{flex-shrink:0;min-width:0}
+#menu #progressPage .progressHead>button[data-page]{width:auto;flex:0 0 auto;height:auto;min-height:34px;max-height:none;padding:7px 13px;font:600 12px/1.25 system-ui}
+#progressPage details.accountSettings{padding:0 10px;border:1px solid #82694f75;border-radius:9px;background:#1b1426;text-align:left;min-height:0}
+#progressPage details.accountSettings>summary{padding:10px 2px;color:#ead5aa;font:600 12px/1.4 system-ui}
+#progressPage .progressAccountBody{display:flex;flex-direction:column;gap:9px;padding:0 2px 11px;min-width:0}
+#progressPage .progressAccountRow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+#progressPage .progressAccountCopy{display:grid;flex:1 1 0;gap:4px;min-width:0;overflow-wrap:anywhere}
+#progressPage .progressAccountCopy>strong{color:#f2cfcc;font:600 12px/1.3 system-ui}
+#progressPage .progressAccountCopy>p{margin:0;font:11px/1.4 system-ui;color:#cdb7c5}
+#progressPage #accountEmail{font:12px/1.35 system-ui;color:#ded1e4}
+#progressPage #accountSync{padding:0;background:none;font-size:11px}
+#progressPage .progressResetRow{border-top:1px solid #a8797b35;padding-top:9px}
+#menu #progressPage .progressAccountBody button:is(#accountLogout,#accountLink,#erase){flex:0 0 auto;align-self:center;width:auto;max-width:100%;height:auto;min-height:36px;max-height:none;margin:0;padding:8px 13px;white-space:normal;font:600 12px/1.3 system-ui;letter-spacing:0;border-radius:6px;box-shadow:none}
+#menu #progressPage .progressAccountBody #accountLogout{background:#292036;color:#e9d9f0;border-color:#796788}
+#menu #progressPage .progressAccountBody #erase{background:#3c202c;color:#ffc3c9;border-color:#9f535f}
+#menu #progressPage .progressAccountBody #accountLink{align-self:flex-start}
+#menu #progressPage .progressAccountBody button:focus-visible{outline:2px solid #e6c98a;outline-offset:2px}
+@media(max-width:480px){
+ #progressPage .progressAccountRow{flex-wrap:wrap;gap:6px}
+ #progressPage .progressAccountCopy{flex-basis:100%}
+ #menu #progressPage .progressAccountBody button:is(#accountLogout,#accountLink,#erase){min-height:38px}
+}
