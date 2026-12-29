@@ -1,4 +1,6 @@
-# Arcane Deck Web · Beta 6.7.24
+# Arcane Deck Web · Beta 6.7.25
+
+- Preços dos versos cosméticos ajustados para 600–1.200 moedas: Lua Cheia 600, Coração do Mar 750, Jardim Real 750, Lua Rubra 950 e Coroa Solar 1.200. Selo Arcano continua gratuito. Compras anteriores, seleção por deck e troca gratuita preservadas. Testes simulados de preço e compra e sintaxe verificados; validação visual pendente.
 
 - Versos cosméticos agora são adquiridos uma vez por conta e equipados individualmente por deck no editor ou no menu de opções do deck. Loja apenas desbloqueia o cosmético; troca gratuita e reutilização em vários decks. A antiga seleção global é migrada para decks existentes e para a run em andamento; decks novos usam Selo Arcano. Treino, Rogue, ranqueada contra bot e duelos online capturam a escolha do deck utilizado. Versos bloqueados ou inválidos retornam ao clássico. Reset continua removendo os desbloqueios. Sintaxe e testes simulados de compra, migração, seleção independente, bloqueios e persistência após normalização aprovados; testes visuais e partidas online reais pendentes.
 
