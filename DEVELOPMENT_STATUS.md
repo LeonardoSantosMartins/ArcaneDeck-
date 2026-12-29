@@ -1,5 +1,6 @@
-# Arcane Deck Web · Beta 6.6.11
+# Arcane Deck Web · Beta 6.6.12
 
+- Pergaminho envelhecido na descrição de Itens, Ferramentas, Magias, Cenários e Armadilhas Full Art e Douradas, com texto escuro e tamanho adaptado a descrições longas. Arte, molduras, brilho, demais tipos/variantes e regras preservados. Validar a leitura em cartas pequenas e ampliadas.
 - Seleção de cartas em uma faixa horizontal, elegíveis primeiro, com roda do mouse, arrastar e toque. Confirmação fora da faixa, preservando seleção e posição ao redesenhar. Painel de ações compacto; inspeção ampliada permanece disponível. Mantidas as revelações limitadas em ordem de topo. Validar visual e gestos em partida real.
 - Indicadores verdes pulsantes para ações disponíveis no turno (mão, Rei, habilidades de criaturas e Cenários), com botão Passar turno destacado quando não há outras ações desse tipo. O árbitro online transmite apenas os indicadores do próprio jogador, não o conteúdo do deck. Passe gratuito reduzido a cinco cartas especiais garantidas (três Full Arts e duas Douradas), preservando níveis, premium e resgates anteriores. Validar comportamento e visual em partidas completas.
 - Buscas completas mostram todas as cópias do deck, com acabamento individual e opções inválidas em preto e branco, bloqueadas. Efeitos que revelam apenas o topo continuam limitados. Passe gratuito com três Full Arts garantidas; demais Full Arts substituídas por pacotes ou moedas. Premium e resgates anteriores preservados.
