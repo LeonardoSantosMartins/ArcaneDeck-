@@ -2007,7 +2007,7 @@ html #map{background:var(--wood-surface);background-size:cover}
 #victoryCache .vcTorn{animation:tear .31s ease-in both}
 @media(prefers-reduced-motion:reduce){#victoryCache .vcFlip{transition:none}#victoryCache .vcTorn{animation:none}}
 
-</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.6.10"></script><script src="./full-art-framing.js"></script><style>
+</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.6.11"></script><script src="./full-art-framing.js"></script><style>
 .boxTabs,.boxShelf{display:grid;gap:12px;margin:14px auto}
 .boxTabs{grid-template-columns:1fr 1.5fr;max-width:480px;gap:6px}
 .boxTabs button,.boxShelf button{color:#ffedc9;background:linear-gradient(#30223f,#140f20);border:1px solid #9b764e;border-radius:10px;padding:10px;cursor:pointer;font:bold 15px Georgia}
@@ -2038,7 +2038,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 </style><style>#chooseName:not([hidden]){display:grid;gap:10px;text-align:left}#chooseName input{padding:12px;width:100%;min-width:0;border-radius:8px;background:#181126;color:white;border:1px solid #ddba72;font-size:16px}#chooseName [role=status]{color:#ffcb94}#accountGate article:has(#chooseName:not([hidden])){max-height:92dvh;overflow:auto}#accountGate [hidden]{display:none!important}</style></head>
   <body>
-    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.6.10 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
+    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.6.11 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
     <div id="accountNotice" hidden><span></span><button id="accountRetrySync">Sincronizar</button></div>
     <div id="menu" class="screen" inert>
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
@@ -2047,7 +2047,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.6.10 · Verificação automática</small></div>
+        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.6.11 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
         <button onclick="openShop()">Loja de cartas</button>
@@ -3417,8 +3417,9 @@ function displayDeckChoices(list,p=G?.p[choiceViewer()]){
  });
  // Full searches show a catalog, not the hidden draw order.
  entries.sort((a,b)=>CARDS[a.id].name.localeCompare(CARDS[b.id].name,'pt-BR')||choiceFinish(a).localeCompare(choiceFinish(b)));
- return [...other,...entries];
+ return eligibleChoicesFirst([...other,...entries]);
 }
+function eligibleChoicesFirst(list){return list.slice().sort((a,b)=>Number(a.ok===false)-Number(b.ok===false));}
 function choiceLabel(x){return (x.tag||'')+(x.ok===false?' · Indisponível':'');}
 
 function interceptor(owner,lane,a){
@@ -3793,12 +3794,14 @@ function expansionChoice(o,finish,onCancel){
   let g=base.assignEnergy!=null?{...base,min:1,max:1,label:'Anexar '+CARDS[G.p[0].deck[chosen[0][base.assignEnergy]]].name+' a qual criatura?'}:base.countFrom==null?base:{...base,min:chosen[base.countFrom].length,max:chosen[base.countFrom].length},selected=new Set();
   if(g.summonSlot)return chooseSummonSlot(g.list.map(x=>x.ref),ref=>{chosen.push([ref]);stage++;page()},cancel);
   if(g.fieldEnergy)return chooseFieldEnergy(g.list,ref=>{chosen.push([ref]);stage++;page()},cancel);
-  g={...g,list:displayDeckChoices(g.list)};
+  g={...g,list:eligibleChoicesFirst(displayDeckChoices(g.list))};
   const fromHand=g.list.some(x=>x.tag==='Mão');
-  const dr=()=>{const scroll=modal.querySelector('.expPick')?.scrollTop||0;openChoice(`<small>${o.title} · ${stage+1}/${groups.length}</small><h2>${g.label}</h2><p>Selecione ${g.min===g.max?g.min:'até '+g.max} · ${selected.size}</p><div class="row pick expPick">${g.list.map((x,i)=>`<button class="cardChoice ${fromHand&&x.ok!==false?'handEligible':''}" data-exp-pick="${i}" aria-pressed="${selected.has(i)}" ${x.ok===false?'disabled':''}>${choiceCardHTML(x)}<span>${escDeck(choiceLabel(x))}</span></button>`).join('')}</div><div><button id="cancelExp">Cancelar</button><button id="nextExp" ${selected.size<g.min||selected.size>g.max?'disabled':''}>${stage+1===groups.length?'Confirmar':'Próxima escolha'}</button></div>`,cancel);
-  modal.querySelector('.expPick').scrollTop=scroll;
+  let scroll=0;
+  const dr=()=>{openChoice(`<small>${o.title} · ${stage+1}/${groups.length}</small><h2>${g.label}</h2><p>Selecione ${g.min===g.max?g.min:'até '+g.max} · ${selected.size}</p><div class="row pick expPick choiceRail">${g.list.map((x,i)=>`<button class="cardChoice ${fromHand&&x.ok!==false?'handEligible':''}" data-exp-pick="${i}" aria-pressed="${selected.has(i)}" ${x.ok===false?'disabled':''}>${choiceCardHTML(x)}<span>${escDeck(choiceLabel(x))}</span></button>`).join('')}</div><div><button id="cancelExp">Cancelar</button><button id="nextExp" ${selected.size<g.min||selected.size>g.max?'disabled':''}>${stage+1===groups.length?'Confirmar':'Próxima escolha'}</button></div>`,cancel);
+  const rail=modal.querySelector('.expPick');rail.scrollLeft=scroll;
+  bindChoiceRail(rail);
   setHandChoices(fromHand?g.list.filter(x=>x.ok!==false&&x.tag==='Mão').map(x=>x.ref):null);
-  for(const b of modal.querySelectorAll('[data-exp-pick]'))b.onclick=()=>{const n=+b.dataset.expPick;if(g.list[n].ok===false)return;if(selected.has(n))selected.delete(n);else if(selected.size<g.max)selected.add(n);else if(g.max===1){selected.clear();selected.add(n);}dr();};$('#cancelExp').onclick=cancel;$('#nextExp').onclick=()=>{if(selected.size<g.min||selected.size>g.max)return;chosen.push([...selected].map(n=>g.list[n].ref));stage++;page();};};dr();
+  for(const b of modal.querySelectorAll('[data-exp-pick]'))b.onclick=()=>{const n=+b.dataset.expPick;if(g.list[n].ok===false)return;scroll=rail.scrollLeft;if(selected.has(n))selected.delete(n);else if(selected.size<g.max)selected.add(n);else if(g.max===1){selected.clear();selected.add(n);}dr();};$('#cancelExp').onclick=cancel;$('#nextExp').onclick=()=>{if(selected.size<g.min||selected.size>g.max)return;chosen.push([...selected].map(n=>g.list[n].ref));stage++;page();};};dr();
  }page();
 }
 // A cada derrota, cada fonte viva e não congelada gera uma busca. Nunca em evolução, Pulo ou descarte voluntário.
@@ -6201,15 +6204,15 @@ function go(fn) {
   res(r);
 }
 function chooser(title, list, cb, onCancel) {
-  list=displayDeckChoices(list);
+  list=eligibleChoicesFirst(displayDeckChoices(list));
   const m = $('#modal');
   let sel = -1;
   m.classList.add('on');
   m.dataset.v = 1;
   const dr = () => {
-    const scroll=m.querySelector('.pick')?.scrollTop||0;
-    m.innerHTML = `<h2>${title}</h2><div class="row pick">${list.map((x,i)=>`<button class="cardChoice" onclick="pkSel(${i})" aria-pressed="${sel===i}" ${x.ok===false?'disabled':''}>${choiceCardHTML(x)}<span>${escDeck(choiceLabel(x))}</span></button>`).join('')}</div><div><button onclick="pkOk()" ${sel<0?'disabled':''}>✔ Confirmar</button><button onclick="pkNo()">Cancelar</button></div>`;
-    m.querySelector('.pick').scrollTop=scroll;
+    const scroll=m.querySelector('.choiceRail')?.scrollLeft||0;
+    m.innerHTML = `<h2>${title}</h2><div class="row pick choiceRail">${list.map((x,i)=>`<button class="cardChoice" onclick="pkSel(${i})" aria-pressed="${sel===i}" ${x.ok===false?'disabled':''}>${choiceCardHTML(x)}<span>${escDeck(choiceLabel(x))}</span></button>`).join('')}</div><div><button onclick="pkOk()" ${sel<0?'disabled':''}>✔ Confirmar</button><button onclick="pkNo()">Cancelar</button></div>`;
+    const rail=m.querySelector('.choiceRail');rail.scrollLeft=scroll;bindChoiceRail(rail);
   };
   window.pkSel = (i) => {
     if (!list[i]||list[i].ok === false) return;
@@ -6821,12 +6824,54 @@ function chooseFieldEnergy(list,select,cancel){
     select(choices[index].ref);
   });
 }
+// Native swipe on touch, wheel and drag on mouse/pen.
+const boundChoiceRails=new WeakSet();
+function bindChoiceRail(rail){
+ if(!rail||boundChoiceRails.has(rail))return;
+ boundChoiceRails.add(rail);
+ let drag=null,suppress=false;
+ function end(e){
+   if(!drag||drag.id!==e.pointerId)return;
+   const d=drag;drag=null;rail.classList.remove('choiceDragging');
+   if(rail.hasPointerCapture(d.id))rail.releasePointerCapture(d.id);
+   if(d.moved)suppress=true;
+ }
+ rail.addEventListener('pointerdown',e=>{
+   if(e.isPrimary===false||e.button!==0||drag)return;
+   suppress=false;
+   if(e.pointerType==='touch'||rail.scrollWidth<=rail.clientWidth)return;
+   drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:rail.scrollLeft,moved:false};
+ });
+ rail.addEventListener('pointermove',e=>{
+   if(!drag||e.pointerId!==drag.id)return;
+   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+   if(!drag.moved){
+     if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){drag=null;return;}
+     if(Math.abs(dx)<7)return;
+     drag.moved=true;suppress=true;rail.setPointerCapture(e.pointerId);rail.classList.add('choiceDragging');
+   }
+   rail.scrollLeft=Math.min(Math.max(0,rail.scrollWidth-rail.clientWidth),Math.max(0,drag.left-dx));
+   if(e.cancelable)e.preventDefault();
+ },{passive:false});
+ rail.addEventListener('pointerup',end);
+ rail.addEventListener('pointercancel',end);
+ rail.addEventListener('lostpointercapture',end);
+ rail.addEventListener('pointerleave',e=>{if(drag&&!drag.moved&&e.pointerId===drag.id)drag=null;});
+ rail.addEventListener('dragstart',e=>e.preventDefault());
+ rail.addEventListener('click',e=>{if(suppress&&e.detail!==0){suppress=false;e.preventDefault();e.stopImmediatePropagation();}},true);
+ rail.addEventListener('wheel',e=>{
+   if(e.ctrlKey||rail.scrollWidth<=rail.clientWidth||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+   rail.scrollLeft+=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?rail.clientWidth:1);
+   e.preventDefault();
+ },{passive:false});
+}
 function openChoice(html, escape) {
   Stage.clearTargets();
   $('#pop').style.display = 'none';
   modal.classList.add('on');
   modal.dataset.v = '';
   modal.innerHTML = '<section class="decision">' + html + '</section>';
+  modal.querySelectorAll('.choiceRail').forEach(bindChoiceRail);
   modal.escape = escape;
 }
 function closeChoice() {
@@ -6947,7 +6992,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 6.6.10</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 6.6.11</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -8621,8 +8666,8 @@ if (window !== top && location.search==='?referee') {
 
 </script>
   <section hidden id="net"><article></article></section>
-    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.6.10"></script><script src="./deck-shop.js"></script>
-<script src="./battle-pass.js"></script><script src="./account.js?v=6.6.10"></script>
+    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.6.11"></script><script src="./deck-shop.js"></script>
+<script src="./battle-pass.js"></script><script src="./account.js?v=6.6.11"></script>
 <link rel="stylesheet" href="./lore.css"><script src="./lore.js"></script>
 <link rel="stylesheet" href="./arena.css"><script src="./arena.js"></script>
 <link rel="stylesheet" href="./special.css"><script src="./summons.js"></script><script src="./events.js"></script>
@@ -8726,6 +8771,37 @@ if (window !== top && location.search==='?referee') {
 @media(prefers-reduced-motion:reduce){
  #hand > .actionReady > .card,#table .slot.actionReady > .card,#table .slot.actionReady > .cr,#table .pass.actionReady,#modal>.trapDecision,#modal .pick .cardChoice>.card{animation:none!important}
 }
+/* Full searches: one horizontal row, with the confirm/cancel controls outside it. */
+#modal .pick.choiceRail,html.mobileDevice #modal .pick.choiceRail{
+ --cw:clamp(88px,min(17vw,33dvh),190px);--ch:calc(var(--cw)*1.4);
+ display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+ justify-content:flex-start!important;align-items:stretch!important;
+ gap:12px;width:min(90vw,1160px);max-width:100%;max-height:none;
+ overflow-x:auto!important;overflow-y:hidden!important;box-sizing:border-box;
+ padding:14px 12px 18px;flex:0 1 auto;scrollbar-width:thin;
+ scrollbar-color:#a68b57 #21152e;overscroll-behavior-x:contain;touch-action:pan-x;
+ cursor:grab;user-select:none;
+}
+#modal .choiceRail>.cardChoice{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-width:0;margin:0;padding:7px;white-space:normal;max-width:none;cursor:inherit}
+#modal .choiceRail>.cardChoice>.card{flex-shrink:0;pointer-events:none}
+#modal .choiceRail>.cardChoice>span{max-width:var(--cw);font-size:12px;line-height:1.2;overflow-wrap:anywhere}
+#modal .choiceRail>.cardChoice:disabled{pointer-events:none}
+#modal .choiceRail.choiceDragging,#modal .choiceRail.choiceDragging *{cursor:grabbing!important}
+#modal .decision:has(>.choiceRail){width:fit-content;max-width:96vw;max-height:88dvh}
+#modal .choiceActions{flex-wrap:wrap;justify-content:center;gap:6px}
+#modal .choiceRail:not(:has(>.cardChoice)){display:none!important}
+/* Compact action panel: preserve every action and the full-size inspection dialog. */
+#game.on ~ #pop.pin.fieldInspect{
+ --pw:clamp(105px,min(12vw,23dvh),145px);
+ width:clamp(145px,17vw,200px);max-height:min(72dvh,530px);
+ gap:4px;padding:7px;border:1px solid #a88a58;border-radius:8px;
+ background:#1b122bea;box-shadow:0 4px 18px #0009;
+}
+#game.on ~ #pop.fieldInspect .bigc{align-self:center}
+#game.on ~ #pop.fieldInspect .pst,#game.on ~ #pop.fieldInspect .hint{font-size:11px;line-height:1.25;padding:4px 5px}
+#game.on ~ #pop.fieldInspect button{font-size:11px;line-height:1.2;padding:6px 7px;white-space:normal;flex-shrink:0}
+html.mobileDevice #game.on ~ #pop.pin.fieldInspect{--pw:min(22dvh,104px);width:clamp(120px,16vw,150px);max-height:76dvh;padding:5px}
+html.mobileDevice #game.on ~ #pop.fieldInspect button{min-height:30px}
 </style>
 </body>
 </html>

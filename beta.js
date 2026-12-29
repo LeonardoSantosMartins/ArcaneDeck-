@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-6.6.10',net=$('#net'),panel=net.firstElementChild;
+const version='beta-6.6.11',net=$('#net'),panel=net.firstElementChild;
 const guestProfile=window.ArcaneAccount.guest?.()===true;
 const key='arcane.beta.nickname.'+window.ArcaneAccount.uid();let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
@@ -830,6 +830,7 @@ window.paintChallenge=view=>paint(view,true);
 function paint(v,event=false){
   if(!v||!event&&latest&&v.revision<latest.revision)return;
   const fresh=!G||G.tn!==v.tn;
+  const previousRail=$('#modal .choiceRail'),previousScroll=previousRail?.scrollLeft||0,previousKey=previousRail?.dataset.railKey;
   if(!event)latest=v;net.hidden=true;
   // Rebuild card definitions locally. Never render HTML from the peer.
   const data=JSON.parse(JSON.stringify(v),(key,x)=>{
@@ -878,7 +879,14 @@ function paint(v,event=false){
     if(v.prompt.energySlots)return Stage.energyTargets(v.prompt.energySlots,index=>action("choice",index),v.prompt.summon);
     const options=v.prompt.options.map((o,i)=>'<button class="'+(o.id||o.hidden?'cardChoice ':'')+(o.handEligible?'handEligible':'')+'" data-netpick="'+i+'" aria-pressed="'+!!o.selected+'" '+(o.disabled?'disabled':'')+'>'+(o.hidden?concealedCardHTML('hidden-creature'):o.id&&Object.hasOwn(CARDS,o.id)?cardHTML(CARDS[o.id],null,undefined,Object.hasOwn(CardFinishes.labels,o.finish)?o.finish:'normal'):'')+escDeck(o.label)+'</button>');
     const destinations=v.prompt.destinations.map((d,i)=>'<button data-netdest="'+i+'" aria-pressed="'+!!d.selected+'">'+escDeck(d.label)+'</button>').join('');
-    openChoice('<h2>'+escDeck(v.prompt.title)+'</h2>'+destinations+'<div class="netOptions pick">'+options.join('')+'</div>',null);
+    if(v.prompt.horizontalCards){
+      const cards=[],controls=[];
+      v.prompt.options.forEach((o,i)=>(o.id||o.hidden?cards:controls).push(options[i]));
+      const key=JSON.stringify(v.prompt.options.filter(o=>o.id||o.hidden).map(o=>[o.id,o.hidden,o.finish,o.label,o.disabled]));
+      openChoice('<h2>'+escDeck(v.prompt.title)+'</h2>'+destinations+'<div class="netOptions pick choiceRail">'+cards.join('')+'</div><div class="netOptions choiceActions">'+controls.join('')+'</div>',null);
+      const rail=$('#modal .choiceRail');rail.dataset.railKey=key;
+      if(!fresh&&key===previousKey)rail.scrollLeft=previousScroll;
+    }else openChoice('<h2>'+escDeck(v.prompt.title)+'</h2>'+destinations+'<div class="netOptions pick">'+options.join('')+'</div>',null);
   }
 }
 function action(kind,index,extra={}){
@@ -974,7 +982,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   function watch(w){
    if(!w)return;
    w.addEventListener('statechange',()=>{
-    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!pending)notice.textContent='Beta 6.6.10 · Versão atual';},100);
+    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!pending)notice.textContent='Beta 6.6.11 · Versão atual';},100);
     if(w.state==='redundant'&&!pending)notice.textContent='Download interrompido. Tente verificar novamente.';
    });
   }
@@ -983,7 +991,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
    checking=true;checked=Date.now();notice.textContent='Verificando…';
    try{
     await reg.update();
-    if(!offer())notice.textContent=reg.installing?'Baixando atualização…':'Beta 6.6.10 · Versão atual';
+    if(!offer())notice.textContent=reg.installing?'Baixando atualização…':'Beta 6.6.11 · Versão atual';
    }catch{if(!pending)notice.textContent='Não foi possível verificar. Confira sua conexão.';}
    finally{checking=false;}
   }
