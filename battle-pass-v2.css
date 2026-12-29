@@ -101,3 +101,13 @@ html #menu.on #battlePassPage.bpV2:not([hidden]){--bp2-line:clamp(23px,5.8dvh,46
 #battlePassPage.bp2Lite .bp2Bundle .packArt{box-shadow:3px 1px 0 #9371b0,6px 2px 0 #39264e}
 #battlePassPage.bp2Lite .bp2Visual *,#battlePassPage.bp2Lite .bp2Visual *::before,#battlePassPage.bp2Lite .bp2Visual *::after{animation:none!important;filter:none!important;transition:none!important;mix-blend-mode:normal!important}
 #battlePassPage.bp2Lite .bp2Visual{contain:strict}
+
+/* Repeatable post-pass rewards; retain the existing 60-level track. */
+#battlePassPage .bp2Bonus{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:5px 7px;border-top:1px solid #9c75c166;text-align:left}
+#battlePassPage .bp2BonusTitle b,#battlePassPage .bp2BonusTitle small{display:block}
+#battlePassPage .bp2Bonus b{font-size:clamp(10px,1.8dvh,14px);color:#ffe2a1}
+#battlePassPage .bp2Bonus small{font-size:clamp(8px,1.4dvh,12px);color:#e0cef4}
+#battlePassPage .bp2BonusProgress{min-width:0;display:grid;gap:2px}
+#battlePassPage .bp2BonusProgress>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 8px}
+#menu #battlePassPage .bp2Bonus button{background:linear-gradient(#66bd7e,#23774d);border:1px solid #b4f5b4;border-radius:6px;color:#fff;font-size:clamp(10px,1.8dvh,14px);padding:5px 8px;white-space:nowrap}
+@media(max-width:550px){#battlePassPage .bp2Bonus{grid-template-columns:1fr auto;gap:4px}#battlePassPage .bp2BonusTitle{grid-column:1/-1}}

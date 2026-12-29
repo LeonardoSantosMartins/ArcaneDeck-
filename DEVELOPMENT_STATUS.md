@@ -1,5 +1,6 @@
-# Arcane Deck Web · Beta 6.6.13
+# Arcane Deck Web · Beta 6.6.14
 
+- Após 12.000 pontos (nível 60), o Passe ganha ciclos de 6 horas iniciados no primeiro ponto extra: 1 pacote aleatório por 200 pontos, até 10 (2.000 pontos) por ciclo. Pacotes ganhos ficam disponíveis para abrir mesmo após o reinício; saldo incompleto não acumula. Mesmas regras de pacotes grátis, sem ultra-raras/Reis e sem contador da loja. Contagem regressiva e resgate na tela do passe. Relógio usa Date.now() do cliente, como os demais temporizadores locais; validar sincronização e interface em jogo real.
 - Pergaminho das cartas especiais com transparência gradual na parte superior e camada independente sob as molduras prateada e dourada. Texto preservado sem transparência. Validar visualmente o degradê e a leitura.
 - Pergaminho envelhecido na descrição de Itens, Ferramentas, Magias, Cenários e Armadilhas Full Art e Douradas, com texto escuro e tamanho adaptado a descrições longas. Arte, molduras, brilho, demais tipos/variantes e regras preservados. Validar a leitura em cartas pequenas e ampliadas.
 - Seleção de cartas em uma faixa horizontal, elegíveis primeiro, com roda do mouse, arrastar e toque. Confirmação fora da faixa, preservando seleção e posição ao redesenhar. Painel de ações compacto; inspeção ampliada permanece disponível. Mantidas as revelações limitadas em ordem de topo. Validar visual e gestos em partida real.
