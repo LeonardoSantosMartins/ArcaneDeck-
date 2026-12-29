@@ -112,7 +112,7 @@ function sync(){
  if(r?.id==='modal'&&q('.dmManageButtons',r))initial=choose(list,'[data-dm-option="edit"],[data-activate-ed]');
  if(r?.id==='modal'&&q('.crestPicker',r))initial=choose(list,'[data-dm-icon][aria-pressed=true]')||choose(list,'[data-dm-icon]');
  if(r?.id==='col')initial=choose(list,'[data-ed="col"]');
- if(r?.id==='preferences')initial=choose(list,'#cinemaMode');
+ if(r?.id==='preferences')initial=choose(list,'[data-settings-tab][aria-selected=true]');
  if(r?.id==='accountGate'&&!q('#guestCreate',r)?.hidden)initial=choose(list,'[data-quick]');
  const restored=(r?.id!=='modal'&&r?.id!=='net'||!replaced)&&same;
  mark(restored||(!changed&&!replaced&&nearest(list,point))||initial||list.find(e=>e===document.activeElement)||list[0]);
@@ -340,8 +340,11 @@ if(sound&&help){
  for(const d of [sound,help])d.addEventListener('click',e=>e.stopPropagation());
 }
 if(hints){
+ const menuHints=q('#settingsGpHints');
  try{hints.checked=localStorage.getItem('arcane.gp.hints')!=='off';}catch{}
- hints.onchange=()=>{try{localStorage.setItem('arcane.gp.hints',hints.checked?'on':'off');}catch{}};
+ if(menuHints)menuHints.checked=hints.checked;
+ hints.onchange=()=>{if(menuHints)menuHints.checked=hints.checked;try{localStorage.setItem('arcane.gp.hints',hints.checked?'on':'off');}catch{}};
+ if(menuHints)menuHints.onchange=()=>{hints.checked=menuHints.checked;hints.onchange();};
 }
 function guide(){
  if(!hud)return;

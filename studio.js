@@ -18,7 +18,7 @@ window.Studio=(()=>{
   a.oncancel=a.onfinish=()=>n.remove();
  }
  function burst(node,el,label='',delay=0,major=false){
-  const lite=!!window.arcaneMobile?.enabled;
+  const lite=!!window.arcaneMobile?.enabled||document.documentElement.classList.contains('visualLite');
   if(!node||reduced()||document.hidden||window.referee||document.querySelectorAll('.spark').length>(lite?12:72))return;
   const [x,y]=center(node),[color,glyph]=palettes[el]||palettes.inc;
   const count=lite?(major?5:2):(major?20:9),r=Math.max(32,node.offsetWidth*(major?1.55:.84));
