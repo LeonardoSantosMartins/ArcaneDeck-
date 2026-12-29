@@ -1,4 +1,6 @@
-# Arcane Deck Web · Beta 6.7.17
+# Arcane Deck Web · Beta 6.7.18
+
+- Custos de efeitos que selecionam exclusivamente cartas da mão (incluindo Troca de Suprimentos e Oferta Floral) usam agora a mão original no tabuleiro, com contador, confirmação, cancelamento e marcações de seleção. Etapas de busca no deck mantêm a galeria de cartas. Seleção utiliza índices originais para distinguir cópias e respeita cartas elegíveis; o protocolo online transmite o prompt e preserva a validação do árbitro. Sintaxe verificada; testes visuais e online pendentes.
 
 - Reset integral: save inicial explicita Passe de Batalha zerado (pontos, resgates, bônus), variantes e preferências vazias, ranque e histórico zerados. Reset Google constrói exclusivamente defaults com novo ID, substitui o documento e libera nome; convidado elimina save. Limpeza local inclui cópias vinculadas do mesmo perfil, sem tocar em outras contas. Deck inicial normal, 60 moedas iniciais, energias básicas e identidade Google/permissões administrativas são preservados como recursos de novo perfil. Serviço oficial de eventos continua desativado; inventário externo requer integração/deploy antes da ativação. Apresentação VS de 3500 ms (1800 ms em movimento reduzido), toque mantém início antecipado, IA local espera a apresentação encerrar. Relógio online inalterado. Teste de regressão de defaults e limpeza local incluído; validação Firebase e visual pendente.
 

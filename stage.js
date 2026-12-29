@@ -403,11 +403,35 @@ window.Stage=(()=>{
   return true;
  }
  function clearTargets(){
-  find('#modal')?.classList.remove('targetingEnergy');
-  delete find('#modal').dataset.fieldPrompt;
+  const m=find('#modal');
+  if(m?.classList.contains('targetingHand')){
+   m.classList.remove('targetingHand');
+   setHandChoices(null);
+   document.querySelectorAll('#hand .handCostSelected').forEach(n=>n.classList.remove('handCostSelected'));
+  }
+  m?.classList.remove('targetingEnergy');
+  if(m){delete m.dataset.fieldPrompt;delete m.dataset.handPrompt;delete m.dataset.targetKind;}
   document.querySelectorAll('.energyRecipient').forEach(n=>n.classList.remove('energyRecipient'));
  }
+ function positionHandTargets(){
+  const buttons=[...document.querySelectorAll('#modal.targetingHand [data-hand-cost]')];
+  const targets=buttons.map(b=>({b,node:find('#hand > [data-h="'+Number(b.dataset.handCost)+'"]')}));
+  // Hand cards overlap and are partly below the viewport; use only the visible strip
+  // before the next card, preserving the original hand positions and order.
+  for(const {b,node} of targets){
+   if(!node||node.hidden){b.style.display='none';continue;}
+   const r=(node.querySelector('.card')||node).getBoundingClientRect();
+   const next=node.nextElementSibling;
+   const right=next&&!next.hidden?Math.min(r.right,(next.querySelector('.card')||next).getBoundingClientRect().left):r.right;
+   const left=Math.max(0,r.left),top=Math.max(0,r.top),bottom=Math.min(innerHeight,r.bottom),width=Math.min(innerWidth,right)-left;
+   if(width<=0||bottom<=top){b.style.display='none';continue;}
+   b.style.display='';
+   Object.assign(b.style,{left:left+'px',top:top+'px',width:width+'px',height:(bottom-top)+'px'});
+   node.classList.toggle('handCostSelected',b.getAttribute('aria-pressed')==='true');
+  }
+ }
  function positionTargets(){
+  positionHandTargets();
   for(const b of document.querySelectorAll('#modal.targetingEnergy [data-energy-slot]')){
    const node=slot(Number(b.dataset.owner||0),b.dataset.energySlot);
    if(!node)continue;
@@ -415,6 +439,31 @@ window.Stage=(()=>{
    const {left,top,width,height}=node.getBoundingClientRect();
    Object.assign(b.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
   }
+ }
+ function handTargets(prompt,pick){
+  clearPreview();clearTargets();
+  const m=find('#modal');find('#pop').style.display='none';
+  m.replaceChildren();m.dataset.handPrompt=JSON.stringify(prompt);
+  m.dataset.targetKind='hand';m.dataset.v='';m.classList.add('on','targetingEnergy','targetingHand');
+  const bar=document.createElement('div'),copy=document.createElement('div'),title=document.createElement('small'),label=document.createElement('strong'),count=document.createElement('span');
+  bar.className='handCostBar';copy.className='handCostCopy';title.textContent=prompt.title;label.textContent=prompt.label;count.textContent=prompt.count;
+  copy.append(title,label,count);bar.append(copy);
+  const actions=document.createElement('div');actions.className='handCostActions';
+  let cancel;
+  prompt.items.forEach((item,index)=>{
+   const b=document.createElement('button');b.type='button';b.disabled=!!item.disabled;b.onclick=()=>pick(index);
+   if(Number.isInteger(item.ref)&&item.ref>=0&&item.ref<G.p[0].hand.length){
+    b.dataset.handCost=item.ref;b.setAttribute('aria-label',item.label);
+    b.setAttribute('aria-pressed',String(!!item.selected));m.append(b);
+   }else{
+    b.textContent=item.label;if(item.cancel)cancel=b;else b.className='primary';
+    actions.append(b);
+   }
+  });
+  bar.append(actions);m.append(bar);
+  m.escape=()=>cancel?.click();
+  setHandChoices(prompt.items.filter(x=>Number.isInteger(x.ref)).map(x=>x.ref));
+  positionHandTargets();requestAnimationFrame(positionHandTargets);window.referee?.schedule();
  }
  function fieldTargets(prompt,pick){
   clearPreview();clearTargets();
@@ -460,5 +509,6 @@ window.Stage=(()=>{
   window.referee?.schedule();
  }
  window.addEventListener('resize',()=>requestAnimationFrame(positionTargets));
- return {fieldTargets,energyTargets,clearTargets,reset,fieldFlips,refreshPreview,clearPreview,versus,note,support,animate,sealed,captureDeckOrigins,deckMotion,prepareDiscards,refreshDiscards,discardMotion,introActive:()=>!!find('.matchIntro')};
+ document.addEventListener('scroll',()=>{if(find('#modal.targetingHand'))requestAnimationFrame(positionHandTargets);},true);
+ return {handTargets,fieldTargets,energyTargets,clearTargets,reset,fieldFlips,refreshPreview,clearPreview,versus,note,support,animate,sealed,captureDeckOrigins,deckMotion,prepareDiscards,refreshDiscards,discardMotion,introActive:()=>!!find('.matchIntro')};
 })();

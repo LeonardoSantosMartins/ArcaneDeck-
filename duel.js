@@ -109,7 +109,8 @@ function concealedUnitSnapshot(u,owner,viewer){
       horizontalCards:!!root.querySelector('.choiceRail'),
       summon:root.dataset.targetKind==='summon',
       fieldPrompt:root.dataset.fieldPrompt?JSON.parse(root.dataset.fieldPrompt):undefined,
-      energySlots:!root.dataset.fieldPrompt&&root.classList.contains("targetingEnergy")?buttons.slice(0,-1).map(b=>b.dataset.energySlot):undefined,
+      handPrompt:root.dataset.handPrompt?JSON.parse(root.dataset.handPrompt):undefined,
+      energySlots:!root.dataset.fieldPrompt&&!root.dataset.handPrompt&&root.classList.contains("targetingEnergy")?buttons.slice(0,-1).map(b=>b.dataset.energySlot):undefined,
       destinations:[...root.querySelectorAll('#destination option')].map(o=>({label:o.textContent,selected:o.selected})),
       title:[...root.querySelectorAll('small,h2,h3,p')].filter(x=>!x.closest('.card')).map(x=>x.textContent).join(' · '),
       options:buttons.map(b=>{

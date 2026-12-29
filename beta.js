@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-6.7.17',net=$('#net'),panel=net.firstElementChild;
+const version='beta-6.7.18',net=$('#net'),panel=net.firstElementChild;
 const guestProfile=window.ArcaneAccount.guest?.()===true;
 const key='arcane.beta.nickname.'+window.ArcaneAccount.uid();let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
@@ -925,6 +925,7 @@ function paint(v,event=false){
   if(v.hint)toast(v.hint);
   if(v.prompt){
     if(SIDE.includes(v.prompt.trapSlot)&&v.prompt.options?.length===2&&showTrapDecision(v.prompt.trapSlot,v.prompt.title))return;
+    if(v.prompt.handPrompt)return Stage.handTargets(v.prompt.handPrompt,index=>action("choice",index));
     if(v.prompt.fieldPrompt)return Stage.fieldTargets(v.prompt.fieldPrompt,index=>action("choice",index));
     if(v.prompt.energySlots)return Stage.energyTargets(v.prompt.energySlots,index=>action("choice",index),v.prompt.summon);
     const options=v.prompt.options.map((o,i)=>'<button class="'+(o.id||o.hidden?'cardChoice ':'')+(o.handEligible?'handEligible':'')+'" data-netpick="'+i+'" aria-pressed="'+!!o.selected+'" '+(o.disabled?'disabled':'')+'>'+(o.hidden?concealedCardHTML('hidden-creature'):o.id&&Object.hasOwn(CARDS,o.id)?cardHTML(CARDS[o.id],null,undefined,Object.hasOwn(CardFinishes.labels,o.finish)?o.finish:'normal'):'')+escDeck(o.label)+'</button>');
@@ -1061,7 +1062,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   function watch(w){
    if(!w)return;
    w.addEventListener('statechange',()=>{
-    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!updatePending)notice.textContent='Beta 6.7.17 · Versão atual';},100);
+    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!updatePending)notice.textContent='Beta 6.7.18 · Versão atual';},100);
     if(w.state==='redundant'){
      if(updatePending&&!loading&&!offer()){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Download interrompido. Reconecte e tente novamente.';}
      else if(!updatePending)notice.textContent='Não foi possível baixar a atualização.';
@@ -1072,7 +1073,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
    if(checking||loading||offer())return;
    if(!navigator.onLine){
     if(updatePending){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Reconecte à internet para baixar a atualização obrigatória.';}
-    else{check.textContent='Verificar atualização';check.disabled=false;notice.textContent='Beta 6.7.17 · Sem conexão para verificar atualizações.';}
+    else{check.textContent='Verificar atualização';check.disabled=false;notice.textContent='Beta 6.7.18 · Sem conexão para verificar atualizações.';}
     return;
    }
    checking=true;checked=Date.now();notice.textContent='Verificando atualizações…';
@@ -1081,7 +1082,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
     await reg.update();
     if(!offer()){
      if(updatePending){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Atualização obrigatória ainda não disponível para instalação. Tente novamente.';}
-     else notice.textContent='Beta 6.7.17 · Versão atual';
+     else notice.textContent='Beta 6.7.18 · Versão atual';
     }
    }catch{
     if(updatePending){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Falha ao verificar. Confira a conexão e tente novamente.';}

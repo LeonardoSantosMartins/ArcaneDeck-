@@ -616,3 +616,19 @@ html #menu.on #modePage:not([hidden]){display:grid;width:100%;height:100%;max-wi
 .trapVictimGhost{opacity:.9;pointer-events:none}
 .trapImpact{position:fixed;z-index:87;pointer-events:none;box-sizing:border-box;border:2px solid #ffb8a1;border-radius:8px;box-shadow:0 0 22px 6px #ff705a99,inset 0 0 18px #ffb37c99;animation:trapImpactPulse .45s ease-out both}
 @keyframes trapImpactPulse{0%{opacity:0;transform:scale(.94)}25%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(1.22)}}
+
+/* Hand costs are selected on the actual hand, not on a duplicated card gallery. */
+#modal.on.targetingHand{background:linear-gradient(180deg,#09071155,transparent 40%);backdrop-filter:none}
+#modal.targetingHand button[data-hand-cost]{position:absolute;margin:0;padding:0;min-width:0;min-height:0;max-width:none;background:transparent;border:1px solid #85f5a055;border-radius:7px;box-shadow:none;cursor:pointer;transform:none;touch-action:manipulation}
+#modal.targetingHand button[data-hand-cost]:not(:disabled):hover,#modal.targetingHand button[data-hand-cost]:focus-visible{background:#71ff9820;outline:2px solid #a9ffc1;outline-offset:-2px}
+#modal.targetingHand button[data-hand-cost][aria-pressed=true]{border:3px solid #ffe2a0;background:#f3b74a18;box-shadow:0 0 12px #ffcd7799}
+#modal.targetingHand button[data-hand-cost][aria-pressed=true]::after{content:'✓';position:absolute;top:6px;right:5px;background:#ffe3a2;color:#241529;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font:700 16px system-ui}
+#hand>[data-h].handCostSelected>.card{outline:3px solid #ffe1a0!important;box-shadow:0 0 14px #ffd477!important}
+#modal .handCostBar{position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;box-sizing:border-box;display:flex;align-items:center;gap:16px;padding:10px 14px;color:#f9e9cb;background:linear-gradient(135deg,#30203ff5,#151124f5);border:1px solid #d0ad78;border-radius:9px;box-shadow:0 6px 22px #0008;text-align:left}
+#modal .handCostCopy{display:grid;gap:4px;min-width:0}
+#modal .handCostCopy small{font:600 10px/1.1 system-ui;letter-spacing:.1em;text-transform:uppercase;color:#c9aa79}
+#modal .handCostCopy strong{font:700 clamp(15px,2vw,23px)/1.2 Georgia;color:#ffe6b0}
+#modal .handCostCopy span{font:12px/1.2 system-ui;color:#cbbbd8}
+#modal .handCostActions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+#modal .handCostActions button{margin:0;min-height:36px;padding:7px 11px;font:600 12px system-ui}
+@media(max-width:580px){#modal .handCostBar{gap:7px;padding:7px 9px;flex-wrap:wrap;justify-content:space-between}#modal .handCostActions button{min-height:32px;padding:5px 8px}}
