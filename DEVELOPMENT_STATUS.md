@@ -1,4 +1,6 @@
-# Arcane Deck Web · Beta 6.7.10
+# Arcane Deck Web · Beta 6.7.11
+
+- Texto de boas-vindas do tutorial atualizado com o deck inicial Matilha da Lua Cheia; botões Sim/Não coerentes com a pergunta. O ataque mantém o deslocamento existente e ganha inclinação em perspectiva nos eixos X/Y e rotação Z em função do alvo resolvido, com retorno à posição original e respeito ao movimento reduzido. Nenhuma regra de combate ou save alterada. Validação estrutural, teste visual em navegador pendente.
 
 - Perfil integrado à aba Dados da conta, sem página independente, com as estatísticas, deck ativo e ações originais. Alterar nome preserva progresso e troca reservas em transação; convidados podem alterar localmente. Regras Firestore precisam ser publicadas para renomear ou reiniciar contas Google. Sintaxe e estrutura verificadas, sem emulador Firebase ou teste visual.
 - Configurações com altura uniforme entre abas, rolagem interna e atualizações no topo do menu, verificadas ao entrar no menu inicial e automaticamente em segundo plano. Reset substitui documento de jogo, libera nome atomicamente e limpa cópias locais identificadas; preserva login Google e permissão administrativa. Firestore precisa de deploy das regras. Servidor de eventos desativado: purga autenticada preparada, integração com reset e deploy pendentes. Validação de sintaxe e estrutura, sem Firebase real ou teste visual.

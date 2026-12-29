@@ -2007,7 +2007,7 @@ html #map{background:var(--wood-surface);background-size:cover}
 #victoryCache .vcTorn{animation:tear .31s ease-in both}
 @media(prefers-reduced-motion:reduce){#victoryCache .vcFlip{transition:none}#victoryCache .vcTorn{animation:none}}
 
-</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.7.10"></script><script src="./full-art-framing.js"></script><style>
+</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.7.11"></script><script src="./full-art-framing.js"></script><style>
 .boxTabs,.boxShelf{display:grid;gap:12px;margin:14px auto}
 .boxTabs{grid-template-columns:1fr 1.5fr;max-width:480px;gap:6px}
 .boxTabs button,.boxShelf button{color:#ffedc9;background:linear-gradient(#30223f,#140f20);border:1px solid #9b764e;border-radius:10px;padding:10px;cursor:pointer;font:bold 15px Georgia}
@@ -2043,11 +2043,11 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
 #modal.targetingEnergy button[data-energy-slot][aria-pressed=true]::after{content:'✓';background:#ffde7c;color:#201330;border-radius:50%;padding:3px 6px;font:bold 16px system-ui}
 </style></head>
   <body>
-    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público do jogador</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. O nome poderá ser alterado nas configurações da conta.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.7.10 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
+    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público do jogador</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. O nome poderá ser alterado nas configurações da conta.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.7.11 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
     <div id="accountNotice" hidden><span></span><button id="accountRetrySync">Sincronizar</button></div>
     <div id="menu" class="screen" inert>
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
-        <div class="homeUpdate menuUpdateBar"><button id="checkVersion" type="button">Verificar versão</button><small id="versionInfo" role="status">Beta 6.7.10 · Verificação automática</small></div>
+        <div class="homeUpdate menuUpdateBar"><button id="checkVersion" type="button">Verificar versão</button><small id="versionInfo" role="status">Beta 6.7.11 · Verificação automática</small></div>
       <div class="menuPanel" id="home">
         <p class="sub">Reino das Cartas · BETA</p>
         <h1>Arcane Deck</h1>
@@ -6412,6 +6412,7 @@ function fly(c, from, to, o = {}) {
     o.done && o.done();
   };
 }
+const attackMotions = new WeakMap();
 function runAnims() {
   if(window.referee){ANIMQ.length=0;return;}
   ANIMQ.splice(0).forEach((a) => {
@@ -6458,22 +6459,42 @@ function runAnims() {
         const at = document.querySelector(`[data-p="${a.pi}"][data-s="${a.s}"]`),
           tg = document.querySelector(`[data-p="${1 - a.pi}"][data-s="${a.tg}"]`);
         if (!at || !tg) return;
-        const x = at.getBoundingClientRect(),
-          y = tg.getBoundingClientRect(),
-          dx = y.left - x.left,
-          dy = y.top - x.top;
-        at.style.zIndex = 30;
-        at.animate(
-          [
-            { transform: 'translate(-50%,-50%)' },
-            {
-              transform: `translate(calc(-50% + ${dx * 0.9}px),calc(-50% + ${dy * 0.9}px)) scale(1.18)`,
-              offset: 0.35,
-            },
-            { transform: 'translate(-50%,-50%)' },
-          ],
-          { duration: 450, easing: 'ease-in-out' },
-        ).onfinish = () => (at.style.zIndex = '');
+        if (document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        // Keep the original slot position and lean toward the actual resolved target.
+        const previous = attackMotions.get(at);
+        if (previous) {
+          previous.animation.cancel();
+          at.style.zIndex = previous.zIndex;
+          attackMotions.delete(at);
+        }
+        const x = at.getBoundingClientRect(), y = tg.getBoundingClientRect();
+        if (!x.width || !x.height || !y.width || !y.height) return;
+        const dx = (y.left + y.width / 2) - (x.left + x.width / 2);
+        const dy = (y.top + y.height / 2) - (x.top + x.height / 2);
+        const distance = Math.hypot(dx, dy);
+        if (distance < 1) return;
+        const ux = dx / distance, uy = dy / distance;
+        const leanX = -uy * 22, leanY = ux * 22;
+        const roll = ux * 8;
+        const rest = 'translate(-50%,-50%) perspective(600px) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1)';
+        const pose = (travel, pitch, yaw, bank, scale) =>
+          `translate(calc(-50% + ${dx * travel}px),calc(-50% + ${dy * travel}px)) perspective(600px) rotateX(${pitch}deg) rotateY(${yaw}deg) rotateZ(${bank}deg) scale(${scale})`;
+        const zIndex = at.style.zIndex;
+        const animation = at.animate([
+          { transform: rest },
+          { transform: pose(-0.045, leanX * .55, leanY * .55, roll * .55, 1.04), offset: .14 },
+          { transform: pose(.9, leanX, leanY, roll, 1.18), offset: .35 },
+          { transform: pose(.18, -leanX * .16, -leanY * .16, -roll * .16, 1.03), offset: .72 },
+          { transform: rest }
+        ], { duration: 450, easing: 'ease-in-out' });
+        at.style.zIndex = '30';
+        attackMotions.set(at, { animation, zIndex });
+        const cleanup = () => {
+          if (attackMotions.get(at)?.animation !== animation) return;
+          attackMotions.delete(at);
+          at.style.zIndex = zIndex;
+        };
+        animation.onfinish = animation.oncancel = cleanup;
       }
     } catch (e) {
       console.error(e);
@@ -7155,7 +7176,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 6.7.10</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 6.7.11</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -8868,8 +8889,8 @@ if (window !== top && location.search==='?referee') {
 
 </script>
   <section hidden id="net"><article></article></section>
-    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.7.10"></script><script src="./deck-shop.js"></script>
-<script src="./battle-pass.js"></script><link rel="stylesheet" href="./lesson.css"><script src="./lesson.js"></script><script src="./account.js?v=6.7.10"></script>
+    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.7.11"></script><script src="./deck-shop.js"></script>
+<script src="./battle-pass.js"></script><link rel="stylesheet" href="./lesson.css"><script src="./lesson.js"></script><script src="./account.js?v=6.7.11"></script>
 <link rel="stylesheet" href="./lore.css"><script src="./lore.js"></script>
 <link rel="stylesheet" href="./arena.css"><script src="./arena.js"></script>
 <link rel="stylesheet" href="./special.css"><script src="./summons.js"></script><script src="./events.js"></script>

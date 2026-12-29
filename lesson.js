@@ -16,7 +16,7 @@ window.ArcaneLesson=(()=>{
  }
  function offer(){
   if(D.battleIntro!=='pending'||dialog.open)return;
-  dialog.innerHTML='<section class="lessonWelcome"><small>ARCANE DECK · PRIMEIRA BATALHA</small><h2>Você já conhece as mecânicas de Arcane Deck?</h2><p>Aprenda a proteger seu Rei em uma partida guiada com a Matilha da Lua Cheia.</p>'+button('learn','Não, quero aprender')+button('skip','Sim, ir ao menu')+'</section>';
+  dialog.innerHTML='<section class="lessonWelcome"><small>ARCANE DECK · PRIMEIRA BATALHA</small><h2>Quer aprender as mecânicas de Arcane Deck?</h2><p>Aprenda a proteger seu rei em uma partida de treinamento com seu novo deck Matilha da Lua Cheia.</p>'+button('learn','Sim, quero aprender')+button('skip','Não, já sei')+'</section>';
   dialog.onclick=e=>{
    const key=e.target.closest('button')?.dataset.step;
    if(key==='learn')start();
