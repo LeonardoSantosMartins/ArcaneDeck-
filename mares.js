@@ -38,18 +38,18 @@ function registerSeaCards(){
  support('canhao_mar','Canhão do Mar','tool','Equipe em uma criatura Mares. Ela causa +5 de dano ao atacar e perde sua próxima oportunidade de ataque.','super raro',{tgt:1});
 }
 // Consumir somente a primeira armadilha compatível, em ordem de coluna.
-function triggerSeaTrap(i,event){
+function triggerSeaTrap(i,event,hitSlot=null){
  const side=1-i,p=G.p[side],slot=SIDE.find(s=>CARDS[raw(p,s)?.trap]?.seaTrigger===event);
  if(!slot||G.over)return false;
  const id=raw(p,slot).trap;
- const finish=raw(p,slot).finish;put(p,slot,null);discardUsedCard(side,id,finish,slot,160);
+ const finish=raw(p,slot).finish,target=hitSlot&&get(G.p[i],hitSlot);put(p,slot,null);discardUsedCard(side,id,finish,slot,target?0:160,target?{slot:hitSlot,id:target.c.id}:null);
  ANIMQ.push({t:'trigger',pi:side,s:slot,id});sfx('trap');
  log('Armadilha • '+CARDS[id].name,side);
  return true;
 }
 function seaSummoned(i,slot){
  const u=get(G.p[i],slot);
- if(!u||!triggerSeaTrap(i,'summon'))return;
+ if(!u||!triggerSeaTrap(i,'summon',slot))return;
  syncLife();
  if(get(G.p[i],slot)===u)dmg(i,slot,3,1-i);
 }

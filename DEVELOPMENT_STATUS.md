@@ -1,4 +1,6 @@
-# Arcane Deck Web · Beta 6.7.15
+# Arcane Deck Web · Beta 6.7.16
+
+- Apresentação VS reformulada com cores originais das ilustrações, moldura arcana, identificação de modo e duelistas, transição e barra de tempo. Mantidos 2150 ms (1300 ms com movimento reduzido) e clique para começar. Armadilhas que causam dano, incluindo Caranguejo na Praia, percorrem a coluna da criatura atingida antes do descarte, com impacto visual e representação temporária da vítima se já destruída. Dados de alvo são públicos após ativação e relativos ao lado oposto; regras e sincronização não mudam. O dano lógico e os efeitos preexistentes continuam imediatos, sem esperar a apresentação. Sintaxe verificada; testes visuais e online pendentes.
 
 - Botão Verificar atualização sempre visível na faixa Versão do jogo em Configurações, disponível em todas as abas. Verifica manualmente, indica andamento e falha de rede; torna-se Atualizar jogo quando houver versão obrigatória. Mantida a verificação automática e o bloqueio de navegação existente. Sintaxe e estrutura verificadas; teste real do service worker pendente.
 

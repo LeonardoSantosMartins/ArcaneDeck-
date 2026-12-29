@@ -106,7 +106,7 @@ window.Stage=(()=>{
  function resetDiscards(){
   discardEpoch++;discardTimers.forEach(clearTimeout);discardTimers.clear();
   discardStates.fill(null);
-  document.querySelectorAll('.discardFlight,.discardPrior').forEach(n=>n.remove());
+  document.querySelectorAll('.discardFlight,.discardPrior,.trapImpact,.trapVictimGhost').forEach(n=>n.remove());
   document.querySelectorAll('.discardReceiving').forEach(n=>n.classList.remove('discardReceiving'));
  }
  function discardLater(fn,delay){
@@ -118,7 +118,8 @@ window.Stage=(()=>{
  function discardMotion(a){
   const {pi,id,source}=a,state=discardStates[pi];
   if(!state||!CARDS[id])return;
-  const now=performance.now(),start=Math.max(now+Math.max(0,Math.min(400,Number(a.delay)||0)),state.next),duration=540;
+  const hit=CARDS[id].type==='trap'&&a.trapHit&&SIDE.includes(a.trapHit.slot)?a.trapHit:null;
+  const now=performance.now(),start=Math.max(now+Math.max(0,Math.min(400,Number(a.delay)||0)),state.next),duration=hit?820:540;
   state.next=start+duration;
   const done=()=>{
    if(discardStates[pi]!==state)return;
@@ -141,13 +142,44 @@ window.Stage=(()=>{
    node.style.setProperty('--cw',to.width+'px');node.style.setProperty('--ch',to.height+'px');
    document.body.append(node);
    const x=from.left-to.left,y=from.top-to.top,sx=from.width/to.width,sy=from.height/to.height;
-   let ended=false;const finish=()=>{if(ended)return;ended=true;node.remove();done();};
+   const hitNode=hit&&slot(1-pi,hit.slot),hr=hitNode?.getBoundingClientRect();
+   let ghost=null,impact=null;
+   if(hr?.width&&hr?.height){
+    node.style.zIndex='88';
+    // Keep the public victim visible briefly if the resolved damage already removed it.
+    if(!get(G.p[1-pi],hit.slot)&&CARDS[hit.id]?.type==='creature'){
+     const w=document.createElement('div');w.innerHTML=cardHTML(CARDS[hit.id]);ghost=w.firstElementChild;
+     ghost.classList.add('trapVictimGhost');ghost.setAttribute('aria-hidden','true');
+     Object.assign(ghost.style,{position:'fixed',left:hr.left+'px',top:hr.top+'px',width:hr.width+'px',height:hr.height+'px',margin:'0',zIndex:'86',pointerEvents:'none'});
+     ghost.style.setProperty('--cw',hr.width+'px');ghost.style.setProperty('--ch',hr.height+'px');document.body.append(ghost);
+    }
+   }
+   let ended=false;const finish=()=>{if(ended)return;ended=true;node.remove();ghost?.remove();impact?.remove();done();};
    try{
-    const animation=node.animate([
+    let frames=[
      {transform:'translate('+x+'px,'+y+'px) scale('+sx+','+sy+')',opacity:1},
      {transform:'translate('+x*.48+'px,'+(y*.48-12)+'px) scale(1.04) rotate(-3deg)',offset:.52,opacity:1},
      {transform:'none',opacity:1}
-    ],{duration,easing:'ease-in-out'});
+    ];
+    if(hr?.width&&hr?.height){
+     const hx=hr.left+hr.width/2-to.left-to.width/2,hy=hr.top+hr.height/2-to.top-to.height/2;
+     const pose=(dx,dy,scale,roll)=>'translate('+dx+'px,'+dy+'px) rotate('+roll+'deg) scale('+scale+')';
+     node.style.transformOrigin='center';
+     frames=[
+      {transform:pose(from.left+from.width/2-to.left-to.width/2,from.top+from.height/2-to.top-to.height/2,sx,0)},
+      {transform:pose(hx,hy,1.13,hx>x?7:-7),offset:.32},
+      {transform:pose(hx,hy,1.02,0),offset:.53},
+      {transform:'none'}
+     ];
+     discardLater(()=>{
+      if(ended||!node.isConnected)return;
+      impact=document.createElement('span');impact.className='trapImpact';impact.setAttribute('aria-hidden','true');
+      Object.assign(impact.style,{left:hr.left+'px',top:hr.top+'px',width:hr.width+'px',height:hr.height+'px'});document.body.append(impact);
+      if(ghost){ghost.animate([{opacity:1,filter:'brightness(1.7)'},{opacity:0,transform:'scale(.85)'}],{duration:260,fill:'forwards'});}
+      sfx('impact','fx',.12);
+     },duration*.32);
+    }
+    const animation=node.animate(frames,{duration,easing:'ease-in-out'});
     animation.onfinish=animation.oncancel=finish;
     discardLater(finish,duration+80);
    }catch(e){finish();}
@@ -231,19 +263,32 @@ window.Stage=(()=>{
  function versus(players){
   if(window.referee)return;
   reset();
-  const screen=document.createElement('button');
+  const screen=document.createElement('button'),duration=reduced()?1300:2150;
   screen.className='matchIntro';screen.type='button';
+  screen.setAttribute('aria-label','Apresentação dos duelistas. Toque para começar a batalha.');
+  screen.style.setProperty('--intro-time',duration+'ms');
   players.forEach(({name,king},i)=>{
-   const part=document.createElement('span');part.className='duelist';
-   const portrait=document.createElement('i');portrait.style.backgroundImage='url("'+kingArtURL(CARDS[king])+'")';
-   const label=document.createElement('strong'),subtitle=document.createElement('small');
-   if(!i&&name==='Você')try{name=localStorage.getItem('arcane.beta.nickname')||name}catch{}
-   label.textContent=name;subtitle.textContent=CARDS[king].name;
-   label.append(subtitle);part.append(portrait,label);screen.append(part);
+   const part=document.createElement('span');part.className='duelist introArt-'+i;
+   const portrait=document.createElement('i');portrait.className='duelPortrait';
+   const card=CARDS[king];if(card)portrait.style.backgroundImage='url("'+kingArtURL(card)+'")';
+   part.append(portrait);screen.append(part);
+   const label=document.createElement('span');label.className='introIdentity introIdentity-'+i;
+   const side=document.createElement('span');side.className='introSide';side.textContent=i?'ADVERSÁRIO':'SEU DUELISTA';
+   const player=document.createElement('strong'),subtitle=document.createElement('small');
+   if(!i&&name==='Você')name=D?.onlineNickname||name;
+   player.textContent=name;subtitle.textContent=card?.name||'';
+   const mark=document.createElement('span');mark.className='introSideMark';mark.setAttribute('aria-hidden','true');
+   mark.innerHTML='<svg viewBox="0 0 48 48" fill="none"><path d="M24 3 42 13v22L24 45 6 35V13Z"/><path d="M24 10 34 17v14L24 38 14 31V17Z"/><path d="M24 13 29 24 24 35 19 24Z M14 24h5m10 0h5"/></svg>';
+   const copy=document.createElement('span');copy.className='introIdentityCopy';copy.append(side,player,subtitle);
+   label.append(mark,copy);screen.append(label);
   });
-  screen.insertAdjacentHTML('beforeend','<b>VS</b><em>Toque para começar</em>');
+  const mode=RUN?.event?'EVENTO':RUN?.ranked||RUN?.rankedBot?'RANQUEADA':RUN?.online?'CASUAL PRIVADO':RUN?.training?'TREINAMENTO':RUN?.free?'DUELO LIVRE':'BATALHA';
+  const header=document.createElement('span');header.className='introHeader';
+  const eyebrow=document.createElement('small');eyebrow.textContent='ARCANE DECK';
+  const modeLabel=document.createElement('span');modeLabel.textContent=mode;header.append(eyebrow,modeLabel);screen.append(header);
+  screen.insertAdjacentHTML('beforeend','<span class="introSeam" aria-hidden="true"></span><span class="introFlash" aria-hidden="true"></span><span class="introMedallion" aria-hidden="true"><svg viewBox="0 0 180 180" fill="none"><circle cx="90" cy="90" r="79" stroke-dasharray="2 7"/><circle cx="90" cy="90" r="69"/><path d="M90 12 145 35 168 90 145 145 90 168 35 145 12 90 35 35Z"/><path d="M90 29 151 90 90 151 29 90Z"/><path d="M90 0v15m0 150v15M0 90h15m150 0h15"/></svg><span class="introVS">VS</span></span><span class="introFooter"><span class="introStart">Começar batalha <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span><span class="introTimer" aria-hidden="true"><i></i></span></span>');
   screen.onclick=()=>screen.remove();
-  document.body.append(screen);later(screen,reduced()?1300:2150);
+  document.body.append(screen);later(screen,duration);
  }
  function note(text,ms=1550){
   if(!find('#game.on')||!text||window.referee||G?.over)return;
