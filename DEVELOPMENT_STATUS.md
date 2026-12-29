@@ -1,5 +1,6 @@
-# Arcane Deck Web · Beta 6.7.2
+# Arcane Deck Web · Beta 6.7.3
 
+- Seleção direta no campo em index.html, stage.js, encantos-selva.js, duel.js e beta.js. Tutorial abreviado. Edge local com cura, cancelamento, múltiplos alvos e perspectivas simuladas. Pendente partida online entre dois dispositivos.
 - Tutorial com fundo escurecido e foco verde exclusivo na ação solicitada. Destaques normais voltam ao concluir.
 - Tutorial em partida livre normal. lesson.js orienta 32 etapas, mkP programa a ordem inicial e o motor resolve os turnos. Depois do guia a IA assume e a partida continua. Testado no Edge com dados locais, sem login nem pacotes de imagens. Validar no iPhone físico.
 - Abertura de pacotes ordenada da menor à maior raridade, com sons originais distintos para Raras, Super Raras e Ultra Raras. Super Raras recebem halo violeta; Ultra Raras, Full Arts e Douradas compartilham a celebração dourada. Loja, pacotes do passe, bônus, Rogue e baús de vitória usam a ordenação; lotes preservam os grupos de três cartas por pacote. Sem alteração de probabilidades ou saves. Validar áudio e visual no navegador.

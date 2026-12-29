@@ -359,16 +359,38 @@ window.Stage=(()=>{
  }
  function clearTargets(){
   find('#modal')?.classList.remove('targetingEnergy');
+  delete find('#modal').dataset.fieldPrompt;
   document.querySelectorAll('.energyRecipient').forEach(n=>n.classList.remove('energyRecipient'));
  }
  function positionTargets(){
   for(const b of document.querySelectorAll('#modal.targetingEnergy [data-energy-slot]')){
-   const node=slot(0,b.dataset.energySlot);
+   const node=slot(Number(b.dataset.owner||0),b.dataset.energySlot);
    if(!node)continue;
    node.classList.add('energyRecipient');
    const {left,top,width,height}=node.getBoundingClientRect();
    Object.assign(b.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
   }
+ }
+ function fieldTargets(prompt,pick){
+  clearPreview();clearTargets();
+  const m=find('#modal');
+  find('#pop').style.display='none';
+  m.replaceChildren();m.dataset.fieldPrompt=JSON.stringify(prompt);
+  m.dataset.targetKind='field';m.dataset.v='';m.classList.add('on','targetingEnergy');
+  const bar=document.createElement('div'),label=document.createElement('span');
+  bar.className='pickEnergyBar fieldBar';label.textContent=prompt.title;bar.append(label);
+  prompt.items.forEach((item,index)=>{
+   const b=document.createElement('button');b.type='button';
+   b.disabled=!!item.disabled;b.onclick=()=>pick(index);
+   b.setAttribute('aria-pressed',String(!!item.selected));
+   if(item.slot){
+    b.dataset.energySlot=item.slot;b.dataset.owner=item.side;
+    b.setAttribute('aria-label',(item.side?'Rival · ':'Seu lado · ')+(item.slot==='k'?'Rei':'Coluna '+(+item.slot[1]+1)));
+    m.append(b);
+   }else{b.textContent=item.label;bar.append(b)}
+  });
+  m.append(bar);m.escape=()=>bar.lastElementChild.click();
+  positionTargets();window.referee?.schedule();
  }
  function energyTargets(slots,pick,summon=false){
   if(!Array.isArray(slots)||!slots.length||slots.some(s=>!fieldSlots.includes(s)))return;
@@ -393,5 +415,5 @@ window.Stage=(()=>{
   window.referee?.schedule();
  }
  window.addEventListener('resize',()=>requestAnimationFrame(positionTargets));
- return {energyTargets,clearTargets,reset,fieldFlips,refreshPreview,clearPreview,versus,note,support,animate,sealed,captureDeckOrigins,deckMotion,prepareDiscards,refreshDiscards,discardMotion,introActive:()=>!!find('.matchIntro')};
+ return {fieldTargets,energyTargets,clearTargets,reset,fieldFlips,refreshPreview,clearPreview,versus,note,support,animate,sealed,captureDeckOrigins,deckMotion,prepareDiscards,refreshDiscards,discardMotion,introActive:()=>!!find('.matchIntro')};
 })();
