@@ -82,7 +82,7 @@ function mode(){try{return localStorage.getItem(GUEST_MODE_KEY)||'';}catch{retur
 function guestExists(){try{return localStorage.getItem(GUEST_SAVE_KEY)!==null;}catch{return false;}}
 function guestButtonLabel(){guestButton.textContent=guestExists()?'Continuar como convidado':'Entrar como convidado';}
 function loadBeta(){
- if(!betaLoad)betaLoad=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./beta.js?v=6.7.9';s.onload=resolve;s.onerror=()=>{s.remove();reject(Error('Não foi possível carregar o jogo.'));};document.body.append(s);}).catch(e=>{betaLoad=null;throw e;});
+ if(!betaLoad)betaLoad=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./beta.js?v=6.7.10';s.onload=resolve;s.onerror=()=>{s.remove();reject(Error('Não foi possível carregar o jogo.'));};document.body.append(s);}).catch(e=>{betaLoad=null;throw e;});
  return betaLoad;
 }
 function guestSettings(){
@@ -420,7 +420,7 @@ async function chooseName(u,existing){
     const n=cleanName(input.value);
     if(!n){notice.textContent='Use de 1 a 22 caracteres, com pelo menos uma letra ou número.';return;}
     input.value=n;
-    if(!confirm('Usar “'+n+'” como nome permanente? Só poderá escolher outro ao apagar o progresso.'))return;
+    if(!confirm('Usar “'+n+'” como nome público? Você poderá alterá-lo nas configurações.'))return;
     submit.disabled=true;input.disabled=true;notice.textContent='Reservando nome…';
     try{resolve(await reserveName(u,n))}
     catch(error){
@@ -529,6 +529,52 @@ function clearDuelistLocal(uid,profile){
 }
 // Replace all game fields, retaining only an administrative permission and
 // synchronization metadata. The Google identity is not deleted.
+// Rename without resetting the collection, rank, UID or event progress.
+async function renameDuelist(){
+ if(!ready||signingOut||starting||guestStarting||conflict||displaced||SAVE.blocked)return;
+ if(G||!document.querySelector('#net').hidden||D.purchase)return toast('Conclua as ações pendentes antes de alterar o nome.');
+ const old=D.onlineNickname||'',raw=prompt('Novo nome de jogador (até 22 caracteres):',old);
+ if(raw===null)return;
+ const name=cleanName(raw);
+ if(!name)return toast('Use um nome válido de até 22 caracteres.');
+ if(name===old)return;
+ if(!confirm('Alterar o nome para “'+name+'”? Seu progresso será mantido.'))return;
+ if(guestMode){
+   const next={...D,onlineNickname:name};
+   if(!guestStore(next))return;
+   D=next;location.reload();return;
+ }
+ const uid=user.uid,destination=ref,nextWriter=crypto.randomUUID(),nextSession=crypto.randomUUID();
+ signingOut=true;lock(true);message().textContent='Alterando nome do duelista…';
+ let committed=false;
+ try{
+   await flush();await profileJob;
+   if(displaced||auth.currentUser?.uid!==uid)throw Error('Sessão alterada.');
+   ready=false;clearTimeout(timer);
+   await api.runTransaction(db,async tx=>{
+     const snap=await tx.get(destination),current=snap.exists()?cloudEnvelope(snap.data()):null;
+     if(!current||auth.currentUser?.uid!==uid||displaced)throw Error('Perfil ou sessão alterados.');
+     verifySession(current);
+     if(current.revision!==revision||current.permanentName!==old||!cleanName(old))throw Error('O perfil mudou em outro dispositivo. Reabra o jogo.');
+     const data=JSON.parse(current.payload);data.onlineNickname=name;
+     if(old.toLowerCase()!==name.toLowerCase()){
+       tx.set(api.doc(db,'usernames','n-'+name.toLowerCase()),{uid});
+       tx.delete(api.doc(db,'usernames','n-'+old.toLowerCase()));
+     }
+     tx.update(destination,{permanentName:name,nickname:name,displayName:name,payload:accountPayload(data),
+       revision:current.revision+1,writer:nextWriter,seq:1,activeSession:nextSession,updatedAt:api.serverTimestamp()});
+   });
+   committed=true;watch?.();SAVE.blocked=true;
+   localStorage.setItem(sessionKey(uid),nextSession);
+   try{await api.updateProfile(auth.currentUser,{displayName:name});}catch(e){console.warn('Nome Auth será sincronizado no próximo login.',e);}
+   location.reload();
+ }catch(e){
+   if(committed){location.reload();return;}
+   if(displaced||e.displaced){loseSession();return;}
+   signingOut=false;
+   if(!conflict&&!watchFailed){ready=true;lock(false);toast(e.code==='permission-denied'?'Nome indisponível ou regras do Firebase desatualizadas. Seu nome e progresso continuam intactos.':describe(e));}
+ }
+}
 async function resetProgress(){
  if(!ready||signingOut||starting||guestStarting||conflict||displaced)return;
  if(G&&!G.over||!document.querySelector('#net').hidden)return toast('Volte ao menu antes de apagar o progresso.');
@@ -596,6 +642,7 @@ window.ArcaneAccount={store,flush,logout,resetProgress,canFrameArt,canOpenLore,r
 window.addEventListener('online',()=>{if(ready&&pending)flush().catch(()=>{});});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&ready&&pending)flush().catch(()=>{});});
 document.querySelector('#accountLogout').onclick=logout;
+document.querySelector('#renameDuelist').onclick=renameDuelist;
 document.querySelector('#accountRetrySync').onclick=()=>flush().catch(()=>{});
 retry().onclick=()=>location.reload();
 async function start(){

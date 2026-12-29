@@ -110,16 +110,16 @@ html #menu.on #modePage:not([hidden]){grid-template-rows:auto auto minmax(0,1fr)
 #menu #modePage .modeCardCopy span{color:#f4eeff}
 #menu #modePage #modeRankName{font:700 clamp(10px,1.8dvh,16px) system-ui;color:#ffdd8d}
 /* Secondary surfaces */
-html #menu.on:has(:is(#preferences,#progressPage):not([hidden])){align-items:center;justify-content:center;padding:3dvh 4vw;background:#130b20}
-html #menu.on :is(#preferences,#progressPage):not([hidden]){max-height:94dvh;width:min(780px,94vw);padding:clamp(14px,3dvh,38px);overflow:auto;background:linear-gradient(145deg,#352149f7,#130b24f7);border:1px solid #bc945b;border-radius:17px;box-shadow:0 18px 60px #090313ab;gap:clamp(6px,1.3dvh,14px);margin:auto}
+html #menu.on:has(#preferences:not([hidden])){align-items:center;justify-content:center;padding:3dvh 4vw;background:#130b20}
+html #menu.on #preferences:not([hidden]){max-height:94dvh;width:min(780px,94vw);padding:clamp(14px,3dvh,38px);overflow:auto;background:linear-gradient(145deg,#352149f7,#130b24f7);border:1px solid #bc945b;border-radius:17px;box-shadow:0 18px 60px #090313ab;gap:clamp(6px,1.3dvh,14px);margin:auto}
 #menu.on #preferences:not([hidden]){display:grid;grid-template-columns:1fr 1fr}
 #preferences :is(h2,.homeUpdate),#preferences>button[data-page=home]{grid-column:1/-1}
 #menu #preferences .menuRow{width:100%;margin:0}
-#menu #preferences button,#menu #progressPage button:not(#kingSwitch){width:100%;margin:0;min-height:36px;font:600 clamp(12px,1.9dvh,18px) system-ui;text-transform:none;letter-spacing:0;border-radius:8px}
+#menu #preferences button,#menu #accountProfile button:not(#kingSwitch){width:100%;margin:0;min-height:36px;font:600 clamp(12px,1.9dvh,18px) system-ui;text-transform:none;letter-spacing:0;border-radius:8px}
 #menu #preferences button{height:100%}
 #menu #preferences .homeUpdate{width:100%;display:flex;gap:12px;align-items:center;justify-content:center;margin:0}
 #menu #preferences #checkVersion{width:auto;padding:.3em .6em;font-size:12px}
-#preferences h2,#progressPage h2,#deckManager .dmHead h2,#shop .shopIntro h1{color:#ffe8ab;font-family:Georgia;text-shadow:0 2px 6px #120818}
+#preferences h2,#accountProfile h2,#deckManager .dmHead h2,#shop .shopIntro h1{color:#ffe8ab;font-family:Georgia;text-shadow:0 2px 6px #120818}
 #deckManager.on,#enemyCatalog.on,#shop.on{background:radial-gradient(ellipse at 75% -10%,#4b2b62,transparent 70%),linear-gradient(125deg,#211236,#10091d)}
 #deckManager .dmHead,#shop .shopWrap>header,#enemyCatalog header{border-bottom:1px solid #bf9a6477;background:linear-gradient(90deg,#27163cb8,#11091c91)}
 #deckManager .dmHead button,#shop .boxTabs button,#shop .shopWrap>header button,#col .edHead button,#enemyCatalog header button,#menu #battlePassPage button[data-bp-back]{border-radius:9px;transition:filter .2s}
@@ -169,7 +169,7 @@ html #menu.on .menuArt .menuKingSlide.is-current{animation-name:kingDrift}
 @keyframes kingDrift{from{transform:scale(1.012);transform-origin:60% 22%}to{transform:scale(1.105);transform-origin:46% 32%}}
 #menu.on:has(#home:not([hidden])):before{background:linear-gradient(90deg,#0d0718 0%,#180d28ee 20%,#28153261 45%,transparent 71%),linear-gradient(0deg,#090410 0%,#110a1ae0 11%,transparent 40%,transparent 80%,#100a1d55)}
 #menu.on:has(#home:not([hidden])) .forestCaption{bottom:max(108px,calc(15dvh + 48px))}
-html #menu.on:has(:is(#preferences,#progressPage):not([hidden])){overflow:hidden;box-sizing:border-box}
+html #menu.on:has(#preferences:not([hidden])){overflow:hidden;box-sizing:border-box}
 #menu.on #preferences:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
 #menu.on #preferences .menuRow{min-width:0}
 @media(orientation:portrait) and (max-width:850px){
@@ -276,38 +276,38 @@ html.mobileDevice #menu .forestCaption h2{font-size:clamp(16px,2.35vw,31px)}
 #menu #home button:focus-visible,#menu #modePage button.arenaRail:focus-visible{outline:2px solid var(--sun)}
 
 /* Perfil: clear hierarchy, compact sections, independent account actions. */
-html #menu.on #progressPage:not([hidden]){width:min(610px,94vw);max-height:94dvh;align-items:stretch;text-align:left;padding:clamp(14px,3dvh,26px);gap:12px;scrollbar-width:thin;box-sizing:border-box;overscroll-behavior:contain}
-#progressPage *{box-sizing:border-box}
-#progressPage .progressHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
-#progressPage .progressHead small{font:10px system-ui;letter-spacing:.12em;color:#d6b47d}
-#progressPage h2{font-size:clamp(24px,4vw,32px);margin:4px 0;color:#ffe8ab;line-height:1.1}
-#menu #progressPage .progressHead button{width:auto;min-width:72px;height:auto;padding:8px 12px;white-space:nowrap}
-#progressPage .progressMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%;font-family:system-ui,sans-serif}
-#progressPage .progressMetrics>div{display:grid;gap:3px;padding:12px 13px;background:#170e25;border:1px solid #806143;border-radius:10px;min-width:0}
-#progressPage .progressMetrics small{font:600 12px system-ui;color:#d9c9e4}
-#progressPage .progressMetrics strong{font:700 30px Georgia;color:#ffe3a0;line-height:1.1;font-variant-numeric:tabular-nums}
-#progressPage .progressMetrics span{font:11px system-ui;color:#c5b7d0}
-#progressPage .progressSection{display:grid;gap:9px;padding:12px 13px;background:#21162f;border:1px solid #805f466e;border-radius:10px;width:100%;min-width:0;text-align:left}
-#progressPage .progressSection h3{font:600 16px Georgia;color:#ffe2a8;margin:0;line-height:1.2}
-#progressPage #kingSwitch{width:100%;min-width:0;margin:0;padding:10px;gap:11px;background:#181022;box-shadow:none;border-radius:8px}
-#progressPage #kingSwitch>span:nth-child(2){min-width:0;overflow-wrap:anywhere}
-#progressPage #kingSwitch #activeKingArt{flex:none;width:76px;height:64px}
-#progressPage #kingSwitch strong{font:600 17px Georgia;white-space:normal;color:#fff1ce}
-#progressPage #kingAbility{font:12px/1.4 system-ui;color:#dacbe5}
-#progressPage #progressDeckName{display:block;font:11px system-ui;color:#d4b47c;margin-top:4px}
-#progressPage .progressIdentity{display:flex;align-items:center;gap:10px;min-width:0}
-#progressPage .progressIdentity>div{min-width:0;display:grid;gap:3px}
-#progressPage .progressIdentity small{font:12px/1.35 system-ui;color:#cec1dc;overflow-wrap:anywhere}
-#progressPage .progressIdentity strong{font:600 16px/1.35 system-ui;color:#fff0d3;overflow-wrap:anywhere}
-#progressPage .progressAvatar{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:50%;background:#3c2b50;border:1px solid #9d7c55;color:#f9e3b8;font:700 20px system-ui}
-#progressPage #accountSync{font:12px/1.4 system-ui;color:#bde3ca;background:#151322;border-radius:6px;padding:7px 9px;overflow-wrap:anywhere}
-#menu #progressPage #accountLogout,#menu #progressPage #victoryCacheMenu,#menu #progressPage #erase{height:auto;min-height:36px;padding:8px 10px;font:600 13px/1.3 system-ui}
-#progressPage #victoryCacheMenu[hidden]{display:none!important}
-#progressPage .progressDanger{padding:4px 2px;font:12px/1.4 system-ui;color:#cbbdd5}
-#progressPage .progressDanger summary{cursor:pointer;color:#dbc5b5;padding:7px 0}
-#progressPage .progressDanger p{margin:6px 0;color:#e3c6c6}
-#menu #progressPage #erase{background:#43232d;border-color:#ad626b;color:#ffd5d5}
-@media(max-height:620px){html #menu.on #progressPage:not([hidden]){gap:7px;padding:12px;max-height:94dvh}#progressPage .progressSection{padding:9px;gap:6px}#progressPage .progressMetrics>div{padding:8px}#progressPage .progressMetrics strong{font-size:24px}}
+
+#accountProfile *{box-sizing:border-box}
+#accountProfile .progressHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#accountProfile .progressHead small{font:10px system-ui;letter-spacing:.12em;color:#d6b47d}
+#accountProfile h2{font-size:clamp(24px,4vw,32px);margin:4px 0;color:#ffe8ab;line-height:1.1}
+#menu #accountProfile .progressHead button{width:auto;min-width:72px;height:auto;padding:8px 12px;white-space:nowrap}
+#accountProfile .progressMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%;font-family:system-ui,sans-serif}
+#accountProfile .progressMetrics>div{display:grid;gap:3px;padding:12px 13px;background:#170e25;border:1px solid #806143;border-radius:10px;min-width:0}
+#accountProfile .progressMetrics small{font:600 12px system-ui;color:#d9c9e4}
+#accountProfile .progressMetrics strong{font:700 30px Georgia;color:#ffe3a0;line-height:1.1;font-variant-numeric:tabular-nums}
+#accountProfile .progressMetrics span{font:11px system-ui;color:#c5b7d0}
+#accountProfile .progressSection{display:grid;gap:9px;padding:12px 13px;background:#21162f;border:1px solid #805f466e;border-radius:10px;width:100%;min-width:0;text-align:left}
+#accountProfile .progressSection h3{font:600 16px Georgia;color:#ffe2a8;margin:0;line-height:1.2}
+#accountProfile #kingSwitch{width:100%;min-width:0;margin:0;padding:10px;gap:11px;background:#181022;box-shadow:none;border-radius:8px}
+#accountProfile #kingSwitch>span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+#accountProfile #kingSwitch #activeKingArt{flex:none;width:76px;height:64px}
+#accountProfile #kingSwitch strong{font:600 17px Georgia;white-space:normal;color:#fff1ce}
+#accountProfile #kingAbility{font:12px/1.4 system-ui;color:#dacbe5}
+#accountProfile #progressDeckName{display:block;font:11px system-ui;color:#d4b47c;margin-top:4px}
+#accountProfile .progressIdentity{display:flex;align-items:center;gap:10px;min-width:0}
+#accountProfile .progressIdentity>div{min-width:0;display:grid;gap:3px}
+#accountProfile .progressIdentity small{font:12px/1.35 system-ui;color:#cec1dc;overflow-wrap:anywhere}
+#accountProfile .progressIdentity strong{font:600 16px/1.35 system-ui;color:#fff0d3;overflow-wrap:anywhere}
+#accountProfile .progressAvatar{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:50%;background:#3c2b50;border:1px solid #9d7c55;color:#f9e3b8;font:700 20px system-ui}
+#accountProfile #accountSync{font:12px/1.4 system-ui;color:#bde3ca;background:#151322;border-radius:6px;padding:7px 9px;overflow-wrap:anywhere}
+#menu #accountProfile #accountLogout,#menu #accountProfile #victoryCacheMenu,#menu #accountProfile #erase{height:auto;min-height:36px;padding:8px 10px;font:600 13px/1.3 system-ui}
+#accountProfile #victoryCacheMenu[hidden]{display:none!important}
+#accountProfile .progressDanger{padding:4px 2px;font:12px/1.4 system-ui;color:#cbbdd5}
+#accountProfile .progressDanger summary{cursor:pointer;color:#dbc5b5;padding:7px 0}
+#accountProfile .progressDanger p{margin:6px 0;color:#e3c6c6}
+#menu #accountProfile #erase{background:#43232d;border-color:#ad626b;color:#ffd5d5}
+@media(max-height:620px){#accountProfile .progressSection{padding:9px;gap:6px}#accountProfile .progressMetrics>div{padding:8px}#accountProfile .progressMetrics strong{font-size:24px}}
 
 /* Purchased deck boxes are reusable collection icons, without cropping the box. */
 #deckManager .deckBoxIcon,.crestGallery .deckBoxIcon{display:grid;place-items:center;background:radial-gradient(ellipse,#463059,#1a1327)}
@@ -597,66 +597,66 @@ html #menu.on #progressPage:not([hidden]){width:min(610px,94vw);max-height:94dvh
 @media(max-height:500px){#modal .decision.crestPicker{gap:6px;padding:12px 16px}#modal .crestPicker h2{font-size:20px}#modal .crestPicker .crestTabs button{padding:5px}#modal .crestGallery.symbols{grid-template-columns:repeat(5,minmax(0,58px));justify-content:center;gap:6px;padding:6px}}
 
 /* Duelist profile: focus on actual permanent collection and ranked progress. */
-html #menu.on #progressPage:not([hidden]){width:min(720px,94vw);gap:12px;overflow-x:hidden}
-#progressPage .progressHero{display:grid;gap:12px;padding:14px;border:1px solid #ae895a;border-radius:12px;background:radial-gradient(ellipse at 12% 0,#59416b,#24182f 75%);box-shadow:inset 0 0 0 2px #e6bf7d0c}
-#progressPage .progressHero .progressAvatar{width:46px;height:46px;border-radius:10px;background:linear-gradient(145deg,#785845,#35243e);border-color:#d7b375;font:700 24px Georgia}
-#progressPage .progressHero .progressIdentity strong{font:700 21px/1.15 Georgia;color:#fff0cc}
-#progressPage .progressTotals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border-top:1px solid #d0ad7040;padding-top:11px}
-#progressPage .progressTotals>div{display:grid;gap:3px;text-align:center;min-width:0}
-#progressPage .progressTotals>div+div{border-left:1px solid #d0ad702c}
-#progressPage .progressTotals strong{font:700 clamp(20px,4vw,29px)/1 Georgia;color:#ffe1a0;font-variant-numeric:tabular-nums}
-#progressPage .progressTotals small{font:11px/1.3 system-ui;color:#d8c8df;overflow-wrap:anywhere}
-#progressPage .progressCollection{display:grid;gap:8px}
-#progressPage .progressCollection h3{font:600 19px Georgia;color:#ffe0a4;margin:0}
-#progressPage #stats.progressMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0}
-#progressPage #stats .progressSpecial{--accent:#d6b78c;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 8px;min-width:0;padding:10px;border:1px solid color-mix(in srgb,var(--accent) 45%,#372942);background:linear-gradient(150deg,#302339,#17101f);border-radius:8px;box-shadow:inset 0 2px var(--accent)}
-#progressPage #stats .progressSpecial svg{width:23px;height:23px;color:var(--accent)}
-#progressPage #stats .progressSpecial strong{font:700 26px/1 Georgia;color:var(--accent);text-align:right}
-#progressPage #stats .progressSpecial small{grid-column:1/-1;font:600 11px/1.3 system-ui;color:#e6d8e7;overflow-wrap:anywhere}
-#progressPage #stats .ultra{--accent:#ffbb75}
-#progressPage #stats .super{--accent:#ceadff}
-#progressPage #stats .full{--accent:#a9deff}
-#progressPage #stats .golden{--accent:#f9d36f}
-#progressPage #stats .shiny{--accent:#9ce2ce}
-#progressPage #stats .event{--accent:#f3a3b7}
-#progressPage .progressNote{font:11px/1.35 system-ui;color:#bfb0c8;margin:0}
-#progressPage .progressDeck #kingSwitch{display:flex;align-items:center;text-align:left}
-#progressPage .progressDeck #kingSwitch>span:nth-child(2){flex:1}
-#progressPage details.accountSettings{border-top:1px solid #a7855740}
-#progressPage details.accountSettings[open]{display:block}
-#progressPage details.accountSettings #accountLink[hidden]{display:none!important}
-#progressPage #accountEmail{overflow-wrap:anywhere}
+
+#accountProfile .progressHero{display:grid;gap:12px;padding:14px;border:1px solid #ae895a;border-radius:12px;background:radial-gradient(ellipse at 12% 0,#59416b,#24182f 75%);box-shadow:inset 0 0 0 2px #e6bf7d0c}
+#accountProfile .progressHero .progressAvatar{width:46px;height:46px;border-radius:10px;background:linear-gradient(145deg,#785845,#35243e);border-color:#d7b375;font:700 24px Georgia}
+#accountProfile .progressHero .progressIdentity strong{font:700 21px/1.15 Georgia;color:#fff0cc}
+#accountProfile .progressTotals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border-top:1px solid #d0ad7040;padding-top:11px}
+#accountProfile .progressTotals>div{display:grid;gap:3px;text-align:center;min-width:0}
+#accountProfile .progressTotals>div+div{border-left:1px solid #d0ad702c}
+#accountProfile .progressTotals strong{font:700 clamp(20px,4vw,29px)/1 Georgia;color:#ffe1a0;font-variant-numeric:tabular-nums}
+#accountProfile .progressTotals small{font:11px/1.3 system-ui;color:#d8c8df;overflow-wrap:anywhere}
+#accountProfile .progressCollection{display:grid;gap:8px}
+#accountProfile .progressCollection h3{font:600 19px Georgia;color:#ffe0a4;margin:0}
+#accountProfile #stats.progressMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0}
+#accountProfile #stats .progressSpecial{--accent:#d6b78c;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 8px;min-width:0;padding:10px;border:1px solid color-mix(in srgb,var(--accent) 45%,#372942);background:linear-gradient(150deg,#302339,#17101f);border-radius:8px;box-shadow:inset 0 2px var(--accent)}
+#accountProfile #stats .progressSpecial svg{width:23px;height:23px;color:var(--accent)}
+#accountProfile #stats .progressSpecial strong{font:700 26px/1 Georgia;color:var(--accent);text-align:right}
+#accountProfile #stats .progressSpecial small{grid-column:1/-1;font:600 11px/1.3 system-ui;color:#e6d8e7;overflow-wrap:anywhere}
+#accountProfile #stats .ultra{--accent:#ffbb75}
+#accountProfile #stats .super{--accent:#ceadff}
+#accountProfile #stats .full{--accent:#a9deff}
+#accountProfile #stats .golden{--accent:#f9d36f}
+#accountProfile #stats .shiny{--accent:#9ce2ce}
+#accountProfile #stats .event{--accent:#f3a3b7}
+#accountProfile .progressNote{font:11px/1.35 system-ui;color:#bfb0c8;margin:0}
+#accountProfile .progressDeck #kingSwitch{display:flex;align-items:center;text-align:left}
+#accountProfile .progressDeck #kingSwitch>span:nth-child(2){flex:1}
+#accountProfile details.accountSettings{border-top:1px solid #a7855740}
+#accountProfile details.accountSettings[open]{display:block}
+#accountProfile details.accountSettings #accountLink[hidden]{display:none!important}
+#accountProfile #accountEmail{overflow-wrap:anywhere}
 @media(max-width:520px),(max-height:620px){
- html #menu.on #progressPage:not([hidden]){gap:8px;padding:10px}
- #progressPage .progressHero{padding:9px;gap:8px}
- #progressPage #stats .progressSpecial{padding:7px;gap:4px}
- #progressPage #stats .progressSpecial svg{width:18px;height:18px}
- #progressPage #stats .progressSpecial strong{font-size:23px}
+ 
+ #accountProfile .progressHero{padding:9px;gap:8px}
+ #accountProfile #stats .progressSpecial{padding:7px;gap:4px}
+ #accountProfile #stats .progressSpecial svg{width:18px;height:18px}
+ #accountProfile #stats .progressSpecial strong{font-size:23px}
 }
-@media(max-width:350px){#progressPage #stats.progressMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:350px){#accountProfile #stats.progressMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Account actions must retain intrinsic height, independent of the menu grid. */
-html #menu.on #progressPage:not([hidden])> *{flex-shrink:0;min-width:0}
-#menu #progressPage .progressHead>button[data-page]{width:auto;flex:0 0 auto;height:auto;min-height:34px;max-height:none;padding:7px 13px;font:600 12px/1.25 system-ui}
-#progressPage details.accountSettings{padding:0 10px;border:1px solid #82694f75;border-radius:9px;background:#1b1426;text-align:left;min-height:0}
-#progressPage details.accountSettings>summary{padding:10px 2px;color:#ead5aa;font:600 12px/1.4 system-ui}
-#progressPage .progressAccountBody{display:flex;flex-direction:column;gap:9px;padding:0 2px 11px;min-width:0}
-#progressPage .progressAccountRow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
-#progressPage .progressAccountCopy{display:grid;flex:1 1 0;gap:4px;min-width:0;overflow-wrap:anywhere}
-#progressPage .progressAccountCopy>strong{color:#f2cfcc;font:600 12px/1.3 system-ui}
-#progressPage .progressAccountCopy>p{margin:0;font:11px/1.4 system-ui;color:#cdb7c5}
-#progressPage #accountEmail{font:12px/1.35 system-ui;color:#ded1e4}
-#progressPage #accountSync{padding:0;background:none;font-size:11px}
-#progressPage .progressResetRow{border-top:1px solid #a8797b35;padding-top:9px}
-#menu #progressPage .progressAccountBody button:is(#accountLogout,#accountLink,#erase){flex:0 0 auto;align-self:center;width:auto;max-width:100%;height:auto;min-height:36px;max-height:none;margin:0;padding:8px 13px;white-space:normal;font:600 12px/1.3 system-ui;letter-spacing:0;border-radius:6px;box-shadow:none}
-#menu #progressPage .progressAccountBody #accountLogout{background:#292036;color:#e9d9f0;border-color:#796788}
-#menu #progressPage .progressAccountBody #erase{background:#3c202c;color:#ffc3c9;border-color:#9f535f}
-#menu #progressPage .progressAccountBody #accountLink{align-self:flex-start}
-#menu #progressPage .progressAccountBody button:focus-visible{outline:2px solid #e6c98a;outline-offset:2px}
+
+#menu #accountProfile .progressHead>button[data-page]{width:auto;flex:0 0 auto;height:auto;min-height:34px;max-height:none;padding:7px 13px;font:600 12px/1.25 system-ui}
+#accountProfile details.accountSettings{padding:0 10px;border:1px solid #82694f75;border-radius:9px;background:#1b1426;text-align:left;min-height:0}
+#accountProfile details.accountSettings>summary{padding:10px 2px;color:#ead5aa;font:600 12px/1.4 system-ui}
+#accountProfile .progressAccountBody{display:flex;flex-direction:column;gap:9px;padding:0 2px 11px;min-width:0}
+#accountProfile .progressAccountRow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+#accountProfile .progressAccountCopy{display:grid;flex:1 1 0;gap:4px;min-width:0;overflow-wrap:anywhere}
+#accountProfile .progressAccountCopy>strong{color:#f2cfcc;font:600 12px/1.3 system-ui}
+#accountProfile .progressAccountCopy>p{margin:0;font:11px/1.4 system-ui;color:#cdb7c5}
+#accountProfile #accountEmail{font:12px/1.35 system-ui;color:#ded1e4}
+#accountProfile #accountSync{padding:0;background:none;font-size:11px}
+#accountProfile .progressResetRow{border-top:1px solid #a8797b35;padding-top:9px}
+#menu #accountProfile .progressAccountBody button:is(#accountLogout,#accountLink,#erase){flex:0 0 auto;align-self:center;width:auto;max-width:100%;height:auto;min-height:36px;max-height:none;margin:0;padding:8px 13px;white-space:normal;font:600 12px/1.3 system-ui;letter-spacing:0;border-radius:6px;box-shadow:none}
+#menu #accountProfile .progressAccountBody #accountLogout{background:#292036;color:#e9d9f0;border-color:#796788}
+#menu #accountProfile .progressAccountBody #erase{background:#3c202c;color:#ffc3c9;border-color:#9f535f}
+#menu #accountProfile .progressAccountBody #accountLink{align-self:flex-start}
+#menu #accountProfile .progressAccountBody button:focus-visible{outline:2px solid #e6c98a;outline-offset:2px}
 @media(max-width:480px){
- #progressPage .progressAccountRow{flex-wrap:wrap;gap:6px}
- #progressPage .progressAccountCopy{flex-basis:100%}
- #menu #progressPage .progressAccountBody button:is(#accountLogout,#accountLink,#erase){min-height:38px}
+ #accountProfile .progressAccountRow{flex-wrap:wrap;gap:6px}
+ #accountProfile .progressAccountCopy{flex-basis:100%}
+ #menu #accountProfile .progressAccountBody button:is(#accountLogout,#accountLink,#erase){min-height:38px}
 }
 
 /* Categorized settings. Real controls share the same persisted preferences
@@ -740,3 +740,20 @@ html #menu.on #preferences:not([hidden]){height:min(650px,calc(100dvh - 92px));m
  #menu>.menuUpdateBar{top:3px;padding:2px 6px}
  #menu>.menuUpdateBar button{min-height:25px;padding:3px 7px}
 }
+
+/* The former standalone profile is now contained by the fixed settings frame. */
+#preferences #accountProfile{display:grid;gap:9px;min-width:0;width:100%;margin:0}
+#preferences #accountProfile .progressHero{padding:11px;gap:9px}
+#preferences #accountProfile .progressIdentity{flex-wrap:wrap}
+#preferences #accountProfile .progressIdentity>div{flex:1 1 100px;min-width:0}
+#menu #preferences #accountProfile #renameDuelist{margin-left:auto;align-self:center}
+#preferences #accountProfile .progressIdentity strong{font-size:18px;overflow-wrap:anywhere}
+#preferences #accountProfile .progressTotals strong{font-size:23px}
+#preferences #accountProfile #stats .progressSpecial{padding:8px;gap:3px 5px}
+#preferences #accountProfile #stats .progressSpecial strong{font-size:22px}
+#preferences #accountProfile #stats .progressSpecial small{font-size:10px}
+#preferences #accountProfile .progressDeck #kingSwitch{width:100%;min-width:0;justify-content:space-between}
+#preferences #accountProfile .progressDeck #kingSwitch>span:nth-child(2){flex:1;text-align:left}
+#menu #preferences #accountProfile .progressAccountBody button{max-width:100%;height:auto;flex:0 0 auto}
+#menu #preferences #accountProfile #erase{background:#3c202c;color:#ffc3c9;border-color:#9f535f}
+@media(max-width:380px){#preferences #accountProfile #stats.progressMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}}

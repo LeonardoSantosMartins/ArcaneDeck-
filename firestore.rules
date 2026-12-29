@@ -36,10 +36,30 @@ service cloud.firestore {
           && next.activeSession is string && next.activeSession != old.activeSession
           && get(slot).data.uid == userId && !existsAfter(slot);
       }
+      // Changing a public name must swap reservations atomically. A case-only
+      // edit keeps the same reservation. No protected field may change.
+      function validRename() {
+        let old = resource.data;
+        let next = request.resource.data;
+        let changed = next.diff(old).affectedKeys();
+        let oldKey = 'n-' + old.permanentName.lower();
+        let oldSlot = /databases/$(database)/documents/usernames/$(oldKey);
+        return validName(old.permanentName) && validName(next.permanentName)
+          && next.permanentName != old.permanentName
+          && next.nickname == next.permanentName && next.displayName == next.permanentName
+          && changed.hasOnly(['permanentName','nickname','displayName','payload','revision','writer','seq','activeSession','updatedAt'])
+          && next.payload is string && next.payload != old.payload
+          && next.revision == old.revision + 1
+          && next.writer is string && next.writer != old.writer && next.seq == 1
+          && next.activeSession is string && next.activeSession != old.activeSession
+          && get(oldSlot).data.uid == userId
+          && linked(userId,next.permanentName)
+          && (next.permanentName.lower() == old.permanentName.lower() || !existsAfter(oldSlot));
+      }
       function validUpdate() {
         let changed = request.resource.data.diff(resource.data).affectedKeys();
         let next = request.resource.data;
-        return (('permanentName' in resource.data) && validReset())
+        return (('permanentName' in resource.data) && (('permanentName' in next) ? validRename() : validReset()))
           || (!changed.hasAny(['artDeveloper','eventProgress','eventLives','eventResults','eventInventory','resonances'])
           && (('permanentName' in resource.data)
             ? !changed.hasAny(['permanentName', 'nickname', 'displayName'])
@@ -56,7 +76,11 @@ service cloud.firestore {
       function paired(uid) {
         let player = /databases/$(database)/documents/players/$(uid);
         let n = getAfter(player).data.permanentName;
-        return !('permanentName' in get(player).data) && validName(n) && key == 'n-' + n.lower();
+        let old = get(player).data;
+        return validName(n) && key == 'n-' + n.lower()
+          && (!('permanentName' in old) || (validName(old.permanentName)
+             && old.permanentName.lower() != n.lower()
+             && !existsAfter(/databases/$(database)/documents/usernames/$('n-' + old.permanentName.lower()))));
       }
       allow create: if request.auth != null && request.resource.data.keys().hasOnly(['uid'])
         && own(request.resource.data.uid) && paired(request.auth.uid);
@@ -65,7 +89,10 @@ service cloud.firestore {
         let old = get(player).data;
         let next = getAfter(player).data;
         return validName(old.permanentName) && key == 'n-' + old.permanentName.lower()
-          && !('permanentName' in next) && next.nickname == '' && next.displayName == ''
+          && ((!('permanentName' in next) && next.nickname == '' && next.displayName == '')
+              || (validName(next.permanentName) && next.permanentName.lower() != old.permanentName.lower()
+                  && next.nickname == next.permanentName && next.displayName == next.permanentName
+                  && linked(uid,next.permanentName)))
           && next.revision == old.revision + 1 && next.writer != old.writer
           && next.activeSession != old.activeSession;
       }
