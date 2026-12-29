@@ -1,4 +1,6 @@
-# Arcane Deck Web · Beta 6.7.20
+# Arcane Deck Web · Beta 6.7.21
+
+- Preparação da Ranqueada exibe o ícone efetivamente selecionado no deck ativo, reutilizando o renderizador do editor, incluindo brasões, cartas e caixas desbloqueadas. Na ausência de ícone válido, utiliza o Rei. Ajuste restrito à apresentação, sem alterar o deck ou pareamento. Sintaxe e teste simulado de seleção verificados; validação visual pendente.
 
 - Após a apresentação VS, um aviso central de 1,4 s anuncia quem começa: Você começa ou nome do adversário + começa. Utiliza o primeiro turno efetivamente sorteado, inclusive no online pela perspectiva do cliente; não altera relógio nem regras. O aviso não bloqueia interação e é removido quando o turno muda. Tutorial guiado mantém sua apresentação própria. Sintaxe e teste simulado dos dois lados verificados; teste visual e online pendente.
 
