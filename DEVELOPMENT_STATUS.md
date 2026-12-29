@@ -1,4 +1,6 @@
-# Arcane Deck Web · Beta 6.7.26
+# Arcane Deck Web · Beta 6.7.27
+
+- Lobo da Alcateia (c6) passa a ser Evolução de Lobo Jovem (c3), mantendo HP, ataque, custo, recuo, raridade e Instinto da Matilha. Lobo Ancião continua evoluindo de c6. A evolução deixa de ser elegível para efeitos exclusivos de Feras Básicas, inclusive Uivo do Alfa e contagem de dano da matilha. Tutorial passa a convocar c3 pelo Rei e evoluí-lo; roteiro final simplificado para não depender da convocação direta de c6. IA prioriza c3 quando tem c6 e a evolução correspondente; os decks de IA já incluem as bases automaticamente. Caixa Alcateia da Lua troca duas Energias Chamas por dois Lobos Jovens (quatro no total), preservando o tamanho. Coleções e decks existentes não são alterados. Sintaxe e cadeia de evolução verificadas; teste de tutorial, batalha e online real pendente.
 
 - Eventos abre uma lista visual de desafios, mesmo com uma única entrada cadastrada (Desafio das Ressonâncias). O mapa é aberto apenas após selecionar a entrada autorizada; Voltar retorna à lista e depois ao menu. O evento oficial permanece em preparação e a prévia DEV continua restrita. Nenhum evento fictício, prêmio ou alteração de calendário/regras. O serviço oficial ainda suporta somente um desafio ativo por vez. Sintaxe e testes simulados de catálogo verificados; teste visual pendente.
 

@@ -38,10 +38,14 @@ async()=>{
  G={p:[0,1].map(i=>mkP('P'+i,30,Array(40).fill('javali'),30,'k1')),cur:0,tn:3,pending:[],scen:null};
  const [p,q]=G.p;
  const unit=(player,s,id)=>{const u=mkCr(CARDS[id],G.p.indexOf(player));put(player,s,u);return u};
+ check(CARDS.c6.prev==='c3'&&CARDS.c6.kind==='evolution'&&!isB('c6')&&isB('c3')&&CARDS.c7.prev==='c6','wolf evolution chain');
  let a=unit(p,'a','c8');unit(p,'b0','c6');unit(p,'b1','c6');
- check(power(0,a,a.c.moves[0])===5,'repeated wolves');
+ check(power(0,a,a.c.moves[0])===1,'evolved wolves do not count as basic beasts');
+ unit(p,'b2','c3');
+ check(power(0,a,a.c.moves[0])===3,'pack aura does not stack');
  unit(p,'b1','c7');syncLife();syncLife();
  check(a.hp===5&&power(0,a,a.c.moves[0])===3,'elder aura');
+ put(p,'b2',null);
  check(forestBasic('javali')&&!forestBasic('c8')&&!forestBasic('saci'),'Caipora');
  p.king='sylvara';a=unit(p,'a','planta_colosso');a.hp=17;
  a.en=['floresta','floresta','floresta'];p.bench[0].en=['floresta'];

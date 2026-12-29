@@ -1023,7 +1023,7 @@ function archetypeSummonValue(p,id){
  const c=CARDS[id],plan=botPlans[p.king],units=liveUnits(p);
  if(p.king==='elf_king')return elfSummonValue(p,id);
  let score=plan?.core.includes(id)?30:0;
- if(p.king==='k1'&&id==='c6'&&!unitCount(p,id))score+=65;
+ if(p.king==='k1'&&id==='c3'&&p.hand.includes('c6')&&!unitCount(p,'c6'))score+=65;
  if(p.king==='k1'&&id==='c7'&&!unitCount(p,id))score+=25;
  if(p.king==='caipora'&&id==='javali'&&p.hand.includes('chamado')&&p.hand.includes('boitata')&&p.hand.filter(x=>x===id).length<=3)return -100;
  if(p.king==='nagara'&&id==='ovos'&&p.hand.some(x=>CARDS[x].prev===id))score+=60;

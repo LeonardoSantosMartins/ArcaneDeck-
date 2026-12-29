@@ -41,26 +41,26 @@ window.ArcaneLesson=(()=>{
    ['Prepare-se!','O Cão ainda não pode atacar. Só o Lobo Jovem vai tirar 1 de vida do seu lobo.','rivalPass'],
    ['Seu Rei pode ajudar','Toque no Rei Lobisomem para ver seu poder.','king'],
    ['Uivo do Alfa','Toque em Uivo do Alfa. Você pode usar esse poder uma vez por turno.','alpha'],
-   ['Pague pelo Uivo','Toque na Energia Incolor. Ela sai da mão e vai para a pilha de cartas usadas, o descarte.','hand:e_inc'],
-   ['Busque um aliado','Escolha o Lobo da Alcateia no seu baralho (deck) e confirme.','deck:c6'],
-   ['Mais um lobo','Toque no quadrado verde. O Rei traz esse lobo sem gastar sua jogada normal.','slot:1'],
+   ['Pague pelo Uivo','Toque no item da sua mão. Ele vai para a pilha de cartas usadas, o descarte.','hand:i1'],
+   ['Busque um aliado','Escolha o Lobo Jovem no seu baralho (deck) e confirme.','deck:c3'],
+   ['Mais um lobo','Toque no quadrado verde. O Rei traz esse lobo sem gastar sua convocação normal.','slot:1'],
+   ['Evolução','Toque no Lobo da Alcateia na sua mão. Ele evolui exclusivamente do Lobo Jovem.','hand:c6'],
+   ['Evolua seu lobo','Toque no Lobo Jovem em campo para evoluí-lo. A evolução usa sua convocação normal do turno.','slot:1'],
    ['Prepare a Mordida','Toque na Energia Incolor da sua mão.','hand:e_inc'],
    ['Força em grupo','Toque no Lobo da Alcateia. Ele fortalece as outras Feras automaticamente.','slot:1'],
-   ['Ataque em dupla','Passe o turno. O Cinzento agora bate 4 e o novo lobo bate 1.','pass'],
+   ['Ataque em dupla','Passe o turno. O Cinzento causa 2 de dano e o Lobo da Alcateia causa 1. Reúna mais Feras Básicas para ativar o bônus da matilha.','pass'],
    ['O Cão protegeu o Rei!','O título Defensor faz o Cão mudar de lugar para bloquear o golpe. Quem tem Voar passa por ele.','rivalPass'],
    ['Seu poder voltou','Começou outro turno. Toque no seu Rei.','king'],
    ['Chame outra Fera','Toque em Uivo do Alfa.','alpha'],
    ['Guarde a Terra','Toque em Ressurgimento Lunar para pagar o Uivo.','hand:m1'],
    ['Uma nova aliada','Escolha a Raposa do Mato e confirme.','deck:c8'],
    ['Coloque a Raposa','Toque no quadrado verde. O poder dela, Astúcia, só funciona quando você o ativa.','slot:0'],
-   ['Olhe sua mão','A cada turno, você pega uma carta do baralho. Toque no Lobo da Alcateia que acabou de chegar.','hand:c6'],
+   ['Olhe sua mão','A cada turno, você pega uma carta do baralho. Toque no Lobo Jovem que acabou de chegar.','hand:c3'],
    ['Complete a matilha','Toque no quadrado verde. Você pode jogar uma criatura por turno, além da que o Rei trouxe.','slot:3'],
    ['Qualquer cor serve','O símbolo Incolor aceita qualquer energia. Toque na Energia Terra.','hand:e_terra'],
    ['Ligue a Terra','Toque no novo lobo. Agora ele também pode atacar.','slot:3'],
-   ['Matilha reunida','Passe o turno. Com três outras Feras, cada lobo ganha 6 de dano.','pass'],
-   ['O rival também pode!','Ele vai trazer o Cão de volta com o Rei e jogar um Lobo da Alcateia.','revive'],
-   ['A cor importa','O ataque do Cão pede Terra. Só uma energia que forneça Terra serve.','earth'],
-   ['Cuidado com o Cão','O lobo fortaleceu a Cabeçada. Agora ela causa 4 de dano em vez de 2.','rivalPass'],
+   ['Matilha reunida','Passe o turno. Cada Fera Básica recebe +2 de dano por outra Fera Básica aliada. O Lobo da Alcateia é uma evolução e não recebe esse bônus.','pass'],
+   ['Vez do rival','As evoluções também podem ser usadas pelo adversário. Continue para iniciar seu próximo turno.','rivalPass'],
    ['Agora é com você!','Continue a partida sem ajuda. Seu baralho de presente, Matilha da Lua Cheia, está em Meus decks.','finish'],
  ];
  const guide=document.createElement('aside');
@@ -75,7 +75,7 @@ window.ArcaneLesson=(()=>{
   const profile={...enemyById('patrulha'),enemy:'Matilha rival',name:'Matilha da Lua Cheia',king:'k1',cards:{...starter}};
   RUN={free:true,training:true,freeEnemy:profile.id,king:'k1',kingHp:CARDS.k1.hp,kingMax:CARDS.k1.hp,
    deck:{...starter},lvl:0,lesson:{profile,hands:[
-    ['c5','e_inc','e_terra','e_inc','m1','i1','e_inc','c6','c6','c8','c3'],
+    ['c5','e_inc','e_terra','e_inc','m1','i1','c6','c3','c3','c8'],
     ['c3','e_inc','c9','c6','e_terra','i1','m1','i2','i2']
    ]}};
   battle();
@@ -174,11 +174,7 @@ window.ArcaneLesson=(()=>{
   if(key==='open')return startTurn(1);
   if(key==='rivalPass')return pass();
   if(key==='guard'&&(!bot('e_inc','b2')||!bot('c9','b4')))return;
-  if(key==='revive'){
-   if(!invokeAlpha(1,rival.hand.indexOf('i1'),{src:'disc',n:rival.disc.indexOf('c9')},'b1'))return fail();
-   res(ok);if(!bot('c6','b4'))return;
-  }
-  if(key==='earth'&&!bot('e_terra','b1'))return;
+  // No scripted direct summon of the evolved wolf.
   step++;showStep();
  }
  function click(e){
