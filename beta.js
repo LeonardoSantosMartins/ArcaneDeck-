@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-6.7.14',net=$('#net'),panel=net.firstElementChild;
+const version='beta-6.7.15',net=$('#net'),panel=net.firstElementChild;
 const guestProfile=window.ArcaneAccount.guest?.()===true;
 const key='arcane.beta.nickname.'+window.ArcaneAccount.uid();let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
@@ -1061,7 +1061,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   function watch(w){
    if(!w)return;
    w.addEventListener('statechange',()=>{
-    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!updatePending)notice.textContent='Beta 6.7.14 · Versão atual';},100);
+    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!updatePending)notice.textContent='Beta 6.7.15 · Versão atual';},100);
     if(w.state==='redundant'){
      if(updatePending&&!loading&&!offer()){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Download interrompido. Reconecte e tente novamente.';}
      else if(!updatePending)notice.textContent='Não foi possível baixar a atualização.';
@@ -1072,23 +1072,28 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
    if(checking||loading||offer())return;
    if(!navigator.onLine){
     if(updatePending){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Reconecte à internet para baixar a atualização obrigatória.';}
-    else notice.textContent='Beta 6.7.14 · Offline';
+    else{check.textContent='Verificar atualização';check.disabled=false;notice.textContent='Beta 6.7.15 · Sem conexão para verificar atualizações.';}
     return;
    }
    checking=true;checked=Date.now();notice.textContent='Verificando atualizações…';
-   if(updatePending)check.disabled=true;
+   check.textContent='Verificando…';check.disabled=true;
    try{
     await reg.update();
     if(!offer()){
      if(updatePending){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Atualização obrigatória ainda não disponível para instalação. Tente novamente.';}
-     else notice.textContent='Beta 6.7.14 · Versão atual';
+     else notice.textContent='Beta 6.7.15 · Versão atual';
     }
    }catch{
     if(updatePending){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Falha ao verificar. Confira a conexão e tente novamente.';}
     else notice.textContent='Não foi possível verificar. Confira a conexão.';
-   }finally{checking=false;enforceUpdate();}
+   }finally{
+    checking=false;
+    if(!updatePending&&!loading){check.textContent='Verificar atualização';check.disabled=false;}
+    enforceUpdate();
+   }
   }
-  check.onclick=()=>{if(!updatePending)return;if(reloadReady||reg.waiting)activate();else verify();};
+  check.disabled=false;
+  check.onclick=()=>{if(checking||loading)return;if(updatePending&&(reloadReady||reg.waiting))activate();else verify();};
   const onMenu=()=>{if(document.hidden)return;enforceUpdate();if(!loading)verify();};
   window.addEventListener('arcane-menu-home',onMenu);
   window.addEventListener('arcane-menu-enter',onMenu);
@@ -1110,6 +1115,6 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
    else if(controlled||updatePending){reloadReady=true;offer();}
    controlled=!!navigator.serviceWorker.controller;
   });
- }).catch(()=>{notice.textContent='Atualização automática indisponível neste navegador.';check.hidden=true;});
-}else notice.textContent='Atualização automática indisponível neste navegador.';
+ }).catch(()=>{notice.textContent='Não foi possível iniciar a verificação de atualizações.';check.textContent='Tentar novamente';check.disabled=false;check.onclick=()=>location.reload();});
+}else{notice.textContent='Verificação de atualizações indisponível neste navegador.';check.disabled=true;}
 })();

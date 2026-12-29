@@ -1,4 +1,6 @@
-# Arcane Deck Web · Beta 6.7.14
+# Arcane Deck Web · Beta 6.7.15
+
+- Botão Verificar atualização sempre visível na faixa Versão do jogo em Configurações, disponível em todas as abas. Verifica manualmente, indica andamento e falha de rede; torna-se Atualizar jogo quando houver versão obrigatória. Mantida a verificação automática e o bloqueio de navegação existente. Sintaxe e estrutura verificadas; teste real do service worker pendente.
 
 - Reformulação visual das cinco telas solicitadas: preparação ranqueada, busca, casual privado, resultados online e seleção de treino. Resultados exibem a variação de troféus registrada quando disponível, sem inventar recompensas. Treino apresenta os reis dos dois decks e seleção por lista ou setas. Preservados fluxo de conexão, regras e ações existentes. Sintaxe e estrutura verificadas; teste visual e partidas reais pendentes.
 
