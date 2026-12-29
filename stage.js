@@ -258,9 +258,19 @@ window.Stage=(()=>{
   resetFieldFlips();
   resetDeckMotion();
   clearTargets();
-  document.querySelectorAll('.sideLook,.matchIntro,.turnCaption,.resolution').forEach(n=>n.remove());
+  document.querySelectorAll('.sideLook,.matchIntro,.turnCaption,.resolution,.firstTurnBanner').forEach(n=>n.remove());
  }
- function versus(players,decks=[]){
+ function clearFirstTurn(){find('.firstTurnBanner')?.remove();}
+ function firstTurnBanner(first){
+  if(window.referee||!find('#game.on')||!G||G.over||G.tn!==1||G.cur!==first||![0,1].includes(first))return;
+  clearFirstTurn();
+  const root=document.createElement('div');root.className='firstTurnBanner '+(first?'rival':'mine');
+  root.setAttribute('role','status');root.setAttribute('aria-live','polite');
+  const label=document.createElement('small');label.textContent='PRIMEIRO TURNO';
+  const title=document.createElement('strong');title.textContent=first?(G.p[1]?.name||'Adversário')+' começa':'Você começa';
+  root.append(label,title);document.body.append(root);later(root,1400);
+ }
+ function versus(players,decks=[],first=null){
   if(window.referee)return;
   reset();
   const screen=document.createElement('button'),duration=reduced()?1800:3500;
@@ -291,8 +301,13 @@ window.Stage=(()=>{
   const eyebrow=document.createElement('small');eyebrow.textContent='ARCANE DECK';
   const modeLabel=document.createElement('span');modeLabel.textContent=mode;header.append(eyebrow,modeLabel);screen.append(header);
   screen.insertAdjacentHTML('beforeend','<span class="introSeam" aria-hidden="true"></span><span class="introFlash" aria-hidden="true"></span><span class="introMedallion" aria-hidden="true"><svg viewBox="0 0 180 180" fill="none"><circle cx="90" cy="90" r="79" stroke-dasharray="2 7"/><circle cx="90" cy="90" r="69"/><path d="M90 12 145 35 168 90 145 145 90 168 35 145 12 90 35 35Z"/><path d="M90 29 151 90 90 151 29 90Z"/><path d="M90 0v15m0 150v15M0 90h15m150 0h15"/></svg><span class="introVS">VS</span></span><span class="introFooter"><span class="introStart">Começar batalha <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span><span class="introTimer" aria-hidden="true"><i></i></span></span>');
-  screen.onclick=()=>screen.remove();
-  document.body.append(screen);later(screen,duration);
+  const finish=()=>{
+   if(!screen.isConnected)return;
+   screen.remove();
+   firstTurnBanner(first);
+  };
+  screen.onclick=finish;
+  document.body.append(screen);setTimeout(finish,duration);
  }
  function note(text,ms=1550){
   if(!find('#game.on')||!text||window.referee||G?.over)return;
@@ -514,5 +529,5 @@ window.Stage=(()=>{
  }
  window.addEventListener('resize',()=>requestAnimationFrame(positionTargets));
  document.addEventListener('scroll',()=>{if(find('#modal.targetingHand'))requestAnimationFrame(positionHandTargets);},true);
- return {handTargets,fieldTargets,energyTargets,clearTargets,reset,fieldFlips,refreshPreview,clearPreview,versus,note,support,animate,sealed,captureDeckOrigins,deckMotion,prepareDiscards,refreshDiscards,discardMotion,introActive:()=>!!find('.matchIntro')};
+ return {clearFirstTurn,handTargets,fieldTargets,energyTargets,clearTargets,reset,fieldFlips,refreshPreview,clearPreview,versus,note,support,animate,sealed,captureDeckOrigins,deckMotion,prepareDiscards,refreshDiscards,discardMotion,introActive:()=>!!find('.matchIntro')};
 })();

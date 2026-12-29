@@ -1,4 +1,6 @@
-# Arcane Deck Web · Beta 6.7.19
+# Arcane Deck Web · Beta 6.7.20
+
+- Após a apresentação VS, um aviso central de 1,4 s anuncia quem começa: Você começa ou nome do adversário + começa. Utiliza o primeiro turno efetivamente sorteado, inclusive no online pela perspectiva do cliente; não altera relógio nem regras. O aviso não bloqueia interação e é removido quando o turno muda. Tutorial guiado mantém sua apresentação própria. Sintaxe e teste simulado dos dois lados verificados; teste visual e online pendente.
 
 - A apresentação VS mostra nome e ícone real dos decks acima dos nomes dos duelistas. Metadados do deck são capturados ao iniciar treino, Rogue ou ranqueada contra bot; duelos online usam o roster, com validação dos identificadores de ícone e renderização de texto sem HTML remoto. Ícones de caixas conhecidos podem ser visualizados sem desbloqueá-los. Modos sem metadados usam o Rei como referência. Ajustes de tipografia e responsividade; duração mantida. Sintaxe validada, teste visual e online pendente.
 
