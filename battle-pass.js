@@ -35,11 +35,12 @@ function bonusPackKeys(){
  return Object.keys(PACKS).filter(key=>PACKS[key].tiers.some((ids,i)=>(ODDS[i]||0)>0&&ids.some(id=>CARDS[id]&&CARDS[id].rar!=='ultra raro'&&CARDS[id].type!=='king')));
 }
 // A six-hour earning window begins on the first extra point. Earned packs
-// persist until opened; unused progress and the earning cap reset at expiry.
+// persist until opened. Only the earning cap resets at expiry; partial points carry over.
 function bonusState(value,now=Date.now()){
  const b=value&&typeof value==='object'?value:{};
  const ends=Number.isSafeInteger(b.ends)&&b.ends>now?b.ends:0;
- const points=ends&&Number.isSafeInteger(b.points)?Math.max(0,Math.min(bonusMax,b.points)):0;
+ const saved=Number.isSafeInteger(b.points)?Math.max(0,Math.min(bonusMax,b.points)):0;
+ const points=ends?saved:saved%step;
  const pending=Array.isArray(b.pending)?b.pending.filter(key=>typeof key==='string'&&Object.hasOwn(PACKS,key)):[];
  return {ends,points,pending};
 }
@@ -54,12 +55,18 @@ function advanceBonus(value,requested,now=Date.now(),random=Math.random){
  return {bonus:b,gain,packs};
 }
 let passPosition=null,disposePassView=null;
-const empty=()=>({season:1,points:0,matches:{},claimed:{},bonus:bonusState(null)});
+const empty=()=>({season:1,points:0,totalPoints:0,matches:{},claimed:{},bonus:bonusState(null)});
 function state(){
  const p=D.battlePass;
  if(!p||p.season!==1)return empty();
- return {...p,points:Number.isSafeInteger(p.points)?Math.min(max,Math.max(0,p.points)):0,
-  matches:p.matches&&typeof p.matches==='object'?p.matches:{},
+ const points=Number.isSafeInteger(p.points)?Math.min(max,Math.max(0,p.points)):0;
+ const matches=p.matches&&typeof p.matches==='object'?p.matches:{};
+ // Legacy saves capped the regular counter. Recover recorded extra earnings
+ // without awarding any of their packs a second time.
+ const recorded=Object.values(matches).reduce((sum,n)=>Number.isSafeInteger(n)&&n>0?Math.min(Number.MAX_SAFE_INTEGER,sum+n):sum,0);
+ const oldBonus=Number.isSafeInteger(p.bonus?.points)?Math.min(bonusMax,Math.max(0,p.bonus.points)):0;
+ const totalPoints=Number.isSafeInteger(p.totalPoints)?Math.max(points,p.totalPoints):Math.max(points,recorded,points===max?max+oldBonus:points);
+ return {...p,points,totalPoints,matches,
   claimed:p.claimed&&typeof p.claimed==='object'?p.claimed:{},bonus:bonusState(p.bonus)};
 }
 function credit(id,outcome,bot){
@@ -71,14 +78,14 @@ function credit(id,outcome,bot){
  const gain=regular+extra.gain;
  // Even capped matches are marked processed: a replay cannot earn after reset.
  // The existing ranked reward transaction persists points and pending packs.
- D.battlePass={...p,points:p.points+regular,bonus:extra.bonus,matches:{...p.matches,[id]:gain}};
+ D.battlePass={...p,points:p.points+regular,totalPoints:Math.min(Number.MAX_SAFE_INTEGER,p.totalPoints+gain),bonus:extra.bonus,matches:{...p.matches,[id]:gain}};
  return gain;
 }
 function grantDevPoints(){
  if(!devResources()||SAVE.blocked||D.purchase||$('#battlePassPage').hidden||!$('#menu').classList.contains('on'))return false;
  const p=state(),gain=Math.min(50,max-p.points);
  if(!gain)return false;
- const before=structuredClone(D);D.battlePass={...p,points:p.points+gain};
+ const before=structuredClone(D);D.battlePass={...p,points:p.points+gain,totalPoints:Math.min(Number.MAX_SAFE_INTEGER,p.totalPoints+gain)};
  if(!save()){D=before;render();toast('Não foi possível salvar os pontos.');return false;}
  render();toast('+'+gain+' pontos do Passe · DEV');return true;
 }
@@ -203,10 +210,10 @@ function bonusPanel(p){
 }
 function refreshBonusPanel(panel){
  const node=panel.querySelector('[data-bp-bonus]');if(!node)return;
- const {bonus:b}=state(),n=Math.floor(b.points/step),remaining=b.ends?Math.max(0,Math.ceil((b.ends-Date.now())/1000)):0;
+ const {bonus:b,totalPoints}=state(),n=Math.floor(b.points/step),remaining=b.ends?Math.max(0,Math.ceil((b.ends-Date.now())/1000)):0;
  const clock=[Math.floor(remaining/3600),Math.floor(remaining/60)%60,remaining%60].map(v=>String(v).padStart(2,'0')).join(':');
- node.querySelector('[data-bp-bonus-count]').textContent=n+'/'+bonusLimit+' pacotes · '+bpNum(b.points)+'/'+bpNum(bonusMax)+' pts';
- node.querySelector('[data-bp-bonus-time]').textContent=b.ends?'Reinicia em '+clock:'Novo ciclo disponível';
+ node.querySelector('[data-bp-bonus-count]').textContent=n+'/'+bonusLimit+' pacotes no ciclo · '+bpNum(Math.max(0,totalPoints-max))+' pts extras no passe';
+ node.querySelector('[data-bp-bonus-time]').textContent=(b.ends?'Limite renova em '+clock:'Novo ciclo disponível')+(n<bonusLimit?' · '+(step-b.points%step)+' pts para o próximo pacote':' · Limite atingido');
  node.querySelector('progress').value=b.points;
  const button=node.querySelector('[data-bp-bonus-open]');
  button.textContent='Abrir pacote ('+b.pending.length+')';
@@ -220,7 +227,7 @@ function render(initial=false){
  panel.classList.add('bpV2','bp2Lite');
  const active=coinBoostMultiplier(D)===3,stock=D.coinBoostItems||0;
  panel.innerHTML='<header class="bp2Header"><button type="button" class="bp2Back" data-bp-back>‹ Voltar</button><div class="bp2Heading">'+bpIcon('crown')+'<div><h2>Passe de Batalha</h2><small>Temporada 1 · '+levels.length+' níveis</small></div></div><div class="bp2Elixir">'+bpIcon('potion')+'<div><b>Elixir da Fortuna · 5h</b><small>'+escDeck(active?coinBoostStatus():'Inativo')+' · Estoque: '+stock+'</small></div><button type="button" data-bp-elixir '+(!stock||SAVE.blocked||D.purchase?'disabled':'')+'>'+(active?'+5h':'Ativar 5h')+'</button></div></header>'+
- '<section class="bp2Progress"><div class="bp2Badge"><small>Nível</small><b>'+level+'</b></div><div class="bp2ProgressMain"><div><b>'+bpNum(p.points)+' / '+bpNum(max)+' pts</b><small>'+(level===levels.length?'Concluído':(step-within)+' pts para o próximo nível')+'</small></div><progress max="'+max+'" value="'+Math.min(p.points,max)+'" aria-label="Progresso do passe"></progress></div><div class="bp2Available">'+bpIcon('chest')+'<div><b>'+available+(available===1?' disponível':' disponíveis')+'</b><small>'+claimedCount+' / '+levels.length+' resgatadas</small></div></div>'+(devResources()?'<button type="button" class="devPassPoints" data-bp-dev '+(p.points>=max||SAVE.blocked||D.purchase?'disabled':'')+'>+50 pts · DEV</button>':'')+bonusPanel(p)+'</section>'+
+ '<section class="bp2Progress"><div class="bp2Badge"><small>Nível</small><b>'+level+'</b></div><div class="bp2ProgressMain"><div><b>'+bpNum(p.totalPoints)+' / '+bpNum(max)+' pts</b><small>'+(level===levels.length?'Concluído · nível 60':(step-within)+' pts para o próximo nível')+'</small></div><progress max="'+max+'" value="'+Math.min(p.points,max)+'" aria-label="Progresso do passe"></progress></div><div class="bp2Available">'+bpIcon('chest')+'<div><b>'+available+(available===1?' disponível':' disponíveis')+'</b><small>'+claimedCount+' / '+levels.length+' resgatadas</small></div></div>'+(devResources()?'<button type="button" class="devPassPoints" data-bp-dev '+(p.points>=max||SAVE.blocked||D.purchase?'disabled':'')+'>+50 pts · DEV</button>':'')+bonusPanel(p)+'</section>'+
  '<div class="bp2Board"><div class="bp2Lanes"><div class="bp2Lane bp2LanePremium">'+bpIcon('crown')+'<b>Passe<br>premium</b><small>Prévia</small><span class="bp2Inactive">'+bpIcon('lock')+' Inativo</span></div><div class="bp2LaneCenter">Nível</div><div class="bp2Lane bp2LaneFree">'+bpIcon('ticket')+'<b>Passe<br>gratuito</b><small>Recompensas</small></div></div><div class="bp2Viewport"><div class="bp2Track" tabindex="0" role="region" aria-label="Trilhas do passe">'+levels.map((r,i)=>'<div class="bp2Column" data-bp-level="'+(i+1)+'"></div>').join('')+'</div><button type="button" class="bp2Nav bp2Prev" data-bp-prev aria-label="Recompensas anteriores">‹</button><button type="button" class="bp2Nav bp2Next" data-bp-next aria-label="Próximas recompensas">›</button></div></div>';
  const devButton=panel.querySelector('[data-bp-dev]');if(devButton)devButton.onclick=grantDevPoints;
  const bonusButton=panel.querySelector('[data-bp-bonus-open]');if(bonusButton)bonusButton.onclick=claimBonus;

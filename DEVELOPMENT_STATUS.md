@@ -1,5 +1,6 @@
-# Arcane Deck Web · Beta 6.6.14
+# Arcane Deck Web · Beta 6.6.15
 
+- O contador total do Passe continua acima de 12.000, sem adicionar níveis ou alterar as recompensas da temporada. Cada 200 pontos extras conquistados rende um pacote, com limite de 10 por ciclo de 6h. A renovação do limite não altera o total, os resgates ou o saldo parcial; a temporada permanece fixa até a troca de Passe. Migração recupera pontos registrados sem gerar recompensas duplicadas.
 - Após 12.000 pontos (nível 60), o Passe ganha ciclos de 6 horas iniciados no primeiro ponto extra: 1 pacote aleatório por 200 pontos, até 10 (2.000 pontos) por ciclo. Pacotes ganhos ficam disponíveis para abrir mesmo após o reinício; saldo incompleto não acumula. Mesmas regras de pacotes grátis, sem ultra-raras/Reis e sem contador da loja. Contagem regressiva e resgate na tela do passe. Relógio usa Date.now() do cliente, como os demais temporizadores locais; validar sincronização e interface em jogo real.
 - Pergaminho das cartas especiais com transparência gradual na parte superior e camada independente sob as molduras prateada e dourada. Texto preservado sem transparência. Validar visualmente o degradê e a leitura.
 - Pergaminho envelhecido na descrição de Itens, Ferramentas, Magias, Cenários e Armadilhas Full Art e Douradas, com texto escuro e tamanho adaptado a descrições longas. Arte, molduras, brilho, demais tipos/variantes e regras preservados. Validar a leitura em cartas pequenas e ampliadas.
