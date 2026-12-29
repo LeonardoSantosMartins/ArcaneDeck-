@@ -1,4 +1,6 @@
-# Arcane Deck Web · Beta 6.7.23
+# Arcane Deck Web · Beta 6.7.24
+
+- Versos cosméticos agora são adquiridos uma vez por conta e equipados individualmente por deck no editor ou no menu de opções do deck. Loja apenas desbloqueia o cosmético; troca gratuita e reutilização em vários decks. A antiga seleção global é migrada para decks existentes e para a run em andamento; decks novos usam Selo Arcano. Treino, Rogue, ranqueada contra bot e duelos online capturam a escolha do deck utilizado. Versos bloqueados ou inválidos retornam ao clássico. Reset continua removendo os desbloqueios. Sintaxe e testes simulados de compra, migração, seleção independente, bloqueios e persistência após normalização aprovados; testes visuais e partidas online reais pendentes.
 
 - Artes originais de Caranguejo na Praia e Tempestade no Mar substituem a imagem provisória, em WebP, sem alterar os efeitos ou raridades. A ficha Tempestade permanece com a arte anterior. Arquivos adicionados ao cache de mídia offline. Imagens transferidas via Google Drive e conferidas quanto ao tamanho e cabeçalho; sintaxe validada. Teste visual e publicação Pages pendentes.
 
