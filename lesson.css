@@ -15,9 +15,9 @@
 
 #lessonGuide{
  position:fixed;z-index:1400;left:max(8px,env(safe-area-inset-left));top:max(7px,env(safe-area-inset-top));
- width:min(330px,36vw);max-height:48dvh;overflow:auto;box-sizing:border-box;padding:12px 15px;
+ width:min(380px,39vw);max-height:48dvh;overflow:auto;box-sizing:border-box;padding:12px 15px;
  border:1px solid #d7b472;border-radius:12px;color:#fff3d8;background:linear-gradient(145deg,#372347fa,#150e23fa);
- box-shadow:0 5px 22px #080514aa;font:clamp(13px,1.12vw,17px)/1.38 system-ui
+ box-shadow:0 8px 32px #080514cc,0 0 0 2px #edc07855;font:clamp(15px,1.25vw,19px)/1.45 system-ui
 }
 #lessonGuide.lessonRight{left:auto;right:max(8px,env(safe-area-inset-right))}
 #lessonGuide header{display:flex;align-items:center;justify-content:space-between;color:#e4bf7e;font:600 11px system-ui;letter-spacing:.1em}
@@ -25,9 +25,14 @@
 #lessonGuide p{margin:4px 0}
 #lessonGuide button{cursor:pointer;color:#f4dbac;background:transparent;border:1px solid #9c8058;border-radius:6px;padding:4px 9px;font:600 12px system-ui}
 #lessonGuide button[data-step=advance]{width:100%;padding:7px;background:linear-gradient(#ffe7a7,#d9a152);color:#321931;margin-top:5px}
-#board .lessonFocus,#pop .lessonFocus{outline:3px solid #ffdc7c!important;outline-offset:1px;box-shadow:0 0 18px #ffb934!important;z-index:33}
+#lessonShade{position:fixed;z-index:1399;pointer-events:none;border-radius:8px;box-shadow:0 0 0 200vmax rgb(5 3 14 / 58%)}
+#board .lessonFocus,#pop .lessonFocus{z-index:33}
+#hand [data-h].lessonFocus>.card,#table .slot.lessonFocus,#table .pass.lessonFocus,#pop .lessonFocus{
+ outline:3px solid #70ff98!important;outline-offset:1px;box-shadow:0 0 18px #25e777!important
+}
+#lessonGuide p{color:#fffaf0;font-weight:500}
 #board .lessonFocus:after,#pop .lessonFocus:after{content:'☝';position:absolute;right:0;bottom:16%;z-index:44;pointer-events:none;font:clamp(24px,5vh,44px)/1 system-ui;color:#ffda76;text-shadow:0 2px 4px #000}
-@media(max-height:480px){#lessonGuide{padding:6px 9px;width:min(42vw,320px);font-size:12px;line-height:1.25;max-height:58dvh}}
+@media(max-height:480px){#lessonGuide{padding:6px 9px;width:min(42vw,320px);font-size:14px;line-height:1.32;max-height:65dvh}}
 @media(orientation:portrait){#lessonGuide{width:70vw;max-height:30dvh}}
 
 #lessonGuide:has([data-step=advance]){max-height:calc(100dvh - 24px - env(safe-area-inset-bottom));display:flex;flex-direction:column}

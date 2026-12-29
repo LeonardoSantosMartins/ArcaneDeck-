@@ -1,5 +1,6 @@
-# Arcane Deck Web · Beta 6.7.1
+# Arcane Deck Web · Beta 6.7.2
 
+- Tutorial com fundo escurecido e foco verde exclusivo na ação solicitada. Destaques normais voltam ao concluir.
 - Tutorial em partida livre normal. lesson.js orienta 32 etapas, mkP programa a ordem inicial e o motor resolve os turnos. Depois do guia a IA assume e a partida continua. Testado no Edge com dados locais, sem login nem pacotes de imagens. Validar no iPhone físico.
 - Abertura de pacotes ordenada da menor à maior raridade, com sons originais distintos para Raras, Super Raras e Ultra Raras. Super Raras recebem halo violeta; Ultra Raras, Full Arts e Douradas compartilham a celebração dourada. Loja, pacotes do passe, bônus, Rogue e baús de vitória usam a ordenação; lotes preservam os grupos de três cartas por pacote. Sem alteração de probabilidades ou saves. Validar áudio e visual no navegador.
 - Slot 61 após os 60 níveis mostra pacotes extras restantes, pontos para o próximo pacote, renovação em 6h e resgate de pacotes pendentes. Gratuito: 10; Premium: limite previsto de 30 por ciclo, prévia bloqueada enquanto não existe ativação do Passe pago. Motor de bônus aceita ambos os limites; somente o gratuito está ativo. Prévia Premium passa a 15 Full Arts e 3 Douradas garantidas, demais cartas especiais substituídas por pacotes ou moedas. Pontuação e recompensas gratuitas preservadas.

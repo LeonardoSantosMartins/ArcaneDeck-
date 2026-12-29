@@ -65,7 +65,9 @@ window.ArcaneLesson=(()=>{
  ];
  const guide=document.createElement('aside');
  guide.id='lessonGuide';guide.hidden=true;guide.setAttribute('aria-live','polite');
- document.body.append(guide);
+ const shade=document.createElement('div');
+ shade.id='lessonShade';shade.hidden=true;shade.setAttribute('aria-hidden','true');
+ document.body.append(shade,guide);
  let step=0,match=null,chosen=-1,pick=null;
  const active=()=>match&&match===G&&G.lessonGuided;
  function start(){
@@ -79,10 +81,19 @@ window.ArcaneLesson=(()=>{
   battle();
  }
  function begin(){
-  match=G;G.lessonGuided=true;step=0;chosen=-1;pick=null;
+  match=G;G.lessonGuided=true;step=0;chosen=-1;pick=null;render();
   showStep();
  }
+ function positionShade(){
+  if(shade.hidden)return;
+  const focus=document.querySelector('#board .lessonFocus,#pop .lessonFocus');
+  const el=focus?.querySelector('.card')||focus;
+  const r=el?.getBoundingClientRect();
+  Object.assign(shade.style,r?{left:r.left-4+'px',top:r.top-4+'px',width:r.width+8+'px',height:r.height+8+'px'}:
+    {left:'0',top:'0',width:'0',height:'0'});
+ }
  function clearMark(){
+  shade.hidden=true;
   document.querySelectorAll('.lessonFocus').forEach(el=>el.classList.remove('lessonFocus'));
  }
  function stop(){
@@ -111,11 +122,14 @@ window.ArcaneLesson=(()=>{
   const el=target();
   if(!el)return;
   el.classList.add('lessonFocus');
+  shade.hidden=false;positionShade();
   if(guide.contains(el))return;
   const r=el.getBoundingClientRect();
   guide.classList.toggle('lessonRight',r.left+r.width/2<innerWidth/2);
  }
  window.addEventListener('resize',mark);
+ document.addEventListener('scroll',positionShade,true);
+ document.addEventListener('transitionend',positionShade,true);
  function showStep(){
   if(!active())return;
   const [title,help,key]=steps[step];
@@ -123,7 +137,7 @@ window.ArcaneLesson=(()=>{
   if(key.startsWith('deck:')){
    guide.hidden=true;
    const id=key.slice(5),deck=G.p[0].deck;
-   const list=deck.map((card,n)=>({id:card,ref:{src:'deck',n},tag:'Deck',ok:card===id})).filter(x=>isB(x.id));
+   const list=deck.map((card,n)=>({id:card,ref:{src:'deck',n},tag:'Deck',ok:n===deck.indexOf(id)})).filter(x=>isB(x.id));
    chooser(help,list,ref=>{
     if(!active())return;
     pick=ref;step++;showStep();
