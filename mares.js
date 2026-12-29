@@ -110,11 +110,11 @@ function paySea(p,refs,dest){
 }
 function seaRitual(i){
  const p=G.p[i],id='mares_feiticeira',slots=SIDE.filter(s=>!raw(p,s));
- const sources=['hand','deck','disc'].filter(z=>p[z].includes(id)).map(z=>({id,ref:z,finish:zoneFinish(p,z,p[z].indexOf(id)),tag:({hand:'Da mão',deck:'Deck',disc:'Descarte'})[z]}));
+ const sources=['hand','deck','disc'].flatMap(z=>expZone(p,z,c=>c.id===id).map(x=>({...x,ref:z+':'+x.ref,deckSearch:true})));
  const groups=[expGroup('Devolva 5 Energias Mares ao deck',seaCosts(p,true,false),5,5),expGroup('Convoque Nerissa',sources),{...expGroup('Escolha a coluna',slots.map(ref=>({ref,id}))),summonSlot:true}];
- return {groups,run:([cost,[zone],[slot]])=>{
-  p[zone].splice(p[zone].indexOf(id),1);paySea(p,cost,'deck');shuf(p.deck);
-  const u=mkCr(CARDS[id],i);put(p,slot,u);NEW.add(u.uid);
+ return {groups,run:([cost,[ref],[slot]])=>{
+  const [zone,index]=ref.split(':'),copy=takeBattleCopy(p,p[zone],Number(index));paySea(p,cost,'deck');shuf(p.deck);
+  const u=mkCr(CARDS[id],i);u.finish=copy.finish;put(p,slot,u);NEW.add(u.uid);
   ANIMQ.push({t:'play',pi:i,s:slot,id,type:'creature',materials:cost.map(()=>'e_mares')});
   log('Coração do Mar • Nerissa foi convocada.',i);seaSummoned(i,slot);
  }};

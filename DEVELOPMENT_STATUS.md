@@ -1,5 +1,6 @@
-# Arcane Deck Web · Beta 6.6.8
+# Arcane Deck Web · Beta 6.6.9
 
+- Buscas completas mostram todas as cópias do deck, com acabamento individual e opções inválidas em preto e branco, bloqueadas. Efeitos que revelam apenas o topo continuam limitados. Passe gratuito com três Full Arts garantidas; demais Full Arts substituídas por pacotes ou moedas. Premium e resgates anteriores preservados.
 - Animação do descarte para Magias, Itens, Armadilhas ativadas e Cenários substituídos, mantendo a variante da carta e o topo anterior até a chegada. Destaques verdes respeitam os limites de anexação de Energia e uso de Magia. Validar visual em dispositivos e online.
 - Variantes por cópia durante batalha, em vez de um acabamento por ID; escolhas e inspeção privada de cartas próprias viradas para baixo. Protocolo envia somente variantes da própria mão, descarte público e cartas reveladas. Validar partidas completas e efeitos de anexos.
 - Armadilhas opcionais: decisão junto à carta virada para baixo, contorno verde e botões Usar/Negar; mesma interface local e online, sem mudar as armadilhas automáticas. Validar visual em partidas reais.

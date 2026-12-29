@@ -1,7 +1,7 @@
 /* Passe de Batalha: progresso permanente no save existente, separado do ranking. */
 (()=>{
 'use strict';
-const levels=[
+const originalLevels=[
  {gold:50},{pack:'howl'},{card:'c2',finish:'full'},{gold:75},{pack:'flora'},
  {card:'javali',finish:'full'},{pack:'dragoes'},{gold:125,boost:1},{card:'c3',finish:'full'},{card:'dragao_bebe',finish:'golden'},
  {pack:'mares'},{pack:'nuvens'},
@@ -18,6 +18,16 @@ const levels=[
  {pack:'mares',count:5},{gold:300},{pack:'nuvens',count:5},{card:'vitoria_regia',finish:'full'},{pack:'rubra',count:5},
  {gold:400,boost:1},{pack:'rosas',count:5},{card:'c2',finish:'golden'},{pack:'elfos',count:5},{gold:500,boost:1}
 ];
+// Keep claim IDs and premium previews stable. Only three guaranteed Full Arts
+// remain on the free track; the other rewards are packs or coins.
+const keepFreeFull=new Set([3,30,54]);
+const freeReplacements={
+ 6:{pack:'wild'},9:{gold:150},14:{pack:'rubra'},16:{gold:200},
+ 18:{pack:'elfos'},22:{gold:250},23:{pack:'howl'},26:{gold:300},
+ 28:{pack:'rosas'},32:{pack:'nuvens'},34:{pack:'mares'},36:{gold:500},
+ 37:{pack:'flora'},39:{gold:500},40:{pack:'serpentes'},44:{pack:'wild',count:5}
+};
+const levels=originalLevels.map((r,i)=>r.finish==='full'&&!keepFreeFull.has(i+1)?(freeReplacements[i+1]||{gold:250}):r);
 const step=200,max=step*levels.length;
 let passPosition=null,disposePassView=null;
 const empty=()=>({season:1,points:0,matches:{},claimed:{}});
@@ -120,7 +130,7 @@ function passVisibleRange(left,width,first,pitch,count,buffer=2){
 }
 function passColumnHTML(r,i,p,level){
  const n=i+1;
- return bpTile(premiumPreview(r),n,true,p)+'<div class="bp2Milestone '+(p.claimed[n]?'isClaimed':n<=level?'isAvailable':'isLocked')+'"><b>'+n+'</b><small>'+bpNum(n*step)+' pts</small></div>'+bpTile(r,n,false,p);
+ return bpTile(premiumPreview(originalLevels[i]),n,true,p)+'<div class="bp2Milestone '+(p.claimed[n]?'isClaimed':n<=level?'isAvailable':'isLocked')+'"><b>'+n+'</b><small>'+bpNum(n*step)+' pts</small></div>'+bpTile(r,n,false,p);
 }
 function bindPassWindow(track,p,level,update){
  const columns=Array.from(track.children),mounted=new Set();

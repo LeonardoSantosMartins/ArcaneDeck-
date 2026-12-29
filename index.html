@@ -2007,7 +2007,7 @@ html #map{background:var(--wood-surface);background-size:cover}
 #victoryCache .vcTorn{animation:tear .31s ease-in both}
 @media(prefers-reduced-motion:reduce){#victoryCache .vcFlip{transition:none}#victoryCache .vcTorn{animation:none}}
 
-</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.6.8"></script><script src="./full-art-framing.js"></script><style>
+</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.6.9"></script><script src="./full-art-framing.js"></script><style>
 .boxTabs,.boxShelf{display:grid;gap:12px;margin:14px auto}
 .boxTabs{grid-template-columns:1fr 1.5fr;max-width:480px;gap:6px}
 .boxTabs button,.boxShelf button{color:#ffedc9;background:linear-gradient(#30223f,#140f20);border:1px solid #9b764e;border-radius:10px;padding:10px;cursor:pointer;font:bold 15px Georgia}
@@ -2038,7 +2038,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 </style><style>#chooseName:not([hidden]){display:grid;gap:10px;text-align:left}#chooseName input{padding:12px;width:100%;min-width:0;border-radius:8px;background:#181126;color:white;border:1px solid #ddba72;font-size:16px}#chooseName [role=status]{color:#ffcb94}#accountGate article:has(#chooseName:not([hidden])){max-height:92dvh;overflow:auto}#accountGate [hidden]{display:none!important}</style></head>
   <body>
-    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.6.8 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
+    <section id="accountGate" aria-label="Login obrigatório"><article><p class="sub">Reino das Cartas</p><h1>Arcane Deck</h1><p id="accountMessage" role="status">Conectando ao servidor de contas…</p><form id="chooseName" hidden><label for="playerName">Nome público e permanente</label><input id="playerName" maxlength="22" autocomplete="nickname" required placeholder="Seu nome no jogo"><small>Use até 22 caracteres. Letras, números, espaços, ponto, hífen e sublinhado são permitidos. Depois de confirmar, o nome não poderá ser alterado.</small><p role="status"></p><button type="submit">Confirmar nome</button><button type="button" data-cancel-name>Voltar à entrada</button></form><button id="googleLogin" disabled><b aria-hidden="true">G</b> Entrar com Google</button><button type="button" id="guestLogin">Entrar como convidado</button><button type="button" id="createCloudAccount">Criar conta com outro e-mail Google</button><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><small>Beta 6.6.9 · Entre com Google para sincronizar na nuvem ou jogue como convidado. O convidado é salvo apenas neste navegador e pode ser vinculado depois.</small></article></section>
     <div id="accountNotice" hidden><span></span><button id="accountRetrySync">Sincronizar</button></div>
     <div id="menu" class="screen" inert>
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
@@ -2047,7 +2047,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
         <h1>Arcane Deck</h1>
         <div class="divider"><i></i></div>
         <button class="primary" id="online">Jogar</button>
-        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.6.8 · Verificação automática</small></div>
+        <div class="homeUpdate"><button id="checkVersion" type="button">Verificar atualizações</button><small id="versionInfo" role="status">Beta 6.6.9 · Verificação automática</small></div>
         <small data-online-count role="status">Disponibilidade online: consultando</small>
         <div id="friendInvitePending" hidden><span></span><button type="button" id="friendInviteAccept">Abrir convite</button><button type="button" id="friendInviteDismiss">Recusar</button></div>
         <button onclick="openShop()">Loja de cartas</button>
@@ -3401,6 +3401,25 @@ function choiceFinish(x){
  return 'normal';
 }
 function choiceCardHTML(x){return x.hidden?concealedCardHTML('hidden-creature'):cardHTML(CARDS[x.id],null,undefined,choiceFinish(x));}
+// Expand only authorized full-deck searches. Keep original rule-engine refs and
+// eligible lists unchanged; the added rows are presentation-only and unselectable.
+function displayDeckChoices(list,p=G?.p[choiceViewer()]){
+ if(!p||!Array.isArray(p.deck)||!list.some(x=>x.deckSearch||x.tag==='Deck'))return list;
+ const byIndex=new Map(),other=[];
+ for(const x of list){
+   const ref=x.ref;
+   const index=x.deckIndex??(ref?.src==='deck'||ref?.zone==='deck'?ref.n:typeof ref==='string'&&ref.startsWith('deck:')?Number(ref.slice(5)):x.tag==='Deck'&&Number.isInteger(ref)?ref:undefined);
+   if(Number.isInteger(index)&&p.deck[index]===x.id)byIndex.set(index,x);else other.push(x);
+ }
+ const entries=p.deck.map((id,index)=>{
+   const x=byIndex.get(index);
+   return {...(x||{id,ref:null,ok:false,tag:'Deck'}),finish:zoneFinish(p,'deck',index)};
+ });
+ // Full searches show a catalog, not the hidden draw order.
+ entries.sort((a,b)=>CARDS[a.id].name.localeCompare(CARDS[b.id].name,'pt-BR')||choiceFinish(a).localeCompare(choiceFinish(b)));
+ return [...other,...entries];
+}
+function choiceLabel(x){return (x.tag||'')+(x.ok===false?' · Indisponível':'');}
 
 function interceptor(owner,lane,a){
   const d=G.p[owner];
@@ -3589,7 +3608,7 @@ function move(i, from, to, idx) {
 }
 function expGroup(label,list,min=1,max=1){return {label,list,min,max};}
 function expPeek(p,limit,filter){return p.deck.slice(0,limit).map((id,ref)=>({id,ref,finish:zoneFinish(p,'deck',ref),ok:filter(CARDS[id]),tag:filter(CARDS[id])?'Disponível':'Não corresponde'}));}
-function expZone(p,zone,filter=()=>true,limit=Infinity){return p[zone].slice(0,limit).flatMap((id,ref)=>filter(CARDS[id])?[{id,ref,finish:zoneFinish(p,zone,ref),tag:zone==='hand'?'Mão':zone==='disc'?'Descarte':'Deck'}]:[]);}
+function expZone(p,zone,filter=()=>true,limit=Infinity){return p[zone].slice(0,limit).flatMap((id,ref)=>filter(CARDS[id])?[{id,ref,finish:zoneFinish(p,zone,ref),...(zone==='deck'?{deckSearch:true,deckIndex:ref}:{}),tag:zone==='hand'?'Mão':zone==='disc'?'Descarte':'Deck'}]:[]);}
 function expUnits(p,filter=()=>true,viewer=G.p.indexOf(p)){return crs(p).flatMap(s=>{const u=get(p,s);return filter(u)?[fieldChoice(p,s,viewer)]:[];});}
 // Public animation metadata only: never transmit the identities of returned cards.
 function queueHandReturn(p,refs){
@@ -3771,12 +3790,14 @@ function expansionChoice(o,finish,onCancel){
    base={...base,list:base.list.filter(x=>x.ref!==from&&x.ref.startsWith('op:')===from.startsWith('op:'))};
   }
   if(base.assignEnergy!=null&&base.assignEnergy>=chosen[0].length){chosen.push([]);stage++;return page();}
-  const g=base.assignEnergy!=null?{...base,min:1,max:1,label:'Anexar '+CARDS[G.p[0].deck[chosen[0][base.assignEnergy]]].name+' a qual criatura?'}:base.countFrom==null?base:{...base,min:chosen[base.countFrom].length,max:chosen[base.countFrom].length},selected=new Set();
+  let g=base.assignEnergy!=null?{...base,min:1,max:1,label:'Anexar '+CARDS[G.p[0].deck[chosen[0][base.assignEnergy]]].name+' a qual criatura?'}:base.countFrom==null?base:{...base,min:chosen[base.countFrom].length,max:chosen[base.countFrom].length},selected=new Set();
   if(g.summonSlot)return chooseSummonSlot(g.list.map(x=>x.ref),ref=>{chosen.push([ref]);stage++;page()},cancel);
   if(g.fieldEnergy)return chooseFieldEnergy(g.list,ref=>{chosen.push([ref]);stage++;page()},cancel);
+  g={...g,list:displayDeckChoices(g.list)};
   const fromHand=g.list.some(x=>x.tag==='Mão');
-  const dr=()=>{openChoice(`<small>${o.title} · ${stage+1}/${groups.length}</small><h2>${g.label}</h2><p>Selecione ${g.min===g.max?g.min:'até '+g.max} · ${selected.size}</p><div class="row pick expPick">${g.list.map((x,i)=>`<button class="cardChoice ${fromHand&&x.ok!==false?'handEligible':''}" data-exp-pick="${i}" aria-pressed="${selected.has(i)}" ${x.ok===false?'disabled':''}>${choiceCardHTML(x)}<span>${x.tag||''}</span></button>`).join('')}</div><div><button id="cancelExp">Cancelar</button><button id="nextExp" ${selected.size<g.min||selected.size>g.max?'disabled':''}>${stage+1===groups.length?'Confirmar':'Próxima escolha'}</button></div>`,cancel);
-  setHandChoices(fromHand?g.list.filter(x=>x.ok!==false).map(x=>x.ref):null);
+  const dr=()=>{const scroll=modal.querySelector('.expPick')?.scrollTop||0;openChoice(`<small>${o.title} · ${stage+1}/${groups.length}</small><h2>${g.label}</h2><p>Selecione ${g.min===g.max?g.min:'até '+g.max} · ${selected.size}</p><div class="row pick expPick">${g.list.map((x,i)=>`<button class="cardChoice ${fromHand&&x.ok!==false?'handEligible':''}" data-exp-pick="${i}" aria-pressed="${selected.has(i)}" ${x.ok===false?'disabled':''}>${choiceCardHTML(x)}<span>${escDeck(choiceLabel(x))}</span></button>`).join('')}</div><div><button id="cancelExp">Cancelar</button><button id="nextExp" ${selected.size<g.min||selected.size>g.max?'disabled':''}>${stage+1===groups.length?'Confirmar':'Próxima escolha'}</button></div>`,cancel);
+  modal.querySelector('.expPick').scrollTop=scroll;
+  setHandChoices(fromHand?g.list.filter(x=>x.ok!==false&&x.tag==='Mão').map(x=>x.ref):null);
   for(const b of modal.querySelectorAll('[data-exp-pick]'))b.onclick=()=>{const n=+b.dataset.expPick;if(g.list[n].ok===false)return;if(selected.has(n))selected.delete(n);else if(selected.size<g.max)selected.add(n);else if(g.max===1){selected.clear();selected.add(n);}dr();};$('#cancelExp').onclick=cancel;$('#nextExp').onclick=()=>{if(selected.size<g.min||selected.size>g.max)return;chosen.push([...selected].map(n=>g.list[n].ref));stage++;page();};};dr();
  }page();
 }
@@ -3786,7 +3807,7 @@ function queuePlantGrowth(i){
  for(const s of crs(G.p[i])){const u=get(G.p[i],s);if(u?.c.plantGrowth&&!frozen(u))(G.plantPending??=[]).push({i,uid:u.uid,name:u.c.name});}
 }
 function plantGrowthOptions(p){
- return ['deck','disc'].flatMap(zone=>p[zone].flatMap((id,n)=>isLive(CARDS[id])?[{id,ref:{zone,n},tag:zone==='deck'?'Deck':'Descarte'}]:[]));
+ return ['deck','disc'].flatMap(zone=>p[zone].flatMap((id,n)=>isLive(CARDS[id])?[{id,ref:{zone,n},deckSearch:true,tag:zone==='deck'?'Deck':'Descarte'}]:[]));
 }
 function choosePlantAI(p,list){
  const current=crs(p).map(s=>get(p,s).c.id);
@@ -4530,7 +4551,7 @@ function alfa(k, pick) {
   if (!pick) {
     const l = [
       ...p.deck.map((id, n) => ({ id, ref: { src: 'deck', n }, ok: isB(id), tag: 'Deck' })),
-      ...p.disc.map((id, n) => ({ id, ref: { src: 'disc', n }, ok: isB(id), tag: 'Descarte' })),
+      ...p.disc.map((id, n) => ({ id, ref: { src: 'disc', n }, ok: isB(id), deckSearch:true,tag: 'Descarte' })),
     ].filter((x) => x.ok);
     if (!l.length) return toast('Sem Fera Básica no Deck ou Descarte.');
     return chooser('Uivo do Alfa: escolha uma Fera Básica', l, (r) => alfa(k, r));
@@ -6093,20 +6114,23 @@ function go(fn) {
   res(r);
 }
 function chooser(title, list, cb, onCancel) {
+  list=displayDeckChoices(list);
   const m = $('#modal');
   let sel = -1;
   m.classList.add('on');
   m.dataset.v = 1;
   const dr = () => {
-    m.innerHTML = `<h2>${title}</h2><div class="row pick">${list.map((x, i) => `<div onclick="pkSel(${i})" class="${x.ok === false ? 'lock' : ''}" style="${sel == i ? 'outline:4px solid gold;border-radius:8px;transform:translateY(-8px)' : ''}">${choiceCardHTML(x)}<div style="text-align:center;font-size:11px">${x.tag || ''}</div></div>`).join('')}</div><div><button onclick="pkOk()" ${sel < 0 ? 'disabled style="opacity:.4"' : ''}>✔ Confirmar</button><button onclick="pkNo()">Cancelar</button></div>`;
+    const scroll=m.querySelector('.pick')?.scrollTop||0;
+    m.innerHTML = `<h2>${title}</h2><div class="row pick">${list.map((x,i)=>`<button class="cardChoice" onclick="pkSel(${i})" aria-pressed="${sel===i}" ${x.ok===false?'disabled':''}>${choiceCardHTML(x)}<span>${escDeck(choiceLabel(x))}</span></button>`).join('')}</div><div><button onclick="pkOk()" ${sel<0?'disabled':''}>✔ Confirmar</button><button onclick="pkNo()">Cancelar</button></div>`;
+    m.querySelector('.pick').scrollTop=scroll;
   };
   window.pkSel = (i) => {
-    if (list[i].ok === false) return;
+    if (!list[i]||list[i].ok === false) return;
     sel = i;
     dr();
   };
   window.pkOk = () => {
-    if (sel < 0) return;
+    if (sel < 0||list[sel]?.ok===false) return;
     m.classList.remove('on');
     cb(list[sel].ref);
   };
@@ -6291,6 +6315,7 @@ function campos(k, pick) {
     if (!l.length) return toast('Sem criatura Incolor no Deck.');
     return chooser('Campos Abertos: escolha uma criatura Incolor', l, (r) => campos(k, r));
   }
+  if(!Number.isInteger(pick)||CARDS[p.deck[pick]]?.type!=='creature'||CARDS[p.deck[pick]]?.el!=='inc')return toast('Escolha uma criatura Incolor válida.');
   p.disc.push(p.hand.splice(k, 1)[0]);
   const id = p.deck.splice(pick, 1)[0];
   p.hand.push(id);
@@ -6835,7 +6860,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 6.6.8</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 6.6.9</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -8509,8 +8534,8 @@ if (window !== top && location.search==='?referee') {
 
 </script>
   <section hidden id="net"><article></article></section>
-    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.6.8"></script><script src="./deck-shop.js"></script>
-<script src="./battle-pass.js"></script><script src="./account.js?v=6.6.8"></script>
+    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.6.9"></script><script src="./deck-shop.js"></script>
+<script src="./battle-pass.js"></script><script src="./account.js?v=6.6.9"></script>
 <link rel="stylesheet" href="./lore.css"><script src="./lore.js"></script>
 <link rel="stylesheet" href="./arena.css"><script src="./arena.js"></script>
 <link rel="stylesheet" href="./special.css"><script src="./summons.js"></script><script src="./events.js"></script>
@@ -8593,6 +8618,11 @@ if (window !== top && location.search==='?referee') {
 #modal .trapActions button+button{border-left:1px solid #63ff79}
 #modal .trapActions button:is(:hover,:focus-visible){background:#245534;outline:2px solid #b6ffbd;outline-offset:-2px}
 @media(pointer:coarse){#modal .trapActions button,html.mobileDevice #modal .trapActions button:not(.cardChoice):not(.viewCard){min-height:38px}}
+/* Ineligible choices stay readable but cannot be selected, in local and online prompts. */
+#modal .pick .cardChoice:disabled,#modal .pick .cardChoice.lock{opacity:1;filter:none;cursor:not-allowed}
+#modal .pick .cardChoice:disabled>.card,#modal .pick .lock .card{filter:grayscale(1) brightness(.56)!important;cursor:not-allowed}
+#modal .pick .cardChoice:disabled>span,#modal .pick .cardChoice.lock>span{color:#aaa}
+#modal .netOptions.pick{max-height:58vh;overflow-y:auto;align-content:flex-start}
 </style>
 </body>
 </html>
