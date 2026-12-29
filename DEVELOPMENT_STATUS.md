@@ -1,4 +1,6 @@
-# Arcane Deck Web · Beta 6.7.22
+# Arcane Deck Web · Beta 6.7.23
+
+- Artes originais de Caranguejo na Praia e Tempestade no Mar substituem a imagem provisória, em WebP, sem alterar os efeitos ou raridades. A ficha Tempestade permanece com a arte anterior. Arquivos adicionados ao cache de mídia offline. Imagens transferidas via Google Drive e conferidas quanto ao tamanho e cabeçalho; sintaxe validada. Teste visual e publicação Pages pendentes.
 
 - Loja ganha aba Cosméticos com seis versos vetoriais de cartas: Selo Arcano gratuito e Lua Cheia (120), Coração do Mar (160), Jardim Real (160), Lua Rubra (200), Coroa Solar (300). Compra por moedas do jogo, desbloqueio permanente e troca gratuita por conta; reset retorna ao clássico. Verso equipado aplicado ao deck, mão adversária e cartas ocultas em batalha, inclusive no transporte de cartas e nos duelos online; bots e aberturas usam o clássico. Identificadores são validados e não afetam regras. Artes embutidas no CSS para offline. Testes simulados de compra/equipar e sintaxe passaram; teste visual e sincronização real pendentes.
 
