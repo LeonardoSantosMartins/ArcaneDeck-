@@ -82,7 +82,7 @@ function mode(){try{return localStorage.getItem(GUEST_MODE_KEY)||'';}catch{retur
 function guestExists(){try{return localStorage.getItem(GUEST_SAVE_KEY)!==null;}catch{return false;}}
 function guestButtonLabel(){guestButton.textContent=guestExists()?'Continuar como convidado':'Entrar como convidado';}
 function loadBeta(){
- if(!betaLoad)betaLoad=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./beta.js?v=6.7.28';s.onload=resolve;s.onerror=()=>{s.remove();reject(Error('Não foi possível carregar o jogo.'));};document.body.append(s);}).catch(e=>{betaLoad=null;throw e;});
+ if(!betaLoad)betaLoad=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./beta.js?v=6.7.29';s.onload=resolve;s.onerror=()=>{s.remove();reject(Error('Não foi possível carregar o jogo.'));};document.body.append(s);}).catch(e=>{betaLoad=null;throw e;});
  return betaLoad;
 }
 function guestSettings(){
@@ -184,8 +184,13 @@ let artOwner=false,artEnabled=false;
 async function isArtOwner(u){
  if(!u.emailVerified||!u.providerData.some(p=>p.providerId==='google.com'))return false;
  try{
-  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(u.uid));
-  return Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('')==='acf20178ce8acf6cd1fbb6a21b45c2c6086d758c7e98f8da27ef6ceb9434bec3';
+  const digest=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),x=>x.toString(16).padStart(2,'0')).join('');
+  // Retain the original UID restriction. Additional developer requires the
+  // verified Google email and the independently protected Firestore flag.
+  if(await digest(u.uid)==='acf20178ce8acf6cd1fbb6a21b45c2c6086d758c7e98f8da27ef6ceb9434bec3')return true;
+  const email=String(u.email||'').trim().toLowerCase();
+  if(!email||!u.providerData.some(p=>p.providerId==='google.com'&&String(p.email||'').trim().toLowerCase()===email))return false;
+  return await digest(email)==='f35a8ab39e54d7ec13dd5d800e1d6edf310362d049eb7c2797df00bd06c75bb9';
  }catch{return false;}
 }
 function canOpenLore(){

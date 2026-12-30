@@ -48,3 +48,7 @@ Em Configurações > Dados da conta, Alterar nome troca a reserva do nome antigo
 ### Beta 6.7.17 — reset integral
 
 O novo payload não mescla o anterior: pontos/resgates/bônus do Passe de Batalha, variantes, troféus, histórico, essências, caixas e demais recompensas reiniciam. Deck inicial normal e 60 moedas são recursos de um novo jogador. Campos de eventos no documento do jogador são removidos pela substituição integral. O endpoint oficial de eventos continua nulo; o banco externo não pode ser limpo pelo cliente atual. Antes de ativar eventos, integrar a purga autenticada e testar a remoção remota. Executar `node tests/reset-progress.js` e testar Google com regras publicadas e convidado. Preferências de áudio/controles/qualidade são do dispositivo.
+
+
+## Beta 6.7.29 — segunda conta DEV
+A identidade original por hash de UID permanece autorizada. A segunda identidade exige e-mail Google verificado, correspondente ao e-mail do provedor Google autenticado e ao hash permitido no cliente. Para qualquer uma delas, um administrador do Firebase deve definir `artDeveloper` como booleano `true` em `players/{uid}`. O campo não pertence ao JSON `payload`; as regras atuais impedem que o próprio jogador o altere. A revogação é feita alterando o campo para `false`. Essa autorização é apenas para recursos DEV no jogo; não concede acesso IAM, console Firebase ou GitHub. Não foram feitas alterações no Firestore nem nas regras.

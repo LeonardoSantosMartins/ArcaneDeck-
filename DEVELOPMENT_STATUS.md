@@ -1,4 +1,6 @@
-# Arcane Deck Web · Beta 6.7.28
+# Arcane Deck Web · Beta 6.7.29
+
+- Segunda identidade Google autorizada para DEV via hash do e-mail verificado e vinculado ao provedor Google. UID original preservado. Ambas continuam exigindo artDeveloper=true no documento players/{uid}, definido pelo administrador do Firestore. Nenhuma regra de acesso relaxada; nenhuma permissão administrativa ao Firebase concedida. Teste simulado de identidade e flag aprovado. Ativação da segunda conta no Firestore e teste real de login pendentes.
 
 - Ossírio (vig_9): Vigília Lunar agora acrescenta 2 × o número de pares completos de Energias Arcanas no descarte do dono ao ataque Eco fúnebre, mantendo os 2 de dano base. Ex.: 0/1 energia = 2; 2/3 = 4; 4/5 = 6; 6/7 = 8, antes de outros modificadores. Não consome energias e não conta outros elementos. Descrição, cálculo em batalha, prévia e IA usam a mesma regra. Sintaxe e cálculo simulado verificados; teste em partida real pendente.
 
