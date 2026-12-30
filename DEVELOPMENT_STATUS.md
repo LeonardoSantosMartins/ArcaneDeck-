@@ -1,4 +1,6 @@
-# Arcane Deck Web · Beta 6.7.29
+# Arcane Deck Web · Beta 6.7.30
+
+- Pescador da Costa: Pesca Diária permite escolher qualquer criatura Mares Básica em campo (aliada ou adversária, incluindo o próprio Pescador), descartar uma carta da mão e anexar uma Energia Mares do próprio deck, sem gastar anexação normal; embaralha o deck, uma vez por rodada. A seleção usa a mão e o tabuleiro existentes, com validação antes de pagar o custo. IA seleciona aliados primeiro. Caranguejo na Praia: Emboscada Costeira agora causa 5 de dano, antes das reduções normais. Textos e regras sincronizados. Sintaxe e testes simulados de alvo, custo, repetição e dano verificados; teste visual/online pendente.
 
 - Segunda identidade Google autorizada para DEV via hash do e-mail verificado e vinculado ao provedor Google. UID original preservado. Ambas continuam exigindo artDeveloper=true no documento players/{uid}, definido pelo administrador do Firestore. Nenhuma regra de acesso relaxada; nenhuma permissão administrativa ao Firebase concedida. Teste simulado de identidade e flag aprovado. Ativação da segunda conta no Firestore e teste real de login pendentes.
 

@@ -1,4 +1,5 @@
 // Corte das Marés. Registrar antes da montagem dos pacotes.
+const COASTAL_AMBUSH_DAMAGE=5;
 const seaArtFocus={"sereia_profundezas":38,"pescador_costa":36,"marinheira_real":65,"lombre":46,"hrim":52,"jovem_hrim":25,"historiadora_costeira":54,"ferreiro_caranguejo":60,"devota_oceano":40,"coracao_mar":51,"arauto_diluvio":45,"reino_mares":50,"canhao_mar":48,"povo_costeiro":64,"tartaruga_peregrina":40};
 function registerSeaCards(){
  const opts=(rar,extra={})=>({rar,expansionKey:'mares',expansion:royalExpansions.mares.name,...extra});
@@ -21,7 +22,7 @@ function registerSeaCards(){
  CARDS.jovem_hrim.d='Uma criatura que ainda não despertou todo o seu poder rúnico.';
  unit('lombre','Lombre, o Guarda',7,2,2,'mares,inc','super raro',['Pessoa Animal','Guerreiro'],{n:'Autoridade Real',d:'Com Reino dos Mares em campo, desative os títulos das criaturas adversárias.'});
  CARDS.lombre.titles=['Defensor'];
- unit('pescador_costa','Pescador da Costa',5,1,2,'mares,inc','raro','Guerreiro',active('Pesca Diária','Uma vez por rodada, descarte uma carta da mão para anexar uma Energia Mares do deck a esta criatura.'));
+ unit('pescador_costa','Pescador da Costa',5,1,2,'mares,inc','raro','Guerreiro',active('Pesca Diária','Uma vez por rodada, descarte uma carta da mão para anexar uma Energia Mares do seu deck a qualquer criatura Mares Básica em campo. Embaralhe o deck. Não conta no limite de anexação.'));
  unit('devota_oceano','Devota do Oceano',4,1,1,'mares','raro','Pessoa Animal',active('Devoção Sagrada','Uma vez por turno, busque Coração do Mar no deck e adicione à mão.'));
  unit('ferreiro_caranguejo','Ferreiro Caranguejo',6,2,2,'mares,inc','raro','Pessoa Animal',active('Forja Costeira','Uma vez por turno, descarte uma Energia da mão ou do campo. Busque uma Ferramenta no deck e adicione à mão.'));
  unit('tartaruga_peregrina','Tartaruga Peregrina',8,3,3,'mares,inc,inc','comum','Pessoa Animal',null,'Casco Errante');
@@ -30,7 +31,7 @@ function registerSeaCards(){
  unit('sereia_profundezas','Sereia das Profundezas',6,2,3,'mares,mares','super raro','Pessoa Animal',{n:'Cântico Abissal',d:'Todas as criaturas que não sejam Mares recebem −1 de vida.'});
  unit('historiadora_costeira','Historiadora Costeira',5,1,1,'inc','raro',['Guerreiro','Mágica'],active('Conhecimento Ancestral','Uma vez por turno, descarte uma Energia Mares da mão ou do campo. Busque uma Magia Ritual no deck e adicione à mão.'));
  const support=(id,name,type,d,rar,extra)=>expCard(id,name,type,d,opts(rar,{seaPlaceholder:type==='trap',...extra}));
- support('caranguejo_praia','Caranguejo na Praia','trap','Emboscada Costeira • Quando o adversário convocar uma criatura, cause 3 de dano a ela.','raro',{el:'mares',seaTrigger:'summon',seaPlaceholder:false,flavor:'Um simples passeio pela praia pode terminar com uma dolorosa surpresa.'});
+ support('caranguejo_praia','Caranguejo na Praia','trap','Emboscada Costeira • Quando o adversário convocar uma criatura, cause '+COASTAL_AMBUSH_DAMAGE+' de dano a ela.','raro',{el:'mares',seaTrigger:'summon',seaPlaceholder:false,flavor:'Um simples passeio pela praia pode terminar com uma dolorosa surpresa.'});
  support('tempestade_mar','Tempestade no Mar','trap','Quando uma criatura adversária for colocar uma carta do deck em uma coluna livre, cancele o efeito e convoque ali a ficha Tempestade (Incolor, 1 HP, recuo 0, Ventos Violentos: 1 de dano sem Energias).','super raro',{el:'mares',seaTrigger:'deck',seaPlaceholder:false,flavor:'Nem mesmo os navegadores mais experientes conseguem desafiar a fúria do oceano.'});
  support('coracao_mar','Coração do Mar','spell','Devolva 5 Energias Mares anexadas às suas criaturas ao deck. Convoque Nerissa do deck, mão ou descarte.','super raro',{ritualTarget:'mares_feiticeira'});
  support('povo_costeiro','Povo Costeiro','item','Busque até 2 Magias que mencionem Mares no nome ou efeito e adicione à mão.','raro');
@@ -51,7 +52,7 @@ function seaSummoned(i,slot){
  const u=get(G.p[i],slot);
  if(!u||!triggerSeaTrap(i,'summon',slot))return;
  syncLife();
- if(get(G.p[i],slot)===u)dmg(i,slot,3,1-i);
+ if(get(G.p[i],slot)===u)dmg(i,slot,COASTAL_AMBUSH_DAMAGE,1-i);
 }
 // Apenas efeitos de criaturas com destino de campo definido. A carta original permanece no deck.
 function stormInstead(i,slot){
@@ -119,6 +120,10 @@ function seaRitual(i){
   log('Coração do Mar • Nerissa foi convocada.',i);seaSummoned(i,slot);
  }};
 }
+function dailyFishingTargets(i){
+ const eligible=u=>u.c.el==='mares'&&basicCreature(u);
+ return [i,1-i].flatMap(side=>expUnits(G.p[side],eligible,i).map(x=>({...x,ref:side===i?x.ref:'op:'+x.ref,tag:(side===i?'Aliada · ':'Rival · ')+x.tag})));
+}
 function seaAbility(i,u,pick){
  const p=G.p[i],id=u.c.id,fish=id==='pescador_costa',forge=id==='ferreiro_caranguejo',history=id==='historiadora_costeira';
  if(fish&&u.fished===roundNo())return no('Pesca Diária já usada nesta rodada.');
@@ -127,6 +132,7 @@ function seaAbility(i,u,pick){
  if(fish){
   if(!p.deck.includes('e_mares'))return no('Sem Energia Mares no deck.');
   groups.push(expGroup('Descarte uma carta da mão',expZone(p,'hand')));
+  groups.push(expGroup('Escolha uma criatura Mares Básica em campo',dailyFishingTargets(i)));
  }else{
   if(forge||history)groups.push(expGroup('Descarte uma Energia'+(history?' Mares':''),seaCosts(p,history,true)));
   groups.push(expGroup('Escolha uma carta do deck',expZone(p,'deck',match[id])));
@@ -136,7 +142,12 @@ function seaAbility(i,u,pick){
  const chosen=pick??expAuto(groups);
  if(!expChoicesValid(groups,chosen))return no('Escolha inválida.');
  if(fish){
-  expTake(p,'hand',chosen[0],'disc');p.deck.splice(p.deck.indexOf('e_mares'),1);shuf(p.deck);u.en.push('mares');u.fished=roundNo();
+  const ref=chosen[1][0],enemy=ref.startsWith('op:'),slot=enemy?ref.slice(3):ref,target=get(G.p[enemy?1-i:i],slot);
+  if(!target||target.c.el!=='mares'||!basicCreature(target))return no('Escolha uma criatura Mares Básica.');
+  expTake(p,'hand',chosen[0],'disc');
+  takeBattleCopy(p,p.deck,p.deck.indexOf('e_mares'));
+  shuf(p.deck);target.en.push('mares');u.fished=roundNo();
+  log('Pesca Diária • '+target.c.name+' recebe uma Energia Mares do deck.',i);
  }else{
   if(forge||history)paySea(p,chosen[0],'disc');
   expTake(p,'deck',chosen.at(-1),'hand',true);
