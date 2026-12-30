@@ -1,4 +1,6 @@
-# Arcane Deck Web · Beta 6.7.27
+# Arcane Deck Web · Beta 6.7.28
+
+- Ossírio (vig_9): Vigília Lunar agora acrescenta 2 × o número de pares completos de Energias Arcanas no descarte do dono ao ataque Eco fúnebre, mantendo os 2 de dano base. Ex.: 0/1 energia = 2; 2/3 = 4; 4/5 = 6; 6/7 = 8, antes de outros modificadores. Não consome energias e não conta outros elementos. Descrição, cálculo em batalha, prévia e IA usam a mesma regra. Sintaxe e cálculo simulado verificados; teste em partida real pendente.
 
 - Lobo da Alcateia (c6) passa a ser Evolução de Lobo Jovem (c3), mantendo HP, ataque, custo, recuo, raridade e Instinto da Matilha. Lobo Ancião continua evoluindo de c6. A evolução deixa de ser elegível para efeitos exclusivos de Feras Básicas, inclusive Uivo do Alfa e contagem de dano da matilha. Tutorial passa a convocar c3 pelo Rei e evoluí-lo; roteiro final simplificado para não depender da convocação direta de c6. IA prioriza c3 quando tem c6 e a evolução correspondente; os decks de IA já incluem as bases automaticamente. Caixa Alcateia da Lua troca duas Energias Chamas por dois Lobos Jovens (quatro no total), preservando o tamanho. Coleções e decks existentes não são alterados. Sintaxe e cadeia de evolução verificadas; teste de tutorial, batalha e online real pendente.
 

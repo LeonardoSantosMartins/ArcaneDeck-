@@ -581,7 +581,7 @@ function countSpell(p){p.castCount=(p.castCount||0)+1;p.spell=p.castCount>=(p.gr
 
 // Uma família por conjunto de quatro ilustrações. Efeitos resolvidos também pela IA.
 const storyFamilies=['Vigília Lunar','Batedores do Vento','Jardim Solar','Corte das Marés','Ordem da Pétala','Raízes Veladas'];
-const storyRules=['+2 de dano se houver uma Energia Arcana no seu descarte.','+2 de dano se tiver outro Batedor do Vento em campo.','+2 de dano se tiver outra Planta Viva em campo.','+2 de dano se tiver mais cartas na mão que o rival.','+2 de dano se estiver ferido.','+2 de dano se controlar pelo menos duas Plantas Vivas com Energia anexada.'];
+const storyRules=['Eco fúnebre causa +2 de dano para cada par completo de Energias Arcanas no seu descarte (2 × o número de pares).','+2 de dano se tiver outro Batedor do Vento em campo.','+2 de dano se tiver outra Planta Viva em campo.','+2 de dano se tiver mais cartas na mão que o rival.','+2 de dano se estiver ferido.','+2 de dano se controlar pelo menos duas Plantas Vivas com Energia anexada.'];
 const lunarSkills=[
  {mode:'search',n:'Vigília Lunar',d:'Uma vez por rodada, pegue uma criatura do Submundo do deck, adicione à mão e embaralhe.'},
  {mode:'summon',n:'Convocação Lunar',d:'Uma vez por rodada, descarte uma Energia Arcana da mão e convoque especialmente uma criatura Básica do Submundo da mão.'}
@@ -646,6 +646,7 @@ function storyPower(i,a,others){
  const p=G.p[i],local=G.scen?.o===i;
  const active=[p.disc.includes('e_arcana'),others.some(x=>x.c.family===1),others.some(isLive),p.hand.length>G.p[1-i].hand.length,a.hp<a.c.hp+(a.lifeAura||0),[a,...others].filter(x=>isLive(x)&&x.en.length).length>=2][f];
  const localBonus=local&&!['vig_8','vig_17','vig_22'].includes(G.scen.id)&&CARDS[G.scen.id]?.family===f?1:0;
+ if(a.c.id==='vig_9')return localBonus+2*Math.floor(p.disc.filter(id=>id==='e_arcana').length/2);
  if(a.c.id==='vig_23')return localBonus+G.p.flatMap(liveUnits).filter(u=>hasClass(u,'Elfo')).length;
  if(['vig_10','vig_15','vig_12','vig_7','vig_2','vig_3','vig_4','vig_13','vig_16','vig_18','vig_21'].includes(a.c.id))return localBonus;
  return localBonus+(active?2:0);
