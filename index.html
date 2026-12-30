@@ -2007,7 +2007,7 @@ html #map{background:var(--wood-surface);background-size:cover}
 #victoryCache .vcTorn{animation:tear .31s ease-in both}
 @media(prefers-reduced-motion:reduce){#victoryCache .vcFlip{transition:none}#victoryCache .vcTorn{animation:none}}
 
-</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.7.30"></script><script src="./full-art-framing.js"></script><style>
+</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.7.31"></script><script src="./full-art-framing.js"></script><style>
 .boxTabs,.boxShelf{display:grid;gap:12px;margin:14px auto}
 .boxTabs{grid-template-columns:1fr 1.5fr;max-width:480px;gap:6px}
 .boxTabs button,.boxShelf button{color:#ffedc9;background:linear-gradient(#30223f,#140f20);border:1px solid #9b764e;border-radius:10px;padding:10px;cursor:pointer;font:bold 15px Georgia}
@@ -2062,7 +2062,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
           <div class="entrySeparator" aria-hidden="true"><span>ou</span></div>
           <div class="entryGuest"><button type="button" id="guestLogin">Entrar como convidado</button><small>Progresso salvo neste dispositivo.</small></div>
           <button type="button" id="createCloudAccount">Usar outra conta Google</button>
-        </div><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><footer class="entryFooter"><small>Beta 6.7.30</small></footer></article></section>
+        </div><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><footer class="entryFooter"><small>Beta 6.7.31</small></footer></article></section>
     <div id="accountNotice" hidden><span></span><button id="accountRetrySync">Sincronizar</button></div>
     <div id="menu" class="screen" inert>
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
@@ -2091,7 +2091,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
       <div class="menuPanel" id="battlePassPage" hidden></div>
       <div class="menuPanel" id="preferences" hidden>
         <header class="settingsHead"><div><small>ARCANE DECK</small><h2>Configurações</h2></div><button type="button" data-page="home">‹ Voltar</button></header>
-        <section id="settingsUpdate" class="settingsUpdate" aria-label="Atualização do jogo"><div><strong id="updateTitle">Versão do jogo</strong><small id="versionInfo" role="status" aria-live="polite">Beta 6.7.30 · Verificação automática</small></div><button id="checkVersion" type="button" disabled>Verificar atualização</button></section>
+        <section id="settingsUpdate" class="settingsUpdate" aria-label="Atualização do jogo"><div><strong id="updateTitle">Versão do jogo</strong><small id="versionInfo" role="status" aria-live="polite">Beta 6.7.31 · Verificação automática</small></div><button id="checkVersion" type="button" disabled>Verificar atualização</button></section>
         <div class="settingsLayout">
           <nav class="settingsTabs" role="tablist" aria-label="Categorias de configurações"><button type="button" role="tab" id="settings-tab-sound" data-settings-tab="sound" aria-controls="settings-sound" aria-selected="true" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z M15 9q4 3 0 6 M18 6q7 6 0 12"/></svg><span>Som</span></button><button type="button" role="tab" id="settings-tab-visual" data-settings-tab="visual" aria-controls="settings-visual" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 4h20v13H2z M8 21h8 M12 17v4"/></svg><span>Animação e qualidade</span></button><button type="button" role="tab" id="settings-tab-controls" data-settings-tab="controls" aria-controls="settings-controls" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 7h10q4 0 5 9 0 4-4 2l-3-3H9l-3 3q-4 2-4-2 1-9 5-9z M7 10v4 M5 12h4 M16 11h.01 M19 14h.01"/></svg><span>Controles</span></button><button type="button" role="tab" id="settings-tab-game" data-settings-tab="game" aria-controls="settings-game" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 3h14v18H4z M8 7h6 M8 11h6 M8 15h4 M18 3h2v16"/></svg><span>Jogo</span></button><button type="button" role="tab" id="settings-tab-account" data-settings-tab="account" aria-controls="settings-account" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3a4 4 0 1 0 0 8 4 4 0 1 0 0-8 M3 21v-2a7 7 0 0 1 7-6h4a7 7 0 0 1 7 6v2z"/></svg><span>Dados da conta</span></button></nav>
           <div class="settingsContent">
@@ -2185,7 +2185,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
           <select id="fpack" aria-label="Filtrar por expansão" onchange="showCol(1)"><option value="">Todas as expansões</option></select>
           <select id="finishView" aria-label="Visualizar variantes" onchange="changeFinishView()"><option value="equipped">Variantes: Automáticas</option><option value="normal">Normal</option><option value="shiny">Brilhante</option><option value="full">Full Art</option><option value="golden">Dourada</option></select>
         </div>
-        <span id="dcount"></span><button id="deckIcon" onclick="chooseDeckIcon()">Ícone do deck</button><button id="deckBack" type="button" onclick="chooseDeckBack()">Verso</button><button id="clearDeck" onclick="clearDeck()">Esvaziar deck</button>
+        <span id="dcount"></span><button id="deckIcon" onclick="chooseDeckIcon()">Ícone do deck</button><button id="deckBack" type="button" onclick="chooseDeckBack()">Verso</button><button id="printDeck" type="button" onclick="openDeckPrint(deckObj(),EDM,editorRun())">Imprimir deck</button><button id="clearDeck" onclick="clearDeck()">Esvaziar deck</button>
         <button id="back" onclick="edBack()">Voltar</button>
       </div>
       <div id="ed">
@@ -5853,13 +5853,79 @@ function activateEditorDeck(){
  const d=deckObj();
  if(activateSelectedDeck(d,EDM)===true)toast('Deck ativo · '+d.name);
 }
+// Print the actual deck copies, not collection thumbnails or quantity badges.
+function deckPrintCopies(data,deck,run=null,training=false,includeKing=true){
+ const rows=[];
+ if(includeKing&&CARDS[deck.king]?.type==='king')rows.push({id:deck.king,finish:CardFinishes.representative(data,deck,deck.king,run,training)});
+ const ids=Object.keys(deck.cards||{}).filter(id=>CARDS[id]&&!CARDS[id].token&&CARDS[id].type!=='king').sort((a,b)=>cardOrder(a,b,'type',false));
+ for(const id of ids){
+  const n=deck.cards[id];if(!Number.isSafeInteger(n)||n<=0||n>60)continue;
+  const copies=CardFinishes.allocation(data,id,n,deck.finishCopies?.[id],run,training);
+  let left=n;
+  for(const finish of CardFinishes.priority){
+   const qty=Math.min(left,copies[finish]||0);
+   for(let k=0;k<qty;k++)rows.push({id,finish});
+   left-=qty;
+  }
+  // An unfinished deck may contain unavailable copies; print their normal faces.
+  for(let k=0;k<left;k++)rows.push({id,finish:'normal'});
+ }
+ return rows;
+}
+function deckPrintPages(rows){
+ const pages=[];for(let i=0;i<rows.length;i+=9)pages.push(rows.slice(i,i+9));return pages;
+}
+function openDeckPrint(deck,mode,run=null){
+ if(!deck||window.referee||window.ArcaneUpdate?.locked())return;
+ const origin=$('#col').classList.contains('on')?'col':'deckManager';
+ const name=run?'Deck da Run':deck.name||'Meu deck';
+ const training=!run&&mode==='training';
+ const all=deckPrintCopies(D,deck,run,training,true);
+ let root=$('#deckPrint');
+ if(!root){root=document.createElement('section');root.id='deckPrint';root.className='screen';document.body.append(root);}
+ root.innerHTML='<header class="deckPrintToolbar"><button type="button" data-back>Voltar</button><div><small>ARCANE DECK · IMPRESSÃO</small><h2></h2><p data-print-count></p></div><label><input type="checkbox" data-print-king checked> Incluir Rei</label><button type="button" class="primary" data-print-go disabled>Imprimir / Salvar PDF</button></header><div class="deckPrintViewport"><p class="deckPrintHelp">A4 · 3 × 3 cartas · 63 × 88,2 mm. Na janela de impressão, escolha Salvar como PDF, escala 100%, desative cabeçalhos e rodapés e ative gráficos de fundo.</p><p class="deckPrintNotice" role="status"></p><div class="deckPrintSheets"></div></div>';
+ root.querySelector('h2').textContent=name;
+ const sheets=root.querySelector('.deckPrintSheets'),go=root.querySelector('[data-print-go]'),include=root.querySelector('[data-print-king]'),notice=root.querySelector('.deckPrintNotice');
+ let generation=0;
+ const leave=()=>{generation++;document.body.classList.remove('printingDeck');root.replaceChildren();show(origin);if(origin==='col')$('#printDeck')?.focus({preventScroll:true});};
+ root.querySelector('[data-back]').onclick=leave;
+ const prepare=async()=>{
+  const revision=++generation;go.disabled=true;notice.textContent='Preparando as imagens…';
+  const rows=include.checked?all:all.filter(x=>CARDS[x.id].type!=='king'),pages=deckPrintPages(rows);
+  root.querySelector('[data-print-count]').textContent=rows.length+' cartas · '+pages.length+' '+(pages.length===1?'folha':'folhas');
+  sheets.innerHTML=pages.map((page,i)=>'<section class="deckPrintSheet" aria-label="Folha '+(i+1)+'"><div class="deckPrintGrid">'+page.map(({id,finish})=>'<div class="deckPrintCell">'+cardHTML(CARDS[id],null,undefined,finish)+'</div>').join('')+'</div></section>').join('');
+  if(!rows.length){notice.textContent='Nenhuma carta para imprimir.';return;}
+  // Ensure CSS backgrounds and energy images have had a chance to load before print.
+  const urls=new Set();
+  for(const el of sheets.querySelectorAll('*')){
+   if(el.tagName==='IMG'&&el.src)urls.add(el.src);
+   const bg=getComputedStyle(el).backgroundImage;
+   for(const m of bg.matchAll(/url\("([^"]+)"\)|url\('([^']+)'\)|url\(([^)]+)\)/g))urls.add(m[1]||m[2]||m[3]);
+  }
+  const load=url=>new Promise(resolve=>{const image=new Image();let done=false;const end=ok=>{if(done)return;done=true;clearTimeout(timer);resolve(ok);};const timer=setTimeout(()=>end(false),6000);image.onload=()=>end(true);image.onerror=()=>end(false);image.src=url;if(image.complete)end(image.naturalWidth>0);});
+  const results=await Promise.all([...urls].map(load));
+  if(revision!==generation||!root.classList.contains('on'))return;
+  notice.textContent=results.every(Boolean)?'':'Algumas imagens não foram carregadas. Confira a prévia antes de imprimir; reabra se necessário.';
+  go.disabled=false;
+ };
+ include.onchange=prepare;
+ go.onclick=()=>{
+  if(go.disabled||!root.classList.contains('on'))return;
+  if(typeof window.print!=='function')return toast('Este navegador não oferece impressão. Abra o jogo em um navegador compatível.');
+  document.body.classList.add('printingDeck');
+  try{window.print();}catch{document.body.classList.remove('printingDeck');toast('Não foi possível abrir a impressão.');}
+ };
+ window.addEventListener('afterprint',()=>document.body.classList.remove('printingDeck'),{once:true});
+ show('deckPrint');if(root.classList.contains('on'))prepare();
+}
 function openEditorDeckOptions(){
  if(EDR)return;
  const d=deckObj();
- openChoice('<h2>'+escDeck(d.name)+'</h2><div class="dmManageButtons"><button data-activate-ed>Ativar deck</button><button data-icon-ed>Escolher ícone</button><button data-back-ed>Escolher verso</button><button data-return-ed>Voltar à edição</button></div>',closeChoice);
+ openChoice('<h2>'+escDeck(d.name)+'</h2><div class="dmManageButtons"><button data-activate-ed>Ativar deck</button><button data-icon-ed>Escolher ícone</button><button data-back-ed>Escolher verso</button><button data-print-ed>Imprimir deck / PDF</button><button data-return-ed>Voltar à edição</button></div>',closeChoice);
  modal.querySelector('[data-activate-ed]').onclick=()=>{closeChoice();activateEditorDeck();};
  modal.querySelector('[data-icon-ed]').onclick=()=>{closeChoice();chooseDeckIcon();};
  modal.querySelector('[data-back-ed]').onclick=()=>{closeChoice();chooseDeckBack();};
+ modal.querySelector('[data-print-ed]').onclick=()=>{closeChoice();openDeckPrint(d,EDM);};
  modal.querySelector('[data-return-ed]').onclick=closeChoice;
 }
 function renderDeckManager(){
@@ -5882,13 +5948,14 @@ function renderDeckManager(){
     if(!d)return;
     if(a==='options'){
       const cancel=()=>closeChoice();
-      openChoice(`<h2>${escDeck(d.name)}</h2><p>${escDeck(CARDS[d.king].name)} · ${dsize(d.cards)}/60 cartas</p><div class="dmManageButtons"><button data-dm-option="edit">Editar deck</button><button data-dm-option="rename">Renomear</button><button data-dm-option="icon">Escolher ícone</button><button data-dm-option="backart">Escolher verso</button><button data-dm-option="delete">Excluir</button><button data-dm-option="cancel">Voltar</button></div>`,cancel);
+      openChoice(`<h2>${escDeck(d.name)}</h2><p>${escDeck(CARDS[d.king].name)} · ${dsize(d.cards)}/60 cartas</p><div class="dmManageButtons"><button data-dm-option="edit">Editar deck</button><button data-dm-option="rename">Renomear</button><button data-dm-option="icon">Escolher ícone</button><button data-dm-option="backart">Escolher verso</button><button data-dm-option="print">Imprimir deck / PDF</button><button data-dm-option="delete">Excluir</button><button data-dm-option="cancel">Voltar</button></div>`,cancel);
       for(const button of modal.querySelectorAll('[data-dm-option]'))button.onclick=()=>{const option=button.dataset.dmOption;closeChoice();if(option!=='cancel')dispatch(option,d);};
       return;
     }
     if(a==='edit'){EDID=d.id;return showCol();}
     if(a==='icon'){EDID=d.id;return chooseDeckIcon();}
     if(a==='backart'){EDID=d.id;return chooseDeckBack();}
+    if(a==='print')return openDeckPrint(d,mode);
     if(a==='rename')return deckNameDialog(d);
     if(a==='select'){
       activateSelectedDeck(d,mode);
@@ -7292,7 +7359,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 6.7.30</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 6.7.31</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -8851,7 +8918,7 @@ if (window !== top && location.search==='?referee') {
   };
   document.documentElement.classList.toggle('mobileDevice', enabled);
   function orientation() {
-    const block = enabled && portrait.matches && !document.querySelector('#menu.on,#map.on,#col.on,#deckManager.on,#enemyCatalog.on,#shop.on,#fortress.on');
+    const block = enabled && portrait.matches && !document.querySelector('#menu.on,#map.on,#col.on,#deckManager.on,#enemyCatalog.on,#shop.on,#fortress.on,#deckPrint.on');
     if (block === paused) return;
     paused = block;
     if (block) {
@@ -9028,8 +9095,8 @@ if (window !== top && location.search==='?referee') {
 
 </script>
   <section hidden id="net"><article></article></section>
-    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.7.30"></script><script src="./deck-shop.js"></script>
-<script src="./battle-pass.js"></script><link rel="stylesheet" href="./lesson.css"><script src="./lesson.js"></script><script src="./account.js?v=6.7.30"></script>
+    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.7.31"></script><script src="./deck-shop.js"></script>
+<script src="./battle-pass.js"></script><link rel="stylesheet" href="./lesson.css"><script src="./lesson.js"></script><script src="./account.js?v=6.7.31"></script>
 <link rel="stylesheet" href="./lore.css"><script src="./lore.js"></script>
 <link rel="stylesheet" href="./arena.css"><script src="./arena.js"></script>
 <link rel="stylesheet" href="./special.css"><script src="./summons.js"></script><script src="./events.js"></script>

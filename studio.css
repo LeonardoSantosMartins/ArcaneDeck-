@@ -674,3 +674,37 @@ html #menu.on #modePage:not([hidden]){display:grid;width:100%;height:100%;max-wi
 #modal .backPickerFooter button{margin:0;flex:none;min-height:36px}
 @media(max-width:450px){#modal .backPickerGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#modal .backPickerGrid button{--cw:clamp(70px,23vw,100px)}html.mobileDevice #col>.bar{flex-wrap:wrap}html.mobileDevice #col>.bar #fq{min-width:76px}}
 @media(max-height:480px) and (orientation:landscape){#modal .backPickerGrid{grid-template-columns:repeat(6,minmax(0,1fr));max-height:55dvh}#modal .backPickerGrid button{--cw:clamp(42px,12vh,70px)}}
+
+/* Print / PDF: preserve existing card faces, including allocated finishes. */
+#deckPrint.on{display:flex;flex-direction:column;height:100dvh;min-width:0;overflow:hidden;background:radial-gradient(ellipse at top,#332344,#130e20);color:#f4dfb9}
+#deckPrint .deckPrintToolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid #a7885e;background:#21182d;flex:none}
+#deckPrint .deckPrintToolbar>div{flex:1;min-width:140px}
+#deckPrint .deckPrintToolbar small{font:650 10px system-ui;letter-spacing:.15em;color:#d9b77f}
+#deckPrint h2{font:700 clamp(19px,3vw,32px)/1.12 Georgia;margin:3px 0;color:#ffe5ad;overflow-wrap:anywhere}
+#deckPrint .deckPrintToolbar p{margin:0;font:12px system-ui;color:#d5c5de}
+#deckPrint .deckPrintToolbar label{font:13px system-ui;display:flex;align-items:center;gap:6px}
+#deckPrint .deckPrintToolbar button{margin:0;min-height:40px;font:650 13px system-ui}
+#deckPrint [data-print-go]{color:#26182b;background:linear-gradient(#ffe5ad,#c99c59)}
+#deckPrint [data-print-go]:disabled{opacity:.5;cursor:wait}
+#deckPrint .deckPrintViewport{flex:1;min-height:0;overflow:auto;padding:16px}
+#deckPrint .deckPrintHelp,#deckPrint .deckPrintNotice{max-width:740px;margin:0 auto 12px;font:13px/1.5 system-ui;color:#ddcfe4}
+#deckPrint .deckPrintNotice:empty{display:none}
+#deckPrint .deckPrintSheet{width:min(100%,740px);aspect-ratio:210/297;background:white;box-sizing:border-box;padding:4.3% 5%;margin:0 auto 16px;box-shadow:0 6px 24px #0009}
+#deckPrint .deckPrintGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;align-content:start}
+#deckPrint .deckPrintCell{position:relative;min-width:0;aspect-ratio:5/7;outline:1px solid #b5b5b5;outline-offset:-1px;overflow:hidden}
+#deckPrint .deckPrintCell>.card{width:100%;height:100%;--cw:100%;--ch:100%;margin:0;box-shadow:none;transform:none!important;pointer-events:none;animation:none!important;transition:none!important}
+#deckPrint .deckPrintCell>.card *{animation:none!important;transition:none!important}
+@media(max-width:600px){#deckPrint .deckPrintToolbar{gap:7px;padding:8px}#deckPrint .deckPrintToolbar>div{min-width:100px}#deckPrint .deckPrintToolbar button{padding:8px 10px}#deckPrint .deckPrintViewport{padding:8px}}
+@media print{
+ @page{size:A4 portrait;margin:5mm}
+ html:has(body.printingDeck),html body.printingDeck{width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;background:white!important;color:black!important}
+ body.printingDeck>*:not(#deckPrint){display:none!important}
+ body.printingDeck #deckPrint{display:block!important;position:static!important;inset:auto!important;width:auto!important;height:auto!important;min-height:0!important;overflow:visible!important;margin:0!important;padding:0!important;background:white!important;animation:none!important}
+ body.printingDeck #deckPrint .deckPrintToolbar,body.printingDeck #deckPrint .deckPrintHelp,body.printingDeck #deckPrint .deckPrintNotice{display:none!important}
+ body.printingDeck #deckPrint .deckPrintViewport,body.printingDeck #deckPrint .deckPrintSheets{display:block!important;height:auto!important;min-height:0!important;overflow:visible!important;padding:0!important;margin:0!important}
+ body.printingDeck #deckPrint .deckPrintSheet{display:block;width:189mm!important;height:264.6mm!important;aspect-ratio:auto!important;max-width:none!important;padding:0!important;margin:8mm auto 0!important;box-shadow:none!important;break-inside:avoid;page-break-inside:avoid;break-after:page;page-break-after:always}
+ body.printingDeck #deckPrint .deckPrintSheet:last-child{break-after:auto;page-break-after:auto}
+ body.printingDeck #deckPrint .deckPrintGrid{grid-template-columns:repeat(3,63mm);grid-auto-rows:88.2mm;gap:0}
+ body.printingDeck #deckPrint .deckPrintCell{width:63mm;height:88.2mm;outline:.12mm solid #999;outline-offset:-.12mm;break-inside:avoid;page-break-inside:avoid}
+ body.printingDeck #deckPrint,body.printingDeck #deckPrint *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;animation:none!important;transition:none!important}
+}

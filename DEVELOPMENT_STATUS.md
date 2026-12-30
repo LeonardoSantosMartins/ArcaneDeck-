@@ -1,4 +1,6 @@
-# Arcane Deck Web · Beta 6.7.30
+# Arcane Deck Web · Beta 6.7.31
+
+- Editor e opções de decks agora oferecem Imprimir deck / PDF. Prévia em folhas A4 com 3 × 3 cartas de 63 × 88,2 mm, quantidades individuais, variantes equipadas, Rei opcional, contornos de recorte e carregamento de imagens antes de abrir a impressão nativa do navegador. Decks incompletos imprimem as cópias indisponíveis na variante normal. Não altera coleção, deck ou saldo. Paginação e seleção de cópias verificadas por testes simulados; impressão/PDF real ainda precisa de validação visual em navegador.
 
 - Pescador da Costa: Pesca Diária permite escolher qualquer criatura Mares Básica em campo (aliada ou adversária, incluindo o próprio Pescador), descartar uma carta da mão e anexar uma Energia Mares do próprio deck, sem gastar anexação normal; embaralha o deck, uma vez por rodada. A seleção usa a mão e o tabuleiro existentes, com validação antes de pagar o custo. IA seleciona aliados primeiro. Caranguejo na Praia: Emboscada Costeira agora causa 5 de dano, antes das reduções normais. Textos e regras sincronizados. Sintaxe e testes simulados de alvo, custo, repetição e dano verificados; teste visual/online pendente.
 
