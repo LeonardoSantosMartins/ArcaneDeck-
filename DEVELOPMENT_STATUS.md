@@ -1,4 +1,6 @@
-# Arcane Deck Web · Beta 6.7.31
+# Arcane Deck Web · Beta 6.7.32
+
+- Exportação de decks não depende mais da impressão HTML do navegador: rasteriza cada face e variante a 750 × 1050 pixels (aproximadamente 302 dpi), incorpora JPEGs em PDF A4 de 9 cartas por página, reutiliza imagens repetidas, inclui Rei opcional e salva diretamente um arquivo. Molduras, textos e imagens são capturados juntos, com recursos incorporados para não depender do PDF viewer. Botão de download alternativo se o navegador bloquear início automático. Se uma carta não carregar ou o navegador bloquear rasterização, a exportação informa erro em vez de entregar PDF incompleto. Módulo local no cache offline; sem CDN. Sintaxe e estrutura de objetos/xref e paginação simuladas verificadas; rasterização real e PDF final no jogo ainda precisam de teste visual.
 
 - Editor e opções de decks agora oferecem Imprimir deck / PDF. Prévia em folhas A4 com 3 × 3 cartas de 63 × 88,2 mm, quantidades individuais, variantes equipadas, Rei opcional, contornos de recorte e carregamento de imagens antes de abrir a impressão nativa do navegador. Decks incompletos imprimem as cópias indisponíveis na variante normal. Não altera coleção, deck ou saldo. Paginação e seleção de cópias verificadas por testes simulados; impressão/PDF real ainda precisa de validação visual em navegador.
 
