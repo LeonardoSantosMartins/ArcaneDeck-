@@ -1,0 +1,42 @@
+{
+  "back_moon": {
+    "kind": "cardBack",
+    "itemId": "moon",
+    "name": "Lua Cheia",
+    "price": 600,
+    "currency": "gold",
+    "active": true
+  },
+  "back_tides": {
+    "kind": "cardBack",
+    "itemId": "tides",
+    "name": "Coração do Mar",
+    "price": 750,
+    "currency": "gold",
+    "active": true
+  },
+  "back_petals": {
+    "kind": "cardBack",
+    "itemId": "petals",
+    "name": "Jardim Real",
+    "price": 750,
+    "currency": "gold",
+    "active": true
+  },
+  "back_shadow": {
+    "kind": "cardBack",
+    "itemId": "shadow",
+    "name": "Lua Rubra",
+    "price": 950,
+    "currency": "gold",
+    "active": true
+  },
+  "back_solar": {
+    "kind": "cardBack",
+    "itemId": "solar",
+    "name": "Coroa Solar",
+    "price": 1200,
+    "currency": "gold",
+    "active": true
+  }
+}

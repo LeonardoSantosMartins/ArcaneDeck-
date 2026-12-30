@@ -18,7 +18,9 @@
       "ACCOUNT_SETUP.md",
       "DEVELOPMENT_STATUS.md",
       "AGENTS.md",
-      "README.md"
+      "README.md",
+      "economy-server/**",
+      "SECURITY_ROADMAP.md"
     ],
     "headers": [
       {
@@ -52,5 +54,18 @@
   },
   "firestore": {
     "rules": "firestore.rules"
-  }
+  },
+  "functions": [
+    {
+      "source": "economy-server",
+      "codebase": "economy",
+      "ignore": [
+        "node_modules",
+        "*.test.cjs",
+        "catalog.example.json",
+        "firebase-debug.log",
+        "firebase-debug.*.log"
+      ]
+    }
+  ]
 }

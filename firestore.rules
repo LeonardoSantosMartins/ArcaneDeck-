@@ -14,6 +14,20 @@ service cloud.firestore {
       let key = 'n-' + n.lower();
       return validName(n) && getAfter(/databases/$(database)/documents/usernames/$(key)).data.uid == uid;
     }
+    // Secure economy pilot: client writes are forbidden at all new paths.
+    match /economyConfig/{document=**} { allow read, write: if false; }
+    match /shopCatalog/{productId} {
+      allow read: if request.auth != null && resource.data.active == true;
+      allow write: if false;
+    }
+    match /secureEconomy/{uid} {
+      allow get: if own(uid);
+      allow list, create, update, delete: if false;
+      match /receipts/{requestId} {
+        allow read: if own(uid);
+        allow write: if false;
+      }
+    }
     // Event records and exclusive inventory are server-only.
     match /events/{document=**} { allow read, write: if false; }
     match /eventInventory/{document=**} { allow read, write: if false; }
