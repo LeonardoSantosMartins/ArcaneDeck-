@@ -200,7 +200,10 @@ body:has(.sideLook) #pop,body:has(#modal.on) .sideLook,body:has(dialog[open]) .s
 .turnCaption{position:fixed;pointer-events:none;left:50%;top:1.5vh;transform:translateX(-50%);z-index:76;max-width:68vw;text-align:center;color:#fff3d1;font:500 clamp(13px,1.1vw,19px)/1.35 system-ui;border:1px solid #d4ac62aa;border-radius:7px;background:#100e22f2;box-shadow:0 4px 14px #05021199;padding:7px 15px}
 .resolution{position:absolute;inset:0;pointer-events:none;z-index:8}
 .resolution .card,.slot:has(.supportBadge) .card{outline:2px solid #ffdb7b;box-shadow:0 0 16px #ffd66c}
-.landingDust{position:absolute;inset:58% 0 0;border-radius:50%;border:3px solid #fff3c5;box-shadow:0 0 13px #ffb442,inset 0 0 12px #ffe48e;z-index:8;pointer-events:none;animation:land .52s .29s both}
+.stoneLanding{position:absolute;pointer-events:none;z-index:8;left:50%;top:95%;width:267%;aspect-ratio:240/112;transform:translate(-50%,-50%)}
+.stoneLanding svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.stoneLanding svg path:last-child{transform-origin:center}
+.stoneLanding i{position:absolute;inset:8%;border-radius:50%;border:2px solid #fff2c7;box-shadow:0 0 8px #ffb442,inset 0 0 9px #ffc367}
 .opening{display:grid;place-items:center;min-height:68dvh;width:94vw;perspective:920px}
 #modal #tearPack{display:grid;justify-items:center;gap:14px;margin:0;padding:10px 24px;border:0;background:none;color:#ffecbd;box-shadow:none;overflow:visible;font:18px Georgia}
 #tearPack .packArt{display:flex;width:min(36vw,39vh,285px);min-width:0;margin:0;box-shadow:0 12px 35px #0009,0 0 50px color-mix(in srgb,var(--metal) 40%,transparent)}
@@ -209,7 +212,6 @@ body:has(.sideLook) #pop,body:has(#modal.on) .sideLook,body:has(dialog[open]) .s
 .turnCard>.card{position:absolute;inset:0;backface-visibility:hidden;box-shadow:0 8px 20px #0009}
 .turnCard>.card:nth-child(2),.turnCard.revealed{transform:rotateY(180deg)}
 .foilShine>.card:nth-child(2){box-shadow:0 0 24px #ffcf63}
-@keyframes land{from{opacity:0;transform:scale(.2)}15%{opacity:1}to{opacity:0;transform:scale(2.6)}}
 @keyframes enterSide{from{opacity:0;translate:40px 0}}
 @keyframes duelLeft{from{transform:translateX(-100%)}}
 @keyframes duelRight{from{transform:translateX(100%)}}

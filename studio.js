@@ -66,7 +66,7 @@ window.Studio=(()=>{
  function impact(f){
   if(f.t[0]==='+'||f.t[0]==='-')burst(slot(f.pi,f.s),f.t[0]==='+'?'floresta':'inc','',90);
  }
- let special='',until=0;
+ let special='',until=0,mood='battle';
  function scene(){
   // Keep the same score key across menu, shop, deck editor and chronicles.
   // ArcaneScore preserves its playback cursor when the key is unchanged.
@@ -75,7 +75,13 @@ window.Studio=(()=>{
   if($('#map.on'))return 'map';
   if(!$('#game.on'))return $('#menu.on #modePage:not([hidden])')?'duels':'menu';
   if(performance.now()<until)return special;
-  if($('#game.on')&&G)return G.over?'':G.profile?.role==='Master'?'master':G.boss?'boss':G.aiRank>=4?'elite':'battle';
+  if(G&&!G.over){
+   if(G.tn===1||document.querySelector('.matchIntro'))return mood='battle';
+   if(!G.resolving)mood=ArcaneScore.battleMood(G.p,mood);
+   return mood;
+  }
+  mood='battle';
+  if(G?.over)return '';
   return 'menu';
  }
  if(!new URLSearchParams(location.search).has('referee')){

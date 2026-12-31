@@ -2007,7 +2007,7 @@ html #map{background:var(--wood-surface);background-size:cover}
 #victoryCache .vcTorn{animation:tear .31s ease-in both}
 @media(prefers-reduced-motion:reduce){#victoryCache .vcFlip{transition:none}#victoryCache .vcTorn{animation:none}}
 
-</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.7.35"></script><script src="./full-art-framing.js"></script><script src="./deck-pdf.js?v=6.7.35"></script><style>
+</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.7.36"></script><script src="./full-art-framing.js"></script><script src="./deck-pdf.js?v=6.7.36"></script><style>
 .boxTabs,.boxShelf{display:grid;gap:12px;margin:14px auto}
 .boxTabs{grid-template-columns:1fr 1.5fr;max-width:480px;gap:6px}
 .boxTabs button,.boxShelf button{color:#ffedc9;background:linear-gradient(#30223f,#140f20);border:1px solid #9b764e;border-radius:10px;padding:10px;cursor:pointer;font:bold 15px Georgia}
@@ -2062,7 +2062,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
           <div class="entrySeparator" aria-hidden="true"><span>ou</span></div>
           <div class="entryGuest"><button type="button" id="guestLogin">Entrar como convidado</button><small>Progresso salvo neste dispositivo.</small></div>
           <button type="button" id="createCloudAccount">Usar outra conta Google</button>
-        </div><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><footer class="entryFooter"><small>Beta 6.7.35</small></footer></article></section>
+        </div><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><footer class="entryFooter"><small>Beta 6.7.36</small></footer></article></section>
     <div id="accountNotice" hidden><span></span><button id="accountRetrySync">Sincronizar</button></div>
     <div id="menu" class="screen" inert>
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
@@ -2091,7 +2091,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
       <div class="menuPanel" id="battlePassPage" hidden></div>
       <div class="menuPanel" id="preferences" hidden>
         <header class="settingsHead"><div><small>ARCANE DECK</small><h2>Configurações</h2></div><button type="button" data-page="home">‹ Voltar</button></header>
-        <section id="settingsUpdate" class="settingsUpdate" aria-label="Atualização do jogo"><div><strong id="updateTitle">Versão do jogo</strong><small id="versionInfo" role="status" aria-live="polite">Beta 6.7.35 · Verificação automática</small></div><button id="checkVersion" type="button" disabled>Verificar atualização</button></section>
+        <section id="settingsUpdate" class="settingsUpdate" aria-label="Atualização do jogo"><div><strong id="updateTitle">Versão do jogo</strong><small id="versionInfo" role="status" aria-live="polite">Beta 6.7.36 · Verificação automática</small></div><button id="checkVersion" type="button" disabled>Verificar atualização</button></section>
         <div class="settingsLayout">
           <nav class="settingsTabs" role="tablist" aria-label="Categorias de configurações"><button type="button" role="tab" id="settings-tab-sound" data-settings-tab="sound" aria-controls="settings-sound" aria-selected="true" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z M15 9q4 3 0 6 M18 6q7 6 0 12"/></svg><span>Som</span></button><button type="button" role="tab" id="settings-tab-visual" data-settings-tab="visual" aria-controls="settings-visual" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 4h20v13H2z M8 21h8 M12 17v4"/></svg><span>Animação e qualidade</span></button><button type="button" role="tab" id="settings-tab-controls" data-settings-tab="controls" aria-controls="settings-controls" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 7h10q4 0 5 9 0 4-4 2l-3-3H9l-3 3q-4 2-4-2 1-9 5-9z M7 10v4 M5 12h4 M16 11h.01 M19 14h.01"/></svg><span>Controles</span></button><button type="button" role="tab" id="settings-tab-game" data-settings-tab="game" aria-controls="settings-game" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 3h14v18H4z M8 7h6 M8 11h6 M8 15h4 M18 3h2v16"/></svg><span>Jogo</span></button><button type="button" role="tab" id="settings-tab-account" data-settings-tab="account" aria-controls="settings-account" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3a4 4 0 1 0 0 8 4 4 0 1 0 0-8 M3 21v-2a7 7 0 0 1 7-6h4a7 7 0 0 1 7 6v2z"/></svg><span>Dados da conta</span></button></nav>
           <div class="settingsContent">
@@ -2359,6 +2359,7 @@ O(
       const n = mkCr(c);
       put(p, s, n);
       NEW.add(n.uid);
+      ANIMQ.push({t:'play',pi:i,s,id:c.id,type:'creature'});
       selvaEntry(i,n);seaSummoned(i,s);
     },
   },
@@ -2636,7 +2637,7 @@ const ARCANE_AUDIO=(()=>{
  function envelope(node,bus,t,d,amp){
    const g=ctx.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,amp),t+Math.min(.015,d*.24));g.gain.exponentialRampToValueAtTime(.0001,t+d);node.connect(g);g.connect(bus);return g;
  }
- function finish(source,nodes,t,d){voices++;source.onended=()=>{voices=Math.max(0,voices-1);for(const n of nodes)try{n.disconnect();}catch{}};source.start(t);source.stop(t+d+.025);}
+ function finish(source,nodes,t,d){voices++;source.onended=()=>{voices=Math.max(0,voices-1);for(const n of nodes)try{n.disconnect();}catch{}};if(source.buffer===noiseBuffer)source.start(t,Math.random()*.6);else source.start(t);source.stop(t+d+.025);}
  function tone(bus,t,f,end,d,amp=.1,type='sine'){
    if(voices>=40)return;const o=ctx.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,end),t+d);const g=envelope(o,bus,t,d,amp);finish(o,[o,g],t,d);
  }
@@ -2645,6 +2646,34 @@ const ARCANE_AUDIO=(()=>{
  }
  function notes(bus,t,list,step=.09,amp=.095,d=.23){list.forEach((f,i)=>tone(bus,t+i*step,f,f*.998,d,amp,'triangle'));}
  const recipes={
+  tool:(b,t)=>{
+   for(const delay of [0,.104]){
+    noise(b,t+delay,4300,940,.09,.17);
+    tone(b,t+delay,265,185,.105,.103,'triangle');
+    tone(b,t+delay,1360,1340,.21,.063);
+   }
+   tone(b,t+.106,2170,2160,.34,.041);
+  },
+  swords:(b,t)=>{
+   noise(b,t,620,4200,.19,.16);
+   const hit=t+.119;
+   noise(b,hit,6600,1500,.19,.32);tone(b,hit,235,95,.18,.17);
+   for(const [i,f] of [736,1195,1837,2605,3890,5320].entries()){
+    tone(b,hit,f,f*.996,1.46-i*.13,.125/(1+i*.32));
+    tone(b,hit+.013,f*1.013,f*1.007,.91-i*.072,.063/(1+i*.4));
+   }
+   noise(b,hit+.115,3200,740,.32,.13,'bandpass',3);
+  },
+  stone:(b,t)=>{
+   // Low thud, audible midrange for phone speakers, then brittle fractures.
+   tone(b,t,149,44,.49,.43);tone(b,t,258,91,.245,.24,'triangle');
+   noise(b,t,950,100,.39,.46,'lowpass');
+   noise(b,t,2900,530,.092,.28);
+   for(const [i,delay] of [.022,.048,.081,.106,.162,.209,.284,.367].entries()){
+    noise(b,t+delay,5100-i*330,730+i*130,.096,.32-i*.035,'bandpass',1.8);
+    tone(b,t+delay,550+i*44,145+i*37,.065,.092-i*.01,'triangle');
+   }
+  },
   arcRise:(b,t)=>{noise(b,t,200,4200,.38,.12);tone(b,t,95,760,.4,.09);},
   arcBurst:(b,t)=>{noise(b,t,5400,130,.49,.19);tone(b,t,156,38,.45,.3);tone(b,t,1240,980,.46,.04);},
   floresta:(b,t)=>{noise(b,t,1300,380,.32,.10);tone(b,t,180,82,.30,.10,'triangle');notes(b,t+.08,[294,392,587],.06,.055,.22);},
@@ -2661,7 +2690,7 @@ const ARCANE_AUDIO=(()=>{
   skillGuard:(b,t)=>{tone(b,t,640,440,.22,.085,'triangle');tone(b,t,960,700,.26,.055);noise(b,t,2600,800,.12,.09);},
   skillPack:(b,t)=>{tone(b,t,130,260,.3,.085,'triangle');notes(b,t+.09,[196,294,392],.075,.065,.24);},
   skillJump:(b,t)=>{tone(b,t,240,680,.13,.065,'sine');noise(b,t+.06,1400,450,.18,.055);},
-  click:(b,t)=>{noise(b,t,3200,600,.052,.055);tone(b,t,710,480,.09,.06,'triangle');tone(b,t+.014,1180,1120,.105,.022);},
+  click:(b,t)=>{tone(b,t,660,390,.105,.135);tone(b,t+.012,990,975,.13,.043);noise(b,t,1900,720,.044,.05);},
   gate:(b,t)=>{noise(b,t,380,2700,.23,.085);tone(b,t+.09,142,55,.35,.14);notes(b,t+.05,[330,494,740,988],.056,.075,.49);},
   select:(b,t)=>{noise(b,t,1400,480,.105,.055);tone(b,t,470,350,.11,.07,'triangle');tone(b,t+.04,705,699,.26,.048);},
   medal:(b,t)=>{tone(b,t,174,86,.26,.07);notes(b,t,[392,587,784,988],.065,.06,.6);},
@@ -2671,7 +2700,7 @@ const ARCANE_AUDIO=(()=>{
   error:(b,t)=>{tone(b,t,220,145,.15,.07,'triangle');},
   draw:(b,t)=>{noise(b,t,3200,650,.16,.14);tone(b,t+.07,240,140,.09,.035,'triangle');},
   move:(b,t)=>noise(b,t,1600,350,.21,.12),
-  summon:(b,t)=>{noise(b,t,900,210,.35,.12);tone(b,t,100,45,.28,.16,'sine');notes(b,t+.08,[392,523,659],.065,.07);},
+  summon:(b,t)=>{noise(b,t,390,1480,.16,.1);tone(b,t,165,95,.16,.065);},
   energy:(b,t)=>{tone(b,t,320,820,.19,.09,'sine');notes(b,t+.05,[660,990],.055,.07,.17);},
   floresta:(b,t)=>{noise(b,t,800,3400,.32,.07);notes(b,t,[330,494,659],.065,.08,.36);},
   inc:(b,t)=>{noise(b,t,2500,650,.17,.17);tone(b,t+.09,155,48,.19,.18,'triangle');},
@@ -2684,13 +2713,23 @@ const ARCANE_AUDIO=(()=>{
   destroy:(b,t)=>{for(let j=0;j<4;j++)noise(b,t+j*.035,3400-j*500,350,.18,.075);tone(b,t,210,45,.3,.09,'triangle');},
   evolution:(b,t)=>{notes(b,t,[262,330,392,523,659,784],.085,.085,.31);tone(b,t,130,520,.65,.07,'sine');noise(b,t,600,4500,.55,.065);},
   ritual:(b,t)=>{tone(b,t,55,43,.8,.14,'triangle');tone(b,t,82,61,.85,.09,'sine');noise(b,t,300,1800,.7,.15);notes(b,t+.28,[196,185,139],.14,.085,.3);},
-  spell:(b,t)=>{tone(b,t,370,780,.25,.09,'sine');notes(b,t+.12,[523,784],.07,.07);},
-  item:(b,t)=>notes(b,t,[440,587],.065,.075,.16),
+  spell:(b,t)=>{noise(b,t,350,4500,.39,.17);notes(b,t+.06,[330,494,659,988,1319],.062,.085,.42);tone(b,t+.24,260,780,.42,.08);},
+  item:(b,t)=>{tone(b,t,660,880,.115,.105);tone(b,t+.065,990,1320,.17,.088);tone(b,t+.098,1760,1760,.16,.03);},
   heal:(b,t)=>notes(b,t,[392,494,587,784],.075,.075,.25),
-  trap:(b,t)=>{noise(b,t,3500,550,.22,.14);tone(b,t+.07,240,75,.18,.1,'triangle');},
+  trap:(b,t)=>{noise(b,t,6700,1400,.09,.29);noise(b,t+.051,4400,390,.22,.25);tone(b,t+.044,510,92,.23,.19,'triangle');tone(b,t+.12,136,58,.37,.18);},
   turn:(b,t)=>notes(b,t,[392,523],.09,.055,.2),
   gold:(b,t)=>{[0,.07,.14].forEach((x,i)=>{tone(b,t+x,1600+i*260,1150,.14,.075,'sine');tone(b,t+x,2500+i*320,1800,.095,.035);});},
-  pack:(b,t)=>{noise(b,t,4100,700,.3,.14);notes(b,t+.15,[392,523,659,784,1047],.08,.085,.28);},
+  pack:(b,t)=>{
+   // Wrapper tension, separating foil, then the two flaps flutter.
+   noise(b,t,3100,6600,.095,.14);
+   for(let j=0;j<13;j++){
+    const at=t+.055+.017*j+.00065*j*j;
+    noise(b,at,3100+Math.random()*3800,1200+j*110,.084,.19+(j%3)*.052,'bandpass',1.15);
+   }
+   noise(b,t+.06,7800,2000,.34,.18,'highpass');
+   noise(b,t+.365,3800,660,.17,.135);
+   noise(b,t+.44,5000,1900,.115,.086);
+  },
   rare:(b,t)=>{notes(b,t,[523,659,784,1047,1319],.085,.09,.38);tone(b,t+.18,262,523,.5,.075);},
   packRare:(b,t)=>{notes(b,t,[523,659,784],.085,.075,.24);},
   packSuper:(b,t)=>{notes(b,t,[392,587,784,988,1175],.09,.08,.38);tone(b,t,196,392,.54,.065,'sine');noise(b,t+.22,1800,5200,.33,.045);},
@@ -2710,7 +2749,10 @@ const ARCANE_AUDIO=(()=>{
   document.addEventListener('keydown',unlock,true);
   // Som apenas ao entrar em uma nova carta da mão, nunca nos seus filhos.
   document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||e.buttons||!document.getElementById('game')?.classList.contains('on')||document.getElementById('modal')?.classList.contains('on')||document.querySelector('dialog[open]'))return;const card=e.target.closest?.('#hand > [data-h]');if(card&&e.relatedTarget?.closest?.('#hand > [data-h]')!==card)play('cardHover','ui');},{passive:true});
-  document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&!b.disabled&&!b.hasAttribute('data-audio-test'))play(b.matches('#online,#modePlay')?'gate':b.matches('.arenaProfile,.arenaRail')?'medal':b.matches('.modeCard,.arenaNav button,.arenaPager button')?'select':'click','ui');},true);
+  document.addEventListener('click',e=>{const b=e.target.closest?.('button,[role="button"],input[type="button"],input[type="submit"],[role="tab"]');
+   if(!b||b.matches(':disabled,[aria-disabled="true"]')||window.referee)return;
+   unlock();
+   play(b.matches('#online,#modePlay')?'gate':b.matches('.arenaProfile,.arenaRail')?'medal':b.matches('.modeCard,.arenaNav button,.arenaPager button')?'select':'click','ui');},true);
   document.querySelectorAll('[data-audio-open]').forEach(b=>b.addEventListener('click',open));
   const d=document.getElementById('audioSettings');if(!d)return;
   for(const surface of document.querySelectorAll('#audioSettings,#settings-sound')){
@@ -2732,6 +2774,12 @@ const sfx=(name,channel='fx',delay=0)=>{
  ARCANE_AUDIO.play(name,channel,delay);
  window.Studio?.cue(name);
 };
+function playCardSound(c){
+ if(c.type==='creature')return sfx(c.prev?'evolution':'summon');
+ if(c.ritualTarget)return sfx('ritual');
+ if(c.type==='trap'||c.type==='scenario')return sfx('move');
+ sfx(c.type);
+}
 ARCANE_AUDIO.init();
 // A expansão é carregada antes deste script. Somente o resultado bem-sucedido aciona o áudio.
 const applySelvaEntrySilent=applySelvaEntry;
@@ -3918,7 +3966,7 @@ function playExpansion(i,k,s,pick,c,fr,bench){
  const played=takeBattleCopy(p,p.hand,k);plan.run(picks);
  if(c.type==='spell')countSpell(p);
  if(isSupportCard(c))discardUsedCard(i,c.id,played.finish,bench);else if(c.type==='scenario'&&G.scen?.id===c.id)G.scen.finish=played.finish;
- log(p.name+' usa '+c.name+'.', i);sfx(c.type==='spell'?'spell':c.type==='scenario'?'skillForest':'item');
+ log(p.name+' usa '+c.name+'.', i);playCardSound(c);
  ANIMQ.push({t:'play',pi:i,s:c.type==='scenario'?'sc':p.support?.id===c.id?'disc':s,type:c.type,id:c.id,finish:played.finish,from:fr,bench});return ok;
 }
 function expansionChoice(o,finish,onCancel){
@@ -4715,7 +4763,7 @@ function play(i, k, s, pick) {
     log(`${p.name} usa ${c.name}.`, i);
   }
   const playedIndex=playedToken?battleZones.get(p.hand).records.indexOf(playedToken):p.hand.indexOf(id);if(playedIndex>=0)takeBattleCopy(p,p.hand,playedIndex);
-  sfx(c.type==='creature'?(c.prev?'evolution':'summon'):c.type==='energy'?'energy':c.ritualTarget?'ritual':c.type==='trap'?'trap':c.type==='spell'?'spell':'item');
+  playCardSound(c);
   if(isSupportCard(c))discardUsedCard(i,id,playedFinish,bench);
   if(c.type==='scenario'&&G.scen?.id===id)G.scen.finish=playedFinish;
   if(c.type==='tool'&&s&&get(p,s)?.tool===id)get(p,s).toolFinish=playedFinish;
@@ -6709,8 +6757,8 @@ function runAnims() {
         return;
       }
       if(a.t==='discard'){window.Stage?.discardMotion(a);return;}
-      window.Summons?.accept(a);
-      window.Stage?.animate(a);
+      const cinematic=window.Summons?.accept(a);
+      window.Stage?.animate(a,cinematic);
       window.Studio?.action(a);
       if(window.Studio?.reduced())return;
       if (['returnDeck','shuffle','draw'].includes(a.t)) {window.Stage?.deckMotion(a);return;}
@@ -6724,7 +6772,10 @@ function runAnims() {
           if (!inner) return;
           const cl = inner.cloneNode(true);
           inner.style.visibility = 'hidden';
-          fly(cl, a.from, d.getBoundingClientRect(), { done: () => (inner.style.visibility = '') });
+          fly(cl, a.from, d.getBoundingClientRect(), { done: () => {
+            inner.style.visibility='';
+            if(a.type==='scenario')window.Stage?.landing(a);
+          }});
         } else {
           const w = document.createElement('div');
           w.innerHTML = cardHTML(CARDS[a.id]);
@@ -7410,7 +7461,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 6.7.35</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 6.7.36</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -8082,6 +8133,7 @@ function packRewardHTML(loot){
 }
 // Only new openings play the fanfare, not repeated inspection of receipts.
 function animatePackSummary(root){
+ sfx('pack');
  const cards=[...root.querySelectorAll('.packRewards > [data-pack-rank]')];
  const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
  let offset=0;
@@ -8187,7 +8239,7 @@ function showVictoryCache(id,automatic=false){
     '<button id="vcLater">Abrir depois</button><button class="vcPrimary" id="vcAll">'+(count===receipt.packs.length?'Ver todas as cartas':'Pegar tudo')+'</button>');
    for(const button of dialog.querySelectorAll('[data-vc-pack]'))button.onclick=()=>openOne(receipt.packs[+button.dataset.vcPack]);
    $('#vcLater').onclick=escape;
-   $('#vcAll').onclick=()=>{const remaining=receipt.packs.filter(p=>!p.opened);if(remaining.length&&!cacheMarkOpened(receipt,remaining))return;summary(receipt.packs,remaining.length>0);};
+   $('#vcAll').onclick=()=>{const remaining=receipt.packs.filter(p=>!p.opened);if(remaining.length&&!cacheMarkOpened(receipt,remaining))return;if(remaining.length)sfx('pack');summary(receipt.packs,remaining.length>0);};
  }
  dialog.onclose=victoryCacheMenu;
  menu();dialog.showModal();return true;
@@ -8701,7 +8753,7 @@ function pickNode(l, j) {
       const ids=rogueChest();
       const start=RUN.loot.length;
       ids.forEach(id=>gainRogueCard(id));
-      sfx('pack');
+      sfx('gold');
       RUN.receipt={t:'chest',ids,gain:0,start};
     }
     return battle();
@@ -9159,8 +9211,8 @@ if (window !== top && location.search==='?referee') {
 
 </script>
   <section hidden id="net"><article></article></section>
-    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.7.35"></script><script src="./deck-shop.js"></script>
-<script src="./battle-pass.js"></script><link rel="stylesheet" href="./lesson.css"><script src="./lesson.js"></script><script src="./account.js?v=6.7.35"></script>
+    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.7.36"></script><script src="./deck-shop.js"></script>
+<script src="./battle-pass.js"></script><link rel="stylesheet" href="./lesson.css"><script src="./lesson.js"></script><script src="./account.js?v=6.7.36"></script>
 <link rel="stylesheet" href="./lore.css"><script src="./lore.js"></script>
 <link rel="stylesheet" href="./arena.css"><script src="./arena.js"></script>
 <link rel="stylesheet" href="./special.css"><script src="./summons.js"></script><script src="./events.js"></script>

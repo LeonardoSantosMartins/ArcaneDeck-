@@ -11,13 +11,15 @@ window.Summons=(()=>{
  }
  const tau=2*Math.PI,clamp=x=>Math.min(1,Math.max(0,x)),queue=[];
  const pool=Array.from({length:108},(_,i)=>[i*2.39996,(i*.618)%1,1+(i%5)]);
- let current,frame,cleanupLocal,slow=false;
+ let pendingLanding,current,frame,cleanupLocal,slow=false;
  const seen=new Set();
- function clear(){queue.length=0;seen.clear();finish()}
+ function clear(){pendingLanding=null;queue.length=0;seen.clear();finish()}
  function finish(){
    cancelAnimationFrame(frame);
    cleanupLocal?.();cleanupLocal=null;
    current?.remove();current=null;
+   const action=pendingLanding;pendingLanding=null;
+   if(action)window.Stage?.landing(action);
    if(queue.length)start(queue.shift());
  }
  function accept(a){
@@ -30,12 +32,16 @@ window.Summons=(()=>{
    if(seen.has(stamp))return;
    seen.add(stamp);
    if(seen.size>64)seen.delete(seen.values().next().value);
-   if(current){if(queue.length<4)queue.push(a)}else start(a);
+   if(current){
+    if(queue.length>=4)return false;
+    queue.push(a);return true;
+   }
+   start(a);return !!current;
  }
  function start(a){
    if(select.value==='off'||document.hidden||!document.querySelector('#game.on'))return clear();
    if(get(G.p[a.pi],a.s)?.c.id!==a.id){if(queue.length)start(queue.shift());return;}
-   try{present(a)}catch{clear()}
+   try{pendingLanding=a;present(a)}catch{clear()}
  }
  function present(a){
    const c=CARDS[a.id],style=styles.get(a.id)||{};

@@ -308,6 +308,7 @@ window.Stage=(()=>{
   };
   screen.onclick=finish;
   document.body.append(screen);setTimeout(finish,duration);
+  sfx('swords','fx',reduced()?0:.28);
  }
  function note(text,ms=1550){
   if(!find('#game.on')||!text||window.referee||G?.over)return;
@@ -317,16 +318,58 @@ window.Stage=(()=>{
   caption.textContent=text;
   document.body.append(caption);later(caption,ms);
  }
- function shine(node,drop=false){
-  if(!node||reduced())return;
-  if(drop){
-   const face=node.querySelector('.cr>div:nth-child(2)')||node.firstElementChild;
-   face?.animate([{transform:'translateY(-135%) scale(1.65) rotate(-7deg)',opacity:.1},{transform:'translateY(4%) scale(1.06,.89)',opacity:1,offset:.57},{transform:'translateY(-5%) scale(.97,1.07)',offset:.75},{transform:'none'}],{duration:570,easing:'ease-in'});
-   const ring=document.createElement('i');ring.className='landingDust';node.append(ring);later(ring,940);
-   setTimeout(()=>{if(node.isConnected)sfx('impact')},330);
+ // One small vector overlay per impact. Fractures branch outward along the
+ // tabletop plane. Keep card text, touch targets and game state untouched.
+ function landing(a){
+  if(document.hidden||!find('#game.on'))return;
+  const field=a.type==='scenario',node=slot(field?0:a.pi,field?'sc':a.s);
+  if(!node)return;
+  const card=node.querySelector('.card');
+  if(!card||card.dataset.cid&&card.dataset.cid!==a.id)return;
+  ARCANE_AUDIO.play('stone');
+  if(reduced())return;
+  const root=document.createElement('div');
+  root.className='stoneLanding';root.setAttribute('aria-hidden','true');
+  const lines=[],chips=[];
+  for(let i=0;i<10;i++){
+   const angle=i*Math.PI/5+Math.random()*.2;
+   const pt=(r,turn=0)=>Math.round(120+Math.cos(angle+turn)*r)+' '+Math.round(56+Math.sin(angle+turn)*r*.46);
+   const bend=i%2?.13:-.12,reach=88+Math.random()*29;
+   const mid=pt(63,bend);
+   lines.push('M'+pt(34)+' L'+pt(50,-bend)+' '+mid+' '+pt(76)+' '+pt(reach,bend)+' '+pt(76,-.055)+' '+pt(63,bend-.075)+' '+pt(50,-bend-.098)+'Z',
+     'M'+mid+' L'+pt(70,bend*2)+' '+pt(reach*.87,bend*3)+' '+pt(71,bend*2-.04)+'Z');
+   chips.push('M'+pt(80)+'l4 -2 -1 4z M'+pt(94,.12)+'l-2 3 -2 -2z');
   }
+  root.innerHTML='<svg viewBox="0 0 240 112"><path fill="#170e11" stroke="#e2b97a" stroke-width=".85" d="'+lines.join('')+'"/><path fill="#ffe4a4" d="'+chips.join('')+'"/></svg><i></i>';
+  node.append(root);
+  const svg=root.firstElementChild,shards=svg.lastElementChild;
+  svg.animate([{opacity:0,transform:'scale(.42)'},{opacity:1,transform:'scale(1.07)',offset:.12},{transform:'scale(1)',opacity:1,offset:.27},{opacity:.84,offset:.65},{opacity:0}],{duration:920,fill:'both'});
+  shards.animate([{transform:'scale(.62)'},{opacity:1,offset:.22},{transform:'scale(1.24)',opacity:0}],{duration:380,fill:'both'});
+  root.lastElementChild.animate([{opacity:.94,transform:'scale(.36)'},{transform:'scale(1.14)',opacity:0}],{duration:310,fill:'both'});
+  card.animate([{translate:'0 0'},{translate:'0 3px'},{translate:'0 -1px'},{translate:'0 0'}],145);
+  later(root,960);
+ }
+ function drop(a,node){
+  if(!node)return;
+  if(reduced())return landing(a);
+  const face=node.querySelector('.cr>div:nth-child(2)')||node.firstElementChild;
+  if(!face)return;
+  // The hit coincides with the end of the accelerating fall.
+  face.animate([
+   {transform:'translateY(-108%) scale(1.48) rotate(-5deg)',opacity:.17,easing:'cubic-bezier(.52,.08,.92,.48)'},
+   {transform:'translateY(3%) scale(1.05,.93)',opacity:1,offset:.62},
+   {transform:'translateY(-3%) scale(.99,1.025)',offset:.78},
+   {transform:'none'}],{duration:420});
+  const uid=node.dataset.fieldUnit;
+  setTimeout(()=>{
+   const current=slot(a.pi,a.s);
+   if(current&&(current===node||uid&&current.dataset.fieldUnit===uid))landing(a);
+  },420*.62);
+ }
+ function shine(node){
+  if(!node||reduced())return;
   if(window.arcaneMobile?.enabled)return;
-  node.animate([{boxShadow:'0 0 0 transparent'},{boxShadow:'0 0 0 2px #fff5a8,0 0 24px 7px #ffbb59',filter:'brightness(1.45)',offset:.43},{boxShadow:'0 0 0 transparent'}],drop?940:780);
+  node.animate([{boxShadow:'0 0 0 transparent'},{boxShadow:'0 0 0 2px #fff5a8,0 0 24px 7px #ffbb59',filter:'brightness(1.45)',offset:.43},{boxShadow:'0 0 0 transparent'}],780);
  }
  function support(pi,id,s,duration=1250,finish='normal'){
   const d=slot(pi,s);
@@ -338,7 +381,7 @@ window.Stage=(()=>{
   note(CARDS[id].name+' · '+CARDS[id].d,duration);
   later(preview,duration+30);
  }
- function animate(a){
+ function animate(a,cinematic=false){
   const {pi,s,id,t}=a,c=CARDS[id],d=slot(pi,s);
   if(t==='draw'&&pi===1&&!find('.turnCaption'))note('Oponente comprou uma carta',950);
   const owner=G.p[pi],target=(p,x)=>x==='k'?CARDS[p.king].name:get(p,x)?.c?.name;
@@ -351,7 +394,9 @@ window.Stage=(()=>{
    }
    if(c.type==='creature'){
 
-    shine(d,true);
+    if(!cinematic)drop(a,d);
+   }else if(c.type==='scenario'){
+    if(!a.from||reduced())landing(a);
    }else shine(d);
    if(pi!==1)return;
    if(c.type==='trap')return note('Oponente preparou uma armadilha');
@@ -529,5 +574,5 @@ window.Stage=(()=>{
  }
  window.addEventListener('resize',()=>requestAnimationFrame(positionTargets));
  document.addEventListener('scroll',()=>{if(find('#modal.targetingHand'))requestAnimationFrame(positionHandTargets);},true);
- return {clearFirstTurn,handTargets,fieldTargets,energyTargets,clearTargets,reset,fieldFlips,refreshPreview,clearPreview,versus,note,support,animate,sealed,captureDeckOrigins,deckMotion,prepareDiscards,refreshDiscards,discardMotion,introActive:()=>!!find('.matchIntro')};
+ return {landing,clearFirstTurn,handTargets,fieldTargets,energyTargets,clearTargets,reset,fieldFlips,refreshPreview,clearPreview,versus,note,support,animate,sealed,captureDeckOrigins,deckMotion,prepareDiscards,refreshDiscards,discardMotion,introActive:()=>!!find('.matchIntro')};
 })();
