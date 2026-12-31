@@ -56,7 +56,7 @@ aside{order:-1;width:230px;padding:8px;display:flex;flex-direction:column;gap:6p
 @keyframes pop{from{transform:scale(1.6);opacity:0}}@keyframes hit{25%{transform:translateX(-6px);filter:brightness(2) sepia(1) hue-rotate(-40deg)}60%{transform:translateX(6px)}}@keyframes fl{0%{opacity:0}10%{opacity:1}100%{transform:translateY(-40px);opacity:0}}
 .row{display:flex;gap:8px}#pop>.hint{background:#1b1230f2;border-radius:6px;padding:4px 8px;margin:0}
 #hand{height:calc(var(--ch)*.55)!important}
-#ed{flex:1;display:flex;min-height:0}#dpane{width:50%;display:flex;flex-direction:column;border-right:2px solid #c9a24a;background:#0e0a18}#kslot{display:flex;align-items:center;gap:12px;padding:8px 14px;--cw:110px;--ch:154px;border-bottom:1px solid #c9a24a55}
+#ed{flex:1;display:flex;min-height:0}#dpane{width:50%;display:flex;flex-direction:column;border-right:2px solid #c9a24a;background:#0e0a18}
 #dgrid,#grid{--cw:104px;--ch:146px;display:flex;flex-wrap:wrap;gap:10px;padding:12px;align-content:flex-start;overflow:auto}#dgrid{flex:1}#cpane{flex:1;min-width:0;display:flex}#grid{flex:1}.ci{position:relative}.bdg{position:absolute;right:3px;top:3px;background:#000d;color:#fff;border-radius:10px;padding:1px 7px;font-size:13px;z-index:5;border:1px solid gold;pointer-events:none}
 .track{display:flex;align-items:center;gap:10px}.mn{padding:6px 12px;border:2px solid #666;border-radius:20px;opacity:.6}.mn.done{border-color:#7f7;opacity:1}.mn.next{border-color:gold;opacity:1}.mp{color:#c9a24a}
 .path{width:230px;padding:18px;border:2px solid #c9a24a;border-radius:12px;background:linear-gradient(#3a2260,#1b1230);cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:.15s}.path:hover{filter:brightness(1.3);transform:translateY(-4px)}
@@ -610,6 +610,7 @@ body:has(#modal.on) #pop.pin {
   scrollbar-color: #9776b6 #180e25;
 }
 #grid .bdg,
+#dgrid [data-ed="king"] .bdg{background:#563811;color:#ffe8ad;border-color:#e8c37a;font-size:12px;white-space:nowrap}
 #dgrid .bdg {
   bottom: -4px;
   top: auto;
@@ -820,10 +821,6 @@ body:has(#modal.on) #pop.pin {
   #dgrid {
     --cw: 94px;
   }
-  #kslot {
-    --cw: 75px;
-    --ch: 105px;
-  }
 }
 @media (max-width: 690px), (max-height: 540px) {
   #menu {
@@ -879,11 +876,6 @@ body:has(#modal.on) #pop.pin {
   }
   .bar #dcount {
     font-size: 13px;
-  }
-  #kslot {
-    padding: 6px;
-    font-size: 11px;
-    gap: 4px;
   }
   #game aside {
     width: 102px;
@@ -1679,7 +1671,6 @@ html.mobileDevice #game .card:not(.sel) { transform: none; }
   html.mobileDevice .bar input, html.mobileDevice .bar select, html.mobileDevice .bar button { min-height: 35px; font-size: 12px; margin: 0; padding: 4px 6px; }
   html.mobileDevice .bar input { width: 130px; }
   html.mobileDevice #grid, html.mobileDevice #dgrid { --cw: clamp(78px, 11vw, 112px); padding: 7px; gap: 10px 7px; }
-  html.mobileDevice #kslot { --cw: 56px; --ch: 78.4px; padding: 4px 8px; }
   html.mobileDevice .colCaption { padding: 6px 8px; font-size: 15px; }
   html.mobileDevice .colCaption small { display: none; }
   html.mobileDevice #map { justify-content: flex-start; padding: 4px; }
@@ -2007,7 +1998,7 @@ html #map{background:var(--wood-surface);background-size:cover}
 #victoryCache .vcTorn{animation:tear .31s ease-in both}
 @media(prefers-reduced-motion:reduce){#victoryCache .vcFlip{transition:none}#victoryCache .vcTorn{animation:none}}
 
-</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.8.1"></script><script src="./full-art-framing.js"></script><script src="./deck-pdf.js?v=6.8.1"></script><style>
+</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.8.2"></script><script src="./full-art-framing.js"></script><script src="./deck-pdf.js?v=6.8.2"></script><style>
 .boxTabs,.boxShelf{display:grid;gap:12px;margin:14px auto}
 .boxTabs{grid-template-columns:1fr 1.5fr;max-width:480px;gap:6px}
 .boxTabs button,.boxShelf button{color:#ffedc9;background:linear-gradient(#30223f,#140f20);border:1px solid #9b764e;border-radius:10px;padding:10px;cursor:pointer;font:bold 15px Georgia}
@@ -2062,7 +2053,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
           <div class="entrySeparator" aria-hidden="true"><span>ou</span></div>
           <div class="entryGuest"><button type="button" id="guestLogin">Entrar como convidado</button><small>Progresso salvo neste dispositivo.</small></div>
           <button type="button" id="createCloudAccount">Usar outra conta Google</button>
-        </div><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><footer class="entryFooter"><small>Beta 6.8.1</small></footer></article></section>
+        </div><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><footer class="entryFooter"><small>Beta 6.8.2</small></footer></article></section>
     <div id="accountNotice" hidden><span></span><button id="accountRetrySync">Sincronizar</button></div>
     <div id="menu" class="screen" inert>
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
@@ -2091,7 +2082,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
       <div class="menuPanel" id="battlePassPage" hidden></div>
       <div class="menuPanel" id="preferences" hidden>
         <header class="settingsHead"><div><small>ARCANE DECK</small><h2>Configurações</h2></div><button type="button" data-page="home">‹ Voltar</button></header>
-        <section id="settingsUpdate" class="settingsUpdate" aria-label="Atualização do jogo"><div><strong id="updateTitle">Versão do jogo</strong><small id="versionInfo" role="status" aria-live="polite">Beta 6.8.1 · Verificação automática</small></div><button id="checkVersion" type="button" disabled>Verificar atualização</button></section>
+        <section id="settingsUpdate" class="settingsUpdate" aria-label="Atualização do jogo"><div><strong id="updateTitle">Versão do jogo</strong><small id="versionInfo" role="status" aria-live="polite">Beta 6.8.2 · Verificação automática</small></div><button id="checkVersion" type="button" disabled>Verificar atualização</button></section>
         <div class="settingsLayout">
           <nav class="settingsTabs" role="tablist" aria-label="Categorias de configurações"><button type="button" role="tab" id="settings-tab-sound" data-settings-tab="sound" aria-controls="settings-sound" aria-selected="true" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z M15 9q4 3 0 6 M18 6q7 6 0 12"/></svg><span>Som</span></button><button type="button" role="tab" id="settings-tab-visual" data-settings-tab="visual" aria-controls="settings-visual" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 4h20v13H2z M8 21h8 M12 17v4"/></svg><span>Animação e qualidade</span></button><button type="button" role="tab" id="settings-tab-controls" data-settings-tab="controls" aria-controls="settings-controls" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 7h10q4 0 5 9 0 4-4 2l-3-3H9l-3 3q-4 2-4-2 1-9 5-9z M7 10v4 M5 12h4 M16 11h.01 M19 14h.01"/></svg><span>Controles</span></button><button type="button" role="tab" id="settings-tab-game" data-settings-tab="game" aria-controls="settings-game" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 3h14v18H4z M8 7h6 M8 11h6 M8 15h4 M18 3h2v16"/></svg><span>Jogo</span></button><button type="button" role="tab" id="settings-tab-account" data-settings-tab="account" aria-controls="settings-account" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3a4 4 0 1 0 0 8 4 4 0 1 0 0-8 M3 21v-2a7 7 0 0 1 7-6h4a7 7 0 0 1 7 6v2z"/></svg><span>Dados da conta</span></button></nav>
           <div class="settingsContent">
@@ -2191,7 +2182,6 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
       <div id="ed">
         <div id="dpane">
           <div id="mobileDeckCount"></div>
-          <div id="kslot"></div>
           <div id="dgrid"></div>
         </div>
         <div id="cpane">
@@ -6577,10 +6567,11 @@ function edRender() {
   $('#dcount').innerHTML =
     `${EDR ? 'Deck da Run' : escDeck(d.name)}: <b style="color:${n < 40 || n > 60 ? '#f66' : '#7f7'}">${n}</b>/60 <small>(mín. 40)</small>`;
   $('#mobileDeckCount').innerHTML=$('#dcount').innerHTML;
-  $('#kslot').innerHTML =
-    `<div class="ci" data-ed="king" data-id="${d.king}" title="Botão direito: inspecionar o Rei">${cardHTML(CARDS[d.king],null,undefined,CardFinishes.representative(D,d,d.king,editorRun(),!EDR&&EDM==='training'))}${finishEditorButton(d.king,CardFinishes.representative(D,d,d.king,editorRun(),!EDR&&EDM==='training'))}</div><div><b>Carta de Rei</b><br><small>Fica fora do deck.<br>${EDR ? `Vida ${RUN.kingHp}/${RUN.kingMax} · Escolha outro Rei do inventário. O dano sofrido é mantido.` : 'Clique num Rei da coleção para trocar.'}</small></div>`;
+  const kingFinish=CardFinishes.representative(D,d,d.king,editorRun(),!EDR&&EDM==='training');
+  const kingBadge=EDR?`Rei · ${RUN.kingHp}/${RUN.kingMax}`:'Rei';
+  const kingTile=`<div class="ci" data-ed="king" data-id="${d.king}" data-copy-finish="${kingFinish}" title="Rei · Não conta no limite de cartas. Escolha outro Rei na coleção para trocar.${EDR?' O dano sofrido é mantido.':''}">${cardHTML(CARDS[d.king],null,undefined,kingFinish)}<span class="bdg">${kingBadge}</span>${finishEditorButton(d.king,kingFinish)}</div>`;
   const srt=(a,b)=>cardOrder(a,b,sortMode,cardSortReverse);
-  $('#dgrid').innerHTML =
+  $('#dgrid').innerHTML = kingTile + (
     Object.keys(d.cards)
       .sort(srt)
       .flatMap(id=>{
@@ -6592,7 +6583,7 @@ function edRender() {
           return `<div class="ci ${v==='missing'?'lock':''}" draggable="true" data-ed="deck" data-id="${id}" data-copy-finish="${v}" title="Remover ${v==='missing'?'cópia indisponível':CardFinishes.labels[v]}">${cardHTML(CARDS[id],null,undefined,finish)}<span class="bdg">×${qty}</span>${finishEditorButton(id,finish)}</div>`;
         });
       })
-      .join('') || '<p>Deck vazio. Clique ou arraste cartas da coleção.</p>';
+      .join('') || '<p>Deck vazio. Clique ou arraste cartas da coleção.</p>');
   const onlyAvailable = $('#onlyAvailable').checked, finishMode=$('#finishView').value;
   $('#col').classList.toggle('defaultFinishView',finishMode==='equipped');
   $('#finishHint').textContent=(['full','golden'].includes(finishMode)&&window.ArcaneAccount?.canFrameArt?.())?'Abra uma carta e selecione Ajustar imagem. O enquadramento vale para Full Art e Dourada.':finishMode==='equipped'?'Toque no botão abaixo da carta para alternar suas variantes. Somente a variante exibida será adicionada.':'Prévia '+CardFinishes.labels[finishMode]+' · toque para adicionar a variante exibida ou ver os detalhes se estiver bloqueada.';
@@ -7529,7 +7520,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 6.8.1</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 6.8.2</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -9295,8 +9286,8 @@ if (window !== top && location.search==='?referee') {
 
 </script>
   <section hidden id="net"><article></article></section>
-    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.8.1"></script><script src="./deck-shop.js"></script>
-<script src="./battle-pass.js"></script><link rel="stylesheet" href="./lesson.css"><script src="./lesson.js"></script><script src="./account.js?v=6.8.1"></script>
+    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.8.2"></script><script src="./deck-shop.js"></script>
+<script src="./battle-pass.js"></script><link rel="stylesheet" href="./lesson.css"><script src="./lesson.js"></script><script src="./account.js?v=6.8.2"></script>
 <link rel="stylesheet" href="./lore.css"><script src="./lore.js"></script>
 <link rel="stylesheet" href="./arena.css"><script src="./arena.js"></script>
 <link rel="stylesheet" href="./special.css"><script src="./summons.js"></script><script src="./events.js"></script>

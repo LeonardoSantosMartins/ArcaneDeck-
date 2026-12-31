@@ -400,8 +400,6 @@ html.mobileDevice #col .colCaption>.availableFilter{display:none}
 html.mobileDevice #col.defaultFinishView #finishHint{display:none}
 html.mobileDevice #col .colCaption{padding:4px 8px;font-size:15px}
 html.mobileDevice #col .colCaption small{display:none}
-html.mobileDevice #col #kslot{--cw:54px;--ch:75.6px;padding:4px 8px;font-size:11px;gap:8px}
-html.mobileDevice #col #kslot .finish-editor-button{font-size:10px}
 #deckFiltersDialog{box-sizing:border-box;width:min(92vw,540px);max-height:92dvh;overflow:auto;padding:12px;border:1px solid #c9a24a;border-radius:10px;background:#21172e;color:#ffe3af}
 #deckFiltersDialog::backdrop{background:#0b0713b8}
 #deckFiltersDialog h2{font:600 20px Georgia;margin:0 0 10px}
