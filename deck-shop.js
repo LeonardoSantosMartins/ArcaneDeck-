@@ -12,7 +12,6 @@ const shopDecks=[
    "c5": 2,
    "c3": 4,
    "c8": 2,
-   "javali": 2,
    "curupira": 2,
    "c1": 1,
    "e_ar": 2,
@@ -22,7 +21,8 @@ const shopDecks=[
    "m3": 2,
    "i2": 3,
    "redemoinho": 1,
-   "nuvens_condutor": 1
+   "nuvens_condutor": 1,
+   "menino_selvagem": 2
   }
  },
  {
@@ -41,11 +41,13 @@ const shopDecks=[
    "m3": 2,
    "conhecimento_selva": 2,
    "manada": 2,
-   "e_mares": 20,
-   "e_terra": 2,
-   "novo_horizonte": 4,
+   "e_mares": 16,
+   "novo_horizonte": 2,
    "i2": 2,
-   "redemoinho": 1
+   "redemoinho": 1,
+   "menino_selvagem": 2,
+   "curupira": 2,
+   "e_chama": 4
   }
  },
  {
@@ -159,13 +161,15 @@ const shopDecks=[
    "vig_23": 4,
    "vig_15": 4,
    "evolucao_guiada": 1,
-   "novo_horizonte": 4,
+   "novo_horizonte": 2,
    "m3": 2,
    "redemoinho": 1,
    "renascer_flora": 1,
-   "oferta_floral": 3,
+   "oferta_floral": 1,
    "e_arcana": 18,
-   "i2": 2
+   "i2": 2,
+   "elfo_jovem": 2,
+   "elfo_construtor": 2
   }
  },
  {

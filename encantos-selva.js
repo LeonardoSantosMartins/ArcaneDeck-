@@ -60,7 +60,36 @@ async function resolveWindDelivery(i,match){
  render();
 }
 
-async function resolveSelva(){const match=G;while(G===match&&!G.over&&G.selvaPending?.length){const e=G.selvaPending.shift();if(e.id==='nuvens_correio'){await resolveWindDelivery(e.i,match);continue;}const list=selvaOptions(e);if(!list.length)continue;const ref=e.i===1&&!window.referee?list[0].ref:await onlineChoice(e.i,()=>optionalSelvaChoice({coral:'Veneno Compartilhado',c1:'Rastro Lunar',curupira:'Caminhos Invertidos',peixes:'Cardume',saci:'Travessura'}[e.id],list));if(G!==match||G.over)return;if(ref!==null)applySelvaEntry(e,ref);render();}}
+function builderCandidates(p){
+ return expPeek(p,5,c=>basicCreature(c)&&hasClass(c,'Elfo')&&c.hp<=5&&!c.reactionOnly);
+}
+function applyBuilderSummon(i,index,slot){
+ const p=G.p[i],x=builderCandidates(p).find(x=>x.ref===index&&x.ok);
+ if(!x||!SIDE.includes(slot)||raw(p,slot))return false;
+ if(stormInstead(i,slot))return true;
+ const copy=takeBattleCopy(p,p.deck,index),u=mkCr(CARDS[copy.id],i);u.finish=copy.finish;put(p,slot,u);NEW.add(u.uid);
+ selvaEntry(i,u);seaEntry(i,u,true);ANIMQ.push({t:'play',pi:i,s:slot,id:copy.id,type:'creature'});sfx('summon');
+ log('Erguer a Aldeia • '+u.c.name+' foi convocado do topo do deck.',i);seaSummoned(i,slot);syncLife();return true;
+}
+async function resolveElfBuilder(e,match){
+ const i=e.i,p=G.p[i],u=liveUnits(p).find(u=>u.uid===e.uid);
+ if(!u||frozen(u))return;
+ const list=builderCandidates(p),slots=SIDE.filter(s=>!raw(p,s)),eligible=slots.length?list.filter(x=>x.ok):[];
+ if(!list.length)return;
+ let index=eligible[0]?.ref;
+ if(i===0||window.referee){
+  const shown=slots.length?list:list.map(x=>({...x,ok:false}));
+  const group=expGroup('Veja as 5 cartas do topo · '+(eligible.length?'escolha um Elfo Básico de até 5 HP':'sem alvo ou espaço disponível'),shown,eligible.length?1:0,eligible.length?1:0);
+  const chosen=await onlineChoice(i,()=>new Promise(resolve=>expansionChoice({title:'Erguer a Aldeia',groups:[group]},resolve,()=>resolve(eligible.length?[[eligible[0].ref]]:[[]]))));
+  index=chosen?.[0]?.[0];
+ }
+ if(G!==match||G.over||index==null||!eligible.some(x=>x.ref===index))return;
+ const slot=await reactionSlot(i,slots);
+ if(G!==match||G.over)return;
+ if(slot!=null)applyBuilderSummon(i,index,slot);else if(!window.referee&&slots.length)applyBuilderSummon(i,index,slots[0]);
+ render();
+}
+async function resolveSelva(){const match=G;while(G===match&&!G.over&&G.selvaPending?.length){const e=G.selvaPending.shift();if(e.id==='elfo_construtor'){await resolveElfBuilder(e,match);continue;}if(e.id==='nuvens_correio'){await resolveWindDelivery(e.i,match);continue;}const list=selvaOptions(e);if(!list.length)continue;const ref=e.i===1&&!window.referee?list[0].ref:await onlineChoice(e.i,()=>optionalSelvaChoice({coral:'Veneno Compartilhado',c1:'Rastro Lunar',curupira:'Caminhos Invertidos',peixes:'Cardume',saci:'Travessura'}[e.id],list));if(G!==match||G.over)return;if(ref!==null)applySelvaEntry(e,ref);render();}}
 function activeSelva(i,s,pick){const p=G.p[i],c=get(p,s),op=G.p[1-i];if(!c||selvaUsed(c))return no('Habilidade já usada nesta rodada.');if(c.c.id==='boto_cardume'){if(!crs(p).some(s=>get(p,s).c.id==='peixes'))return no('Você precisa controlar Peixes.');const n=p.disc.indexOf('e_mares');if(n<0)return no('Sem Energia Mares no descarte.');p.hand.push(p.disc.splice(n,1)[0]);c.selvaRound=roundNo();log('Companheiro do Cardume • Energia Mares recuperada.', i);return ok;}const groups=[expGroup('Canto Hipnótico · escolha duas criaturas adversárias',expUnits(op,()=>true,i),2,2)];
  if(groups[0].list.length<2)return no('São necessárias duas criaturas adversárias.');
  if(i===0&&pick===undefined)return {multi:{title:'Canto Hipnótico',groups}};
@@ -72,7 +101,7 @@ function fishSacrificeOptions(p){
 function healRiacho(i,pick){
  const p=G.p[i];
  if(G.over||G.cur!==i||G.followUp||p.elfAttackChain||G.scen?.id!=='grande_riacho')return no('Grande Riacho indisponível.');
- const costs=fishSacrificeOptions(p),targets=expUnits(p,u=>u.c.el==='mares'&&u.hp<u.c.hp+(u.lifeAura||0));
+ const targets=expUnits(p,u=>u.c.el==='mares'&&u.hp<u.c.hp+(u.lifeAura||0)),costs=fishSacrificeOptions(p).filter(x=>targets.some(t=>t.ref!==x.ref));
  if(!costs.length||!targets.length)return no('Requer Peixes e uma criatura Mares ferida.');
  const groups=[expGroup('Descarte Peixes da mão ou campo',costs),{...expGroup('Cure 1 HP de outra criatura Mares sua',targets),excludeCostTarget:true}];
  if(i===0&&pick===undefined)return {multi:{title:'Grande Riacho',groups}};

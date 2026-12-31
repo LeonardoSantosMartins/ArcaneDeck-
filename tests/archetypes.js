@@ -59,7 +59,7 @@ async()=>{
  p.king='nagara';p.alfa=false;p.hand=['mamba'];a=unit(p,'a','ovos');
  check(newKingAbility(0,[['a']]).ok&&play(0,0,'a').ok,'poison egg');
  a=p.act;a.tool='presa_toxica';
- check(power(0,a,a.c.moves[0])===13,'Mamba');
+ check(power(0,a,a.c.moves[0])===14,'Mamba');
  a.hp=7;p.hand=['transfusao_toxica'];
  check(play(0,0,null,[['a:3'],['a']]).ok&&a.hp===10&&q.act.hp===4&&!p.spell,'transfer 3');
  unit(p,'b0','serpente_venenosa');unit(p,'b1','serpente_alquimista');

@@ -4376,8 +4376,8 @@ function expAI(id){const p=G.p[1],k=p.hand.indexOf(id),c=CARDS[id];if(k<0||!c||c
  if(id==='nuvens_vila'){
    if(G.scen?.id===id)return;
    const enemy=liveUnits(G.p[0]).filter(u=>u.c.el!=='terra'),ally=liveUnits(p).filter(u=>u.c.el!=='terra');
-   if(enemy.length<ally.length||ally.some(u=>u.hp<=2)&&!enemy.some(u=>u.hp<=2))return;
-   if(enemy.length||p.hand.includes('nuvens_reprimenda'))return play(1,k);return;
+   if(enemy.length<ally.length&&!p.hand.includes('nuvens_reprimenda'))return;
+   if(enemy.length||p.hand.includes('nuvens_reprimenda')||liveUnits(p).some(u=>u.c.el==='terra'))return play(1,k);return;
  }
  if(id==='nuvens_reprimenda'){
    if(G.scen?.id!=='nuvens_vila'||!liveUnits(p).some(u=>u.c.el==='terra'&&!frozen(u)&&u.c.moves.some(m=>canPay(u,m.cost))))return;
@@ -4893,8 +4893,9 @@ async function runAI() {
       const options=me.hand.flatMap((id,k)=>{const c=CARDS[id];if(!portalAllowed(me,c))return [];if(c.prev)return crs(me).filter(s=>get(me,s).c.id===c.prev).map(s=>({k,s}));const s=freeSlot(me);return s?[{k,s}]:[];});
       if(!options.length||!play(1,options[0].k,options[0].s).ok)break;await step();
     }
-    aiCampos(me);
+    if(aiCampos(me).ok)await step();
     await summon();
+    for(const s of crs(me))if(get(me,s)?.c.id==='boitata'&&botUseAbility(me,s))await step();
     await attach();
     for(let n=0;n<8&&seaBotStep(1);n++)await step();
     if(G.aiRank>=2){
@@ -5363,7 +5364,7 @@ function battleStatusHTML(me){
    '<div class="battleHudSection battleHudPowers"><div class="battleHudLabel">HABILIDADES</div>'+
    power('king',kingSkillName(me.king),me.king==='nimbelia'?cloudWingUsed(me):me.alfa,me.king==='elf_king')+
    (me.king==='vig_0'?power('king','Convocação Lunar',me.lunarSummon):'')+
-   (G.scen?.camp&&G.scen.o===0?power('field','Campos',me.sc):'')+'</div>'+
+   (G.scen?.camp&&G.scen.o===0?power('field','Campos',me.scRound===roundNo()):'')+'</div>'+
    '<footer class="battleHudEnemy"><span>'+battleHudIcon('hand')+'<span>Mão rival</span></span><b>'+G.p[1].hand.length+'</b></footer></section>';
 }
 function render() {
@@ -5531,7 +5532,7 @@ document.addEventListener('click', (e) => {
     UI.sel = null; UI.mv = null; return render();
   }
   if (sel && sel.t == 'c') {
-    if(s!==sel.s&&fieldSlots.includes(s)&&!raw(me,s))return mv(sel.s,s);
+    if(s!==sel.s&&fieldSlots.includes(s)&&moveCheck(me,sel.s,s).ok)return mv(sel.s,s);
 
     if (s == sel.s) {
       UI.sel = null;
