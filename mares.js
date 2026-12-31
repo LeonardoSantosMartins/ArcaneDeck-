@@ -142,6 +142,16 @@ function seaAbility(i,u,pick){
  }
  if(groups.some(g=>!g.list.length))return no('Sem custo ou alvo disponível.');
  if(i===0&&pick===undefined)return {multi:{title:u.c.ab.n,groups}};
+ if(i===1&&pick===undefined&&!window.referee){
+  if(fish){
+   const discard=aiDiscard(p);
+   const allies=groups[1].list.filter(x=>!x.ref.startsWith('op:'));
+   if(!allies.length||botDiscardValue(p,p.hand[discard])>=90)return no('Sem descarte seguro.');
+   const gain=x=>botEnergyGain(p,get(p,x.ref),'mares');
+   allies.sort((a,b)=>gain(b)-gain(a));
+   pick=[[discard],[allies[0].ref]];
+  }else if(id==='arauto_diluvio')pick=[[botSearchPick(p,groups[0].list)]];
+ }
  const chosen=pick??expAuto(groups);
  if(!expChoicesValid(groups,chosen))return no('Escolha inválida.');
  if(fish){

@@ -173,7 +173,7 @@ function passColumnHTML(r,i,p,level){
  return bpTile(premiumPreview(originalLevels[i],i),n,true,p)+'<div class="bp2Milestone '+(p.claimed[n]?'isClaimed':n<=level?'isAvailable':'isLocked')+'"><b>'+n+'</b><small>'+bpNum(n*step)+' pts</small></div>'+bpTile(r,n,false,p);
 }
 function bindPassWindow(track,p,level,update){
- const columns=Array.from(track.children),mounted=new Set();
+ const columns=Array.from(track.children),mounted=new Set(),templates=new Map();
  let frame=0,first=0,pitch=0;
  function measure(){
   if(!track.clientWidth)return;
@@ -187,6 +187,7 @@ function bindPassWindow(track,p,level,update){
   if(!track.isConnected||!track.clientWidth)return;
   if(!pitch)measure();
   const [start,end]=passVisibleRange(track.scrollLeft,track.clientWidth,first,pitch,columns.length);
+  update(); // Read navigation geometry before changing the reward DOM.
   for(const i of mounted){
    if(i>=start&&i<=end)continue;
    if(columns[i].contains(document.activeElement))continue;
@@ -194,10 +195,15 @@ function bindPassWindow(track,p,level,update){
   }
   for(let i=start;i<=end;i++){
    if(mounted.has(i))continue;
-   columns[i].innerHTML=passColumnHTML(levels[i],i,p,level);
+   if(i===levels.length){
+    columns[i].innerHTML=bonusColumnHTML(p);
+    refreshBonusPanel(columns[i]);
+   }else{
+    if(!templates.has(i))templates.set(i,passColumnHTML(levels[i],i,p,level));
+    columns[i].innerHTML=templates.get(i);
+   }
    mounted.add(i);
   }
-  update();
  }
  function queue(){if(!frame)frame=requestAnimationFrame(paint);}
  function resize(){measure();queue();}
@@ -241,7 +247,7 @@ function render(initial=false){
  panel.querySelector('[data-bp-elixir]').onclick=()=>activateCoinBoost();
  const track=panel.querySelector('.bp2Track'),prev=panel.querySelector('[data-bp-prev]'),next=panel.querySelector('[data-bp-next]');
  const atStart=()=>track.scrollLeft<=1,atEnd=()=>track.scrollLeft+track.clientWidth>=track.scrollWidth-2;
- const update=()=>{if(!track.clientWidth)return;const start=atStart(),end=atEnd();if(prev.disabled!==start)prev.disabled=start;if(next.disabled!==end)next.disabled=end;passPosition=track.scrollLeft;refreshBonusPanel(panel);};
+ const update=()=>{if(!track.clientWidth)return;const start=atStart(),end=atEnd();if(prev.disabled!==start)prev.disabled=start;if(next.disabled!==end)next.disabled=end;passPosition=track.scrollLeft;};
  track.addEventListener('click',e=>{const bonus=e.target.closest('[data-bp-bonus-open]');if(bonus){if(!bonus.disabled)claimBonus();return;}const button=e.target.closest('[data-bp-claim]');if(button&&!button.disabled)claim(Number(button.dataset.bpClaim));});
  prev.onclick=()=>track.scrollBy({left:-Math.max(90,track.clientWidth*.8),behavior:'smooth'});
  next.onclick=()=>track.scrollBy({left:Math.max(90,track.clientWidth*.8),behavior:'smooth'});
@@ -255,7 +261,7 @@ function render(initial=false){
   if(target)track.scrollLeft=Math.max(0,track.scrollLeft+target.getBoundingClientRect().left-track.getBoundingClientRect().left-30);
  }
  const disposeTrack=bindPassWindow(track,p,level,update);
- const ticker=setInterval(()=>refreshBonusPanel(panel),1000);
+ const ticker=setInterval(()=>{if(!document.hidden&&track.lastElementChild?.childElementCount)refreshBonusPanel(panel);},1000);
  disposePassView=()=>{disposeTrack();if(ticker!==null)clearInterval(ticker);};
 }
 function open(){menuPage('battlePassPage');render(true);}

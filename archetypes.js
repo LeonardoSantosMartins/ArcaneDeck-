@@ -423,9 +423,16 @@ function fireBreathPower(i,u,pick){
  const group={...expGroup('Escolha quantos HP sacrificar',Array.from({length:p.hp-1},(_,k)=>({id:p.king,ref:k+1,tag:(k+1)+' HP'}))),hpPayment:true};
  if(i===0&&pick===undefined)return {multi:{title:u.c.ab.n,groups:[group]}};
  if(pick===undefined){
-  if(u.breath||!liveUnits(p).some(v=>v!==u&&fireAlly(v)&&v.c.moves.some(m=>canPay(v,m.cost))))return no('Aguarde uma oportunidade de ataque.');
-  const risk=liveUnits(G.p[1-i]).reduce((n,v)=>n+Math.max(0,...v.c.moves.filter(m=>canPay(v,m.cost)).map(m=>power(1-i,v,m))),0);
-  const amount=Math.min(5,p.hp-risk-1);if(amount<1)return no('Proteja o Rei.');pick=[[amount]];
+  const attackers=liveUnits(p).filter(v=>v!==u&&fireAlly(v)&&!frozen(v)&&v.c.moves.some(m=>canPay(v,m.cost)));
+  const cuca=p.hand.length&&attackers.find(v=>v.c.id==='cuca'&&!v.ab&&mayAttack(v));
+  if(!attackers.length||u.breath&&!cuca)return no('Aguarde uma oportunidade de ataque.');
+  const risk=SIDE.reduce((n,s)=>n+botThreat(p,s),0);
+  // Feitiço loses one point after discarding, plus the first-hit tool bonus.
+  const second=cuca?power(i,cuca,cuca.c.moves[0])-1-(cuca.tool==='f1'&&!cuca.hit?2:0):0;
+  const goal=cuca?Math.max(0,21-second):5;
+  const amount=Math.min(goal,p.hp-risk-(cuca?5:1));
+  if(amount<1)return no('Proteja o Rei.');
+  pick=[[amount]];
  }
  if(!expChoicesValid([group],pick))return no('Sacrifício inválido.');
  const hp=pick[0][0];p.hp-=hp;u.breath=(u.breath||0)+hp;u.summoner=i;u.expTurn=G.tn;

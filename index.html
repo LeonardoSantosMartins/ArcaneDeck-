@@ -2007,7 +2007,7 @@ html #map{background:var(--wood-surface);background-size:cover}
 #victoryCache .vcTorn{animation:tear .31s ease-in both}
 @media(prefers-reduced-motion:reduce){#victoryCache .vcFlip{transition:none}#victoryCache .vcTorn{animation:none}}
 
-</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.7.34"></script><script src="./full-art-framing.js"></script><script src="./deck-pdf.js?v=6.7.34"></script><style>
+</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.7.35"></script><script src="./full-art-framing.js"></script><script src="./deck-pdf.js?v=6.7.35"></script><style>
 .boxTabs,.boxShelf{display:grid;gap:12px;margin:14px auto}
 .boxTabs{grid-template-columns:1fr 1.5fr;max-width:480px;gap:6px}
 .boxTabs button,.boxShelf button{color:#ffedc9;background:linear-gradient(#30223f,#140f20);border:1px solid #9b764e;border-radius:10px;padding:10px;cursor:pointer;font:bold 15px Georgia}
@@ -2062,7 +2062,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
           <div class="entrySeparator" aria-hidden="true"><span>ou</span></div>
           <div class="entryGuest"><button type="button" id="guestLogin">Entrar como convidado</button><small>Progresso salvo neste dispositivo.</small></div>
           <button type="button" id="createCloudAccount">Usar outra conta Google</button>
-        </div><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><footer class="entryFooter"><small>Beta 6.7.34</small></footer></article></section>
+        </div><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><footer class="entryFooter"><small>Beta 6.7.35</small></footer></article></section>
     <div id="accountNotice" hidden><span></span><button id="accountRetrySync">Sincronizar</button></div>
     <div id="menu" class="screen" inert>
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
@@ -2091,7 +2091,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
       <div class="menuPanel" id="battlePassPage" hidden></div>
       <div class="menuPanel" id="preferences" hidden>
         <header class="settingsHead"><div><small>ARCANE DECK</small><h2>Configurações</h2></div><button type="button" data-page="home">‹ Voltar</button></header>
-        <section id="settingsUpdate" class="settingsUpdate" aria-label="Atualização do jogo"><div><strong id="updateTitle">Versão do jogo</strong><small id="versionInfo" role="status" aria-live="polite">Beta 6.7.34 · Verificação automática</small></div><button id="checkVersion" type="button" disabled>Verificar atualização</button></section>
+        <section id="settingsUpdate" class="settingsUpdate" aria-label="Atualização do jogo"><div><strong id="updateTitle">Versão do jogo</strong><small id="versionInfo" role="status" aria-live="polite">Beta 6.7.35 · Verificação automática</small></div><button id="checkVersion" type="button" disabled>Verificar atualização</button></section>
         <div class="settingsLayout">
           <nav class="settingsTabs" role="tablist" aria-label="Categorias de configurações"><button type="button" role="tab" id="settings-tab-sound" data-settings-tab="sound" aria-controls="settings-sound" aria-selected="true" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z M15 9q4 3 0 6 M18 6q7 6 0 12"/></svg><span>Som</span></button><button type="button" role="tab" id="settings-tab-visual" data-settings-tab="visual" aria-controls="settings-visual" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 4h20v13H2z M8 21h8 M12 17v4"/></svg><span>Animação e qualidade</span></button><button type="button" role="tab" id="settings-tab-controls" data-settings-tab="controls" aria-controls="settings-controls" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 7h10q4 0 5 9 0 4-4 2l-3-3H9l-3 3q-4 2-4-2 1-9 5-9z M7 10v4 M5 12h4 M16 11h.01 M19 14h.01"/></svg><span>Controles</span></button><button type="button" role="tab" id="settings-tab-game" data-settings-tab="game" aria-controls="settings-game" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 3h14v18H4z M8 7h6 M8 11h6 M8 15h4 M18 3h2v16"/></svg><span>Jogo</span></button><button type="button" role="tab" id="settings-tab-account" data-settings-tab="account" aria-controls="settings-account" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3a4 4 0 1 0 0 8 4 4 0 1 0 0-8 M3 21v-2a7 7 0 0 1 7-6h4a7 7 0 0 1 7 6v2z"/></svg><span>Dados da conta</span></button></nav>
           <div class="settingsContent">
@@ -3962,12 +3962,15 @@ function expansionChoice(o,finish,onCancel){
   }
   g={...g,list:eligibleChoicesFirst(displayDeckChoices(g.list))};
   const fromHand=g.list.some(x=>x.tag==='Mão');
-  let scroll=0;
-  const dr=()=>{openChoice(`<small>${o.title} · ${stage+1}/${groups.length}</small><h2>${g.label}</h2><p>Selecione ${g.min===g.max?g.min:'até '+g.max} · ${selected.size}</p><div class="row pick expPick choiceRail">${g.list.map((x,i)=>`<button class="cardChoice ${fromHand&&x.ok!==false?'handEligible':''}" data-exp-pick="${i}" aria-pressed="${selected.has(i)}" ${x.ok===false?'disabled':''}>${choiceCardHTML(x)}<span>${escDeck(choiceLabel(x))}</span></button>`).join('')}</div><div><button id="cancelExp">Cancelar</button><button id="nextExp" ${selected.size<g.min||selected.size>g.max?'disabled':''}>${stage+1===groups.length?'Confirmar':'Próxima escolha'}</button></div>`,cancel);
-  const rail=modal.querySelector('.expPick');rail.scrollLeft=scroll;
-  bindChoiceRail(rail);
+  openChoice(`<small>${o.title} · ${stage+1}/${groups.length}</small><h2>${g.label}</h2><p aria-live="polite">Selecionadas <b id="pickCount">0</b> de ${g.max}${g.min!==g.max?" (mín. "+g.min+")":""}</p><div class="row pick expPick choiceRail">${g.list.map((x,i)=>`<button class="cardChoice ${fromHand&&x.ok!==false?'handEligible':''}" data-exp-pick="${i}" aria-pressed="${selected.has(i)}" ${x.ok===false?'disabled':''}>${choiceCardHTML(x)}<span>${escDeck(choiceLabel(x))}</span></button>`).join('')}</div><div><button id="cancelExp">Cancelar</button><button id="nextExp" ${selected.size<g.min||selected.size>g.max?'disabled':''}>${stage+1===groups.length?'Confirmar':'Próxima escolha'}</button></div>`,cancel);
+  const rail=modal.querySelector('.expPick');
   setHandChoices(fromHand?g.list.filter(x=>x.ok!==false&&x.tag==='Mão').map(x=>x.ref):null);
-  for(const b of modal.querySelectorAll('[data-exp-pick]'))b.onclick=()=>{const n=+b.dataset.expPick;if(g.list[n].ok===false)return;scroll=rail.scrollLeft;if(selected.has(n))selected.delete(n);else if(selected.size<g.max)selected.add(n);else if(g.max===1){selected.clear();selected.add(n);}dr();};$('#cancelExp').onclick=cancel;$('#nextExp').onclick=()=>{if(selected.size<g.min||selected.size>g.max)return;chosen.push([...selected].map(n=>g.list[n].ref));stage++;page();};};dr();
+  for(const b of modal.querySelectorAll('[data-exp-pick]'))b.onclick=()=>{const n=+b.dataset.expPick;if(g.list[n].ok===false)return;if(selected.has(n))selected.delete(n);else if(selected.size<g.max)selected.add(n);else if(g.max===1){selected.clear();selected.add(n);}
+    for(const item of rail.querySelectorAll('[aria-pressed="true"]'))if(!selected.has(+item.dataset.expPick))item.setAttribute('aria-pressed','false');
+    b.setAttribute('aria-pressed',String(selected.has(n)));
+    $('#pickCount').textContent=selected.size;
+    $('#nextExp').disabled=selected.size<g.min||selected.size>g.max;
+  };$('#cancelExp').onclick=cancel;$('#nextExp').onclick=()=>{if(selected.size<g.min||selected.size>g.max)return;chosen.push([...selected].map(n=>g.list[n].ref));stage++;page();};
  }page();
 }
 // A cada derrota, cada fonte viva e não congelada gera uma busca. Nunca em evolução, Pulo ou descarte voluntário.
@@ -3979,9 +3982,7 @@ function plantGrowthOptions(p){
  return ['deck','disc'].flatMap(zone=>p[zone].flatMap((id,n)=>isLive(CARDS[id])?[{id,ref:{zone,n},deckSearch:true,tag:zone==='deck'?'Deck':'Descarte'}]:[]));
 }
 function choosePlantAI(p,list){
- const current=crs(p).map(s=>get(p,s).c.id);
- const value=x=>{const c=CARDS[x.id];return (current.includes(c.prev)?100:0)+(p.hand.includes(x.id)?-25:0)+(p.hand.includes(c.prev)?20:0)+(x.ref.zone==='disc'?3:0)-c.plantStage;};
- return list.slice().sort((a,b)=>value(b)-value(a))[0].ref;
+ return botSearchPick(p,list);
 }
 async function resolvePlantGrowth(){
  const match=G;
@@ -4003,7 +4004,7 @@ async function resolveLily(){
   const available=()=>fieldSlots.filter(s=>!raw(p,s));
   const options=()=>p.deck.flatMap((id,ref)=>basicCreature(id)&&!CARDS[id].reactionOnly?[{id,ref,tag:'Deck'}]:[]);
   const list=options();if(!available().length||!list.length)continue;
-  const ref=i===1&&!window.referee?list.slice().sort((a,b)=>CARDS[b.id].hp-CARDS[a.id].hp)[0].ref:await onlineChoice(i,()=>optionalSelvaChoice('Renascimento das Águas · Escolha uma criatura Básica',list));
+  const ref=i===1&&!window.referee?botSearchPick(p,list):await onlineChoice(i,()=>optionalSelvaChoice('Renascimento das Águas · Escolha uma criatura Básica',list));
   if(G!==match||G.over)return;
   if(ref===null||!options().some(x=>x.ref===ref))continue;
   const id=p.deck[ref],slots=available();if(!slots.length)continue;
@@ -4168,13 +4169,46 @@ function botThreat(p,s){
 function botKingDanger(p){
  return SIDE.reduce((n,s)=>n+(!get(p,s)?botThreat(p,s):0),0)>=p.hp;
 }
+// Follow the actual copies in this deck, including branching evolution lines.
+function botLineBonus(p,id){
+ let best=0;
+ for(const target of new Set(p.hand.concat(p.deck))){
+   let prev=CARDS[target]?.prev,steps=1;
+   const seen=new Set([target]);
+   while(prev&&!seen.has(prev)){
+     if(prev===id){
+       best=Math.max(best,p.hand.includes(target)?(steps===1?50:32/steps):12/steps);
+       break;
+     }
+     if(!p.hand.includes(prev)&&!p.deck.includes(prev))break;
+     seen.add(prev);prev=CARDS[prev]?.prev;steps++;
+   }
+ }
+ return best;
+}
+function botCucaSetup(p){
+ return p.hand.includes('cuca')&&!liveUnits(p).some(u=>u.c.id==='cuca');
+}
+function botCucaReady(p){
+ return liveUnits(p).some(u=>u.c.id==='cuca'&&!frozen(u)&&canPay(u,u.c.moves[0].cost));
+}
+function botTributeCount(p){
+ return p.hand.filter(id=>id==='javali').length+liveUnits(p).filter(u=>u.c.id==='javali').length;
+}
+function botSeaPlan(p){
+ return (p.hand.includes('coracao_mar')||p.deck.includes('coracao_mar'))&&
+   (p.hand.includes('mares_feiticeira')||p.deck.includes('mares_feiticeira')||p.disc.includes('mares_feiticeira'));
+}
 function botComboReserved(p,id){
  const c=CARDS[id],units=liveUnits(p),hand=p.hand;
  if(!c)return false;
  if(id==='ovo'||id==='ovos')return hand.includes('mamba')&&!units.some(u=>u.c.id==='ovos'||u.c.id==='mamba');
  if(id==='escamas'&&p.king==='nagara')return !units.some(u=>u.c.id==='mamba'&&u.tool)&& (hand.includes('mamba')||units.some(u=>['ovos','mamba'].includes(u.c.id)));
  if(id==='frasco'&&p.king==='nagara')return !units.some(u=>u.c.id==='mamba'&&u.poison)&&hand.includes('mamba');
- if(id==='boitata'||id==='chamado'||id==='javali')return hand.includes('chamado')&&hand.includes('boitata')&&(id!=='javali'||hand.filter(x=>x===id).length<=3);
+ if(id==='coracao_mar')return botSeaPlan(p);
+ if(id==='boitata')return hand.includes('chamado')||p.deck.includes('chamado')||p.disc.includes('chamado');
+ if(id==='chamado')return hand.includes('boitata')||p.deck.includes('boitata');
+ if(id==='javali'&&hand.includes('boitata')&&hand.includes('chamado'))return botTributeCount(p)<=3;
  if(id==='dragao_renascido')return hand.includes('dragao_prisma')||units.some(u=>u.c.id==='dragao_prisma');
  if(c.prev)return units.some(u=>u.c.id===c.prev)||hand.includes(c.prev);
  if(c.type==='creature')return hand.some(x=>CARDS[x]?.prev===id)&&!units.some(u=>u.c.id===id);
@@ -4202,12 +4236,13 @@ function botSummonPlan(p,extra=false){
  if(!slots.length||(!extra&&!canNormalSummon(p)))return null;
  const supportNeeded=p.hand.concat(p.deck).some(id=>['spell','item','trap'].includes(CARDS[id]?.type));
  const energy=p.hand.filter(id=>CARDS[id]?.type==='energy').map(id=>CARDS[id].e);
- const available=p.attached<p.maxAtt?energy:[];
+ const available=p.attached<p.maxAtt?energy:[],sea=botSeaPlan(p);
  let best=null;
  for(const [k,id] of p.hand.entries()){
    const c=CARDS[id];
    if(!basicCreature(c)||c.reactionOnly||!!c.petalOrder!==extra)continue;
-   if(id==='javali'&&botComboReserved(p,id)&&units.length&&!emergency)continue;
+   if(id==='javali'&&!botCucaSetup(p)&&botComboReserved(p,id)&&units.length&&!emergency)continue;
+   if(slots.length===2&&!emergency&&sea&&p.hand.includes('coracao_mar')&&units.some(u=>u.en.includes('mares')))continue;
    if(slots.length===1&&supportNeeded&&!emergency&&!(id==='totem'&&crs(G.p[0]).some(s=>!concealedField(0,s,1)&&damagePreview(G.p[0],get(G.p[0],s),TOTEM_SACRIFICE_DAMAGE).amount>=get(G.p[0],s).hp)))continue;
    if(id==='ovos'&&units.some(u=>u.c.id==='ovos')&&!p.hand.some(x=>CARDS[x]?.prev==='ovos')&&!emergency)continue;
    const s=botSafeSlot(p,id,slots),threat=botThreat(p,s),ready=c.moves.some(m=>energyMissing([],m.cost,1)===0||available.some(e=>energyMissing([e],m.cost,1)===0));
@@ -4217,10 +4252,13 @@ function botSummonPlan(p,extra=false){
    const projected={c,hp:c.hp,en:[],owner:1};
    const canRemove=[[],...available.map(e=>[e])].some(en=>botLaneAttack(projected,s,en)?.eliminatesLane);
    if(units.length&&threat>=c.hp&&!canRemove&&!intentional&&!emergency)continue;
-   if(units.length>=2&&!ready&&!combo&&!support&&!emergency)continue;
+   if(units.length>=2&&!ready&&!combo&&!support&&!emergency&&!(sea&&['devota_oceano','pescador_costa'].includes(id)))continue;
    if(units.length&&p.hand.length<=2&&!ready&&!combo&&!support&&!emergency)continue;
    if(id==='ovos'&&units.length&&!evolve&&!p.deck.some(x=>CARDS[x]?.prev==='ovos')&&!emergency)continue;
-   let value=c.hp+archetypeSummonValue(p,id)+(ready?42:0)+(evolve?65:0)+(accelerator?26:0)+(support?35:0)-threat*3+(emergency?Math.min(threat,c.hp)*8:0);
+   const setup=sea&&id==='pescador_costa'?42:sea&&id==='devota_oceano'&&!p.hand.includes('coracao_mar')?56:
+     id==='arauto_diluvio'&&p.deck.includes('hrim')&&units.some(u=>u.c.id==='jovem_hrim')?38:0;
+   let value=c.hp+setup+(evolve?0:botLineBonus(p,id))+archetypeSummonValue(p,id)+(ready?42:0)+(evolve?65:0)+(accelerator?26:0)+(support?35:0)-threat*3+(emergency?Math.min(threat,c.hp)*8:0);
+   if(id==='javali'&&botCucaSetup(p)&&!units.some(u=>u.c.id==='javali'))value+=165;
    if(p.king==='nagara'){
      if(id==='ovos'&&p.hand.includes('mamba'))value+=90;
      if(id==='serpente_alquimista'&&!units.some(u=>u.c.id===id)&&units.some(u=>u.c.id==='ovos'||u.c.id==='mamba'))value+=80;
@@ -4242,10 +4280,10 @@ function botSupportWorth(p,id){
  if(id==='i2')return energyUseful()||botKingDanger(p)&&!!aiEnergy(true);
  if(id==='m3')return count('energy')<2&&p.disc.some(x=>CARDS[x]?.type==='energy');
  if(id==='chamas_selva')return enemy.some(u=>u.hp<=5||u.en.length>=2);
- if(id==='redemoinho')return op.hand.length>=5&&hand.length>=3&&!botShouldRefresh(p);
- if(id==='conhecimento_selva')return hand.length<=5&&p.deck.length>=(units.some(fireAlly)?4:2);
+ if(id==='redemoinho')return !botCucaReady(p)&&op.hand.length>=5&&hand.length>=3&&!botShouldRefresh(p);
+ if(id==='conhecimento_selva')return (hand.length<=5||botCucaReady(p))&&p.deck.length>=(units.some(fireAlly)?4:2);
  if(id==='colheita_selva')return hand.length<=4;
- if(id==='manada')return p.disc.filter(x=>x==='javali').length>=(hand.includes('chamado')?1:2)&&hand.length<=5;
+ if(id==='manada')return p.disc.filter(x=>x==='javali').length>=(hand.includes('chamado')?1:2)&&(hand.length<=5||botCucaReady(p)||hand.includes('boitata'));
  if(id==='cinzas')return hand.includes('boitata')&&!hand.includes('chamado')&&p.disc.includes('chamado');
  if(id==='farejar_ferramentas')return units.some(u=>!u.tool)&&!count('tool')&&p.deck.length>=1&&hand.length<=5;
  if(id==='escamas'){
@@ -4290,7 +4328,10 @@ function botEnergyNeed(p,e){
 function botDiscardValue(p,id){
  const c=CARDS[id],count=p.hand.filter(x=>x===id).length;
  if(id==='novo_horizonte')return count>1?8:100;
+ if(id==='javali'&&p.hand.includes('chamado')&&p.hand.includes('boitata')&&botTributeCount(p)<=3)return 150;
+ if(id==='mares_feiticeira'&&botSeaPlan(p))return 4; // Nerissa can be summoned from the discard.
  if(botComboReserved(p,id)&&count===1)return 150;
+ if(count===1&&basicCreature(id)&&!liveUnits(p).length&&!p.hand.some(x=>x!==id&&basicCreature(x)))return 110;
  if(c.type==='energy')return 20+botEnergyNeed(p,c.e)+(count===1?20:0);
  if(p.king==='caipora'&&['boitata','chamado','javali'].includes(id)&&p.hand.includes('chamado'))return 120;
  if(['dragao_renascido','dragao_prisma','vig_15'].includes(id))return count>1?25:100;
@@ -4300,12 +4341,39 @@ function botDiscardValue(p,id){
  if(p.king==='elf_king')return elfDiscardValue(p,id);
  return c.type==='creature'?35:18;
 }
+function botSearchPick(p,list){
+ const scores=new Map();
+ let best=-Infinity,ref;
+ for(const x of list){
+   if(x.ok===false)continue;
+   if(!scores.has(x.id))scores.set(x.id,botSearchValue(p,x.id));
+   const value=scores.get(x.id)+(x.ref?.zone==='disc'?3:0);
+   if(value>best){best=value;ref=x.ref;}
+ }
+ return ref;
+}
 function botSearchValue(p,id){
  const c=CARDS[id];
  if(c.type==='energy')return 15+botEnergyNeed(p,c.e);
+ const units=liveUnits(p),held=p.hand.includes(id);
+ if(id==='coracao_mar'&&botSeaPlan(p))return held?5:110;
+ if(id==='chamado'&&p.hand.includes('boitata'))return held?5:125;
+ if(c.kind==='ritual'){
+   if(id!=='boitata'||held)return 2;
+   return p.hand.includes('chamado')?90+15*Math.min(3,botTributeCount(p)):p.deck.includes('chamado')?35:2;
+ }
  if(c.type==='creature'){
-   if(c.prev)return (liveUnits(p).some(u=>u.c.id===c.prev)?95:p.hand.includes(c.prev)?45:5)-(p.hand.includes(id)?50:0);
-   return (liveUnits(p).length?20:70)+archetypeSearchValue(p,id)+(p.hand.some(x=>CARDS[x]?.prev===id)?50:0)-(p.hand.includes(id)?25:0);
+   if(c.reactionOnly)return 8;
+   if(id==='cuca'&&units.some(u=>u.c.id==='javali')&&!held)return 190;
+   if(id==='javali'&&botCucaSetup(p)&&!units.some(u=>u.c.id==='javali'))return 195;
+   if(id==='javali'&&p.hand.includes('chamado')&&p.hand.includes('boitata')&&botTributeCount(p)<3)return 155;
+   const line=botLineBonus(p,id);
+   if(c.prev){
+     const ready=units.some(u=>u.c.id===c.prev),next=p.hand.includes(c.prev);
+     if(!ready&&!next)return 3;
+     return (ready?112:units.length?55:25)+line-(held?85:0);
+   }
+   return (units.length?20:110)+archetypeSearchValue(p,id)+line-(held?55:0);
  }
  if(id==='novo_horizonte')return p.hand.length<=3&&!p.hand.includes(id)?100:5;
  if(id==='i2')return p.hand.some(x=>CARDS[x]?.type==='energy')&&liveUnits(p).length?55:12;
@@ -4701,7 +4769,7 @@ function resolveAbility(i, s, pick) {
     j = top
       .map((x, n) => n)
       .filter((n) => isB(top[n]))
-      .sort((a, b) => CARDS[top[b]].hp - CARDS[top[a]].hp)[0];
+      .sort((a, b) => botSearchValue(p,top[b])-botSearchValue(p,top[a]))[0];
   c.foxRound=roundNo();
   c.ab = true;
   sfx('skillSearch');
@@ -4824,11 +4892,13 @@ async function runAI() {
     if (me.king === 'caipora') {
       const r = guardian(1);
       if (r.choose) {
-        const pick = r.choose.list.find(x=>x.id==='peixes'&&me.hand.includes('iara')) || r.choose.list.find(x=>x.id==='javali'&&me.hand.some(id=>CARDS[id].prev==='javali')) || r.choose.list.find(x=>x.id==='peixes'&&!crs(me).some(s=>get(me,s).c.id==='peixes')) || r.choose.list.find(x=>x.id==='javali') || r.choose.list[0];
+        const setup=(botCucaSetup(me)||H('boitata')>=0&&H('chamado')>=0)&&r.choose.list.find(x=>x.id==='javali');
+        const pick = setup || r.choose.list.find(x=>x.id==='peixes'&&me.hand.includes('iara')) || r.choose.list.find(x=>x.id==='javali'&&me.hand.some(id=>CARDS[id].prev==='javali')) || r.choose.list.find(x=>x.id==='peixes'&&!crs(me).some(s=>get(me,s).c.id==='peixes')) || r.choose.list.find(x=>x.id==='javali') || r.choose.list[0];
         guardian(1, pick.ref);
         await step();
       }
     }
+    if(G.scen?.o===1&&G.scen.id==='s2'&&aiCampos(me).ok)await step();
     if(me.king==='sylvara'&&liveUnits(me).some(u=>isLive(u)&&u.hp<=u.c.hp-2)&&newKingAbility(1).ok)await step();
     // Evita gastar os tributos antes da Magia. Prefere o Banco para quem não ataca.
     const summon = async () => {
@@ -4841,7 +4911,12 @@ async function runAI() {
         me.spell
       )
         return;
-      if(!liveUnits(me).some(u=>u.c.id!=='javali'&&fireAlly(u)&&u.c.moves.length))return;
+      // Keep the evolution base, and leave one discard for Cuca's second strike.
+      if(botCucaSetup(me))return;
+      const costInHand=2+Math.min(3,handRefs(me,'javali').length);
+      if(botCucaReady(me)&&me.hand.length<=costInHand)return;
+      if(!liveUnits(me).some(u=>u.c.id==='cuca')&&me.deck.includes('cuca')&&botTributeCount(me)===3&&me.deck.includes('javali'))return;
+      if(!liveUnits(me).some(u=>u.c.id!=='javali'&&fireAlly(u)&&u.c.moves.length)&&!me.hand.some(id=>basicCreature(id)&&id!=='javali'&&fireAlly(CARDS[id])))return;
       if(play(1,H('chamado')).ok)await step();
     };
     await summon();
@@ -4855,6 +4930,7 @@ async function runAI() {
       if(!chosen||!play(1,chosen.k,chosen.s).ok)break;
       await step();
     }
+    await summon();
     await aiPetalOrder(me,step);
     if(['aureon','nagara','vig_0','vig_20','nimbelia'].includes(me.king)&&newKingAbility(1).ok)await step();
     if(me.king==='vig_0'&&newKingAbility(1,undefined,'summon').ok)await step();
@@ -4869,7 +4945,7 @@ async function runAI() {
     }
     for(const s of crs(me)){
       const id=get(me,s)?.c.id;
-      if(id!=='elfo_aprendiz'&&id!=='vig_4'&&activePowers.includes(id)&&botUseAbility(me,s))await step();
+      if(id!=='boitata'&&id!=='elfo_aprendiz'&&id!=='vig_4'&&activePowers.includes(id)&&botUseAbility(me,s))await step();
     }
     // A IA também usa o Totem, priorizando criaturas que pode derrotar.
     for (const s of crs(me)) if(get(me,s)?.c.id==='totem' && crs(G.p[0]).length && botUseAbility(me,s)) await step();
@@ -4887,7 +4963,8 @@ async function runAI() {
       let played=false;
       for(const id of botResourceOrder(me,order)){
         if(['creature','energy','king'].includes(CARDS[id]?.type)||CARDS[id]?.type==='spell'&&me.spell||!botSupportWorth(me,id))continue;
-        if(me.hand.length<=2&&liveUnits(me).length>=2&&!['novo_horizonte','renascer_flora','m3','conhecimento_selva','i2','nuvens_orbes','vig_6','fotossintese','adubo','evolucao_guiada','nuvens_batedora','escamas','nuvens_condutor','vento_gelido'].includes(id)&&!botKingDanger(me))continue;
+        if(botCucaReady(me)&&me.hand.length<=1&&!['novo_horizonte','m3','manada','conhecimento_selva'].includes(id))continue;
+        if(me.hand.length<=2&&liveUnits(me).length>=2&&!['novo_horizonte','renascer_flora','m3','manada','conhecimento_selva','i2','nuvens_orbes','vig_6','fotossintese','adubo','evolucao_guiada','nuvens_batedora','escamas','nuvens_condutor','vento_gelido'].includes(id)&&!botKingDanger(me))continue;
         const r=nativeSupport.has(id)?aiSupport(id):expAI(id);
         if(r?.ok){supportBudget--;played=true;await step();if(botResourceSummon(me))await step();await attach();break;}
       }
@@ -4900,9 +4977,8 @@ async function runAI() {
       const options=me.hand.flatMap((id,k)=>{const c=CARDS[id];if(!portalAllowed(me,c))return [];if(c.prev)return crs(me).filter(s=>get(me,s).c.id===c.prev).map(s=>({k,s}));const s=freeSlot(me);return s?[{k,s}]:[];});
       if(!options.length||!play(1,options[0].k,options[0].s).ok)break;await step();
     }
-    if(aiCampos(me).ok)await step();
+    if(G.scen?.o===1&&G.scen.id==='s2'&&me.scRound!==roundNo()&&aiCampos(me).ok){await step();if(botResourceSummon(me))await step();}
     await summon();
-    for(const s of crs(me))if(get(me,s)?.c.id==='boitata'&&botUseAbility(me,s))await step();
     await attach();
     for(let n=0;n<8&&seaBotStep(1);n++)await step();
     if(G.aiRank>=2){
@@ -4910,6 +4986,7 @@ async function runAI() {
       if(plan&&move(1,plan.from,plan.to,plan.idx).ok)await step();
     }
 
+    for(const s of crs(me))if(get(me,s)?.c.id==='boitata'&&botUseAbility(me,s))await step();
     }
   } catch (e) {
     if (e !== cancelled) console.error(e);
@@ -5374,6 +5451,17 @@ function battleStatusHTML(me){
    (G.scen?.camp&&G.scen.o===0?power('field','Campos',me.scRound===roundNo()):'')+'</div>'+
    '<footer class="battleHudEnemy"><span>'+battleHudIcon('hand')+'<span>Mão rival</span></span><b>'+G.p[1].hand.length+'</b></footer></section>';
 }
+// Hand cards use printed stats. Rebuild when a copy, finish or battle changes.
+const mobileHandCache=new WeakMap();
+function handPrint(me,id,i,lite){
+ const finish=zoneFinish(me,'hand',i);
+ if(!lite)return cardHTML(CARDS[id],null,undefined,finish);
+ if(!mobileHandCache.has(me))mobileHandCache.set(me,[]);
+ const items=mobileHandCache.get(me);
+ items.length=me.hand.length;
+ if(items[i]?.id!==id||items[i].finish!==finish)items[i]={id,finish,html:cardHTML(CARDS[id],null,undefined,finish)};
+ return items[i].html;
+}
 function render() {
   const lite=!!window.arcaneMobile?.enabled&&!window.referee;
   if(!lite||ANIMQ.some(a=>a.t==='returnDeck'))window.Stage?.captureDeckOrigins();
@@ -5386,12 +5474,14 @@ function render() {
   if (!G) return;
   const v = validSlots(),
     me = G.p[0];
-  updateBattleBoard($('#board'),('<div class="card back"'+backAttr(battleCardBack(1))+'></div>').repeat(Math.min(G.p[1].hand.length,9)),[...side(1,v,true),slotHTML(0,'sc','Cenário',v),...side(0,v,true)],`<button class="pass" ${G.cur || G.over || G.resolving ? 'disabled' : ''} onclick="endTurn()">${G.resolving?'Atacando…':'Passar turno'}</button>`,me.hand.map((id, i) => `<div data-h="${i}" draggable="${!RUN?.online}" ${me.support?.index===i?'hidden style="display:none"':''}>${cardHTML(CARDS[id],null,undefined,zoneFinish(me,'hand',i)).replace('class="card', 'class="card' + (UI.sel && UI.sel.t == 'h' && UI.sel.i == i ? ' sel' : ''))}</div>`).join(''),lite);
+  updateBattleBoard($('#board'),('<div class="card back"'+backAttr(battleCardBack(1))+'></div>').repeat(Math.min(G.p[1].hand.length,9)),[...side(1,v,true),slotHTML(0,'sc','Cenário',v),...side(0,v,true)],`<button class="pass" ${G.cur || G.over || G.resolving ? 'disabled' : ''} onclick="endTurn()">${G.resolving?'Atacando…':'Passar turno'}</button>`,me.hand.map((id, i) => `<div data-h="${i}" draggable="${!RUN?.online}" ${me.support?.index===i?'hidden style="display:none"':''}>${handPrint(me,id,i,lite).replace('class="card', 'class="card' + (UI.sel && UI.sel.t == 'h' && UI.sel.i == i ? ' sel' : ''))}</div>`).join(''),lite);
   window.Stage?.refreshDiscards();
   syncScenarioBackdrop();
   renderBattleTurns();
   window.Stage?.fieldFlips();
-  $('#status').innerHTML = battleStatusHTML(me);
+  const status=$('#status'),hud=battleStatusHTML(me);
+  if(!lite||status.lastHud!==hud||!status.firstElementChild)status.innerHTML=hud;
+  status.lastHud=hud;
   refreshHandHighlights();
   refreshActionHints();
   pop();
@@ -6571,15 +6661,14 @@ function chooser(title, list, cb, onCancel) {
   let sel = -1;
   m.classList.add('on');
   m.dataset.v = 1;
-  const dr = () => {
-    const scroll=m.querySelector('.choiceRail')?.scrollLeft||0;
-    m.innerHTML = `<h2>${title}</h2><div class="row pick choiceRail">${list.map((x,i)=>`<button class="cardChoice" onclick="pkSel(${i})" aria-pressed="${sel===i}" ${x.ok===false?'disabled':''}>${choiceCardHTML(x)}<span>${escDeck(choiceLabel(x))}</span></button>`).join('')}</div><div><button onclick="pkOk()" ${sel<0?'disabled':''}>✔ Confirmar</button><button onclick="pkNo()">Cancelar</button></div>`;
-    const rail=m.querySelector('.choiceRail');rail.scrollLeft=scroll;bindChoiceRail(rail);
-  };
+  m.innerHTML = `<h2>${title}</h2><div class="row pick choiceRail">${list.map((x,i)=>`<button class="cardChoice" onclick="pkSel(${i})" aria-pressed="${sel===i}" ${x.ok===false?'disabled':''}>${choiceCardHTML(x)}<span>${escDeck(choiceLabel(x))}</span></button>`).join('')}</div><div><button onclick="pkOk()" ${sel<0?'disabled':''}>✔ Confirmar</button><button onclick="pkNo()">Cancelar</button></div>`;
+  bindChoiceRail(m.querySelector('.choiceRail'));
   window.pkSel = (i) => {
     if (!list[i]||list[i].ok === false) return;
     sel = i;
-    dr();
+    m.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed','false');
+    m.querySelectorAll('.cardChoice')[i].setAttribute('aria-pressed','true');
+    m.querySelector('[onclick="pkOk()"]').disabled=false;
   };
   window.pkOk = () => {
     if (sel < 0||list[sel]?.ok===false) return;
@@ -6588,7 +6677,6 @@ function chooser(title, list, cb, onCancel) {
   };
   window.pkNo = () => {m.classList.remove('on');m.escape=null;onCancel?.();};
   m.escape=onCancel?window.pkNo:null;
-  dr();
 }
 function rectOf(q) {
   const e = document.querySelector(q);
@@ -6779,7 +6867,7 @@ function campos(i,pick){
  if(!list.length)return no('Sem criatura Incolor no deck.');
  const groups=[expGroup('Escolha uma criatura Incolor do seu deck',list)];
  if(i===0&&pick===undefined)return {multi:{title:'Campos Abertos',groups}};
- if(pick===undefined)pick=[[list.slice().sort((a,b)=>CARDS[b.id].hp-CARDS[a.id].hp)[0].ref]];
+ if(pick===undefined)pick=[[botSearchPick(p,list)]];
  if(!expChoicesValid(groups,pick))return no('Escolha uma criatura Incolor válida.');
  const id=p.deck[pick[0][0]];expTake(p,'deck',pick[0],'hand',true);p.scRound=roundNo();
  sfx('skillForest');log('Campos Abertos • '+CARDS[id].name+' vai para a mão.',i);return ok;
@@ -7322,7 +7410,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 6.7.34</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 6.7.35</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -7605,11 +7693,18 @@ function aiEnergy(drink = false) {
         value = Math.max(value, prep);
       }
 
+      if(e==='mares'&&a.en.filter(x=>x==='mares').length<2){
+        if(a.c.id==='cuca')value+=120;
+        if(a.c.id==='javali'&&botCucaSetup(p))value+=75;
+      }
       value+=archetypeEnergyBonus(p,a,e);
+      if(e==='mares'&&botSeaPlan(p)&&liveUnits(p).reduce((n,u)=>n+u.en.filter(x=>x==='mares').length,0)<5)value+=26;
+      if(p.hand.some(x=>CARDS[x].prev===a.c.id&&CARDS[x].moves.some(m=>missingEnergy([...a.en,e],m.cost)<missingEnergy(a.en,m.cost))))value+=30;
       if(botThreat(p,s)>=a.hp&&a.tool!=='nuvens_condutor'&&!plan&&!(a.c.id==='dragao_prisma'&&p.hand.includes('dragao_renascido')))value-=80;
       if(a.c.id==='cerberos'&&now&&a.en.length<6)value+=a.en.length%2===1?24:12;
       if (value <= 0) continue;
       if (now && a.c.id === 'cuca' && gain <= 0) continue;
+      if(p.hand.length===1&&botCucaReady(p)&&gain<=0)continue;
       if (e === 'inc') value -= 0.5;
       if (!best || value > best.value) best = { k, s, value };
     }
@@ -7620,6 +7715,8 @@ function aiEnergy(drink = false) {
 }
 function aiDiscard(p) {
   const value = (id) => {
+    if(id==='mares_feiticeira'&&botSeaPlan(p))return 0;
+    if(basicCreature(id)&&!liveUnits(p).length&&p.hand.filter(x=>basicCreature(x)).length===1)return 110;
     if(id==='novo_horizonte'||CARDS[id]?.type==='energy'||botComboReserved(p,id))return botDiscardValue(p,id);
     if(p.king==='aureon')return dragonDiscardValue(p,id);
     if(p.king==='elf_king')return elfDiscardValue(p,id);
@@ -7668,6 +7765,7 @@ function aiEvolution(p) {
     for (const s of crs(p)) {
       const a = get(p, s);
       if (a.c.id !== c.prev) continue;
+      if(a.c.id==='javali'&&id!=='cuca'&&p.hand.includes('boitata')&&p.hand.includes('chamado')&&botTributeCount(p)<=3&&!botKingDanger(p))continue;
       if(id==='vig_15'&&a.en.filter(e=>e==='arcana').length<5)continue;
       if(p.king==='nagara'&&a.c.id==='ovos'&&id!=='mamba'&&p.hand.includes('mamba'))continue;
       const available=p.attached<p.maxAtt?p.hand.filter(x=>CARDS[x]?.type==='energy').map(x=>CARDS[x].e):[];
@@ -7675,7 +7773,7 @@ function aiEvolution(p) {
       const threatened=botThreat(p,s),survives=c.hp+(a.lifeAura||0)>threatened;
       if(!survives&&a.tool!=='nuvens_condutor'&&!ready&&!botKingDanger(p))continue;
       if(p.king==='nagara'&&id==='mamba'&&!ready&&a.en.length<2&&!p.hand.includes('escamas')&&threatened<a.hp)continue;
-      if (!ready && aiAttack(a)&&!c.plantStage) continue;
+      if (!ready && aiAttack(a)&&!c.plantStage&&id!=='cuca') continue;
       if (
         G.level >= 2 &&
         a.c.id === 'c6' &&
@@ -7686,7 +7784,7 @@ function aiEvolution(p) {
       const score =
         (ready ? 30 : 0) +(survives?20:-30)+
 
-        c.hp + (c.plantStage?25+c.plantStage*4:0) + (id==='vig_15'?120:id==='mamba'?60:id==='c6'&&p.king==='k1'&&!unitCount(p,'c6')?65:0) +
+        c.hp + (id==='cuca'&&botCucaSetup(p)?105:0) + botLineBonus(p,id) + (c.plantStage?25+c.plantStage*4:0) + (id==='vig_15'?120:id==='mamba'?60:id==='c6'&&p.king==='k1'&&!unitCount(p,'c6')?65:0) +
         (c.id === 'rasga' && targets(1, a).indexOf('k') < 0 ? 12 : 0);
       if (!best || score > best.score) best = { k, s, score };
     }
@@ -7745,7 +7843,7 @@ function aiSupport(id) {
     const choice = me.disc
       .map((id, n) => ({ id, n }))
       .filter((x) => isB(x.id))
-      .sort((x, y) => CARDS[y.id].hp - CARDS[x.id].hp)[0];
+      .sort((x, y) => botSearchValue(me,y.id)-botSearchValue(me,x.id))[0];
     if (choice) return play(1, k, undefined, choice.n);
   }
   if(id==='m2'&&benchFree(op)&&crs(op).length)return play(1,k);
@@ -9061,8 +9159,8 @@ if (window !== top && location.search==='?referee') {
 
 </script>
   <section hidden id="net"><article></article></section>
-    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.7.34"></script><script src="./deck-shop.js"></script>
-<script src="./battle-pass.js"></script><link rel="stylesheet" href="./lesson.css"><script src="./lesson.js"></script><script src="./account.js?v=6.7.34"></script>
+    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.7.35"></script><script src="./deck-shop.js"></script>
+<script src="./battle-pass.js"></script><link rel="stylesheet" href="./lesson.css"><script src="./lesson.js"></script><script src="./account.js?v=6.7.35"></script>
 <link rel="stylesheet" href="./lore.css"><script src="./lore.js"></script>
 <link rel="stylesheet" href="./arena.css"><script src="./arena.js"></script>
 <link rel="stylesheet" href="./special.css"><script src="./summons.js"></script><script src="./events.js"></script>
@@ -9185,6 +9283,28 @@ if (window !== top && location.search==='?referee') {
 #modal .decision:has(>.choiceRail){width:fit-content;max-width:96vw;max-height:88dvh}
 #modal .choiceActions{flex-wrap:wrap;justify-content:center;gap:6px}
 #modal .choiceRail:not(:has(>.cardChoice)){display:none!important}
+@media (pointer:coarse),(max-height:540px),(max-width:700px){
+ #modal.on:has(>.choiceRail),html #modal.on .decision:has(>.choiceRail){
+   display:flex;flex-direction:column;align-items:center;gap:3px;box-sizing:border-box;
+   padding:10px 12px max(10px,env(safe-area-inset-bottom));overflow:hidden;
+ }
+ html #modal.on .decision:has(>.choiceRail){width:min(96vw,1180px);max-height:96dvh}
+ #modal.on:has(>.choiceRail){height:100dvh}
+ #modal :is(h2,p,small):has(~.choiceRail){font-size:13px;line-height:1.15;margin:0;letter-spacing:normal;flex:none}
+ #modal h2:has(~.choiceRail){font-size:clamp(15px,4.6dvh,21px)}
+ html #modal.on .pick.choiceRail{
+   --cw:clamp(68px,min(36vw,calc((100dvh - 182px)/1.4)),164px);
+   padding:6px;gap:8px;min-height:0;align-items:center!important;
+ }
+ #modal.on .choiceRail>.cardChoice{padding:4px;gap:2px;max-height:100%}
+ #modal.on .choiceRail>.cardChoice>span{font-size:11px;line-height:13px}
+ #modal.on .choiceRail+.choiceActions,#modal.on .choiceRail+div{display:flex;justify-content:center;gap:10px;flex:none;margin:0}
+ #modal.on .choiceRail+div>button{min-height:44px!important;padding:6px 16px;margin:0;font-size:15px;touch-action:manipulation}
+ #modal.on #nextExp:enabled,#modal.on [onclick="pkOk()"]:enabled{background:#23633d;color:white;border-color:#8beaa6}
+ @media(max-height:340px){
+   #modal small:has(~.choiceRail),#modal .choiceRail>.cardChoice:has(>.card)>span{display:none}
+ }
+}
 /* Compact action panel: preserve every action and the full-size inspection dialog. */
 #game.on ~ #pop.pin.fieldInspect{
  --pw:clamp(105px,min(12vw,23dvh),145px);
