@@ -58,15 +58,15 @@ window.Studio=(()=>{
    window.arenaImpact?.(target,el);
    if(prism||tree)burst(target,el,prism?'Rajada Prismática':tree?'Fúria da Floresta':'',190,tree||prism);
   }
-  if(a.t==='play'&&c&&a.type!=='trap'&&!c.ritualTarget){
-   const ritual=c.kind==='ritual',title=ritual?'Ritual · '+c.name:c.prev?'Evolução':c.type==='energy'?'Energia':c.type==='creature'?'Invocação':TIPO[c.type];
-   burst(dest||source||slot(a.pi,'k'),ritual?'chama':c.type==='spell'?'arcana':el,title,220,!!ritual);
+  if(a.t==='play'&&c&&!['trap','scenario','creature'].includes(c.type)&&!c.ritualTarget){
+   const title=c.type==='energy'?'Energia':TIPO[c.type];
+   burst(dest||source||slot(a.pi,'k'),c.type==='spell'?'arcana':el,title,220);
   }
  }
  function impact(f){
   if(f.t[0]==='+'||f.t[0]==='-')burst(slot(f.pi,f.s),f.t[0]==='+'?'floresta':'inc','',90);
  }
- let special='',until=0,mood='battle';
+ let special='',until=0;
  function scene(){
   // Keep the same score key across menu, shop, deck editor and chronicles.
   // ArcaneScore preserves its playback cursor when the key is unchanged.
@@ -75,12 +75,7 @@ window.Studio=(()=>{
   if($('#map.on'))return 'map';
   if(!$('#game.on'))return $('#menu.on #modePage:not([hidden])')?'duels':'menu';
   if(performance.now()<until)return special;
-  if(G&&!G.over){
-   if(G.tn===1||document.querySelector('.matchIntro'))return mood='battle';
-   if(!G.resolving)mood=ArcaneScore.battleMood(G.p,mood);
-   return mood;
-  }
-  mood='battle';
+  if(G&&!G.over)return ArcaneScore.battleMood(G.p);
   if(G?.over)return '';
   return 'menu';
  }
@@ -99,6 +94,7 @@ window.Studio=(()=>{
  function finale(win,king,name){
   if(window.referee||!CARDS[king])return;
   special=win?'win':'loss';until=performance.now()+(win?2560:3680);
+  ARCANE_AUDIO.music(special);
   try{name=name||localStorage.getItem('arcane.beta.nickname')}catch{}
   document.querySelector('.decisive')?.remove();
   const n=document.createElement('div');

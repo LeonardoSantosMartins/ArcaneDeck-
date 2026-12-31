@@ -330,41 +330,34 @@ window.Stage=(()=>{
   if(reduced())return;
   const root=document.createElement('div');
   root.className='stoneLanding';root.setAttribute('aria-hidden','true');
-  const lines=[],chips=[];
-  for(let i=0;i<10;i++){
-   const angle=i*Math.PI/5+Math.random()*.2;
-   const pt=(r,turn=0)=>Math.round(120+Math.cos(angle+turn)*r)+' '+Math.round(56+Math.sin(angle+turn)*r*.46);
-   const bend=i%2?.13:-.12,reach=88+Math.random()*29;
-   const mid=pt(63,bend);
-   lines.push('M'+pt(34)+' L'+pt(50,-bend)+' '+mid+' '+pt(76)+' '+pt(reach,bend)+' '+pt(76,-.055)+' '+pt(63,bend-.075)+' '+pt(50,-bend-.098)+'Z',
-     'M'+mid+' L'+pt(70,bend*2)+' '+pt(reach*.87,bend*3)+' '+pt(71,bend*2-.04)+'Z');
-   chips.push('M'+pt(80)+'l4 -2 -1 4z M'+pt(94,.12)+'l-2 3 -2 -2z');
-  }
-  root.innerHTML='<svg viewBox="0 0 240 112"><path fill="#170e11" stroke="#e2b97a" stroke-width=".85" d="'+lines.join('')+'"/><path fill="#ffe4a4" d="'+chips.join('')+'"/></svg><i></i>';
+  // Keep the centre clear so the fractures emerge from under the card.
+  root.innerHTML=`<svg viewBox="0 0 240 112" fill="none">
+   <path stroke="#100d11" stroke-width="3.5" d="M75 46 52 38 39 42 16 32 4 33 M40 42 30 51 20 50 M78 61 62 74 49 72 27 87 M62 74 55 89 44 98 M162 51 181 40 199 46 222 31 236 30 M196 46 207 56 222 59 M159 64 178 76 190 72 218 89 M178 76 184 93 199 101 M100 66 88 81 94 91 85 107 M136 68 149 82 144 89 152 99"/>
+   <path stroke="#e2bd87" stroke-width="1.6" d="M75 48 52 40 39 44 16 34 M78 63 62 76 49 74 27 89 M162 53 181 42 199 48 222 33 M159 66 178 78 190 74 218 91 M102 66 90 81 96 91 M134 68 147 82 142 89"/>
+   <path fill="#ebc389" d="M64 50l-8 -4 1 7z M44 62l-4 -1 1 4z M81 74l-4 5 5 1z M173 50l7 -4 2 6z M195 62l6 3 -4 2z M165 76l3 4 -5 2z"/>
+  </svg><i></i>`;
   node.append(root);
-  const svg=root.firstElementChild,shards=svg.lastElementChild;
-  svg.animate([{opacity:0,transform:'scale(.42)'},{opacity:1,transform:'scale(1.07)',offset:.12},{transform:'scale(1)',opacity:1,offset:.27},{opacity:.84,offset:.65},{opacity:0}],{duration:920,fill:'both'});
-  shards.animate([{transform:'scale(.62)'},{opacity:1,offset:.22},{transform:'scale(1.24)',opacity:0}],{duration:380,fill:'both'});
-  root.lastElementChild.animate([{opacity:.94,transform:'scale(.36)'},{transform:'scale(1.14)',opacity:0}],{duration:310,fill:'both'});
-  card.animate([{translate:'0 0'},{translate:'0 3px'},{translate:'0 -1px'},{translate:'0 0'}],145);
-  later(root,960);
+  const svg=root.firstElementChild;
+  svg.animate([{opacity:0,transform:'scale(.65)'},{opacity:1,transform:'scale(1)',offset:.14},{opacity:.86,offset:.48},{opacity:0}],{duration:680,fill:'both'});
+  svg.lastElementChild.animate([{transform:'scale(.7)'},{opacity:1,offset:.16},{transform:'translateY(-13%) scale(1.24)',offset:.52},{transform:'translateY(6%) scale(1.35)',opacity:0}],{duration:315,fill:'both'});
+  root.lastElementChild.animate([{opacity:.76,transform:'scale(.6)'},{transform:'scale(1.08)',opacity:0}],{duration:235,fill:'both'});
+  card.animate([{translate:'0 1px'},{translate:'0 -1px'},{translate:'0 0'}],115);
+  later(root,710);
  }
  function drop(a,node){
   if(!node)return;
   if(reduced())return landing(a);
   const face=node.querySelector('.cr>div:nth-child(2)')||node.firstElementChild;
   if(!face)return;
-  // The hit coincides with the end of the accelerating fall.
-  face.animate([
-   {transform:'translateY(-108%) scale(1.48) rotate(-5deg)',opacity:.17,easing:'cubic-bezier(.52,.08,.92,.48)'},
-   {transform:'translateY(3%) scale(1.05,.93)',opacity:1,offset:.62},
-   {transform:'translateY(-3%) scale(.99,1.025)',offset:.78},
-   {transform:'none'}],{duration:420});
   const uid=node.dataset.fieldUnit;
-  setTimeout(()=>{
+  const fall=face.animate([
+   {transform:'translateY(-38%) scale(1.24) rotate(-2deg)',opacity:.36},
+   {transform:'none',opacity:1}
+  ],{duration:195,easing:'cubic-bezier(.42,0,.85,.48)'});
+  fall.onfinish=()=>{
    const current=slot(a.pi,a.s);
    if(current&&(current===node||uid&&current.dataset.fieldUnit===uid))landing(a);
-  },420*.62);
+  };
  }
  function shine(node){
   if(!node||reduced())return;
