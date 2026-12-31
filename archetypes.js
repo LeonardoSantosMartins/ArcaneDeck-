@@ -2,10 +2,10 @@
 const starter={c3:4,c5:4,c6:2,c8:2,c9:2,c2:2,c7:2,m1:2,i1:2,i2:2,a1:2,f1:2,e_inc:8,e_terra:4};
 const crowns={howl:'k1',wild:'caipora',flora:'sylvara',serpentes:'nagara',dragoes:'aureon'};
 const channels={dragao_brasa:'chama',dragao_ventos:'ar',dragao_guardiao:'mares',dragao_montanha:'terra',dragao_arcano:'arcana'};
-const activePowers=[...Object.keys(channels),'serpente_venenosa','serpente_alquimista','vig_12','vig_2','vig_4','vig_18','vig_3','vig_10','elfo_aprendiz','vig_16','vig_21','nuvens_protetora','nuvens_raposa'];
+const activePowers=[...Object.keys(channels),'serpente_venenosa','serpente_alquimista','vig_12','vig_2','vig_4','vig_18','vig_3','vig_10','elfo_aprendiz','vig_16','vig_21','nuvens_protetora','nuvens_raposa','boitata','dalia'];
 const crystalCost=['chama','arcana','mares','terra','ar'];
 const isLive=c=>hasClass(c,'Planta Viva');
-const activePowerUsed=u=>['vig_21','nuvens_protetora','nuvens_raposa'].includes(u.c.id)?u.expTurn===G.tn:u.expRound===roundNo();
+const activePowerUsed=u=>u.c.id==='dalia'?false:['vig_21','nuvens_protetora','nuvens_raposa','boitata'].includes(u.c.id)?u.expTurn===G.tn:u.expRound===roundNo();
 const isSnake=c=>hasClass(c,'Serpente');
 const isDragon=c=>hasClass(c,'Dragão');
 const isUnderworld=c=>hasClass(c,'Submundo');
@@ -19,7 +19,7 @@ function addCards(){
  expCard('chamado_matilha','Chamado da Matilha','spell','Busque até 2 Feras Básicas de nomes diferentes no deck. Embaralhe.');
  expCard('formacao','Formação Defensiva','trap','Quando uma Fera sua for atacada, reduza o dano em 1 por outra Fera aliada, até 4.',{anyTrap:true});
  expCard('manada','Manada Selvagem','item','Recupere até 2 Javalis do descarte para a mão.');
- expCard('conhecimento_selva','Conhecimento da Selva','spell','Compre 2 cartas ou 3 se controlar uma criatura com exatamente Fera e Mágica.');
+ expCard('conhecimento_selva','Conhecimento da Selva','spell','Compre 2 cartas ou 4 se controlar uma criatura com exatamente Fera e Mágica.');
  expCard('cinzas','Cinzas do Boitatá','item','Recupere uma Magia Ritual do descarte.');
  c.sylvara.name='Sylvara';c.sylvara.kingSkill='Seiva Restauradora';
  c.sylvara.d='Seiva Restauradora • Uma vez por rodada, cure uma Planta Viva aliada em 2 por par de cartas de Energia da Floresta descartadas das suas criaturas.';
@@ -155,7 +155,7 @@ function nimbeliaWings(i){
  if(G.over||G.cur!==i||G.followUp||p.king!=='nimbelia'||cloudWingUsed(p))return no('Asas das Nuvens indisponível.');
  const units=cloudWingTargets(p);
  if(!units.length)return no('Nenhuma criatura Terrestre sem Voar em seu campo.');
- for(const u of units)u.cloudFlight=true;
+ for(const u of units)u.cloudFlight=G.tn;
  p.nimbeliaRound=roundNo();p.alfa=true;
  sfx('skillForest');log('Asas das Nuvens • '+units.length+' criatura(s) Terrestre(s) receberam Voar.',i);
  return ok;
@@ -185,6 +185,8 @@ function niraVision(i,u,pick){
 function dunesArrival(i){
  discardScenario();
  G.scen={id:'nuvens_vila',o:i};
+}
+function dunesSummoned(i){
  const targets=G.p.flatMap((p,pi)=>crs(p).map(s=>({pi,s,u:get(p,s)}))).filter(x=>x.u.c.el!=='terra');
  // This is damage from a Local, not an attack: exactly two per affected creature.
  for(const {pi,s,u} of targets){
@@ -240,6 +242,8 @@ function channel(i,s,pick){
  if(id==='nuvens_protetora')return niraVision(i,u,pick);
  if(id==='vig_12')return groveTransfer(i,s,pick);
  if(id==='vig_16')return solarGarden(i,u,pick);
+ if(id==='boitata')return fireBreathPower(i,u,pick);
+ if(id==='dalia')return carnivorePower(i,u,pick);
  if(id==='vig_21')return hiddenRoots(i,u,pick);
  if(id==='vig_10')return attachDiscardEnergyToElf(i,u,pick);
  if(id==='vig_4')return discardEnergyWithKael(i,s,pick);
@@ -376,6 +380,32 @@ function hiddenRoots(i,source,pick){
  source.expTurn=G.tn;
  sfx('energy');
  log(source.c.ab.n+' • '+get(p,slot).c.name+' recebeu uma Energia de Chamas.', i);
+ return ok;
+}
+function fireBreathPower(i,u,pick){
+ const p=G.p[i];
+ if(p.hp<=1)return no('Seu Rei deve manter pelo menos 1 HP.');
+ const group={...expGroup('Escolha quantos HP sacrificar',Array.from({length:p.hp-1},(_,k)=>({id:p.king,ref:k+1,tag:(k+1)+' HP'}))),hpPayment:true};
+ if(i===0&&pick===undefined)return {multi:{title:u.c.ab.n,groups:[group]}};
+ if(pick===undefined){
+  if(u.breath||!liveUnits(p).some(v=>v!==u&&fireAlly(v)&&v.c.moves.some(m=>canPay(v,m.cost))))return no('Aguarde uma oportunidade de ataque.');
+  const risk=liveUnits(G.p[1-i]).reduce((n,v)=>n+Math.max(0,...v.c.moves.filter(m=>canPay(v,m.cost)).map(m=>power(1-i,v,m))),0);
+  const amount=Math.min(5,p.hp-risk-1);if(amount<1)return no('Proteja o Rei.');pick=[[amount]];
+ }
+ if(!expChoicesValid([group],pick))return no('Sacrifício inválido.');
+ const hp=pick[0][0];p.hp-=hp;u.breath=(u.breath||0)+hp;u.summoner=i;u.expTurn=G.tn;
+ FXQ.push({pi:i,s:'k',t:'-'+hp});log('Sopro da Cobra de Fogo • −'+hp+' HP do Rei. Bônus acumulado +'+u.breath+'.',i);
+ return ok;
+}
+function carnivorePower(i,u,pick){
+ const p=G.p[i],targets=expUnits(p,v=>v!==u&&isLive(v));
+ if(!targets.length||u.hp<=1)return no('Requer outra Planta Viva sua e pelo menos 2 HP.');
+ const groups=[expGroup('Descarte outra Planta Viva sua e seus anexos',targets)];
+ if(i===0&&pick===undefined)return {multi:{title:u.c.ab.n,groups}};
+ if(pick===undefined){const target=targets.find(x=>get(p,x.ref).hp<=2&&!get(p,x.ref).en.length);if(!target||!u.c.moves.some(m=>canPay(u,m.cost)))return no('Preserve as Plantas Vivas.');pick=[[target.ref]];}
+ if(!expChoicesValid(groups,pick))return no('Escolha válida necessária.');
+ leaveField(i,pick[0][0],'discard');u.hp--;u.carnivoreDamage=(u.carnivoreDamage||0)+3;
+ FXQ.push({pi:i,s:laneOf(p,u),t:'-1'});log('Planta Carnívora • Dália perde 1 HP e acumula +'+u.carnivoreDamage+' de dano.',i);
  return ok;
 }
 function solarGarden(i,source,pick){
@@ -616,7 +646,7 @@ storySet.forEach(([family,name,el,classes,attack,hp,d],i)=>{
  const id='vig_'+i,opts={family,storyArt:i,expansion:storyFamilies[family],rar:i===7||hp>=7?'ultra raro':d===1?'comum':'raro'};
  if(i===19)expCard(id,name,'king','Correntes Livres • Todas as criaturas do elemento Mares em campo têm custo de recuo zero.',{...opts,rar:'ultra raro',hp:30,kingSkill:'Correntes Livres',royalTitle:'Rainha dos Mares'});
  else if(el==='king')expCard(id,name,'king',i===20?'Jardim das Rosas • Uma vez por turno, suas Plantas Vivas em campo ganham +2 HP para cada Planta Viva sua em campo, incluindo elas mesmas. Dura até o início do seu próximo turno.':lunarSkills.map(a=>a.n+' • '+a.d).join('\n\n'),{...opts,rar:'ultra raro',hp:30,kingSkill:i===20?'Jardim das Rosas':'Vigília Lunar',...(i===0?{royalSkills:lunarSkills,royalTitle:'Princesa do Submundo'}:{})});
- else if(el==='scenario')expCard(id,name,el,i===8?'Todas as criaturas Planta Viva causam +1 de dano para cada carta de Energia enviada ao descarte neste turno.':i===17?'Cada jogador pode convocar especialmente criaturas Planta Viva da mão, descartando uma Energia da Floresta da mão ou do deck por convocação. Evoluções exigem a forma anterior; Rituais seguem suas regras.':i===22?'Uma vez por turno, descarte uma Energia da Floresta da mão e cure 5 HP de uma criatura sua.':'Suas criaturas de '+opts.expansion+' causam +1 de dano.',opts);
+ else if(el==='scenario')expCard(id,name,el,i===8?'Todas as criaturas Planta Viva causam +1 de dano para cada carta de Energia enviada ao descarte neste turno.':i===17?'Todos os Guerreiros em campo causam +1 de dano para cada Energia da Floresta anexada a eles.':i===22?'Uma vez por turno, descarte uma Energia da Floresta da mão e cure 5 HP de uma criatura sua.':'Suas criaturas de '+opts.expansion+' causam +1 de dano.',opts);
  else if(el==='spell')expCard(id,name,el,i===1?'Descarte quantas cartas da mão desejar (pelo menos uma). Pegue do deck a mesma quantidade de criaturas Planta Viva e/ou Energias da Floresta, adicione à mão e embaralhe.':i===6?'Anexe uma Energia Mares do seu deck a uma criatura sua e embaralhe. Não conta no limite de anexação.':'Busque uma criatura de '+opts.expansion+' no deck e adicione à mão. Embaralhe.',opts);
  else if(i===10)expCr(id,name,el,hp,1,[],{
    ...opts,classifications:classes.split('|'),titles:['Mergulhar'],
@@ -629,7 +659,7 @@ storySet.forEach(([family,name,el,classes,attack,hp,d],i)=>{
  else if(i===16||i===21)expCr(id,name,el,hp,1,[M(attack,d,el+',inc')],{
    ...opts,classifications:classes.split('|'),prev:'vig_5',
    ab:i===16
-     ?{act:1,n:'Jardim Solar',d:'Uma vez por rodada, descarte uma Planta Viva sua em campo e todos os seus anexos. Cause dano a uma criatura adversária igual ao HP que a Planta Viva tinha ao ser descartada.'}
+     ?{act:1,n:'Jardim Solar',d:'Uma vez por rodada, descarte uma Planta Viva sua em campo e todos os seus anexos. Cause dano a uma criatura adversária igual ao HP atual que a Planta Viva tinha ao ser descartada.'}
      :{act:1,n:'Raízes Veladas',d:'Uma vez por turno, anexe uma Energia de Chamas do seu deck ou descarte a uma Planta Viva sua. Embaralhe o deck se buscar nele. Não conta no limite de anexação.'}
  });
  else if(i===15)expCr(id,name,el,hp,1,[M('Corte Lunar',5,'arcana,arcana,arcana,arcana,arcana')],{
@@ -639,14 +669,16 @@ storySet.forEach(([family,name,el,classes,attack,hp,d],i)=>{
    ...opts,classifications:classes.split('|'),
    ab:{n:'Força da Patrulha',d:'Rajada causa +1 de dano para cada Elfo em campo dos dois lados, incluindo esta criatura.'}
  });
- else expCr(id,name,el,hp,hp>=7?2:1,[M(attack,d,d===1?'inc':el+',inc')],{...opts,classifications:classes.split('|'),...(i===5?{}:i===3?{ab:{act:1,n:'Chama Vital',d:'Uma vez por rodada, descarte uma Energia de Chamas anexada a esta criatura e cure 3 HP de uma criatura sua ou do seu Rei.'}}:i===2?{ab:{act:1,n:'Seiva Curativa',d:'Uma vez por rodada, descarte uma Energia anexada a esta criatura e cure 2 HP do seu Rei.'}}:i===4?{ab:{act:1,n:'Trilha do Entardecer',d:'Escolha até 3 Energias do seu deck e descarte-as. Se descartar pelo menos uma, embaralhe o deck e devolva Kael à sua mão. Descarte os anexos dele.'}}:i===18?{ab:{act:1,n:'Escolta',d:'Uma vez por rodada, pegue uma criatura Guerreiro do seu deck, adicione à mão e embaralhe.'}}:i===7?{ab:{n:'Renascimento das Águas',d:'Quando esta criatura for destruída, convoque especialmente uma criatura Básica do seu deck em um espaço livre do seu campo. Embaralhe o deck.'}}:i===12?{prev:'vig_5',titles:['Defensor'],ab:{act:1,n:'Fluxo das Raízes',d:'Uma vez por rodada, mova uma Energia anexada a uma criatura sua para outra criatura Planta Viva sua. Não conta no limite de anexação.'}}:{ab:{n:opts.expansion,d:storyRules[family]}})});
+ else expCr(id,name,el,hp,hp>=7?2:1,[M(attack,d,d===1?'inc':el+',inc')],{...opts,classifications:classes.split('|'),...(i===5?{}:i===3?{prev:'vig_5',ab:{act:1,n:'Chama Vital',d:'Uma vez por rodada, descarte uma Energia de Chamas anexada a esta criatura e cure 3 HP de uma criatura sua ou do seu Rei.'}}:i===2?{ab:{act:1,n:'Seiva Curativa',d:'Uma vez por rodada, descarte uma Energia anexada a esta criatura e cure 2 HP do seu Rei.'}}:i===4?{ab:{act:1,n:'Trilha do Entardecer',d:'Escolha até 3 Energias do seu deck e descarte-as. Se descartar pelo menos uma, embaralhe o deck e devolva Kael à sua mão. Descarte os anexos dele.'}}:i===18?{ab:{act:1,n:'Escolta',d:'Uma vez por rodada, pegue uma criatura Guerreiro do seu deck, adicione à mão e embaralhe.'}}:i===7?{ab:{n:'Renascimento das Águas',d:'Quando esta criatura for destruída, convoque especialmente uma criatura Básica do seu deck em um espaço livre do seu campo. Embaralhe o deck.'}}:i===12?{prev:'vig_5',titles:['Defensor'],ab:{act:1,n:'Fluxo das Raízes',d:'Uma vez por rodada, mova uma Energia anexada a uma criatura sua para outra criatura Planta Viva sua. Não conta no limite de anexação.'}}:{ab:{n:opts.expansion,d:storyRules[family]}})});
 });
+CARDS.vig_14.moves=[M('Lança Verde',2,'arcana')];CARDS.vig_14.ab={n:'Força da Ferida',d:'+3 de dano se estiver ferido.'};
 function storyPower(i,a,others){
  const f=a.c.family;if(f==null||a.c.id==='vig_5')return 0;
  const p=G.p[i],local=G.scen?.o===i;
  const active=[p.disc.includes('e_arcana'),others.some(x=>x.c.family===1),others.some(isLive),p.hand.length>G.p[1-i].hand.length,a.hp<a.c.hp+(a.lifeAura||0),[a,...others].filter(x=>isLive(x)&&x.en.length).length>=2][f];
  const localBonus=local&&!['vig_8','vig_17','vig_22'].includes(G.scen.id)&&CARDS[G.scen.id]?.family===f?1:0;
  if(a.c.id==='vig_9')return localBonus+2*Math.floor(p.disc.filter(id=>id==='e_arcana').length/2);
+ if(a.c.id==='vig_14')return localBonus+(a.hp<a.c.hp+(a.lifeAura||0)?3:0);
  if(a.c.id==='vig_23')return localBonus+G.p.flatMap(liveUnits).filter(u=>hasClass(u,'Elfo')).length;
  if(['vig_10','vig_15','vig_12','vig_7','vig_2','vig_3','vig_4','vig_13','vig_16','vig_18','vig_21'].includes(a.c.id))return localBonus;
  return localBonus+(active?2:0);
@@ -680,7 +712,7 @@ expCr('cerberos','Cerberos, o Cão Protetor','arcana',15,3,[M('Mordida Tríplice
 expCr('caveirinho','Caveirinho','arcana',4,1,[M('Pancada de Osso',1,'arcana')],{classifications:['Submundo'],rar:'comum',expansionKey:'rubra'});
 expCr('caveira_guerreira','Caveira Guerreira','arcana',8,2,[M('Corte Sepulcral',4,'arcana,arcana')],{classifications:['Submundo','Guerreiro'],rar:'raro',expansionKey:'rubra',titles:['Defensor']});
 // Nimbélia — Reino das Nuvens.
-expCard('nimbelia','Nimbélia','king','Asas das Nuvens · Uma vez por rodada, conceda o título Voar a todas as suas criaturas Terrestres que já estão em campo, enquanto permanecerem em campo.',{hp:30,rar:'ultra raro',royalTitle:'Rainha das Nuvens',kingSkill:'Asas das Nuvens',expansionKey:'nuvens'});
+expCard('nimbelia','Nimbélia','king','Asas das Nuvens · Uma vez por rodada, conceda o título Voar a todas as suas criaturas Terrestres que já estão em campo, até o fim do turno, enquanto permanecerem em campo.',{hp:30,rar:'ultra raro',royalTitle:'Rainha das Nuvens',kingSkill:'Asas das Nuvens',expansionKey:'nuvens'});
 expCr('nuvens_correio','Mensageiro dos Ventos','terra',6,1,[M('Rasante',2,'terra')],{classifications:['Fera','Pessoa Animal'],rar:'super raro',expansionKey:'nuvens',ab:{n:'Entrega dos Ventos',d:'Ao entrar em campo, revele as 2 cartas do topo do seu deck. Anexe todas as Energias reveladas a uma única criatura sua em campo. As demais cartas permanecem no topo, na mesma ordem.'}});
 expCard('nuvens_condutor','Condutor das Dunas','tool','A criatura equipada tem custo de recuo 0. Se fosse destruída pelo ataque de uma criatura, descarte esta Ferramenta em vez disso. A criatura sobrevive com 1 HP.',{tgt:1,rar:'raro',expansionKey:'nuvens'});
 expCr('nuvens_escorpiao','Escorpião Errante','terra',8,2,[M('Golpe de Ferrão',4,'terra,terra')],{classifications:['Fera','Pessoa Animal','Guerreiro'],rar:'raro',expansionKey:'nuvens'});
@@ -688,7 +720,7 @@ expCard('nuvens_batedora','Caçada Noturna','spell','Se Nira, Guardiã do Desfil
 expCr('nuvens_protetora','Nira, Guardiã do Desfiladeiro','terra',8,2,[M('Golpe de Proteção',3,'terra,terra')],{prev:'nuvens_rato',classifications:['Fera','Pessoa Animal','Guerreiro'],rar:'raro',expansionKey:'nuvens',ab:{act:1,n:'Visão Além do Alcance',d:'Uma vez por turno, escolha 1 Item ou Magia do seu deck, adicione à mão e embaralhe.'}});
 expCr('nuvens_rato','Nira, Pequena Errante','terra',4,1,[M('Pancada Rápida',1,'terra')],{classifications:['Fera','Pessoa Animal'],rar:'comum',expansionKey:'nuvens'});
 expCr('nuvens_raposa','Vigia Raposa','terra',6,1,[{...M('Flecha Fatal',1,'terra'),description:'Nocauteie todas as criaturas adversárias Envenenadas.',poisonKnockout:true}],{classifications:['Fera','Pessoa Animal','Guerreiro'],rar:'super raro',expansionKey:'nuvens',ab:{act:1,n:'Flecha Venenosa',d:'Uma vez por turno, escolha uma criatura adversária e lance um dado de 6 lados. Se sair 1, 3 ou 5, Envenene a criatura.'}});
-expCard('nuvens_vila','Vila das Dunas','scenario','Ao entrar em campo, causa 2 de dano a cada criatura não Terrestre em ambos os lados do campo.',{rar:'super raro',expansionKey:'nuvens'});
+expCard('nuvens_vila','Vila das Dunas','scenario','Sempre que uma criatura for convocada, todas as criaturas de elementos diferentes de Terrestre em ambos os lados recebem 2 de dano.',{rar:'super raro',expansionKey:'nuvens'});
 expCard('nuvens_orbes','Orbes Extraviados','spell','Busque até 3 Energias de tipos diferentes no seu deck. Anexe cada uma a uma criatura sua em campo, como desejar. Embaralhe o deck. Não conta no limite de anexação do turno.',{rar:'super raro',expansionKey:'nuvens'});
 expCard('nuvens_reprimenda','Reprimenda da Capataz','spell','Se Vila das Dunas estiver em campo, todas as criaturas Terrestres atualmente em campo, dos dois lados, recebem +4 de dano nos ataques até o fim desta rodada.',{rar:'raro',expansionKey:'nuvens'});
 // Artes 18 e 19 pertencem às expansões reais já existentes.
@@ -712,7 +744,7 @@ function rebalanceCollection(){
  const storyKeys=['rubra','rosas','rosas','rosas','elfos','rosas','mares','mares','rosas','rubra','elfos','mares','rosas','rosas','elfos','elfos','rosas','rosas','rosas','mares','rosas','rosas','rosas','elfos'];
  storyKeys.forEach((key,n)=>CARDS['vig_'+n].expansionKey=key);
  for(const [key,e] of Object.entries(royalExpansions)){CARDS[e.king].expansionKey=key;CARDS[e.king].rar='ultra raro';}
- const common=['c1','c2','c3','c4','c5','javali','boto_cardume','peixes','planta_broto','ovos','dragao_bebe','vig_5','vig_10','vig_11','vig_13','vig_23','i1','antidoto','manada','isca_pesca'];
+ const common=['c1','c2','c3','c4','c5','menino_selvagem','javali','boto_cardume','peixes','planta_broto','ovos','dragao_bebe','vig_5','vig_10','vig_11','vig_13','vig_23','i1','antidoto','manada','isca_pesca'];
  const rare=['c8','c9','f1','s1','s2','m2','adubo','planta_muda','planta_arvore','dragao_brasa','dragao_ventos','dragao_guardiao','dragao_montanha','dragao_arcano','coral','frasco','escamas','vig_2','vig_3','vig_14','vig_16','vig_18','vig_21','vig_22','vig_6','vig_15','chamado_criatura','evolucao_guiada','colheita_selva','farejar_ferramentas','troca_estrategica'];
  const superRare=['c6','c7','m1','i2','a1','m3','formacao','chamado_matilha','conhecimento_selva','boto','cuca','rasga','saci','chamas_selva','redemoinho','grande_riacho','raiz_prisao','bosque_energizado','planta_ancia','fotossintese','flor_renascer','grimorio_vivo','renascer_flora','serpente_venenosa','serpente_alquimista','mamba','presa_toxica','vampiricas','transfusao_toxica','deserto','armadilha_gelida','vento_gelido','ninho','chamado_dragoes','e_tripla','vig_1','vig_4','vig_9','vig_12'];
  // Overrides for powerful reusable searches, acceleration, and hand reset.
@@ -747,6 +779,11 @@ for(const [id,name,el,hp,ret,move,damage,cost,classifications,expansionKey,rar] 
 }
 
 registerSeaCards();
+CARDS.gralha.ab={n:'Rotas da Penumbra',d:'Enquanto esta criatura estiver em campo e não estiver congelada, suas criaturas podem trocar de coluna com outras criaturas suas, pagando o custo de recuo da criatura movida.'};
+CARDS.dalia.ab={act:1,n:'Planta Carnívora',d:'Descarte outra Planta Viva sua em campo e todos os seus anexos. Dália perde 1 HP e recebe +3 de dano cumulativo enquanto permanecer em campo. Deve conservar pelo menos 1 HP.'};
+expCr('elfo_jovem','Lior, Jovem Elfo','arcana',4,0,[M('Flecha Curta',1,'arcana')],{classifications:['Elfo'],rar:'comum',expansionKey:'elfos',expansion:royalExpansions.elfos.name,artProxy:'vig_10'});
+expCr('elfo_construtor','Thalen, Elfo Construtor','arcana',7,1,[M('Martelo Arcano',2,'arcana')],{prev:'elfo_jovem',classifications:['Elfo','Guerreiro'],rar:'super raro',expansionKey:'elfos',expansion:royalExpansions.elfos.name,artProxy:'vig_18',ab:{n:'Erguer a Aldeia',d:'Ao evoluir, veja as 5 cartas do topo do seu deck. Convoque especialmente um Elfo Básico de até 5 HP, se houver um e um espaço livre. As demais cartas permanecem na mesma ordem.'}});
+
 const newShopPacks={
   rubra:['Vigília Lunar',110,4,40],
   elfos:['Silvavento',100,3,30],

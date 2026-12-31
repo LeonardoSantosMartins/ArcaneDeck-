@@ -34,7 +34,7 @@ function registerSeaCards(){
  support('caranguejo_praia','Caranguejo na Praia','trap','Emboscada Costeira • Quando o adversário convocar uma criatura, cause '+COASTAL_AMBUSH_DAMAGE+' de dano a ela.','raro',{el:'mares',seaTrigger:'summon',seaPlaceholder:false,flavor:'Um simples passeio pela praia pode terminar com uma dolorosa surpresa.'});
  support('tempestade_mar','Tempestade no Mar','trap','Quando uma criatura adversária for colocar uma carta do deck em uma coluna livre, cancele o efeito e convoque ali a ficha Tempestade (Incolor, 1 HP, recuo 0, Ventos Violentos: 1 de dano sem Energias).','super raro',{el:'mares',seaTrigger:'deck',seaPlaceholder:false,flavor:'Nem mesmo os navegadores mais experientes conseguem desafiar a fúria do oceano.'});
  support('coracao_mar','Coração do Mar','spell','Devolva 5 Energias Mares anexadas às suas criaturas ao deck. Convoque Nerissa do deck, mão ou descarte.','super raro',{ritualTarget:'mares_feiticeira'});
- support('povo_costeiro','Povo Costeiro','item','Busque até 2 Magias que mencionem Mares no nome ou efeito e adicione à mão.','raro');
+ support('povo_costeiro','Povo Costeiro','item','Busque até 2 Magias, Itens ou Ferramentas que mencionem Mares no nome ou efeito e adicione à mão. Embaralhe o deck.','raro');
  support('reino_mares','Reino dos Mares','scenario','Todas as criaturas com o título Defensor recebem +5 de vida.','super raro',{el:'mares'});
  support('canhao_mar','Canhão do Mar','tool','Equipe em uma criatura Mares. Ela causa +5 de dano ao atacar e perde sua próxima oportunidade de ataque.','super raro',{tgt:1});
 }
@@ -48,11 +48,14 @@ function triggerSeaTrap(i,event,hitSlot=null){
  log('Armadilha • '+CARDS[id].name,side);
  return true;
 }
-function seaSummoned(i,slot){
+function seaSummoned(i,slot,evolution=false){
  const u=get(G.p[i],slot);
- if(!u||!triggerSeaTrap(i,'summon',slot))return;
- syncLife();
- if(get(G.p[i],slot)===u)dmg(i,slot,COASTAL_AMBUSH_DAMAGE,1-i);
+ if(!u)return;
+ if(triggerSeaTrap(i,'summon',slot)){
+  syncLife();
+  if(get(G.p[i],slot)===u)dmg(i,slot,COASTAL_AMBUSH_DAMAGE,1-i);
+ }
+ if(!evolution&&!G.over&&G.scen?.id==='nuvens_vila')dunesSummoned(i);
 }
 // Apenas efeitos de criaturas com destino de campo definido. A carta original permanece no deck.
 function stormInstead(i,slot){

@@ -1,18 +1,19 @@
 // Encantos da Selva: novas cartas e efeitos. IDs antigos permanecem intactos.
-const SELVA_IDS=new Set(['curupira','chamas_selva','redemoinho','saci','vitoria_regia','grande_riacho','iara','peixes','boto_cardume','isca_pesca','totem']);
-cr('curupira','Curupira','chama',10,2,[M('Ira da Floresta',3,'chama,chama')],{prev:'javali',classifications:['Mágica'],titles:['Defensor'],rar:'ultra raro',ab:{n:'Caminhos Invertidos',d:'Uma vez por rodada, quando o adversário atacar, procure uma Energia no deck, adicione à mão e embaralhe.'}});
+const SELVA_IDS=new Set(['menino_selvagem','curupira','chamas_selva','redemoinho','saci','vitoria_regia','grande_riacho','iara','peixes','boto_cardume','isca_pesca','totem']);
+cr('menino_selvagem','Menino Selvagem','chama',8,0,[{n:'Perseverança',d:1,cost:[],disableJump:true,description:'Desativa Pulo desta criatura até o fim da rodada.'},{n:'Saltar',d:0,cost:[]}],{classifications:['Fera','Mágica'],titles:['Pulo'],rar:'comum',artProxy:'curupira'});
+cr('curupira','Curupira','chama',10,2,[M('Ira da Floresta',3,'chama,chama')],{prev:'menino_selvagem',classifications:['Mágica'],titles:['Defensor'],rar:'ultra raro',ab:{n:'Caminhos Invertidos',d:'Uma vez por rodada, quando o adversário atacar, procure uma Energia no deck, adicione à mão e embaralhe.'}});
 O('chamas_selva','Chamas da Selva','spell','chamas_selva','raro','Cause 5 de dano a uma criatura adversária. Com uma aliada de Chamas, cause também 1 de dano às outras criaturas adversárias.');
 O('redemoinho','Redemoinho','spell','redemoinho','raro','O adversário devolve todas as cartas da mão ao deck, embaralha e compra 2 cartas.',{fx:i=>{const p=G.p[1-i];returnHandToDeck(p);shuf(p.deck);for(let n=0;n<2&&!G.over;n++)draw(1-i);}});
 cr('saci','Saci','ar',4,0,[M('Ventania',1,'inc')],{classifications:['Mágica'],titles:['Pulo'],rar:'ultra raro',ab:{n:'Travessura',d:'Uma vez por rodada, ao entrar em campo, você poderá descartar uma Energia anexada a uma criatura adversária de sua escolha.'}});
 O('vitoria_regia','Vitória-Régia','item','vitoria_regia','comum','Florescer: cure 2 HP de uma criatura aliada. Se Grande Riacho estiver em campo, cure 6 HP.',{tgt:1,fx:(i,s)=>{const c=get(G.p[i],s);if(!c)return 'Escolha uma criatura aliada.';if(c.hp>=c.c.hp)return 'A criatura já está com vida cheia.';healSelva(i,s,G.scen?.id==='grande_riacho'?6:2);}});
-O('grande_riacho','Grande Riacho','scenario','grande_riacho','ultra raro','Uma vez por rodada, cada jogador pode curar 1 HP de uma criatura Mares própria. Todas as criaturas Mares têm recuo reduzido em 1 (mínimo 0).',{el:'mares',fx:i=>{discardScenario();G.scen={id:'grande_riacho',o:i};}});
+O('grande_riacho','Grande Riacho','scenario','grande_riacho','ultra raro','Cada jogador pode descartar uma carta Peixes da mão ou do próprio campo, com seus anexos, para curar 1 HP de uma criatura Mares sua.',{el:'mares',fx:i=>{discardScenario();G.scen={id:'grande_riacho',o:i};}});
 cr('iara','Iara','mares',10,2,[M('Encanto das Águas',3,'mares,mares')],{prev:'peixes',classifications:['Fera','Mágica'],titles:['Mergulhar'],rar:'ultra raro',ab:{act:1,n:'Canto Hipnótico',d:'Uma vez por rodada, troque duas criaturas adversárias de coluna, sem custo.'}});
 cr('peixes','Peixes','mares',3,1,[M('Mordida',1,'mares')],{classifications:['Fera'],titles:['Mergulhar'],rar:'raro',ab:{n:'Cardume',d:'Ao entrar em campo, você poderá procurar outra carta Peixes no deck, revelá-la, adicioná-la à mão e embaralhar.'}});
 cr('boto_cardume','Boto Rosa','mares',7,1,[M('Investida Aquática',3,'mares,inc')],{classifications:['Fera','Mágica'],rar:'comum',ab:{act:1,n:'Companheiro do Cardume',d:'Uma vez por rodada, se controlar Peixes, recupere uma Energia Mares do descarte para a mão.'}});
 O('isca_pesca','Isca de Pesca','item','isca_pesca','comum','Escolha Peixes no descarte ou no deck e adicione à mão. Se buscar no deck, embaralhe-o.',{pick:i=>fishOptions(G.p[i]),pickNo:'Nenhum Peixes no deck ou descarte.',fx:(i,s,pick)=>{const p=G.p[i],list=fishOptions(p);const ref=pick??list[0]?.ref;if(!ref||!list.some(x=>x.ref.src===ref.src&&x.ref.n===ref.n))return 'Nenhum Peixes válido.';p.hand.push(p[ref.src].splice(ref.n,1)[0]);if(ref.src==='deck')shuf(p.deck);}});
 function fishOptions(p){return ['disc','deck'].flatMap(src=>p[src].flatMap((id,n)=>id==='peixes'?[{id,ref:{src,n},deckSearch:true,tag:src==='deck'?'Deck':'Descarte'}]:[]));}
 function healSelva(i,s,n){const c=get(G.p[i],s);if(!c)return 0;const amount=Math.min(n,c.c.hp+(c.lifeAura||0)-c.hp);if(amount>0){c.hp+=amount;FXQ.push({pi:i,s,t:'+'+amount});log(c.c.name+' recupera '+amount+' HP.', i);}return amount;}
-function retreatCost(c){if(!c||c.tool==='nuvens_condutor')return 0;const def=c.c??c;if(def.el==='mares'&&G?.scen?.id==='reino_mares'&&G.p.some(p=>p.king==='vig_19'))return 0;return Math.max(0,def.ret-(G?.scen?.id==='grande_riacho'&&def.el==='mares'?1:0));}
+function retreatCost(c){if(!c||c.tool==='nuvens_condutor')return 0;const def=c.c??c;if(def.el==='mares'&&G?.scen?.id==='reino_mares'&&G.p.some(p=>p.king==='vig_19'))return 0;return Math.max(0,def.ret);}
 function selvaUsed(c){return c.selvaRound===roundNo();}
 function selvaEntry(i,c){if(!c||!['peixes','saci','c1','nuvens_correio'].includes(c.c.id))return;if(c.c.id==='saci'&&G.p[i].saciRound===roundNo())return;(G.selvaPending??=[]).push({i,id:c.c.id,round:roundNo()});}
 function selvaAttack(i){const d=G.p[1-i];for(const s of crs(d)){const c=get(d,s);if(c.c.id==='curupira'&&!selvaUsed(c))(G.selvaPending??=[]).push({i:1-i,id:'curupira',unit:c,round:roundNo()});}}
@@ -65,7 +66,22 @@ function activeSelva(i,s,pick){const p=G.p[i],c=get(p,s),op=G.p[1-i];if(!c||selv
  if(i===0&&pick===undefined)return {multi:{title:'Canto Hipnótico',groups}};
  const picks=pick??expAuto(groups);if(!expChoicesValid(groups,picks))return no('Escolha duas criaturas.');
  const [[from,to]]=picks,old=get(op,from);put(op,from,get(op,to));put(op,to,old);c.selvaRound=roundNo();log('Canto Hipnótico • Criaturas adversárias trocaram de posição.', i);return ok;}
-function healRiacho(i,pick){const p=G.p[i];if(G.over||G.cur!==i||G.followUp||G.scen?.id!=='grande_riacho'||p.riachoRound===roundNo())return no('Grande Riacho indisponível.');const list=crs(p).filter(s=>{const c=get(p,s);return c.c.el==='mares'&&c.hp<c.c.hp;}).map(s=>({id:get(p,s).c.id,ref:s,tag:'Coluna '+(+s[1]+1)}));if(!list.length)return no('Nenhuma criatura Mares ferida.');if(i===0&&pick===undefined)return {choose:{title:'Grande Riacho • Escolha uma criatura',list}};const s=pick??list[0].ref;if(!list.some(x=>x.ref===s))return no('Alvo inválido.');healSelva(i,s,1);p.riachoRound=roundNo();return ok;}
+function fishSacrificeOptions(p){
+ return expZone(p,'hand',c=>c.id==='peixes').map(x=>({...x,ref:'hand:'+x.ref})).concat(expUnits(p,u=>u.c.id==='peixes'));
+}
+function healRiacho(i,pick){
+ const p=G.p[i];
+ if(G.over||G.cur!==i||G.followUp||p.elfAttackChain||G.scen?.id!=='grande_riacho')return no('Grande Riacho indisponível.');
+ const costs=fishSacrificeOptions(p),targets=expUnits(p,u=>u.c.el==='mares'&&u.hp<u.c.hp+(u.lifeAura||0));
+ if(!costs.length||!targets.length)return no('Requer Peixes e uma criatura Mares ferida.');
+ const groups=[expGroup('Descarte Peixes da mão ou campo',costs),{...expGroup('Cure 1 HP de outra criatura Mares sua',targets),excludeCostTarget:true}];
+ if(i===0&&pick===undefined)return {multi:{title:'Grande Riacho',groups}};
+ if(pick===undefined){const cost=costs.find(x=>targets.some(t=>t.ref!==x.ref));if(!cost)return no('Sem alvo após descartar Peixes.');pick=[[cost.ref],[targets.find(t=>t.ref!==cost.ref).ref]];}
+ if(!expChoicesValid(groups,pick)||pick[0][0]===pick[1][0])return no('Escolha Peixes e um alvo diferente.');
+ const [[cost],[target]]=pick;
+ if(cost.startsWith('hand:'))expTake(p,'hand',[Number(cost.slice(5))],'disc');else leaveField(i,cost,'discard');
+ healSelva(i,target,1);return ok;
+}
 
  // Totem: sacrifica a própria criatura para causar dano de efeito, não um ataque.
 cr('totem','Totem','inc',3,0,[],{classifications:['Mágica'],rar:'comum',ab:{act:1,n:'Sacrifício',d:'Descarte este Totem do campo para causar 5 de dano de efeito a qualquer criatura adversária.'}});
