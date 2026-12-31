@@ -296,7 +296,7 @@ window.Stage=(()=>{
    const copy=document.createElement('span');copy.className='introIdentityCopy';copy.append(side,deckRow,player,subtitle);
    label.append(copy);screen.append(label);
   });
-  const mode=RUN?.event?'EVENTO':RUN?.ranked||RUN?.rankedBot?'RANQUEADA':RUN?.online?'CASUAL PRIVADO':RUN?.training?'TREINAMENTO':RUN?.free?'DUELO LIVRE':'BATALHA';
+  const mode=RUN?.event?'EVENTO':RUN?.ranked||RUN?.rankedBot?'ARENAS':RUN?.online?'CASUAL PRIVADO':RUN?.training?'TREINAMENTO':RUN?.free?'DUELO LIVRE':'BATALHA';
   const header=document.createElement('span');header.className='introHeader';
   const eyebrow=document.createElement('small');eyebrow.textContent='ARCANE DECK';
   const modeLabel=document.createElement('span');modeLabel.textContent=mode;header.append(eyebrow,modeLabel);screen.append(header);

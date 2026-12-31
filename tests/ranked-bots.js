@@ -29,7 +29,7 @@ async function run(){
  const profiles=[0,1,2,3,4,4,5].map((rank,i)=>({id:i,rank,role:i===5?'Boss':'Elite'}));
  const code=section('const seasonRanks','const rankOutcome')+section('function pickRankedBot','function launchRankedBot');
  const api=new Function('window','ENEMY_PROFILES',`
- const profile='me',RANK_TROPHY_LIMIT=5000,readSeason=()=>({points}),rankPending=s=>rankSearching&&s===queueSession;
+ const navigator={onLine:true},profile='me',RANK_TROPHY_LIMIT=5000,readSeason=()=>({points}),rankPending=s=>rankSearching&&s===queueSession;
  let points=0,rankSearching=true,rankDirectory=true,rankAssigned=null,conn=null,onlineCount=5,botCheck=null,queueSession=1,timeout,phase,peer,roster,secret;
  let launches=0,checks=0,answer=true;
  const presence={ready:()=>true,requestBot:async()=>{checks++;return answer}};

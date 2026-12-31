@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-6.7.43',net=$('#net'),panel=net.firstElementChild;
+const version='beta-6.8.0',net=$('#net'),panel=net.firstElementChild;
 const guestProfile=window.ArcaneAccount.guest?.()===true;
 const key='arcane.beta.nickname.'+window.ArcaneAccount.uid();let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
@@ -14,7 +14,15 @@ nick=typeof D.onlineNickname==='string'?D.onlineNickname:'';
 const historyKey='arcane.beta.opponents.'+window.ArcaneAccount.uid();
 const uuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 let profile=D.onlineProfile,historyCache={};
-const seasonRanks=[['Júnior',0],['Pleno',300],['Sênior',800],['Técnico',1500],['Pro',2400],['Elite',3500],['Master',RANK_TROPHY_LIMIT]];
+const seasonRanks=[
+ ['Arena 1 · Lua Cheia',0,'howl'],
+ ['Arena 2 · Silvavento',300,'elfos'],
+ ['Arena 3 · Marés',800,'mares'],
+ ['Arena 4 · Dunas',1500,'serpentes'],
+ ['Arena 5 · Lua Rubra',2400,'rubra'],
+ ['Arena 6 · Nuvens',3500,'nuvens'],
+ ['Arena 7 · Dragões',RANK_TROPHY_LIMIT,'dragoes']
+];
 const seasonKey='arcane.beta.season.1.'+profile;
 const botJournalKey='arcane.beta.bot.'+profile;
 const rankedPoints=n=>Number.isSafeInteger(n)&&n>=0?Math.min(RANK_TROPHY_LIMIT,n):0;
@@ -30,6 +38,14 @@ function rankDelta(points,opponentPoints,outcome){
 }
 function rankedMatchDelta(delta,bot){return !bot?delta:delta<0?delta*2:Math.trunc(delta/2);}
 let rankCache={points:0,results:{}};
+function arenaPeak(){
+ return Math.max(rankedPoints(D.arenaBest),rankedPoints(D.rankedSeason?.points));
+}
+window.arenaLock=key=>{
+ const tier=seasonRanks.find(([,min,pack])=>pack===key&&min>arenaPeak());
+ return tier?arenaLabel(tier):'';
+};
+function arenaLabel([name,min]){return name+' · '+min.toLocaleString('pt-BR')+' troféus';}
 function readSeason(){rankCache=accountRank(D.rankedSeason);return rankCache;}
 // Distinct vector crests, rendered locally; no external art or downloads.
 const rankCrests=[
@@ -47,14 +63,14 @@ function rankCrest(index){
 }
 window.arcaneLadder=()=>{
  const points=readSeason().points,i=rankIndex(points),next=seasonRanks[i+1],min=seasonRanks[i][1];
- return {i,points,percent:next?Math.floor((points-min)*100/(next[1]-min)):100,tiers:seasonRanks.map(([name,min],n)=>({name,min,crest:rankCrest(n)}))};
+ return {i,points,percent:next?Math.floor((points-min)*100/(next[1]-min)):100,tiers:seasonRanks.map(([name,min,key],n)=>({name,min,pack:PACKS[key].name,unlocked:arenaPeak()>=min,gold:rankGoldBase('win',true,n),crest:rankCrest(n)}))};
 };
 function seasonBar(){
   const points=readSeason().points,level=rankName(points);
   const index=seasonRanks.findIndex(([name])=>name===level);
   const next=seasonRanks[index+1],min=seasonRanks[index][1];
   const percent=next?Math.floor((points-min)*100/(next[1]-min)):100;
-  return '<div class="seasonBar">'+rankCrest(index)+'<div class="rankProgress"><small class="rankCaption">Caminho dos Troféus · '+points.toLocaleString('pt-BR')+' troféus</small><strong class="rankName">'+level+'</strong><progress max="100" value="'+percent+'" aria-label="Progresso do ranque '+level+'" aria-valuetext="'+percent+'%"></progress><small class="rankNext">'+(next?'Próximo: '+next[0]+' · '+next[1].toLocaleString('pt-BR')+' troféus':'Ranque máximo')+'</small></div></div>';
+  return '<div class="seasonBar">'+rankCrest(index)+'<div class="rankProgress"><small class="rankCaption">Caminho das Arenas · '+points.toLocaleString('pt-BR')+' troféus</small><strong class="rankName">'+level+'</strong><progress max="100" value="'+percent+'" aria-label="Progresso da arena '+level+'" aria-valuetext="'+percent+'%"></progress><small class="rankNext">'+(next?'Próximo: '+next[0]+' · '+next[1].toLocaleString('pt-BR')+' troféus':'Última arena')+'</small><small class="rankNext">Vitória · '+rankGoldBase('win',true)+' moedas contra bot · '+rankGoldBase('win',false)+' contra jogador</small></div></div>';
 }
 const outcomeFor=(winner,seat)=>winner===-1?'draw':winner===seat?'win':'loss';
 function recordRank(ctx={ranked,match,result,roster,seat}){
@@ -69,8 +85,10 @@ function recordRank(ctx={ranked,match,result,roster,seat}){
   const delta=rankDelta(current.points,opponentPoints,outcomeFor(result.winner,seat));
   const next=rankedPoints(Math.max(0,current.points+rankedMatchDelta(delta,botRank!==null)));
   const saved={points:next,results:{...current.results,[match]:next-current.points}};
-  const previous=D.rankedSeason;D.rankedSeason=saved;
-  if(!save()){D.rankedSeason=previous;return 'Não foi possível salvar o resultado ranqueado.';}rankCache=saved;
+  const previous=D.rankedSeason,oldPeak=D.arenaBest;
+  D.arenaBest=Math.max(arenaPeak(),next);
+  D.rankedSeason=saved;
+  if(!save()){D.rankedSeason=previous;D.arenaBest=oldPeak;return 'Não foi possível salvar o resultado da arena.';}rankCache=saved;
   return '';
 }
 function passResult(id){
@@ -83,8 +101,8 @@ function passResult(id){
  }
  return html;
 }
-function rankGoldBase(outcome,bot){
-  return ({win:25,draw:10,loss:5}[outcome]||0)*(bot?1:2);
+function rankGoldBase(outcome,bot,level=D.rankedSeason?rankIndex(D.rankedSeason.points):0){
+  return ({win:25+5*level,draw:10+2*level,loss:5+level}[outcome]||0)*(bot?1:2);
 }
 function rankGoldResult(gold,outcome,bot){
   if(!gold)return '';
@@ -110,7 +128,7 @@ function awardRankGold(id,outcome,bot,forfeited,random=Math.random){
 // PeerJS IDs forbid dots; keep the full dotted version for the protocol handshake.
 const queueVersion=version.replace(/\./g,'-');
 const roomId=()=> resumeRoom||(ranked?(rankAssigned?.room||'arcane-queue-'+queueVersion+'-s1-'+queueSlot):'arcane-private-'+code);
-const roomTitle=()=>ranked?'Ranqueada · Temporada 1':'Casual Privado';
+const roomTitle=()=>ranked?'Arenas · Temporada 1':'Casual Privado';
 function readHistory(){return D.rankedHistory||{};}
 function score(id){
   const r=readHistory()[id];
@@ -144,7 +162,7 @@ function display(title,html,actions={},view=''){
   panel.classList.toggle('rankedPanel',title===roomTitle()&&ranked);
   panel.dataset.duelView=view;
   const result=['win','loss','draw'].includes(view);
-  const kicker=result?(ranked?'RESULTADO · RANQUEADA':'RESULTADO · CASUAL') : view==='ranked'?'COMPETITIVO · TEMPORADA 1':view==='search'?'PAREAMENTO':view==='private'?'DUELO COM AMIGOS':'ARCANE DECK';
+  const kicker=result?(ranked?'RESULTADO · ARENAS':'RESULTADO · CASUAL') : view==='ranked'?'COMPETITIVO · TEMPORADA 1':view==='search'?'PAREAMENTO':view==='private'?'DUELO COM AMIGOS':'ARCANE DECK';
   const emblem=result?'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3 56 16 56 46 32 61 8 46 8 16Z" class="resultFrame"/><path d="M32 10 49 20 49 42 32 53 15 42 15 20Z" class="resultInset"/><path class="resultGlyph" d="'+(view==='win'?'M18 27 26 35 46 18 M23 42h18':view==='loss'?'M22 18 42 38 M42 18 22 38 M23 46h18':'M20 26h24 M20 37h24')+'"/></svg>':'';
   panel.innerHTML='<header class="duelHeading">'+emblem+'<small>'+kicker+'</small><h2>'+title+'</h2></header>'+html;
   for(const [id,fn] of Object.entries(actions)){
@@ -248,7 +266,7 @@ function form(invite=null){
     const active=activeDeck('rogue');
     const deckName=escDeck(active?.name||'Nenhum deck ativo');
     const deckArt=active?.king&&CARDS[active.king]?deckIconArt(validDeckIcon(D,active.icon)?active.icon:active.king):'';
-    display('Ranqueada','<div class="rankForm"><div class="rankOverview">'+seasonBar()+'<div class="rankPresence'+(presenceCount>0?' hasPlayers':'')+'"><span class="presenceDot" aria-hidden="true"></span><span data-online-count role="status">'+presenceLabel()+'</span></div></div><div class="rankFields"><div class="duelIdentity"><span class="duelAvatar" aria-hidden="true">'+escDeck(nick.charAt(0).toUpperCase())+'</span><div><small>Duelista</small><strong>'+escDeck(nick)+'</strong></div></div><div class="rankDeckShow"><div class="duelDeckArt">'+deckArt+'</div><div><small>Deck ativo</small><strong>'+deckName+'</strong>'+(active?'<small>'+escDeck(CARDS[active.king]?.name||'')+' · '+dsize(active.cards)+' cartas</small>':'')+'</div></div></div><p id="error" role="status"></p><div class="rankActions">'+button('findRank','Entrar na partida')+button('back','Voltar')+'</div></div>',{findRank:startRankSearch,back:menu},'ranked');
+    display('Arenas','<div class="rankForm"><div class="rankOverview">'+seasonBar()+'<div class="rankPresence'+(presenceCount>0?' hasPlayers':'')+'"><span class="presenceDot" aria-hidden="true"></span><span data-online-count role="status">'+presenceLabel()+'</span></div></div><div class="rankFields"><div class="duelIdentity"><span class="duelAvatar" aria-hidden="true">'+escDeck(nick.charAt(0).toUpperCase())+'</span><div><small>Duelista</small><strong>'+escDeck(nick)+'</strong></div></div><div class="rankDeckShow"><div class="duelDeckArt">'+deckArt+'</div><div><small>Deck ativo</small><strong>'+deckName+'</strong>'+(active?'<small>'+escDeck(CARDS[active.king]?.name||'')+' · '+dsize(active.cards)+' cartas</small>':'')+'</div></div></div><p id="error" role="status"></p><div class="rankActions">'+button('findRank','Entrar na partida')+button('back','Voltar')+'</div></div>',{findRank:startRankSearch,back:menu},'ranked');
     return;
   }
   if(invite){
@@ -359,7 +377,7 @@ function finishRankSearch(){
 }
 function pickRankedBot(random=Math.random){
   const tier=rankIndex(readSeason().points);
-  // Pro uses elite decks and Elite uses bosses, both in the fourth AI group.
+  // Arena 5 uses elite decks and Arena 6 uses bosses, both in the fourth AI group.
   const difficulty=[0,1,2,3,4,4,5][tier];
   const group=ENEMY_PROFILES.filter(p=>p.rank===difficulty&&
     (difficulty!==4||(p.role==='Boss')===(tier===5)));
@@ -410,7 +428,10 @@ function recordBotResult(id,botRank,winner){
 function trophyResult(id){
  const delta=readSeason().results[id];
  if(!Number.isSafeInteger(delta))return '';
- return '<div class="trophyResult '+(delta<0?'negative':delta>0?'positive':'')+'"><small>Variação de troféus</small><strong>'+(delta>0?'+':'')+delta.toLocaleString('pt-BR')+'</strong></div>';
+ const points=readSeason().points,level=rankIndex(points);
+ const promotion=level>rankIndex(points-delta);
+ const notice=promotion?'<p><b>'+seasonRanks[level][0]+'</b> · '+PACKS[seasonRanks[level][2]].name+' disponível na loja!</p>':'';
+ return notice+'<div class="trophyResult '+(delta<0?'negative':delta>0?'positive':'')+'"><small>Variação de troféus</small><strong>'+(delta>0?'+':'')+delta.toLocaleString('pt-BR')+'</strong></div>';
 }
 function resultActions(html){return '<footer class="duelActions">'+html+'</footer>';}
 function finishRankedBot(run,id,opponent,winner,why,forfeited){
@@ -1063,7 +1084,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   function watch(w){
    if(!w)return;
    w.addEventListener('statechange',()=>{
-    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!updatePending)notice.textContent='Beta 6.7.43 · Versão atual';},100);
+    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!updatePending)notice.textContent='Beta 6.8.0 · Versão atual';},100);
     if(w.state==='redundant'){
      if(updatePending&&!loading&&!offer()){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Download interrompido. Reconecte e tente novamente.';}
      else if(!updatePending)notice.textContent='Não foi possível baixar a atualização.';
@@ -1074,7 +1095,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
    if(checking||loading||offer())return;
    if(!navigator.onLine){
     if(updatePending){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Reconecte à internet para baixar a atualização obrigatória.';}
-    else{check.textContent='Verificar atualização';check.disabled=false;notice.textContent='Beta 6.7.43 · Sem conexão para verificar atualizações.';}
+    else{check.textContent='Verificar atualização';check.disabled=false;notice.textContent='Beta 6.8.0 · Sem conexão para verificar atualizações.';}
     return;
    }
    checking=true;checked=Date.now();notice.textContent='Verificando atualizações…';
@@ -1083,7 +1104,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
     await reg.update();
     if(!offer()){
      if(updatePending){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Atualização obrigatória ainda não disponível para instalação. Tente novamente.';}
-     else notice.textContent='Beta 6.7.43 · Versão atual';
+     else notice.textContent='Beta 6.8.0 · Versão atual';
     }
    }catch{
     if(updatePending){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Falha ao verificar. Confira a conexão e tente novamente.';}

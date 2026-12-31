@@ -1004,3 +1004,8 @@ body .card.back[data-card-back="solar"]{background-image:url("data:image/svg+xml
 #shop .backTile.isEquipped .backCopy button{background:#30263a;color:#f3d599;border-color:#9c805c;opacity:1}
 @media(max-width:600px){#shop .backGallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#shop .backPreview{--cw:clamp(76px,24vw,120px);padding:10px 5px}#shop .backCopy{padding:8px}#shop .backCopy h2{font-size:16px}#shop .backShelfHead{align-items:start;flex-direction:column;gap:5px}#shop .boxTabs button{font-size:12px;padding:7px 3px}}
 @media(max-width:310px){#shop .backGallery{grid-template-columns:1fr}}
+.arenaRewards{max-width:550px;margin:auto;text-align:left;font:14px/1.4 system-ui}
+.arenaRewards>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 10px;border-top:1px solid #e6ba7344;padding:8px}
+.arenaRewards .active{background:#e6ba7322;border-left:3px solid #e6ba73}
+.arenaRewards small{flex-basis:100%;color:#ddd1e8}
+#shop .arenaPackLock{display:block;color:#ffda92;white-space:normal;font:600 13px/1.4 system-ui;padding:8px}

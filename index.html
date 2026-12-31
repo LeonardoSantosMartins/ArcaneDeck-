@@ -2007,7 +2007,7 @@ html #map{background:var(--wood-surface);background-size:cover}
 #victoryCache .vcTorn{animation:tear .31s ease-in both}
 @media(prefers-reduced-motion:reduce){#victoryCache .vcFlip{transition:none}#victoryCache .vcTorn{animation:none}}
 
-</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.7.43"></script><script src="./full-art-framing.js"></script><script src="./deck-pdf.js?v=6.7.43"></script><style>
+</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.8.0"></script><script src="./full-art-framing.js"></script><script src="./deck-pdf.js?v=6.8.0"></script><style>
 .boxTabs,.boxShelf{display:grid;gap:12px;margin:14px auto}
 .boxTabs{grid-template-columns:1fr 1.5fr;max-width:480px;gap:6px}
 .boxTabs button,.boxShelf button{color:#ffedc9;background:linear-gradient(#30223f,#140f20);border:1px solid #9b764e;border-radius:10px;padding:10px;cursor:pointer;font:bold 15px Georgia}
@@ -2062,7 +2062,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
           <div class="entrySeparator" aria-hidden="true"><span>ou</span></div>
           <div class="entryGuest"><button type="button" id="guestLogin">Entrar como convidado</button><small>Progresso salvo neste dispositivo.</small></div>
           <button type="button" id="createCloudAccount">Usar outra conta Google</button>
-        </div><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><footer class="entryFooter"><small>Beta 6.7.43</small></footer></article></section>
+        </div><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><footer class="entryFooter"><small>Beta 6.8.0</small></footer></article></section>
     <div id="accountNotice" hidden><span></span><button id="accountRetrySync">Sincronizar</button></div>
     <div id="menu" class="screen" inert>
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
@@ -2082,7 +2082,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
       <div class="menuPanel" id="modePage" hidden>
         <header class="modeHeader"><div><small>ARCANE DECK · JOGAR</small><h2>Escolha seu duelo</h2></div><div class="modeHeaderActions"><button type="button" id="modeHistory">Histórico</button><button type="button" data-page="home">‹ Voltar</button></div></header>
         <div class="modeGrid" aria-label="Modos de jogo">
-          <article class="modeChoice selected" data-mode-choice="ranked"><button type="button" class="modeCard" data-game-mode="ranked" aria-pressed="true"><span class="modeCardType">COMPETITIVO</span><span class="modeCardIcon"><svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l20 7 52 52-15 15-52-52zM82 77l15-15 9 9-15 15m-9-4 21 21m-8-8 10-10M102 15l-20 7-24 24m-13 13-17 17 15 15 15-15M38 77L23 62l-9 9 15 15m9-4-21 21m8-8-10-10"/><path d="M60 10v15M52 18h16"/></svg></span><span class="modeCardCopy"><strong>Ranqueada</strong><span>Conquiste troféus e avance enfrentando jogadores ou bots.</span></span><small id="modeRankName">Temporada 1</small></button><div class="modeAction"><button type="button" class="primary" id="modePlay">Jogar</button></div></article>
+          <article class="modeChoice selected" data-mode-choice="ranked"><button type="button" class="modeCard" data-game-mode="ranked" aria-pressed="true"><span class="modeCardType">COMPETITIVO</span><span class="modeCardIcon"><svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l20 7 52 52-15 15-52-52zM82 77l15-15 9 9-15 15m-9-4 21 21m-8-8 10-10M102 15l-20 7-24 24m-13 13-17 17 15 15 15-15M38 77L23 62l-9 9 15 15m9-4-21 21m8-8-10-10"/><path d="M60 10v15M52 18h16"/></svg></span><span class="modeCardCopy"><strong>Arenas</strong><span>Conquiste troféus, libere pacotes e ganhe mais moedas.</span></span><small id="modeRankName">Temporada 1</small></button><div class="modeAction"><button type="button" class="primary" id="modePlay">Jogar</button></div></article>
           <article class="modeChoice" data-mode-choice="private"><button type="button" class="modeCard" data-game-mode="private" aria-pressed="false"><span class="modeCardType">COM AMIGOS</span><span class="modeCardIcon"><svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20l42-12 42 12v39q0 30-42 50Q18 89 18 59Z"/><rect x="41" y="50" width="38" height="32" rx="5"/><path d="M48 50V39a12 12 0 0 1 24 0v11m-12 13v7"/></svg></span><span class="modeCardCopy"><strong>Casual privado</strong><span>Convide por link ou use um código de sala.</span></span></button><div class="modeAction"></div></article>
           <article class="modeChoice" data-mode-choice="training"><button type="button" class="modeCard" data-game-mode="training" aria-pressed="false"><span class="modeCardType">PRÁTICA</span><span class="modeCardIcon"><svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="56" r="39"/><circle cx="60" cy="56" r="25"/><circle cx="60" cy="56" r="9"/><path d="M60 56l43-43m-19 0h19v19M35 103h50M60 95v8"/></svg></span><span class="modeCardCopy"><strong>Treinamento</strong><span>Teste qualquer carta contra a IA, sem valer pontos.</span></span></button><div class="modeAction"></div></article>
         </div>
@@ -2091,7 +2091,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
       <div class="menuPanel" id="battlePassPage" hidden></div>
       <div class="menuPanel" id="preferences" hidden>
         <header class="settingsHead"><div><small>ARCANE DECK</small><h2>Configurações</h2></div><button type="button" data-page="home">‹ Voltar</button></header>
-        <section id="settingsUpdate" class="settingsUpdate" aria-label="Atualização do jogo"><div><strong id="updateTitle">Versão do jogo</strong><small id="versionInfo" role="status" aria-live="polite">Beta 6.7.43 · Verificação automática</small></div><button id="checkVersion" type="button" disabled>Verificar atualização</button></section>
+        <section id="settingsUpdate" class="settingsUpdate" aria-label="Atualização do jogo"><div><strong id="updateTitle">Versão do jogo</strong><small id="versionInfo" role="status" aria-live="polite">Beta 6.8.0 · Verificação automática</small></div><button id="checkVersion" type="button" disabled>Verificar atualização</button></section>
         <div class="settingsLayout">
           <nav class="settingsTabs" role="tablist" aria-label="Categorias de configurações"><button type="button" role="tab" id="settings-tab-sound" data-settings-tab="sound" aria-controls="settings-sound" aria-selected="true" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z M15 9q4 3 0 6 M18 6q7 6 0 12"/></svg><span>Som</span></button><button type="button" role="tab" id="settings-tab-visual" data-settings-tab="visual" aria-controls="settings-visual" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 4h20v13H2z M8 21h8 M12 17v4"/></svg><span>Animação e qualidade</span></button><button type="button" role="tab" id="settings-tab-controls" data-settings-tab="controls" aria-controls="settings-controls" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 7h10q4 0 5 9 0 4-4 2l-3-3H9l-3 3q-4 2-4-2 1-9 5-9z M7 10v4 M5 12h4 M16 11h.01 M19 14h.01"/></svg><span>Controles</span></button><button type="button" role="tab" id="settings-tab-game" data-settings-tab="game" aria-controls="settings-game" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 3h14v18H4z M8 7h6 M8 11h6 M8 15h4 M18 3h2v16"/></svg><span>Jogo</span></button><button type="button" role="tab" id="settings-tab-account" data-settings-tab="account" aria-controls="settings-account" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3a4 4 0 1 0 0 8 4 4 0 1 0 0-8 M3 21v-2a7 7 0 0 1 7-6h4a7 7 0 0 1 7 6v2z"/></svg><span>Dados da conta</span></button></nav>
           <div class="settingsContent">
@@ -5979,7 +5979,7 @@ function renderEnemies(index=0,filter='Todos'){
   const title=id=>CARDS[id].name;
   const tile=(id,q)=>`<button class="ecCard" data-ec-card="${id}" title="Ampliar ${escDeck(title(id))}" aria-label="${escDeck(title(id))}, ${q} cópia(s)">${cardHTML(CARDS[id],null,undefined,finishes[id]||"normal")}<span class="ecQty">×${q}</span><span class="ecCardName">${escDeck(title(id))}${finishes[id]?`<small class="finish-label"> · ${CardFinishes.labels[finishes[id]]}</small>`:""}</span></button>`;
   const groups=[['Criaturas',rows=>rows.filter(([id])=>CARDS[id].type==='creature')],['Magias, itens, ferramentas e locais',rows=>rows.filter(([id])=>!['creature','energy'].includes(CARDS[id].type))],['Energias',rows=>rows.filter(([id])=>CARDS[id].type==='energy')]];
-  wrap.innerHTML=`<header class="ecHead"><div><h2>Decks dos bots</h2><p>Veja os decks que podem aparecer na fila ranqueada.</p></div><button data-ec-menu>Voltar às configurações</button></header>
+  wrap.innerHTML=`<header class="ecHead"><div><h2>Decks dos bots</h2><p>Veja os decks que podem aparecer na fila das arenas.</p></div><button data-ec-menu>Voltar às configurações</button></header>
   <div class="dmActions">${filters.map(role=>`<button data-ec-filter="${role}" aria-pressed="${role===filter}">${role} · ${role==='Todos'?ENEMY_PROFILES.length:ENEMY_PROFILES.filter(x=>x.difficulty===role).length}</button>`).join('')}</div><div class="ecList">${ENEMY_PROFILES.map((x,i)=>!matches(x)?'':`<button class="ecEnemy" data-ec-index="${i}" aria-pressed="${x===p}"><span class="ecArt">${deckIconArt(x.icon)}</span><span><strong>${escDeck(x.enemy)}</strong><small>${escDeck(x.faction)} · ${escDeck(x.name)}</small><small>${x.role==='Boss'?'Boss · ':''}${x.difficulty} · <span class="enemyStars" aria-label="${x.rank} de 5 estrelas">${enemyStars(x.rank)}</span></small></span></button>`).join('')}</div>
   <section class="ecSummary"><div class="royalPortrait">${deckIconArt(p.king)}</div><div class="lineage">${p.role==='Master'?'Master · Deus':p.role==='Boss'?'Chefe':p.role==='Elite'?'Elite':'Buxinha'} · ${title(p.king)}</div><h3>${escDeck(p.enemy)} — ${escDeck(p.name)}</h3><p><b>${escDeck(p.plan||p.faction)}</b> · ${escDeck(p.strategy)}</p><div class="ecMeta"><span>${p.role==='Boss'?'Boss · ':''}${p.difficulty} <b class="enemyStars">${enemyStars(p.rank)}</b> (${p.rank}/5)</span><span>Vida do Rei: ${enemyHP(p)} HP</span><span>${count(entries)} cartas + Rei</span><span>${count(entries.filter(([id])=>CARDS[id].type==='energy'))} energias</span><span>${finishCount("shiny")} Brilhantes</span><span>${finishCount("full")} Full Art</span></div></section>
   <div class="ecGroup"><h3>Rei equipado · fora do deck</h3><div class="ecCards">${tile(p.king,1)}</div></div>
@@ -6289,7 +6289,7 @@ function menuKing() {
   $('#setStatus').textContent =
     dsize(D.deck.cards) < 40
       ? 'Monte um deck de 40 a 60 cartas para começar.'
-      : 'Use seu deck ativo para entrar na fila ranqueada.';
+      : 'Use seu deck ativo para entrar na fila das arenas.';
 }
 function showCol(f) {
   if (!f) {
@@ -7470,7 +7470,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 6.7.43</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 6.8.0</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -7493,9 +7493,9 @@ function rules() {
  <h3>7. Magias de Ritual</h3>
  <p>Coração do Mar devolve cinco Energias Mares anexadas ao deck e convoca Nerissa do deck, da mão ou do descarte. Fúria do Oceano descarta duas Energias Mares do deck por criatura adversária escolhida, até cinco.</p><p>Com Chamado da Selva e Boitatá na mão, descarte 3 Javalis da mão ou campo e convoque Boitatá em espaço livre. Sopro da Cobra de Fogo é uma habilidade ativa, uma vez por turno: sacrifique HP do Rei, mantendo pelo menos 1 HP, e acumule o bônus para suas criaturas com exatamente Fera e Mágica enquanto Boitatá estiver em campo e não congelado.</p>
  <h3>8. Online e coleção</h3>
- <p>Monte um deck de 40 a 60 cartas da sua coleção. O deck aceita até 4 cópias por carta, exceto Energias Básicas. A Ranqueada usa seu deck ativo. No Casual Privado, entre por código e escolha um deck da coleção.</p>
- <p>Se a busca ranqueada chegar a 30 segundos sem rival humano, você enfrenta um bot. Adversários mais difíceis aparecem com mais frequência. O resultado contra o bot vale menos pontos no ranque. Uma jogada válida reinicia o relógio de 60 segundos. Se o tempo acabar, o turno passa sem atacar.</p>
- <p>Partidas ranqueadas rendem moedas. A loja vende pacotes de 3 cartas, com garantia para o primeiro Rei da expansão.</p>
+ <p>Monte um deck de 40 a 60 cartas da sua coleção. O deck aceita até 4 cópias por carta, exceto Energias Básicas. O modo Arenas usa seu deck ativo. No Casual Privado, entre por código e escolha um deck da coleção.</p>
+ <p>Se a busca nas arenas chegar a 30 segundos sem rival humano, você enfrenta um bot. Adversários mais difíceis aparecem com mais frequência. O resultado contra o bot vale menos troféus em caso de vitória. Uma jogada válida reinicia o relógio de 60 segundos. Se o tempo acabar, o turno passa sem atacar.</p>
+ <p>Cada nova arena libera um pacote na loja e aumenta o prêmio por vitória em 5 moedas contra bots e 10 contra jogadores. A recompensa segue a arena após a partida. Pacotes já liberados permanecem disponíveis. A loja vende pacotes de 3 cartas, com garantia para o primeiro Rei da expansão.</p>
  </div>
  <button id="closeRules">Voltar</button>`,
     cancel,
@@ -8372,18 +8372,20 @@ function openShop(focusKey=shopEditorReturn?shopTargetPack:null,boxes=false,scro
  <header><button type="button" onclick="returnFromShop()">‹ &nbsp; ${shopEditorReturn?'Editor de decks':'Menu'}</button><div class="purse">Saldo ${shopWallet()}</div></header>
  <nav class="boxTabs" aria-label="Loja"><button aria-pressed="${!boxes&&!backs}" onclick="openShop(null)">Pacotes</button><button aria-pressed="${boxes}" onclick="openShop(null,true)">Decks pré-montados</button><button aria-pressed="${backs}" onclick="openShop(null,'backs')">Cosméticos</button></nav>
  ${backs?cardBackShelf():boxes?deckShelf():`<div class="shopIntro"><small>Arcane Deck</small><h1>Loja de pacotes</h1>
- <p>Cada pacote contém 3 cartas. Cada região tem sua coleção. A compra avança apenas a garantia do Rei do pacote escolhido. ${devResources()?'Compras DEV não gastam ouro nem geram reembolso por Reis repetidos.':'Cada Rei repetido devolve o valor integral do pacote em moedas. Ganhe moedas ao jogar a Ranqueada.'}</p></div>
+ <p>Cada pacote contém 3 cartas. Cada região tem sua coleção. A compra avança apenas a garantia do Rei do pacote escolhido. ${devResources()?'Compras DEV não gastam ouro nem geram reembolso por Reis repetidos.':'Cada Rei repetido devolve o valor integral do pacote em moedas. Ganhe moedas ao jogar nas arenas.'}</p></div>
  <section class="dailyPack"><div class="dailyPackIcon" aria-hidden="true">✦<span>?</span>✦</div><div class="dailyPackCopy"><small>RECOMPENSA DIÁRIA</small><h2>Pacote misterioso</h2><p>Uma coleção aleatória · 3 cartas · grátis</p><small>${dailyPackAvailable(D)?'Disponível hoje':'Resgatado hoje · volte amanhã'}</small></div><button type="button" id="dailyPackClaim" ${!dailyPackAvailable(D)||D.purchase||SAVE.blocked?'disabled':''} onclick="claimDailyPack()">${dailyPackAvailable(D)?'Abrir grátis':'Já resgatado'}</button>${devResources()?'<button type="button" class="devPackReset" onclick="resetDailyPackDEV()" '+(dailyPackAvailable(D)||D.purchase||SAVE.blocked?'disabled':'')+'>↻ Resetar espera · DEV</button>':''}</section>
  ${coinBoostControls(true)}
  <div class="shopShelf">${Object.entries(PACKS)
    .map(([key, p]) => {
+     const lock=window.arenaLock(key);
      const deficit = shopCost(p.price) - D.gold;
      return `<article class="pack ${key}${focusKey===key?' focusedPack':''}" data-shop-pack="${key}">
  ${packWrapper(key)}
  <div class="packInfo"><span class="packStars" role="img" aria-label="Força do pacote ${p.stars} de 5">${'★'.repeat(p.stars)}<span>${'☆'.repeat(5-p.stars)}</span></span><small>${packPlaces[key]}<br>${packProgress(key)}</small><button class="catalog" onclick="contents('${key}')">Ver as ${p.tiers.flat().length} cartas ›</button>
- <button class="buy" data-buy="${key}" ${deficit > 0 || SAVE.blocked ? 'disabled' : ''} onclick="buyPack('${key}')">Comprar · ${coin(p.price)}</button>
+${lock?`<span class="arenaPackLock">🔒 Liberado na ${lock}</span>`:` <button class="buy" data-buy="${key}" ${deficit > 0 || SAVE.blocked ? 'disabled' : ''} onclick="buyPack('${key}')">Comprar · ${coin(p.price)}</button>
  <button class="buy bundleBuy" ${D.gold<shopCost(Math.floor(p.price*5*.95))||SAVE.blocked?'disabled':''} onclick="buyPack('${key}',false,5)">5 pacotes · ${coin(Math.floor(p.price*5*.95))}<small>5% de desconto</small></button>
- <span>${SAVE.blocked ? 'Gravação indisponível' : deficit > 0 ? `${deficit === 1 ? 'Falta 1 moeda' : 'Faltam ' + deficit + ' moedas'}` : devResources()?'Sem custo · DEV':'Saldo suficiente'}</span></div>
+ <span>${SAVE.blocked ? 'Gravação indisponível' : deficit > 0 ? `${deficit === 1 ? 'Falta 1 moeda' : 'Faltam ' + deficit + ' moedas'}` : devResources()?'Sem custo · DEV':'Saldo suficiente'}</span>`}
+ </div>
  </article>`;
    })
    .join('')}</div>
@@ -8415,6 +8417,8 @@ function buyPack(key,freeDaily=false,count=1) {
     modal.classList.contains('on')
   )
     return;
+  const lock=window.arenaLock(key);
+  if(!freeDaily&&lock)return toast('Disponível na '+lock);
   const pack = PACKS[key];
   const day=dailyPackDay();
   if(freeDaily&&!dailyPackAvailable(D,day))return;
@@ -8531,7 +8535,7 @@ const POOL = (t) =>
         arcane: ['spell', 'item', 'trap', 'tool', 'scenario'].includes(c.type),
       })[t],
   );
-const save=()=>SAVE.store(D),encLabel=()=>RUN?.previewStage!=null?'Desafio DEV':RUN?.event?'Desafio mensal':RUN?.online?(RUN.ranked?'Ranqueada · Temporada 1':'Casual Privado'):RUN?.rankedBot?'Bot · '+(G?.profile?.enemy||''):RUN?.free?'Partida livre · '+(G?.profile?.enemy||''):G?.profile?`${G.profile.enemy} · ${G.profile.name} · ${enemyStars(G.profile.rank)}`:'Batalha';
+const save=()=>SAVE.store(D),encLabel=()=>RUN?.previewStage!=null?'Desafio DEV':RUN?.event?'Desafio mensal':RUN?.online?(RUN.ranked?'Arenas · Temporada 1':'Casual Privado'):RUN?.rankedBot?'Bot · '+(G?.profile?.enemy||''):RUN?.free?'Partida livre · '+(G?.profile?.enemy||''):G?.profile?`${G.profile.enemy} · ${G.profile.name} · ${enemyStars(G.profile.rank)}`:'Batalha';
 // ---------- geração do mapa
 function genMap() {
   const L = [[{ t: 'start', x: 50 }]],
@@ -8685,7 +8689,7 @@ function abandonRun(){
   if(G?.lessonGuided)return ArcaneLesson.exit();
   if(!RUN||G?.over)return;
   if(RUN.rankedBot){
-    if(confirm('Desistir da partida ranqueada contra o bot?')){
+    if(confirm('Desistir da partida de arena contra o bot?')){
       RUN.forfeited=true;
       endGame(1,'Partida encerrada por desistência.');
     }
@@ -9232,8 +9236,8 @@ if (window !== top && location.search==='?referee') {
 
 </script>
   <section hidden id="net"><article></article></section>
-    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.7.43"></script><script src="./deck-shop.js"></script>
-<script src="./battle-pass.js"></script><link rel="stylesheet" href="./lesson.css"><script src="./lesson.js"></script><script src="./account.js?v=6.7.43"></script>
+    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.8.0"></script><script src="./deck-shop.js"></script>
+<script src="./battle-pass.js"></script><link rel="stylesheet" href="./lesson.css"><script src="./lesson.js"></script><script src="./account.js?v=6.8.0"></script>
 <link rel="stylesheet" href="./lore.css"><script src="./lore.js"></script>
 <link rel="stylesheet" href="./arena.css"><script src="./arena.js"></script>
 <link rel="stylesheet" href="./special.css"><script src="./summons.js"></script><script src="./events.js"></script>

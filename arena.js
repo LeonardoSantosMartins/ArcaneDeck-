@@ -86,7 +86,7 @@ window.arenaImpact=(node,element)=>{
 };
 const home=$('#home'),modes=$('#modePage'),make=(tag,cls,html='')=>{const el=document.createElement(tag);el.className=cls;el.innerHTML=html;return el};
 const bar=make('header','arenaBar'),nav=make('nav','arenaNav'),hero=make('section','arenaHero'),rank=make('button','arenaProfile'),coins=make('span','arenaCoins'),rail=make('button','arenaRail'),settings=home.querySelector('[data-page="preferences"]'),sound=make('button','arenaSquare',ico('sound'));
-rank.setAttribute('aria-label','Ver ranques da temporada');rail.setAttribute('aria-label','Ver progresso na temporada');
+rank.setAttribute('aria-label','Ver arenas da temporada');rail.setAttribute('aria-label','Ver progresso na temporada');
 settings.className='arenaSquare';settings.innerHTML=ico('gear');settings.title='Configurações';settings.setAttribute('aria-label',settings.title);
 sound.title='Som';sound.setAttribute('aria-label','Som');sound.onclick=()=>ARCANE_AUDIO.open();
 bar.append(rank,coins,sound,settings);
@@ -116,19 +116,19 @@ for(let i=0;i<17;i++){const x=make('i','');x.style.cssText='left:'+((i*47)%100)+
 home.prepend(dust);
 modes.querySelector('.modeHeader').after(rail);
 const ranks=make('dialog','arenaRanks');ranks.setAttribute('aria-labelledby','arenaRankHeading');document.body.append(ranks);
-const progress=p=>'<progress max="100" value="'+p+'" aria-label="Progresso do ranque"></progress>';
+const progress=p=>'<progress max="100" value="'+p+'" aria-label="Progresso da arena"></progress>';
 const trophyIcon='<svg class="trophyIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8v7a4 4 0 0 1-8 0V3ZM8 5H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 14v5m-4 2h8m-7-2h6"/></svg>';
 const trophyCount=n=>n.toLocaleString('pt-BR');
 function ladder(data,details=false){
- return data.tiers.map(({name,crest,min},n)=>'<span class="'+(n===data.i?'current':n<data.i?'won':'locked')+'" '+(n===data.i?'aria-current="step"':'')+'>'+crest+'<b>'+name+'</b>'+(details?'<em class="trophyMilestone">'+trophyIcon+trophyCount(min)+'</em>':'')+'</span>').join('');
+ return data.tiers.map(({name,crest,min},n)=>'<span class="'+(n===data.i?'current':n<data.i?'won':'locked')+'" '+(n===data.i?'aria-current="step"':'')+'>'+crest+'<b>Arena '+(n+1)+'</b>'+(details?'<em class="trophyMilestone">'+trophyIcon+trophyCount(min)+'</em>':'')+'</span>').join('');
 }
 function trophySummary(data){
  const next=data.tiers[data.i+1];
- return '<div class="trophyBalance">'+trophyIcon+'<strong>'+trophyCount(data.points)+'</strong><span>Troféus atuais</span></div><strong class="trophyCurrent">'+data.tiers[data.i].name+'</strong><p>'+(next?'Faltam <b>'+trophyCount(Math.max(0,next.min-data.points))+' troféus</b> para '+next.name:'Ranque máximo alcançado')+'</p><p class="trophyHint">Ganhe troféus ao vencer partidas ranqueadas. Derrotas reduzem seu total.</p>';
+ return '<div class="trophyBalance">'+trophyIcon+'<strong>'+trophyCount(data.points)+'</strong><span>Troféus atuais</span></div><strong class="trophyCurrent">'+data.tiers[data.i].name+'</strong><p>'+(next?'Faltam <b>'+trophyCount(Math.max(0,next.min-data.points))+' troféus</b> para '+next.name:'Última arena alcançada')+'</p><p class="trophyHint">Ganhe troféus ao vencer duelos nas arenas. Derrotas reduzem seu total. Os pacotes liberados continuam na loja.</p><p>Moedas por vitória · Bot / Jogador</p><div class="arenaRewards">'+data.tiers.map((t,i)=>'<div class="'+(i===data.i?'active':'')+'"><b>'+t.name+'</b><span>'+t.gold+' / '+(2*t.gold)+' moedas</span><small>'+(t.unlocked?'✓ ':'🔒 ')+t.pack+' · '+trophyCount(t.min)+' troféus</small></div>').join('')+'</div>';
 }
 rank.onclick=rail.onclick=()=>{
  const data=window.arcaneLadder?.();if(!data)return;
- ranks.innerHTML='<form method="dialog"><button aria-label="Fechar">×</button></form><small>Temporada 1</small><h2 id="arenaRankHeading">Caminho dos Troféus</h2><div class="arenaTrack">'+ladder(data,true)+'</div>'+trophySummary(data);
+ ranks.innerHTML='<form method="dialog"><button aria-label="Fechar">×</button></form><small>Temporada 1</small><h2 id="arenaRankHeading">Caminho das Arenas</h2><div class="arenaTrack">'+ladder(data,true)+'</div>'+trophySummary(data);
  ranks.showModal();
 };
 window.refreshArena=()=>{
@@ -137,7 +137,7 @@ window.refreshArena=()=>{
  rank.innerHTML=tier.crest+'<span><b>'+escDeck(D.onlineNickname||'Duelista')+'</b><small>'+tier.name+' · '+trophyCount(data.points)+' troféus</small>'+progress(data.percent)+'</span>'+ico('next');
  coins.innerHTML=coin(D.gold);
  deck.textContent='Deck ativo · '+(activeDeck('rogue')?.name||CARDS[D.deck.king].name);
- rail.setAttribute('aria-label','Caminho dos Troféus · '+trophyCount(data.points)+' troféus');
+ rail.setAttribute('aria-label','Caminho das Arenas · '+trophyCount(data.points)+' troféus');
  rail.innerHTML='<span class="arenaTrack">'+ladder(data)+'</span>';
 };
 if(typeof D!=='undefined')window.refreshArena();
