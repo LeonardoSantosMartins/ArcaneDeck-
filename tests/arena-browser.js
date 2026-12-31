@@ -13,7 +13,7 @@ const {rankCrest,ladder}=new Function('window','PACKS','player',
  'const readSeason=()=>({points:player.points}),rankIndex=points=>seasonRanks.findLastIndex(([,min])=>points>=min),arenaPeak=()=>player.peak,rankGoldBase=()=>25;'+
  section(beta,'const rankCrests','function seasonBar()')+'return {rankCrest,ladder:window.arcaneLadder};')(window,PACKS,player);
 const {arenaBrowseHTML,currentArenaRail}=new Function('PACKS','CARDS','TIERS','packOdds','escDeck','cardHTML','trophyIcon','trophyCount','ico','progress',
- section(arena,'function arenaCatalog(','let arenaPreview=')+section(arena,'function currentArenaRail(','window.refreshArena=')+
+ section(arena,'const arenaVisuals=','let arenaPreview=')+section(arena,'function currentArenaRail(','window.refreshArena=')+
  'return {arenaBrowseHTML,currentArenaRail};')(PACKS,CARDS,['Comum','Raro'],()=>[100,0],String,c=>'<div>'+c.name+'</div>','',String,()=>'',()=>'<progress></progress>');
 let data=ladder();
 assert.deepEqual(data.tiers.map(t=>t.packKeys),expected.map((key,i)=>i?[key]:[key,'mares']));
