@@ -92,7 +92,7 @@ sound.title='Som';sound.setAttribute('aria-label','Som');sound.onclick=()=>ARCAN
 bar.append(rank,coins,sound,settings);
 const play=$('#online'),status=home.querySelector('[data-online-count]'),deck=make('div','arenaActive');
 play.innerHTML=ico('used')+'<span>Duelar</span>'+ico('next');
-const heading=home.querySelector('h1');heading.innerHTML='Arcane <span>Deck</span>';
+const heading=home.querySelector('h1');
 hero.append(home.querySelector('.sub'),heading,home.querySelector('.divider'),deck,play,status);
 const book=make('button','');book.onclick=()=>window.ArcaneLore?.open(book);
 for(const [el,k,name] of [[$('#collection'),'deck','Meus decks'],[home.querySelector('[onclick*="Shop"]'),'shop','Loja'],[home.querySelector('[onclick*="BattlePass"]'),'pass','Passe de batalha']]){

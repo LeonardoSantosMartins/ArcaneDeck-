@@ -1156,3 +1156,14 @@ body .card.back[data-card-back="solar"]{background-image:url("data:image/svg+xml
  .arenaRanks .arenaCatalogCard>span{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){.arenaRanks *{transition:none!important}}
+
+/* Official wordmark supplied by the developer; preserve its original colors and alpha. */
+.officialGameLogo{display:block;width:100%;height:auto;object-fit:contain;user-select:none}
+#menu #home .arenaHero h1.officialBrandTitle{display:block;width:100%;max-width:680px;min-width:0;margin:0;line-height:0;text-shadow:none}
+#menu #home .arenaHero .officialGameLogo{max-height:clamp(100px,24dvh,260px);filter:drop-shadow(0 3px 2px #09050d) drop-shadow(0 6px 14px #0a071dcc)}
+#accountGate .entryBrand h1.officialBrandTitle{width:100%;min-width:0;line-height:0;margin:0}
+#accountGate .entryBrand .officialGameLogo{max-height:clamp(100px,32dvh,310px);filter:drop-shadow(0 4px 9px #06030caa)}
+.packArt .officialPackBrand{display:flex;align-items:center;justify-content:center;top:8%;width:98%;padding:0 0 3%;transform:none;border-bottom:1px solid color-mix(in srgb,var(--metal) 70%,transparent)}
+.packArt .officialPackBrand .officialGameLogo{width:100%;height:auto;filter:drop-shadow(0 1px 2px #000d)}
+@media(max-width:740px){#accountGate .entryBrand .officialGameLogo{max-height:130px}#menu #home .arenaHero .officialGameLogo{max-height:clamp(90px,19dvh,180px)}}
+@media(max-height:510px) and (orientation:landscape){#menu #home .arenaHero .officialGameLogo{max-height:24dvh}#accountGate .entryBrand .officialGameLogo{max-height:30dvh}}
