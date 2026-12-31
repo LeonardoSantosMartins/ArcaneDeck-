@@ -2007,7 +2007,7 @@ html #map{background:var(--wood-surface);background-size:cover}
 #victoryCache .vcTorn{animation:tear .31s ease-in both}
 @media(prefers-reduced-motion:reduce){#victoryCache .vcFlip{transition:none}#victoryCache .vcTorn{animation:none}}
 
-</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.7.33"></script><script src="./full-art-framing.js"></script><script src="./deck-pdf.js?v=6.7.33"></script><style>
+</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.7.34"></script><script src="./full-art-framing.js"></script><script src="./deck-pdf.js?v=6.7.34"></script><style>
 .boxTabs,.boxShelf{display:grid;gap:12px;margin:14px auto}
 .boxTabs{grid-template-columns:1fr 1.5fr;max-width:480px;gap:6px}
 .boxTabs button,.boxShelf button{color:#ffedc9;background:linear-gradient(#30223f,#140f20);border:1px solid #9b764e;border-radius:10px;padding:10px;cursor:pointer;font:bold 15px Georgia}
@@ -2062,7 +2062,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
           <div class="entrySeparator" aria-hidden="true"><span>ou</span></div>
           <div class="entryGuest"><button type="button" id="guestLogin">Entrar como convidado</button><small>Progresso salvo neste dispositivo.</small></div>
           <button type="button" id="createCloudAccount">Usar outra conta Google</button>
-        </div><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><footer class="entryFooter"><small>Beta 6.7.33</small></footer></article></section>
+        </div><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><footer class="entryFooter"><small>Beta 6.7.34</small></footer></article></section>
     <div id="accountNotice" hidden><span></span><button id="accountRetrySync">Sincronizar</button></div>
     <div id="menu" class="screen" inert>
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
@@ -2091,7 +2091,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
       <div class="menuPanel" id="battlePassPage" hidden></div>
       <div class="menuPanel" id="preferences" hidden>
         <header class="settingsHead"><div><small>ARCANE DECK</small><h2>Configurações</h2></div><button type="button" data-page="home">‹ Voltar</button></header>
-        <section id="settingsUpdate" class="settingsUpdate" aria-label="Atualização do jogo"><div><strong id="updateTitle">Versão do jogo</strong><small id="versionInfo" role="status" aria-live="polite">Beta 6.7.33 · Verificação automática</small></div><button id="checkVersion" type="button" disabled>Verificar atualização</button></section>
+        <section id="settingsUpdate" class="settingsUpdate" aria-label="Atualização do jogo"><div><strong id="updateTitle">Versão do jogo</strong><small id="versionInfo" role="status" aria-live="polite">Beta 6.7.34 · Verificação automática</small></div><button id="checkVersion" type="button" disabled>Verificar atualização</button></section>
         <div class="settingsLayout">
           <nav class="settingsTabs" role="tablist" aria-label="Categorias de configurações"><button type="button" role="tab" id="settings-tab-sound" data-settings-tab="sound" aria-controls="settings-sound" aria-selected="true" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z M15 9q4 3 0 6 M18 6q7 6 0 12"/></svg><span>Som</span></button><button type="button" role="tab" id="settings-tab-visual" data-settings-tab="visual" aria-controls="settings-visual" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 4h20v13H2z M8 21h8 M12 17v4"/></svg><span>Animação e qualidade</span></button><button type="button" role="tab" id="settings-tab-controls" data-settings-tab="controls" aria-controls="settings-controls" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 7h10q4 0 5 9 0 4-4 2l-3-3H9l-3 3q-4 2-4-2 1-9 5-9z M7 10v4 M5 12h4 M16 11h.01 M19 14h.01"/></svg><span>Controles</span></button><button type="button" role="tab" id="settings-tab-game" data-settings-tab="game" aria-controls="settings-game" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 3h14v18H4z M8 7h6 M8 11h6 M8 15h4 M18 3h2v16"/></svg><span>Jogo</span></button><button type="button" role="tab" id="settings-tab-account" data-settings-tab="account" aria-controls="settings-account" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3a4 4 0 1 0 0 8 4 4 0 1 0 0-8 M3 21v-2a7 7 0 0 1 7-6h4a7 7 0 0 1 7 6v2z"/></svg><span>Dados da conta</span></button></nav>
           <div class="settingsContent">
@@ -2315,7 +2315,7 @@ cr('c8', 'Raposa do Mato', 'ar', 4, 0, [M('Mordida Rápida', 1, 'inc')], {
   ab: {
     act: 1,
     n: 'Astúcia',
-    d: '1x por turno (inclusive no Banco): olhe as 3 cartas do topo do Deck; se houver Fera Básica, pegue uma e embaralhe o Deck.',
+    d: 'Uma vez por rodada, veja as 3 cartas do topo do seu deck. Se houver uma Fera Básica, pegue uma e adicione-a à sua mão. Embaralhe seu deck.',
   },
 });
 cr('c9', 'Cão Guardião', 'terra', 8, 2, [M('Cabeçada', 2, 'terra')], {
@@ -2408,8 +2408,8 @@ O(
   'trap',
   't2',
   'incomum',
-  'Posicione virada para baixo. Quando o Adversário declarar um ataque, se você controlar 3 ou mais Feras, cause 3 de dano à criatura atacante.',
-  { dmg: 3 },
+  'Quando o adversário declarar um ataque, se você controlar pelo menos 3 Feras, você pode ativar esta Armadilha. Cause 5 de dano à criatura atacante.',
+  { dmg: 5 },
 );
 O(
   'f1',
@@ -2588,7 +2588,7 @@ expCr('serpente_alquimista','Serpente Alquimista','floresta',6,1,[M('Cuspe Ácid
 expCard('transfusao_toxica','Transfusão Tóxica','spell','Retire todos os marcadores de dano de uma criatura aliada Envenenada e coloque-os em outra criatura.',{rar:'ultra raro'});
 expCard('farejar_ferramentas','Farejar Ferramentas','item','Olhe as 6 cartas do topo do deck. Pegue uma Ferramenta, se houver, e embaralhe o deck inteiro.');
 expCard('armadilha_gelida','Armadilha Gélida','trap','Quando o adversário atacar, congele a criatura atacante e cancele o ataque.',{rar:'raro',condition:'ice',cancelAttack:true,anyTrap:true});
-expCard('vento_gelido','Vento Gélido','spell','Escolha uma criatura adversária e aplique Gelo.',{rar:'raro'});
+expCard('vento_gelido','Vento Gélido','spell','Congele todas as criaturas em campo, dos dois lados, que não tenham nenhuma condição de status.',{rar:'raro'});
 expCard('novo_horizonte','Novo Horizonte','spell','Embaralhe as demais cartas da sua mão no deck e compre 5 cartas.');
 expCr('dragao_brasa','Dragão de Brasa','chama',10,1,[M('Sopro Ígneo',6,'chama,chama')],{classifications:['Dragão'],rar:'raro',ab:{act:1,n:'Absorção de Chamas',d:'Uma vez por rodada, anexe uma Energia Chamas do deck a este Dragão.'}});
 expCr('dragao_prisma','Dragão Prismático','arcana',8,1,[M('Rajada Prismática',15,'dif,dif,dif,dif,dif')],{classifications:['Dragão','Mágica'],rar:'ultra raro'});
@@ -3454,8 +3454,8 @@ function power(i, a, m) {
   const others=liveUnits(p).filter(u=>u!==a);
   if(a.c.family!=null&&a.c.id!=='vig_11')d+=storyPower(i,a,others);
   if(G.scen?.id==='vig_8'&&isLive(a))d+=G.p.reduce((sum,p)=>sum+(p.energyDiscardTurn===G.tn?(p.energyDiscardCount||0):0),0);
-  if(isB(a)&&others.some(u=>['c6','c7'].includes(u.c.id)&&!frozen(u)))d+=2*others.filter(isB).length;
-  return Math.max(0,d+seaPower(p,a));
+  d+=packAttackBonus(a,others)+iriaAttackBonus(a);
+  return Math.max(0,d+seaPower(p,a)-formationPenalty(p));
 }
 // Usado tanto para a prévia da IA quanto para a resolução real.
 function damagePreview(p, c, n) {
@@ -3683,11 +3683,11 @@ function doAttack(i,tg,mi,use,source,lane=source,continuing=false){
   a.att=true;
 
   // A armadilha resolve antes de qualquer animação, som de ataque ou dano do golpe.
-  let stopped=false,shield=0;
+  let stopped=false;
   if(rdy&&use!==false){
     const t=CARDS[d.bench[+ts[1]].trap];discardUsedCard(1-i,t.id,d.bench[+ts[1]].finish,ts,t.dmg?0:160,t.dmg?{slot:source,id:a.c.id}:null);d.bench[+ts[1]]=null;
     log(`🪤 ${t.name} ativada!`, 1-i);ANIMQ.push({t:'trigger',pi:1-i,s:ts,id:t.id});sfx('trap');
-    if(t.id==='formacao')shield=Math.min(4,liveUnits(d).filter(x=>hasClass(x,'Fera')).length-1);
+    if(t.id==='formacao')activateFormation(p,d,1-i);
     if(t.dmg)dmg(i,source,t.dmg,1-i);
     if(t.cancelAttack)stopped=true;
     if(t.condition&&get(p,source)===a)applyCondition(a,t.condition);
@@ -3700,14 +3700,14 @@ function doAttack(i,tg,mi,use,source,lane=source,continuing=false){
   log(`⚔ ${a.c.name} usa ${m.n}!`, i);
   ANIMQ.push({t:'atk',pi:i,s:source,tg,id:a.c.id,move:m.n,target:tg==='k'?CARDS[d.king].name:get(d,tg)?.c?.name});
   sfx(a.c.el||'inc');
-  const n=Math.max(0,power(i,a,m)-shield),victim=get(d,tg),drain=a.tool==='vampiricas'&&victim?.poison&&damagePreview(d,victim,n).amount>0;
+  const n=power(i,a,m),victim=get(d,tg),drain=a.tool==='vampiricas'&&victim?.poison&&damagePreview(d,victim,n).amount>0;
   if(isB(a.c.id)&&crs(p).some(s=>get(p,s)!==a&&get(p,s).c.id==='c6'&&!frozen(get(p,s)))&&crs(p).some(s=>isB(get(p,s).c.id)&&get(p,s).c.name!==a.c.name))sfx('skillPack','fx',.07);
   a.hit=true;
   if(m.disableJump)a.jumpDisabledRound=roundNo();
   const attack=new Set();
   dmg(1-i,tg,n,i,attack);
   if(drain&&get(p,source)===a)healSelva(i,source,2);
-  if(m.condition&&tg!=='k'&&!G.over)applyCondition(get(d,tg),m.condition);
+  if(m.condition&&tg!=='k'&&!G.over&&victim&&get(d,tg)===victim)applyCondition(victim,m.condition);
   foxPoisonKnockout(i,m,attack);
   return ok;
 }
@@ -3901,7 +3901,7 @@ function expPlan(i,k,s){
    return plan([expGroup(dragon?'Elementos diferentes':'Nomes diferentes',options,1,2)],([a])=>expTake(p,'deck',a,'hand',true),([a])=>new Set(a.map(key)).size===a.length);
  }
  case 'farejar_ferramentas':{const peek=expPeek(p,6,c=>c.type==='tool');const n=peek.some(x=>x.ok)?1:0;return plan([expGroup('Examine 6 cartas e escolha uma Ferramenta, se houver',peek,n,n)],([a])=>expTake(p,'deck',a,'hand',true));}
- case 'vento_gelido':return plan([expGroup('Escolha uma criatura adversária',V(u=>!u.ice))],([[a]])=>applyCondition(get(op,a),'ice'));
+ case 'vento_gelido':return frostWindTargets().length?plan([],()=>frostWind()):null;
  case 'novo_horizonte':if(p.deck.length+p.hand.length-1<5)return null;return plan([],()=>{returnHandToDeck(p);shuf(p.deck);for(let n=0;n<5&&!G.over;n++)draw(i);});
  default:return null;
  }
@@ -4353,7 +4353,12 @@ function expAI(id){const p=G.p[1],k=p.hand.indexOf(id),c=CARDS[id];if(k<0||!c||c
    else {if(p.hand.length>=6||g.list.length<2&&liveUnits(p).length&&p.hand.length>2)return;g.list.sort((x,y)=>botSearchValue(p,y.id)-botSearchValue(p,x.id));}
    return play(1,k,undefined,expAuto(plan.groups));
  }
- if(id==='vento_gelido'){const plan=expPlan(1,k);if(!plan?.groups[0].list.length)return;const g=plan.groups[0];const score=x=>{const u=get(G.p[0],x.ref);return Math.max(0,...u.c.moves.filter(m=>canPay(u,m.cost)).map(m=>power(0,u,m)))+u.en.length;};g.list.sort((x,y)=>score(y)-score(x));if(score(g.list[0])<2)return;return play(1,k,undefined,expAuto(plan.groups));}
+ if(id==='vento_gelido'){
+   const plan=expPlan(1,k);if(!plan)return;
+   const threat=(side)=>liveUnits(G.p[side]).filter(u=>!u.poison&&!u.ice).reduce((n,u)=>n+Math.max(0,...u.c.moves.filter(m=>canPay(u,m.cost)).map(m=>power(side,u,m)))+1,0);
+   if(threat(0)<=threat(1))return;
+   return play(1,k);
+ }
  if(id==='oferta_floral'||id==='troca_suprimentos'){
    const plan=expPlan(1,k);if(!plan||plan.groups.some(g=>g.list.length<g.min))return;
    const groups=plan.groups,g=groups[0];if(p.hand.length<(id==='oferta_floral'?4:5))return;
@@ -4675,11 +4680,12 @@ function resolveAbility(i, s, pick) {
   if (G.followUp && c.c.id !== 'cuca') return no('Conclua o ataque da Cuca.');
   if (c.c.id==='totem') {const result=sacrificeTotem(i,s,pick);if(result?.ok)sfx('skillSacrifice');return result;}
   if (['iara','boto_cardume'].includes(c.c.id)) {const result=activeSelva(i,s,pick);if(result?.ok)sfx(c.c.id==='iara'?'skillHypnosis':'skillWater');return result;}
-  if (c.ab) return no('Habilidade já usada neste turno.');
+  if (c.c.id==='c8'?foxUsed(c):c.ab) return no('Habilidade já utilizada.');
   if(c.c.seaActive)return seaAbility(i,c,pick);
   if (c.c.id === 'cuca') return extraAttack(i, c, pick);
   if (G.followUp) return no('Conclua o ataque da Cuca.');
   const top = p.deck.slice(0, 3);
+  if(!top.length)return no('O deck está vazio.');
   let j;
   if (i == 0) {
     if (pick === undefined) {
@@ -4696,11 +4702,12 @@ function resolveAbility(i, s, pick) {
       .map((x, n) => n)
       .filter((n) => isB(top[n]))
       .sort((a, b) => CARDS[top[b]].hp - CARDS[top[a]].hp)[0];
+  c.foxRound=roundNo();
   c.ab = true;
   sfx('skillSearch');
   if (j !== undefined) {
-    const id = p.deck.splice(j, 1)[0];
-    p.hand.push(id);
+    const id = p.deck[j];
+    expTake(p,'deck',[j],'hand');
     log(`🦊 Astúcia encontra ${CARDS[id].name}.`, i);
     if (i === 0) {
       toast(CARDS[id].name + ' foi para a mão.');
@@ -4854,7 +4861,7 @@ async function runAI() {
 
     if ((!crs(me).length || SIDE.filter(x=>!raw(me,x)).length>1 || !me.hand.concat(me.deck).some(id=>['spell','item','trap'].includes(CARDS[id]?.type))) && aiHowl()) await step();
     for (const s of crs(me))
-      if ((get(me,s).c.id==='c8'&&!get(me,s).ab)||(['iara','boto_cardume'].includes(get(me,s).c.id)&&!selvaUsed(get(me,s)))) {
+      if ((get(me,s).c.id==='c8'&&!foxUsed(get(me,s)))||(['iara','boto_cardume'].includes(get(me,s).c.id)&&!selvaUsed(get(me,s)))) {
         if(botUseAbility(me,s))await step();
       }
     for(const id of ['elfo_aprendiz','vig_4']){
@@ -5150,7 +5157,7 @@ function creatureActionReady(s){
    const plan=channel(0,s);
    return !!plan?.multi&&actionGroupsReady(plan.multi.groups);
  }
- if(u.ab)return false;
+ if(id==='c8'?foxUsed(u):u.ab)return false;
  if(u.c.seaActive){
    const plan=seaAbility(0,u);
    return !!plan?.multi&&actionGroupsReady(plan.multi.groups);
@@ -5687,7 +5694,7 @@ function pop() {
         h += `<button data-mv="${i}" ${o ? '' : 'disabled'} style="${planned === i ? 'outline:2px solid gold;' : ''}${o ? '' : 'opacity:.5'}">${planned===i?'✓':'⚔'} ${m.n} — ${power(0, c, m)} ${m.cost.map(chip).join('')}</button>`;
       });
     if (c.c.ab?.act && c.c.id !== 'cuca')
-      {const used=c.c.id==='pescador_costa'?c.fished===roundNo():['iara','boto_cardume'].includes(c.c.id)?selvaUsed(c):activePowers.includes(c.c.id)?activePowerUsed(c):c.ab;const blocked=frozen(c)||me.elfAttackChain||(c.c.id==='vig_2'&&(!c.en.length||me.hp>=me.max));h += `<button data-ab="${s.s}" ${used||blocked ? 'disabled' : ''}>★ ${c.c.ab.n}${used ? ' · Usada' : blocked?' · Indisponível':''}</button>`;}
+      {const used=c.c.id==='pescador_costa'?c.fished===roundNo():['iara','boto_cardume'].includes(c.c.id)?selvaUsed(c):activePowers.includes(c.c.id)?activePowerUsed(c):c.c.id==='c8'?foxUsed(c):c.ab;const blocked=frozen(c)||me.elfAttackChain||(c.c.id==='vig_2'&&(!c.en.length||me.hp>=me.max));h += `<button data-ab="${s.s}" ${used||blocked ? 'disabled' : ''}>★ ${c.c.ab.n}${used ? ' · Usada' : blocked?' · Indisponível':''}</button>`;}
     const destinations=fieldSlots.filter(x=>moveCheck(me,s.s,x).ok);
     h+=`<button data-stage-move ${destinations.length?'':'disabled'}>↔ Mover · ${retreatCost(c)} energia(s)</button>`;
     h+='<div class="hint">'+(frozen(c)?'Congelada':planned<0?'Sem golpe disponível':('Ao passar · '+c.c.moves[planned].n+(c.c.id==='mares_feiticeira'?' · escolha até '+seaTargets(0).max+' alvos':' · coluna '+(+s.s[1]+1))))+'</div>';
@@ -7315,7 +7322,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 6.7.33</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 6.7.34</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -7390,13 +7397,16 @@ function creatureMarks(unit,pi){
    action.push(unit.c.id==='cerberos'?'Ataques utilizados: '+count+'/3. Fúria Tríplice permite ataques adicionais pagando 2 Energias anexadas e mantendo o custo do golpe.':elf&&count===1?'Ataque: 1 de 2 utilizado. A Marcha dos Elfos permite mais um ataque, se as regras permitirem.':elf&&count>=2?'Ataque: 2 de 2 utilizados.':unit.c.id==='cuca'&&count===1&&G.cur===pi&&!G.over&&extraReady(pi,unit)?'Ataque utilizado. A Cuca ainda pode ativar Ataque Extra se pagar seu custo.':'O ataque normal já foi utilizado (mesmo se interrompido por uma armadilha).');
    action.push('Os ataques são renovados no início do próximo turno do controlador.');
  }
- if(unit.ab||unit.gd)action.push((unit.c.ab?.n||'Habilidade')+' já utilizada. Esse uso é renovado no início do próximo turno do controlador.');
+ if(unit.c.id==='c8'&&foxUsed(unit))action.push('Astúcia já utilizada nesta rodada.');
+ if((unit.ab&&unit.c.id!=='c8')||unit.gd)action.push((unit.c.ab?.n||'Habilidade')+' já utilizada. Esse uso é renovado no início do próximo turno do controlador.');
  if(activePowers.includes(unit.c.id)&&activePowerUsed(unit))action.push((unit.c.ab?.n||'Habilidade')+' já utilizada '+(['vig_21','nuvens_protetora','nuvens_raposa'].includes(unit.c.id)?'neste turno. Pode ser usada novamente no próximo turno do controlador.':'nesta rodada. Pode ser usada novamente na próxima rodada.'));
  if(['iara','boto_cardume','curupira'].includes(unit.c.id)&&selvaUsed(unit))action.push((unit.c.ab?.n||'Habilidade')+' já utilizada nesta rodada. Renova na próxima rodada.');
  if(action.length)add('used','Ação utilizada',action.join(' '),'Atacou');
  if(unit.tool&&CARDS[unit.tool]){const tool=CARDS[unit.tool];add('tool','Ferramenta equipada: '+tool.name,tool.d||'Esta ferramenta está anexada à criatura.','Equipado');}
  if(unit.hp>unit.c.hp)add('life','Vida aumentada','Vida atual: '+unit.hp+' HP. Vida original: '+unit.c.hp+' HP. Vida máxima atual: '+(unit.c.hp+(unit.lifeAura||0))+' HP. O bônus vem de efeitos ativos; pode desaparecer se a fonte deixar de atuar.','Saude');
  if(unit.cloudFlight===G.tn&&unit.c.el==='terra')add('cloudFlight','Asas das Nuvens','Recebeu o título Voar até o fim deste turno. Ignora interceptação de Defensores.','↟');
+ const penalty=formationPenalty(G.p[pi]);if(penalty)add('formation','Formação Defensiva','Ataques causam −'+penalty+' de dano até o fim da rodada.','−'+penalty);
+ const iria=iriaAttackBonus(unit);if(iria)add('iria','Sacrifício da Alcateia','+'+iria+' de dano até o fim do turno.','+'+iria);
  const dunes=dunesAttackBonus(unit);if(dunes)add('dunesDamage','Reprimenda da Capataz','+'+dunes+' de dano nos ataques até o fim da rodada.','+'+dunes);
  const bonus=fireBonus(pi,unit);
  if(bonus)add('fire','Sopro da Cobra de Fogo','Esta criatura recebe +'+bonus+' de dano em seus ataques enquanto o efeito de Boitatá estiver ativo. O valor é somado ao dano do golpe.','+'+bonus);
@@ -7778,7 +7788,7 @@ const PACKS = {
   "m2": "Escolha uma criatura adversária e desloque-a para a primeira coluna livre do lado dela.",
   "i1": "Cure 4 HP de uma Fera sua.",
   "i2": "Anexe uma Energia da sua mão a uma criatura sua. Não conta no limite de anexação da rodada.",
-  "a1": "Quando o adversário declarar um ataque, se você controlar pelo menos 3 Feras, você pode ativar esta Armadilha. Cause 3 de dano à criatura atacante.",
+  "a1": "Quando o adversário declarar um ataque, se você controlar pelo menos 3 Feras, você pode ativar esta Armadilha. Cause 5 de dano à criatura atacante.",
   "f1": "Equipe esta carta a uma Fera sua. O primeiro ataque dela em cada rodada causa +2 de dano.",
   "s1": "Enquanto este Local estiver em campo, os ataques das suas Feras do elemento Incolor causam +1 de dano para cada criatura com nome diferente no descarte adversário.",
   "s2": "Uma vez por rodada, pegue uma criatura do elemento Incolor do seu deck, adicione-a à sua mão e embaralhe seu deck.",
@@ -7805,10 +7815,10 @@ const PACKS = {
   "transfusao_toxica": "Cure até 3 HP de uma criatura sua envenenada. Cause a mesma quantidade de dano de efeito a uma criatura adversária.",
   "farejar_ferramentas": "Veja as 6 cartas do topo do seu deck. Se houver uma Ferramenta, pegue uma e adicione-a à sua mão. Embaralhe seu deck inteiro.",
   "armadilha_gelida": "Quando o adversário declarar um ataque, você pode ativar esta Armadilha. Congele a criatura atacante e cancele o ataque.",
-  "vento_gelido": "Congele uma criatura adversária que ainda não esteja congelada.",
+  "vento_gelido": "Congele todas as criaturas em campo, dos dois lados, que não tenham nenhuma condição de status.",
   "novo_horizonte": "Devolva todas as outras cartas da sua mão ao seu deck, embaralhe-o e compre 5 cartas.",
   "chamado_matilha": "Pegue de 1 a 2 Feras Básicas de nomes diferentes do seu deck, adicione-as à sua mão e embaralhe seu deck.",
-  "formacao": "Quando uma Fera sua for atacada, você pode ativar esta Armadilha. Reduza o dano do ataque em 1 para cada outra Fera sua em campo, até 4.",
+  "formacao": "Quando uma Fera sua for atacada, você pode ativar esta Armadilha. Reduza o dano dos ataques de todas as criaturas adversárias em 1 para cada outra Fera sua em campo, até o final da rodada.",
   "manada": "Pegue de 1 a 2 cartas Javali do seu descarte e adicione-as à sua mão.",
   "conhecimento_selva": "Compre 2 cartas. Se você controlar uma criatura com exatamente as classificações Fera e Mágica, compre 4 cartas em vez de 2.",
   "cinzas": "Pegue uma Magia de Ritual do seu descarte e adicione-a à sua mão.",
@@ -7825,8 +7835,8 @@ const PACKS = {
  const abilities={
   "c1": "Quando esta criatura for convocada, você pode pegar uma Armadilha do seu deck e adicioná-la à sua mão. Embaralhe seu deck.",
   "c6": "Os ataques das suas outras Feras Básicas causam +2 de dano para cada outra Fera Básica sua em campo, inclusive de mesmo nome. Este efeito não acumula com outras fontes de Instinto da Matilha.",
-  "c7": "Enquanto esta criatura estiver em campo e não estiver congelada, cada Fera Básica sua causa +2 de dano nos ataques por outra Fera Básica aliada em campo, inclusive de mesmo nome. Esse bônus de dano não acumula com Instinto da Matilha ou outra Liderança Ancestral. Suas outras Feras recebem +1 de HP máximo.",
-  "c8": "Uma vez por rodada, inclusive no Banco, veja as 3 cartas do topo do seu deck. Se houver uma Fera Básica, pegue uma e adicione-a à sua mão. Embaralhe seu deck.",
+  "c7": "Enquanto esta criatura estiver em campo e não estiver congelada, cada Fera Básica sua causa +2 de dano nos ataques por outra Fera aliada em campo, inclusive de mesmo nome.",
+  "c8": "Uma vez por rodada, veja as 3 cartas do topo do seu deck. Se houver uma Fera Básica, pegue uma e adicione-a à sua mão. Embaralhe seu deck.",
   "c9": "Uma vez por rodada, quando outra Fera sua receber dano, reduza esse dano em 1.",
   "cuca": "Depois que esta criatura realizar seu primeiro ataque na rodada, descarte 1 carta da sua mão para permitir que ela ataque mais uma vez.",
   "boto": "Quando esta criatura for enviada do campo ao descarte, você pode ligar até 2 Energias Mares do seu descarte a uma criatura em campo.",
@@ -9051,8 +9061,8 @@ if (window !== top && location.search==='?referee') {
 
 </script>
   <section hidden id="net"><article></article></section>
-    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.7.33"></script><script src="./deck-shop.js"></script>
-<script src="./battle-pass.js"></script><link rel="stylesheet" href="./lesson.css"><script src="./lesson.js"></script><script src="./account.js?v=6.7.33"></script>
+    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.7.34"></script><script src="./deck-shop.js"></script>
+<script src="./battle-pass.js"></script><link rel="stylesheet" href="./lesson.css"><script src="./lesson.js"></script><script src="./account.js?v=6.7.34"></script>
 <link rel="stylesheet" href="./lore.css"><script src="./lore.js"></script>
 <link rel="stylesheet" href="./arena.css"><script src="./arena.js"></script>
 <link rel="stylesheet" href="./special.css"><script src="./summons.js"></script><script src="./events.js"></script>

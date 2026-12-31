@@ -2,10 +2,10 @@
 const starter={c3:4,c5:4,c6:2,c8:2,c9:2,c2:2,c7:2,m1:2,i1:2,i2:2,a1:2,f1:2,e_inc:8,e_terra:4};
 const crowns={howl:'k1',wild:'caipora',flora:'sylvara',serpentes:'nagara',dragoes:'aureon'};
 const channels={dragao_brasa:'chama',dragao_ventos:'ar',dragao_guardiao:'mares',dragao_montanha:'terra',dragao_arcano:'arcana'};
-const activePowers=[...Object.keys(channels),'serpente_venenosa','serpente_alquimista','vig_12','vig_2','vig_4','vig_18','vig_3','vig_10','elfo_aprendiz','vig_16','vig_21','nuvens_protetora','nuvens_raposa','boitata','dalia'];
+const activePowers=[...Object.keys(channels),'serpente_venenosa','serpente_alquimista','vig_12','vig_2','vig_4','vig_18','vig_3','vig_10','elfo_aprendiz','vig_16','vig_21','nuvens_protetora','nuvens_raposa','boitata','dalia','yara_vale','serpente_guarda'];
 const crystalCost=['chama','arcana','mares','terra','ar'];
 const isLive=c=>hasClass(c,'Planta Viva');
-const activePowerUsed=u=>u.c.id==='dalia'?false:['vig_21','nuvens_protetora','nuvens_raposa','boitata'].includes(u.c.id)?u.expTurn===G.tn:u.expRound===roundNo();
+const activePowerUsed=u=>['dalia','yara_vale'].includes(u.c.id)?false:['vig_21','nuvens_protetora','nuvens_raposa','boitata'].includes(u.c.id)?u.expTurn===G.tn:u.expRound===roundNo();
 const isSnake=c=>hasClass(c,'Serpente');
 const isDragon=c=>hasClass(c,'Dragão');
 const isUnderworld=c=>hasClass(c,'Submundo');
@@ -14,10 +14,10 @@ function addCards(){
  c.k1.name='Rei Lobisomem';
  c.caipora.d='Guardiã da Floresta • Uma vez por rodada, busque uma Básica com exatamente Fera e Mágica no deck e adicione à mão.';
  c.c6.ab.d='Outras Feras Básicas ganham +2 de dano por outra Fera Básica aliada, inclusive repetidas. Não acumula.';
- c.c7.ab={n:'Liderança Ancestral',d:'Enquanto esta criatura estiver em campo e não estiver congelada, cada Fera Básica sua causa +2 de dano nos ataques por outra Fera Básica aliada em campo, inclusive de mesmo nome. Esse bônus de dano não acumula com Instinto da Matilha ou outra Liderança Ancestral. Suas outras Feras recebem +1 de HP máximo.'};
+ c.c7.ab={n:'Liderança Ancestral',d:'Enquanto esta criatura estiver em campo e não estiver congelada, cada Fera Básica sua causa +2 de dano nos ataques por outra Fera aliada em campo, inclusive de mesmo nome.'};
  c.c1.ab={n:'Rastro Lunar',d:'Ao entrar em campo, procure uma Armadilha no deck e adicione à mão. Embaralhe.'};
  expCard('chamado_matilha','Chamado da Matilha','spell','Busque até 2 Feras Básicas de nomes diferentes no deck. Embaralhe.');
- expCard('formacao','Formação Defensiva','trap','Quando uma Fera sua for atacada, reduza o dano em 1 por outra Fera aliada, até 4.',{anyTrap:true});
+ expCard('formacao','Formação Defensiva','trap','Quando uma Fera sua for atacada, você pode ativar esta Armadilha. Reduza o dano dos ataques de todas as criaturas adversárias em 1 para cada outra Fera sua em campo, até o final da rodada.',{anyTrap:true});
  expCard('manada','Manada Selvagem','item','Recupere até 2 Javalis do descarte para a mão.');
  expCard('conhecimento_selva','Conhecimento da Selva','spell','Compre 2 cartas ou 4 se controlar uma criatura com exatamente Fera e Mágica.');
  expCard('cinzas','Cinzas do Boitatá','item','Recupere uma Magia Ritual do descarte.');
@@ -42,7 +42,7 @@ function addCards(){
  expCr('ovos','Ovos de Serpente','arcana',3,0,[M('Rachadura',1,'arcana')],{classifications:['Serpente']});
  expCr('mamba','Mamba Negra','arcana',12,2,[M('Mordida Letal',5,'arcana,arcana,arcana')],{...snake,prev:'ovos',ab:{n:'Potência Tóxica',d:'Enquanto estiver Envenenada, Mordida Letal causa +6 de dano.'}});
  expCr('coral','Serpente Coral','arcana',7,1,[M('Mordida Dupla',3,'arcana,arcana')],{...snake,ab:{n:'Veneno Compartilhado',d:'Ao ser Envenenada, pode envenenar a criatura à frente.'}});
- expCr('serpente_guarda','Guardiã das Presas','arcana',9,2,[M('Estocada Real',4,'arcana,arcana')],{prev:'serpente_venenosa',classifications:['Serpente','Fera','Guerreiro'],rar:'raro',expansionKey:'serpentes'});
+ expCr('serpente_guarda','Guardiã das Presas','arcana',9,2,[{...M('Mordida Tóxica',4,'arcana'),condition:'poison',description:'Envenene a criatura atingida, se permanecer em campo.'}],{prev:'serpente_venenosa',classifications:['Serpente','Fera','Guerreiro'],rar:'super raro',expansionKey:'serpentes',ab:{act:1,n:'Presas Tóxicas',d:'Uma vez por rodada, troque de coluna com outra criatura sua e envenene a criatura escolhida.'}});
  expCr('gorgona_dunas','Górgona das Dunas','arcana',10,2,[M('Mordida Múltipla',5,'arcana,arcana,arcana')],{prev:'ovos',classifications:['Serpente','Fera','Mágica'],rar:'super raro',expansionKey:'serpentes'});
  c.transfusao_toxica.type='item';c.transfusao_toxica.d='Transfira até 3 de dano de uma aliada Envenenada para uma criatura adversária.';
  expCard('frasco','Frasco de Veneno','item','Envenene uma criatura de qualquer lado.');
@@ -84,7 +84,7 @@ function syncLife(){
    const roseActive=p.king==='vig_20'&&(p.roseTurn===G.tn||p.roseTurn===G.tn-1);
    for(const u of units){
      const sea=seaStats(p,u).life;
-     const extra=sea+units.filter(x=>x!==u&&!frozen(x)&&((x.c.id==='c7'&&hasClass(u,'Fera'))||(x.c.id==='dragao_bebe'&&u.c.id==='dragao_renascido'))).length+(roseActive&&isLive(u)?u.roseLife||0:0)+cerberosLifeBonus(p,u);
+     const extra=sea+units.filter(x=>x!==u&&!frozen(x)&&((x.c.id==='dragao_bebe'&&u.c.id==='dragao_renascido'))).length+(roseActive&&isLive(u)?u.roseLife||0:0)+cerberosLifeBonus(p,u);
      const old=u.lifeAura||0;
      u.lifeAura=extra;
      const formerSea=u.seaLife||0;
@@ -236,7 +236,7 @@ function foxPoisonKnockout(i,m,attack=new Set()){
 }
 
 function channel(i,s,pick){
- const p=G.p[i],u=get(p,s),id=u.c.id,el=channels[id],swap=id==='serpente_venenosa';
+ const p=G.p[i],u=get(p,s),id=u.c.id,el=channels[id],swap=['serpente_venenosa','serpente_guarda'].includes(id);
  if(activePowerUsed(u)||G.followUp)return no('Habilidade indisponível.');
  if(id==='nuvens_raposa')return foxPoisonAbility(i,u,pick);
  if(id==='nuvens_protetora')return niraVision(i,u,pick);
@@ -244,6 +244,7 @@ function channel(i,s,pick){
  if(id==='vig_16')return solarGarden(i,u,pick);
  if(id==='boitata')return fireBreathPower(i,u,pick);
  if(id==='dalia')return carnivorePower(i,u,pick);
+ if(id==='yara_vale')return iriaSacrifice(i,u,pick);
  if(id==='vig_21')return hiddenRoots(i,u,pick);
  if(id==='vig_10')return attachDiscardEnergyToElf(i,u,pick);
  if(id==='vig_4')return discardEnergyWithKael(i,s,pick);
@@ -255,7 +256,7 @@ function channel(i,s,pick){
  if(!swap)groups.push(expGroup('Escolha uma energia',expZone(p,'deck',c=>c.type==='energy'&&(!el||c.e===el))));
  if(groups.some(g=>!g.list.length))return no('Sem alvos ou energias disponíveis.');
  if(!i&&pick===undefined)return {multi:{title:u.c.ab.n,groups}};
- if(i&&swap){
+ if(i&&swap&&pick===undefined){
    const m=targets.find(x=>x.id==='mamba'&&!get(p,x.ref).poison&&get(p,x.ref).hp>1);
    if(!m||botThreat(p,s)>=get(p,m.ref).hp-1||botThreat(p,m.ref)>=u.hp)return no('Aguarde uma troca segura para envenenar a Mamba.');
    pick=[[m.ref]];
@@ -381,6 +382,40 @@ function hiddenRoots(i,source,pick){
  sfx('energy');
  log(source.c.ab.n+' • '+get(p,slot).c.name+' recebeu uma Energia de Chamas.', i);
  return ok;
+}
+function packAttackBonus(a,others){
+ if(!isB(a))return 0;
+ if(others.some(u=>u.c.id==='c7'&&!frozen(u)))return 2*others.filter(u=>hasClass(u,'Fera')).length;
+ return others.some(u=>u.c.id==='c6'&&!frozen(u))?2*others.filter(isB).length:0;
+}
+function formationPenalty(p){return p?.formationRound===roundNo()?p.formationDamage||0:0;}
+function activateFormation(attacker,defender,pi){
+ const amount=Math.max(0,liveUnits(defender).filter(u=>hasClass(u,'Fera')).length-1);
+ attacker.formationDamage=formationPenalty(attacker)+amount;attacker.formationRound=roundNo();
+ log('Formação Defensiva • ataques adversários causam −'+attacker.formationDamage+' de dano até o fim da rodada.',pi);
+}
+function foxUsed(u){return u.foxRound===roundNo();}
+function frostWindTargets(){return G.p.flatMap(liveUnits).filter(u=>!u.poison&&!u.ice);}
+function frostWind(){
+ const targets=frostWindTargets();
+ for(const u of targets)applyCondition(u,'ice');
+ return targets.length;
+}
+function iriaAttackBonus(u){return u?.c.id==='yara_vale'&&u.iriaTurn===G.tn?u.iriaDamage||0:0;}
+function iriaSacrifice(i,u,pick){
+ const p=G.p[i],targets=expUnits(p,v=>v!==u&&hasClass(v,'Fera'));
+ if(!targets.length)return no('Requer uma Fera sua em campo.');
+ const groups=[expGroup('Descarte uma Fera sua e todos os anexos',targets)];
+ if(i===0&&pick===undefined)return {multi:{title:u.c.ab.n,groups}};
+ if(pick===undefined){
+  const target=targets.find(x=>{const v=get(p,x.ref);return v.hp<=2&&!v.en.length&&!v.tool&&!['c6','c7'].includes(v.c.id);});
+  if(!target||!u.c.moves.some(m=>canPay(u,m.cost)))return no('Preserve as Feras.');
+  pick=[[target.ref]];
+ }
+ if(!expChoicesValid(groups,pick))return no('Escolha uma Fera válida.');
+ leaveField(i,pick[0][0],'discard');
+ u.iriaDamage=iriaAttackBonus(u)+2;u.iriaTurn=G.tn;
+ log('Sacrifício da Alcateia • '+u.c.name+' recebe +'+u.iriaDamage+' de dano até o fim do turno.',i);return ok;
 }
 function fireBreathPower(i,u,pick){
  const p=G.p[i];
@@ -748,7 +783,7 @@ function rebalanceCollection(){
  const rare=['c8','c9','f1','s1','s2','m2','adubo','planta_muda','planta_arvore','dragao_brasa','dragao_ventos','dragao_guardiao','dragao_montanha','dragao_arcano','coral','frasco','escamas','vig_2','vig_3','vig_14','vig_16','vig_18','vig_21','vig_22','vig_6','vig_15','chamado_criatura','evolucao_guiada','colheita_selva','farejar_ferramentas','troca_estrategica'];
  const superRare=['c6','c7','m1','i2','a1','m3','formacao','chamado_matilha','conhecimento_selva','boto','cuca','rasga','saci','chamas_selva','redemoinho','grande_riacho','raiz_prisao','bosque_energizado','planta_ancia','fotossintese','flor_renascer','grimorio_vivo','renascer_flora','serpente_venenosa','serpente_alquimista','mamba','presa_toxica','vampiricas','transfusao_toxica','deserto','armadilha_gelida','vento_gelido','ninho','chamado_dragoes','e_tripla','vig_1','vig_4','vig_9','vig_12'];
  // Overrides for powerful reusable searches, acceleration, and hand reset.
- superRare.push('vig_6','vig_18','novo_horizonte','totem','gorgona_dunas');rare.push('c1','reserva_energetica');
+ superRare.push('vig_6','vig_18','novo_horizonte','totem','gorgona_dunas','serpente_guarda');rare.push('c1','reserva_energetica');
  const ultra=['boitata','curupira','chamado','iara','planta_colosso','dragao_prisma','dragao_renascido','vig_7','vig_8','vig_17'];
  for(const [n,ids] of [common,rare,superRare,ultra].entries())for(const id of ids)if(CARDS[id]&&CARDS[id].type!=='king')CARDS[id].rar=rarityLevels[n];
  for(const c of Object.values(CARDS)){
@@ -768,7 +803,7 @@ const crossingCards=[
  ['hrim','Hrim, Gigante das Runas','mares',9,4,'Martelo Glacial',5,'mares,mares,inc,inc',['Guerreiro','Mágica'],'mares','super raro'],
  ['liria','Líria, Ninfa do Lodo','mares',5,1,'Onda de Lodo',2,'mares,inc',['Mágica'],'mares','super raro'],
  ['bravio','Bravio, Guardião do Vale','floresta',8,3,'Chifres de Carvalho',4,'floresta,floresta,inc',['Fera','Planta Viva'],'flora','raro'],
- ['yara_vale','Íria, Lâmina do Vale','terra',6,2,'Corte da Alcateia',3,'terra,terra',['Guerreiro'],'howl','raro'],
+ ['yara_vale','Íria, Lâmina do Vale','inc',6,2,'Corte da Alcateia',3,'inc,inc',['Guerreiro'],'howl','raro'],
  ['gralha','Gralha da Penumbra','ar',5,1,'Rasante',2,'ar,inc',['Fera'],'rubra','comum'],
  ['dalia','Dália, Flor Devoradora','floresta',8,3,'Mandíbulas de Espinhos',5,'floresta,floresta,floresta,inc',['Planta Viva','Fera'],'rosas','super raro']
 ];
@@ -779,6 +814,7 @@ for(const [id,name,el,hp,ret,move,damage,cost,classifications,expansionKey,rar] 
 }
 
 registerSeaCards();
+CARDS.yara_vale.ab={act:1,n:'Sacrifício da Alcateia',d:'Descarte uma Fera sua em campo e todos os seus anexos. Esta criatura recebe +2 de dano nos ataques até o fim do turno.'};
 CARDS.gralha.ab={n:'Rotas da Penumbra',d:'Enquanto esta criatura estiver em campo e não estiver congelada, suas criaturas podem trocar de coluna com outras criaturas suas, pagando o custo de recuo da criatura movida.'};
 CARDS.dalia.ab={act:1,n:'Planta Carnívora',d:'Descarte outra Planta Viva sua em campo e todos os seus anexos. Dália perde 1 HP e recebe +3 de dano cumulativo enquanto permanecer em campo. Deve conservar pelo menos 1 HP.'};
 expCr('elfo_jovem','Lior, Jovem Elfo','arcana',4,0,[M('Flecha Curta',1,'arcana')],{classifications:['Elfo'],rar:'comum',expansionKey:'elfos',expansion:royalExpansions.elfos.name,artProxy:'vig_10'});

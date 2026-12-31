@@ -44,7 +44,7 @@ async()=>{
  unit(p,'b2','c3');
  check(power(0,a,a.c.moves[0])===3,'pack aura does not stack');
  unit(p,'b1','c7');syncLife();syncLife();
- check(a.hp===5&&power(0,a,a.c.moves[0])===3,'elder aura');
+ check(a.hp===4&&power(0,a,a.c.moves[0])===7,'elder aura counts all other Feras and no longer grants HP');
  put(p,'b2',null);
  check(forestBasic('javali')&&!forestBasic('c8')&&!forestBasic('saci'),'Caipora');
  p.king='sylvara';a=unit(p,'a','planta_colosso');a.hp=17;
