@@ -51,7 +51,8 @@ with sync_playwright() as pw:
     assert save == json.loads(p.evaluate("localStorage.getItem(SAVE.k)"))
     p.set_viewport_size({"width":390,"height":844})
     p.click('button[onclick="openShop()"]')
-    assert p.locator("[data-buy]").count() == 10
+    assert p.locator("[data-buy]").count() == p.evaluate("unlockedShopPacks().length")
+    assert p.locator("[data-shop-pack]").count() == p.evaluate("unlockedShopPacks().length")
     assert not p.is_visible("#rotateNotice")
     p.click("#shop header button")
     p.set_viewport_size({"width":844,"height":390})
