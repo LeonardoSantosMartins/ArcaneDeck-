@@ -8,7 +8,7 @@ function registerSeaCards(){
   expCr(id,name,'mares',hp,ret,[M(move,atk,cost)],opts(rar,{classifications:Array.isArray(cls)?cls:[cls],seaActive:!!ab?.act,...(ab?{ab}:{})}));
  };
  // Ficha acessível pelo ID para renderização e sincronização, fora dos catálogos.
- expCr('tempestade','Tempestade','inc',1,0,[{n:'Ventos Violentos',d:1,cost:[]}],{classifications:[],token:true,seaPlaceholder:true});
+ expCr('tempestade','Tempestade','inc',1,0,[{n:'Ventos Violentos',d:1,cost:[]}],{classifications:[],token:true,seaPlaceholder:false,customArt:'./ilustracoes/Tempestade.png',customArtReady:true});
  Object.defineProperty(CARDS,'tempestade',{enumerable:false});
  const king=CARDS.vig_19;
  king.el='mares';king.kingSkill='Domínio das Correntes';

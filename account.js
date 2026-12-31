@@ -82,7 +82,7 @@ function mode(){try{return localStorage.getItem(GUEST_MODE_KEY)||'';}catch{retur
 function guestExists(){try{return localStorage.getItem(GUEST_SAVE_KEY)!==null;}catch{return false;}}
 function guestButtonLabel(){guestButton.textContent=guestExists()?'Continuar como convidado':'Entrar como convidado';}
 function loadBeta(){
- if(!betaLoad)betaLoad=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./beta.js?v=6.7.40';s.onload=resolve;s.onerror=()=>{s.remove();reject(Error('Não foi possível carregar o jogo.'));};document.body.append(s);}).catch(e=>{betaLoad=null;throw e;});
+ if(!betaLoad)betaLoad=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./beta.js?v=6.7.41';s.onload=resolve;s.onerror=()=>{s.remove();reject(Error('Não foi possível carregar o jogo.'));};document.body.append(s);}).catch(e=>{betaLoad=null;throw e;});
  return betaLoad;
 }
 function guestSettings(){

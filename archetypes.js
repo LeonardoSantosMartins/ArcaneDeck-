@@ -824,8 +824,8 @@ registerSeaCards();
 CARDS.yara_vale.ab={act:1,n:'Sacrifício da Alcateia',d:'Descarte uma Fera sua em campo e todos os seus anexos. Esta criatura recebe +2 de dano nos ataques até o fim do turno.'};
 CARDS.gralha.ab={n:'Rotas da Penumbra',d:'Enquanto esta criatura estiver em campo e não estiver congelada, suas criaturas podem trocar de coluna com outras criaturas suas, pagando o custo de recuo da criatura movida.'};
 CARDS.dalia.ab={act:1,n:'Planta Carnívora',d:'Descarte outra Planta Viva sua em campo e todos os seus anexos. Dália perde 1 HP e recebe +3 de dano cumulativo enquanto permanecer em campo. Deve conservar pelo menos 1 HP.'};
-expCr('elfo_jovem','Lior, Jovem Elfo','arcana',4,0,[M('Flecha Curta',1,'arcana')],{classifications:['Elfo'],rar:'comum',expansionKey:'elfos',expansion:royalExpansions.elfos.name,artProxy:'vig_10'});
-expCr('elfo_construtor','Thalen, Elfo Construtor','arcana',7,1,[M('Martelo Arcano',2,'arcana')],{prev:'elfo_jovem',classifications:['Elfo','Guerreiro'],rar:'super raro',expansionKey:'elfos',expansion:royalExpansions.elfos.name,artProxy:'vig_18',ab:{n:'Erguer a Aldeia',d:'Ao evoluir, veja as 5 cartas do topo do seu deck. Convoque especialmente um Elfo Básico de até 5 HP, se houver um e um espaço livre. As demais cartas permanecem na mesma ordem.'}});
+expCr('elfo_jovem','Lior, Jovem Elfo','arcana',4,0,[M('Flecha Curta',1,'arcana')],{classifications:['Elfo'],rar:'comum',expansionKey:'elfos',expansion:royalExpansions.elfos.name,customArt:'./ilustracoes/Lior%2C%20Jovem%20Elfo.png',customArtReady:true});
+expCr('elfo_construtor','Thalen, Elfo Construtor','arcana',7,1,[M('Martelo Arcano',2,'arcana')],{prev:'elfo_jovem',classifications:['Elfo','Guerreiro'],rar:'super raro',expansionKey:'elfos',expansion:royalExpansions.elfos.name,customArt:'./ilustracoes/Thalen%2C%20Elfo%20Construtor.png',customArtReady:true,ab:{n:'Erguer a Aldeia',d:'Ao evoluir, veja as 5 cartas do topo do seu deck. Convoque especialmente um Elfo Básico de até 5 HP, se houver um e um espaço livre. As demais cartas permanecem na mesma ordem.'}});
 
 const newShopPacks={
   rubra:['Vigília Lunar',110,4,40],

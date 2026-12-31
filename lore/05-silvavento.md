@@ -6,6 +6,10 @@ Nem todos os humanos reagiram da mesma maneira à transformação do mundo. Nos 
 
 Os elfos acabaram estabelecendo seus próprios territórios. Em Silvavento, árvores, bandeiras azuis e torres se misturaram em uma aldeia que cresceu sob a liderança de Aelthar. O antigo rei ainda está vivo em 470. Isso não significa que seja impossível feri-lo ou que sua vida seja infinita, mas faz dele uma testemunha de épocas que os demais conhecem apenas por relatos.
 
+![Silvavento — casas de madeira e barracas de comércio na aldeia dos elfos.](../ilustracoes/Reino%20Silvavento.png)
+
+*Silvavento — casas de madeira e barracas de comércio na aldeia dos elfos.*
+
 ![Aelthar — o soberano entre os habitantes e guardas de Silvavento.](../ilustracoes/rei-dos-elfos.webp)
 
 *Aelthar — o soberano entre os habitantes e guardas de Silvavento.*
