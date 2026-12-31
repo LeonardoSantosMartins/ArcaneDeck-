@@ -136,14 +136,37 @@ window.ArcaneScore=(()=>{
   });
   return {steps,dt,once};
  }
- function create(ctx,bus){
+ const files={battle:'duel',advance:'rally',danger:'alert',crowd:'crowd'};
+ const buffers={};
+ let loading;
+ function loadClips(ctx){
+  if(loading)return loading;
+  // Keep the mono masters at their native rate on mobile.
+  let decoder=ctx;
+  try{decoder=new OfflineAudioContext(1,1,32000)}catch{}
+  loading=Promise.all(Object.entries(files).map(async([key,name])=>{
+   try{
+    const res=await fetch('arena-'+name+'.mp3');
+    if(!res.ok)throw Error(res.status);
+    buffers[key]=await decoder.decodeAudioData(await res.arrayBuffer());
+   }catch(e){console.warn('Áudio indisponível',name,e)}
+  })).then(()=>buffers);
+  return loading;
+ }
+ function create(ctx,bus,clips=buffers){
+  let waiting=clips===buffers;
+  if(waiting)loadClips(ctx).then(()=>{waiting=false});
+  const deadline=ctx.currentTime+2;
   const cache=new Map(),positions=new Map(),waves=new Map();
   let active,silentUntil=0;
   function retire(){
    if(!active)return;
    const old=active,now=ctx.currentTime;
    // Resume at the next measure so the bass and harmony enter together.
-   if(!old.song.once&&!battleKeys.has(old.key))positions.set(old.key,Math.max(0,Math.ceil((now-old.origin)/(8*old.song.dt))*8)%old.song.steps.length);
+   if(old.recorded){
+    const bar=old.key==='battle'?2:5/3;
+    positions.set(old.key,Math.max(0,Math.ceil((now-old.origin)/bar)*bar)%clips[old.key].duration);
+   }else if(!old.song.once&&!battleKeys.has(old.key))positions.set(old.key,Math.max(0,Math.ceil((now-old.origin)/(8*old.song.dt))*8)%old.song.steps.length);
    // Cancel queued notes too. The next arrangement starts only after silence.
    const gain=old.out.gain;
    silentUntil=now+.065;
@@ -156,12 +179,36 @@ window.ArcaneScore=(()=>{
    active=null;
   }
   function start(key){
-   if(!cache.has(key))cache.set(key,build(key));
+   if(!battleKeys.has(key))for(const k of battleKeys)positions.delete(k);
+   if(!clips[key]&&!cache.has(key))cache.set(key,build(key));
    const song=cache.get(key),out=ctx.createGain();
    const next=Math.max(ctx.currentTime+.025,silentUntil+.035),index=positions.get(key)||0;
    out.connect(bus);
    out.gain.value=0;out.gain.setValueAtTime(0,next);out.gain.linearRampToValueAtTime(1,next+.08);
-   active={key,song,out,sources:new Set(),index,startAt:next,origin:next-index*song.dt};
+   if(clips[key]){
+    const src=ctx.createBufferSource();
+    src.buffer=clips[key];src.loop=true;src.connect(out);
+    const cheerAt=key==='advance'?.5:key==='battle'?(index?2:1):Infinity;
+    active={key,recorded:true,out,sources:new Set([src]),startAt:next,origin:next-index,nextCheer:next+cheerAt};
+    src.start(next,index);
+   }else active={key,song,out,sources:new Set(),index,startAt:next,origin:next-index*song.dt};
+  }
+  function crowd(track,now){
+   if(!clips.crowd||now+.25<track.nextCheer)return;
+   const time=Math.max(now,track.nextCheer),rally=track.key==='advance';
+   const src=ctx.createBufferSource(),level=ctx.createGain();
+   src.buffer=clips.crowd;
+   level.gain.value=rally?.85:.48;
+   src.connect(level);level.connect(track.out);
+   track.sources.add(src);
+   src.onended=()=>{track.sources.delete(src);src.disconnect();level.disconnect()};
+   src.start(time);
+   // Rally every twelve bars, otherwise welcome the violin back after the break.
+   if(rally)track.nextCheer=time+20;
+   else{
+    track.nextCheer=track.origin+32;
+    while(track.nextCheer<time+12)track.nextCheer+=clips.battle.duration;
+   }
   }
   function play(track,time,[hz,dur,amp,type,delay,ratio]){
    const t=time+delay,osc=ctx.createOscillator(),a=ctx.createGain();
@@ -185,9 +232,14 @@ window.ArcaneScore=(()=>{
    osc.start(t);osc.stop(t+dur+.01);
   }
   return key=>{
-   if(key!==active?.key){retire();if(key)start(key)}
+   if(key!==active?.key||(clips[key]&&!active.recorded)){
+    retire();
+    if(waiting&&battleKeys.has(key)&&!clips[key]&&ctx.currentTime<deadline)return;
+    if(key)start(key);
+   }
    if(!active)return;
    const track=active,{song}=track,now=ctx.currentTime;
+   if(track.recorded){crowd(track,now);return}
    // A long interruption skips stale events instead of replaying them together.
    if(track.origin+track.index*song.dt<now)track.index=Math.ceil((now+.015-track.origin)/song.dt);
    while(track.origin+track.index*song.dt<now+1.15){
@@ -198,5 +250,5 @@ window.ArcaneScore=(()=>{
    }
   };
  }
- return {create,battleMood};
+ return {create,battleMood,loadClips};
 })();
