@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-6.8.2',net=$('#net'),panel=net.firstElementChild;
+const version='beta-6.8.3',net=$('#net'),panel=net.firstElementChild;
 const guestProfile=window.ArcaneAccount.guest?.()===true;
 const key='arcane.beta.nickname.'+window.ArcaneAccount.uid();let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
@@ -64,12 +64,15 @@ const rankCrests=[
  ['#ffe59b','#785326','<path d="M14 25 24 32 32 16 40 32 50 25 45 44H19Z"/><path d="M20 49h24M32 8v4M9 20l4 2m42-2-4 2"/><path d="m32 31 5 5-5 5-5-5Z"/>']
 ];
 function rankCrest(index){
- const [light,dark,shape]=rankCrests[index]||rankCrests[0];
- return '<svg class="rankCrest" viewBox="0 0 64 64" aria-hidden="true" focusable="false" style="--crest:'+light+';--crest-bg:'+dark+'"><path class="crestFrame" d="M32 3 56 16v24L32 61 8 40V16Z"/><path class="crestInset" d="M32 8 51 19v19L32 54 13 38V19Z"/><g class="crestGlyph">'+shape+'</g></svg>';
+ const n=Number.isInteger(index)&&index>=0&&index<rankCrests.length?index:0;
+ const [light,dark,shape]=rankCrests[n];
+ const col=n%3,row=Math.floor(n/3);
+ const fallback='<svg class="rankTerrainFallback" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path class="crestFrame" d="M32 3 56 16v24L32 61 8 40V16Z"/><path class="crestInset" d="M32 8 51 19v19L32 54 13 38V19Z"/><g class="crestGlyph">'+shape+'</g></svg>';
+ return '<span class="rankCrest rankTerrain" aria-hidden="true" data-arena="'+n+'" style="--crest:'+light+';--crest-bg:'+dark+';--arena-x:'+(-100*col)+'%;--arena-y:'+(-100*row)+'%">'+fallback+'<span class="rankTerrainArt"><img src="./ilustracoes/arena-reinos.webp" alt="" draggable="false" decoding="async" onload="this.closest(\'.rankTerrain\').classList.add(\'art-ready\')"></span></span>';
 }
 window.arcaneLadder=()=>{
  const points=readSeason().points,i=rankIndex(points),next=seasonRanks[i+1],min=seasonRanks[i][1];
- return {i,points,percent:next?Math.floor((points-min)*100/(next[1]-min)):100,tiers:seasonRanks.map(([name,min,key],n)=>({name,min,pack:n?PACKS[key].name:'Vigília Lunar + Corte das Marés',unlocked:arenaPeak()>=min,gold:rankGoldBase('win',true,n),crest:rankCrest(n)}))};
+ return {i,points,percent:next?Math.floor((points-min)*100/(next[1]-min)):100,tiers:seasonRanks.map(([name,min,key],n)=>({name,min,pack:n?PACKS[key].name:'Vigília Lunar + Corte das Marés',packKeys:n?[key]:[key,'mares'],unlocked:arenaPeak()>=min,gold:rankGoldBase('win',true,n),crest:rankCrest(n)}))};
 };
 function seasonBar(){
   const points=readSeason().points,level=rankName(points);
@@ -1090,7 +1093,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   function watch(w){
    if(!w)return;
    w.addEventListener('statechange',()=>{
-    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!updatePending)notice.textContent='Beta 6.8.2 · Versão atual';},100);
+    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!updatePending)notice.textContent='Beta 6.8.3 · Versão atual';},100);
     if(w.state==='redundant'){
      if(updatePending&&!loading&&!offer()){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Download interrompido. Reconecte e tente novamente.';}
      else if(!updatePending)notice.textContent='Não foi possível baixar a atualização.';
@@ -1101,7 +1104,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
    if(checking||loading||offer())return;
    if(!navigator.onLine){
     if(updatePending){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Reconecte à internet para baixar a atualização obrigatória.';}
-    else{check.textContent='Verificar atualização';check.disabled=false;notice.textContent='Beta 6.8.2 · Sem conexão para verificar atualizações.';}
+    else{check.textContent='Verificar atualização';check.disabled=false;notice.textContent='Beta 6.8.3 · Sem conexão para verificar atualizações.';}
     return;
    }
    checking=true;checked=Date.now();notice.textContent='Verificando atualizações…';
@@ -1110,7 +1113,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
     await reg.update();
     if(!offer()){
      if(updatePending){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Atualização obrigatória ainda não disponível para instalação. Tente novamente.';}
-     else notice.textContent='Beta 6.8.2 · Versão atual';
+     else notice.textContent='Beta 6.8.3 · Versão atual';
     }
    }catch{
     if(updatePending){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Falha ao verificar. Confira a conexão e tente novamente.';}

@@ -119,26 +119,75 @@ const ranks=make('dialog','arenaRanks');ranks.setAttribute('aria-labelledby','ar
 const progress=p=>'<progress max="100" value="'+p+'" aria-label="Progresso da arena"></progress>';
 const trophyIcon='<svg class="trophyIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8v7a4 4 0 0 1-8 0V3ZM8 5H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 14v5m-4 2h8m-7-2h6"/></svg>';
 const trophyCount=n=>n.toLocaleString('pt-BR');
-function ladder(data,details=false){
- return data.tiers.map(({name,crest,min},n)=>'<span class="'+(n===data.i?'current':n<data.i?'won':'locked')+'" '+(n===data.i?'aria-current="step"':'')+'>'+crest+'<b>Arena '+(n+1)+'</b>'+(details?'<em class="trophyMilestone">'+trophyIcon+trophyCount(min)+'</em>':'')+'</span>').join('');
+// Browse arenas without changing the player's ranked tier or unlock state.
+function arenaCatalog(tier){
+ return tier.packKeys.map(key=>{
+  const pack=PACKS[key];if(!pack)return '';
+  const odds=packOdds(pack),count=new Set(pack.tiers.flat().filter(id=>CARDS[id]&&!CARDS[id].token)).size;
+  return '<section class="arenaPackCatalog"><header><div><small>Pacote da arena</small><h3>'+escDeck(pack.name)+'</h3></div><span>'+count+' cartas</span></header>'+
+   pack.tiers.map((ids,i)=>{
+    const cards=[...new Set(ids)].filter(id=>CARDS[id]&&!CARDS[id].token);
+    if(!cards.length)return '';
+    return '<section class="arenaRarity"><h4><span>'+escDeck(TIERS[i])+'</span><small>'+odds[i].toLocaleString('pt-BR',{maximumFractionDigits:1})+'% por carta sorteada nessa raridade</small></h4><div class="arenaCardGrid">'+cards.map(id=>'<button type="button" class="arenaCatalogCard" data-arena-card="'+escDeck(id)+'" aria-label="Ampliar '+escDeck(CARDS[id].name)+'">'+cardHTML(CARDS[id],null,undefined,'normal')+'<span>'+escDeck(CARDS[id].name)+'</span></button>').join('')+'</div></section>';
+   }).join('')+'</section>';
+ }).join('');
 }
-function trophySummary(data){
- const next=data.tiers[data.i+1];
- return '<div class="trophyBalance">'+trophyIcon+'<strong>'+trophyCount(data.points)+'</strong><span>Troféus atuais</span></div><strong class="trophyCurrent">'+data.tiers[data.i].name+'</strong><p>'+(next?'Faltam <b>'+trophyCount(Math.max(0,next.min-data.points))+' troféus</b> para '+next.name:'Última arena alcançada')+'</p><p class="trophyHint">Ganhe troféus ao vencer duelos nas arenas. Derrotas reduzem seu total. Os pacotes liberados continuam na loja.</p><p>Moedas por vitória · Bot / Jogador</p><div class="arenaRewards">'+data.tiers.map((t,i)=>'<div class="'+(i===data.i?'active':'')+'"><b>'+t.name+'</b><span>'+t.gold+' / '+(2*t.gold)+' moedas</span><small>'+(t.unlocked?'✓ ':'🔒 ')+t.pack+' · '+trophyCount(t.min)+' troféus</small></div>').join('')+'</div>';
+function arenaBrowseHTML(data,selected){
+ const tier=data.tiers[selected],next=data.tiers[data.i+1],current=selected===data.i;
+ const status=current?'Sua arena atual':tier.unlocked?'Arena desbloqueada':'Arena bloqueada';
+ const remaining=Math.max(0,tier.min-data.points);
+ return '<form method="dialog"><button type="submit" aria-label="Fechar">×</button></form>'+
+  '<div class="arenaBrowserHead"><small>Temporada 1</small><h2 id="arenaRankHeading">Caminho das Arenas</h2><div class="arenaPlayerSummary">'+trophyIcon+'<strong>'+trophyCount(data.points)+'</strong><span>troféus · '+escDeck(data.tiers[data.i].name)+'</span></div></div>'+
+  '<section class="arenaBrowserHero '+(current?'is-current':tier.unlocked?'is-unlocked':'is-locked')+'">'+
+   '<button type="button" class="arenaBrowseArrow" data-arena-step="-1" aria-label="Arena anterior" '+(selected===0?'disabled':'')+'>'+ico('prev')+'</button>'+
+   '<div class="arenaBrowserSelected"><div class="arenaBrowserStatus">'+status+'</div>'+tier.crest+
+    '<h3 aria-live="polite">'+escDeck(tier.name)+'</h3><div class="arenaBrowserStats">'+trophyIcon+'<span>'+trophyCount(tier.min)+' troféus</span><i></i><span>'+tier.gold+' / '+(2*tier.gold)+' moedas por vitória</span></div>'+
+    '<p>'+(current?(next?'Faltam '+trophyCount(Math.max(0,next.min-data.points))+' troféus para '+escDeck(next.name):'Última arena alcançada'):tier.unlocked?'Pacotes liberados permanentemente.':'Faltam '+trophyCount(remaining)+' troféus para liberar esta arena.')+'</p>'+
+    (current?progress(data.percent):'')+
+   '</div>'+
+   '<button type="button" class="arenaBrowseArrow" data-arena-step="1" aria-label="Próxima arena" '+(selected===data.tiers.length-1?'disabled':'')+'>'+ico('next')+'</button>'+
+  '</section>'+
+  '<div class="arenaBrowseNav"><label for="arenaBrowseSelect">Consultar arena</label><select id="arenaBrowseSelect">'+data.tiers.map((t,i)=>'<option value="'+i+'" '+(i===selected?'selected':'')+'>'+escDeck(t.name)+(i===data.i?' · atual':'')+'</option>').join('')+'</select><span>'+(selected+1)+' / '+data.tiers.length+'</span></div>'+
+  '<section class="arenaCatalog"><div class="arenaCatalogIntro"><h3>Cartas desta arena</h3><p>Cartas que podem sair nos pacotes '+(tier.unlocked?'desbloqueados nesta arena.':'liberados ao alcançar esta arena.')+' Toque em uma carta para ampliar.</p></div>'+arenaCatalog(tier)+'</section>';
+}
+let arenaPreview=0;
+function showArenaPreview(index,focusStep=null){
+ const data=window.arcaneLadder?.();if(!data)return;
+ arenaPreview=Math.max(0,Math.min(data.tiers.length-1,index));
+ ranks.innerHTML=arenaBrowseHTML(data,arenaPreview);
+ if(focusStep!==null){
+  const target=ranks.querySelector('[data-arena-step="'+focusStep+'"]');
+  (target?.disabled?ranks.querySelector('#arenaBrowseSelect'):target)?.focus({preventScroll:true});
+ }
 }
 rank.onclick=rail.onclick=()=>{
  const data=window.arcaneLadder?.();if(!data)return;
- ranks.innerHTML='<form method="dialog"><button aria-label="Fechar">×</button></form><small>Temporada 1</small><h2 id="arenaRankHeading">Caminho das Arenas</h2><div class="arenaTrack">'+ladder(data,true)+'</div>'+trophySummary(data);
- ranks.showModal();
+ showArenaPreview(data.i);ranks.scrollTop=0;
+ if(!ranks.open)ranks.showModal();
 };
+ranks.addEventListener('click',e=>{
+ const arrow=e.target.closest?.('[data-arena-step]');
+ if(arrow&&!arrow.disabled){const step=Number(arrow.dataset.arenaStep);showArenaPreview(arenaPreview+step,step);return;}
+ const tile=e.target.closest?.('[data-arena-card]');
+ if(tile&&CARDS[tile.dataset.arenaCard])inspectCard(tile.dataset.arenaCard,undefined,'normal','catalog');
+});
+ranks.addEventListener('change',e=>{
+ if(e.target.id==='arenaBrowseSelect'){
+  showArenaPreview(Number(e.target.value));ranks.querySelector('#arenaBrowseSelect')?.focus({preventScroll:true});
+ }
+});
+function currentArenaRail(data){
+ const tier=data.tiers[data.i];
+ return tier.crest+'<span class="arenaRailInfo"><small>Sua arena atual</small><b>'+escDeck(tier.name)+'</b></span><span class="arenaRailTrophies">'+trophyIcon+trophyCount(data.points)+'<small>troféus</small></span><span class="arenaRailBrowse">Ver arenas '+ico('next')+'</span>';
+}
 window.refreshArena=()=>{
  if(!D?.deck||!window.arcaneLadder)return;
  const data=arcaneLadder(),tier=data.tiers[data.i];
  rank.innerHTML=tier.crest+'<span><b>'+escDeck(D.onlineNickname||'Duelista')+'</b><small>'+tier.name+' · '+trophyCount(data.points)+' troféus</small>'+progress(data.percent)+'</span>'+ico('next');
  coins.innerHTML=coin(D.gold);
  deck.textContent='Deck ativo · '+(activeDeck('rogue')?.name||CARDS[D.deck.king].name);
- rail.setAttribute('aria-label','Caminho das Arenas · '+trophyCount(data.points)+' troféus');
- rail.innerHTML='<span class="arenaTrack">'+ladder(data)+'</span>';
+ rail.setAttribute('aria-label',tier.name+' · '+trophyCount(data.points)+' troféus. Consultar arenas e cartas.');
+ rail.innerHTML=currentArenaRail(data);
 };
 if(typeof D!=='undefined')window.refreshArena();
 })();
