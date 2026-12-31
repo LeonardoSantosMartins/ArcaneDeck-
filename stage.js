@@ -318,45 +318,112 @@ window.Stage=(()=>{
   caption.textContent=text;
   document.body.append(caption);later(caption,ms);
  }
- // One small vector overlay per impact. Fractures branch outward along the
- // tabletop plane. Keep card text, touch targets and game state untouched.
+ // A single decaying impulse moves the board without altering its perspective.
+ let tremor;
+ function quake(strength){
+  const table=find('#table');
+  if(!table)return;
+  tremor?.cancel();
+  const range=Math.min(6,Math.max(2.4,innerHeight*.008))*strength;
+  tremor=table.animate([[0,0],[.18,1],[-.57,-.65],[.47,.42],[-.25,-.29],[.12,.16],[0,0]]
+   .map(([x,y])=>({translate:range*x+'px '+range*y+'px'})),{duration:240,easing:'ease-out'});
+ }
+ // Local coordinates are in card widths. The ground is foreshortened, but
+ // the height and gravity of each fragment are projected separately.
+ function shock(node,c,strong){
+  const lite=window.arcaneMobile?.enabled||innerHeight<=540;
+  const canvas=document.createElement('canvas'),g=canvas.getContext('2d');
+  if(!g)return;
+  const size=lite?224:400;
+  canvas.width=canvas.height=size;canvas.className='stoneLanding';
+  canvas.setAttribute('aria-hidden','true');node.append(canvas);
+  const tint=({mares:'#64deff',chama:'#ff894b',floresta:'#8df59a',terra:'#ffb961',ar:'#adeeff',arcana:'#db9dff'})[c?.el]||'#ffd58a';
+  const tau=Math.PI*2,scale=size/4.6;
+  g.setTransform(scale,0,0,scale,size/2,size/2);
+  const rays=Array.from({length:lite?14:26},(_,i)=>{
+   const a=tau*(i+Math.random()*.68)/(lite?14:26);
+   return {x:Math.cos(a),y:Math.sin(a),speed:1.2+Math.random()*2.2,
+    lift:1.4+Math.random()*3.4,r:.025+Math.random()*.045,spin:16*Math.random()-8};
+  });
+  const glow=g.createRadialGradient(0,0,.34,0,0,1.74);
+  glow.addColorStop(0,'#fffbe1');glow.addColorStop(.35,tint+'bf');glow.addColorStop(1,tint+'00');
+  const start=performance.now(),life=strong?770:650;
+  function paint(now){
+   const t=(now-start)/life;
+   if(t>=1||!canvas.isConnected||document.hidden||!find('#game.on')){canvas.remove();return;}
+   g.clearRect(-2.3,-2.3,4.6,4.6);
+   const wave=1-(1-Math.min(1,t*1.65))**3;
+   g.save();g.scale(1,.73);
+   g.globalAlpha=Math.max(0,1-3*t);g.fillStyle=glow;g.fillRect(-2,-2,4,4);
+   g.globalAlpha=Math.max(0,1-t*1.85);
+   for(let j=0;j<2;j++){
+    g.lineWidth=(j?.018:.07)*(1-.76*wave);
+    g.strokeStyle=j?'#fff9e0':tint;
+    g.beginPath();g.arc(0,0,.54+wave*(j?1.48:1.17),0,tau);g.stroke();
+   }
+   g.restore();
+   for(const [i,p] of rays.entries()){
+    const a=Math.min(1,t*2.8),r=.49+(.47+p.speed*.21)*a;
+    const x=p.x*r,y=p.y*r*.76;
+    if(i%2===0){
+     g.globalAlpha=Math.min(1,(1-t)*2);
+     g.beginPath();g.moveTo(p.x*.48,p.y*.44);
+     g.lineTo(x*.68+.06,y*.63);g.lineTo(x*.8-.05,y*.82);g.lineTo(x,y);
+     g.lineWidth=.045;g.strokeStyle='#180e13';g.stroke();
+     g.lineWidth=.014;g.strokeStyle=t<.26?'#fff9cf':tint;g.stroke();
+    }
+    // Ballistic arc, with a fixed floor at height zero.
+    const time=t*life/1000,h=time*(p.lift-8*time);
+    if(h<=0)continue;
+    const travel=.57+p.speed*time;
+    g.save();g.globalAlpha=Math.min(1,h*12);
+    g.translate(p.x*travel,p.y*travel*.76-h);
+    g.rotate(p.spin*time*3);
+    g.fillStyle=i%3===0?'#fffae3':tint;
+    g.fillRect(-p.r,-p.r*.35,p.r*1.8,p.r*.7);
+    if(i%3){
+     g.fillStyle='#493434';g.fillRect(-p.r,0,p.r*1.55,p.r*.61);
+    }
+    g.restore();
+   }
+   requestAnimationFrame(paint);
+  }
+  paint(start);
+ }
  function landing(a){
   if(document.hidden||!find('#game.on'))return;
   const field=a.type==='scenario',node=slot(field?0:a.pi,field?'sc':a.s);
-  if(!node)return;
-  const card=node.querySelector('.card');
+  const card=node?.querySelector('.card');
   if(!card||card.dataset.cid&&card.dataset.cid!==a.id)return;
   ARCANE_AUDIO.play('stone');
   if(reduced())return;
-  const root=document.createElement('div');
-  root.className='stoneLanding';root.setAttribute('aria-hidden','true');
-  // Keep the centre clear so the fractures emerge from under the card.
-  root.innerHTML=`<svg viewBox="0 0 240 112" fill="none">
-   <path stroke="#100d11" stroke-width="3.5" d="M75 46 52 38 39 42 16 32 4 33 M40 42 30 51 20 50 M78 61 62 74 49 72 27 87 M62 74 55 89 44 98 M162 51 181 40 199 46 222 31 236 30 M196 46 207 56 222 59 M159 64 178 76 190 72 218 89 M178 76 184 93 199 101 M100 66 88 81 94 91 85 107 M136 68 149 82 144 89 152 99"/>
-   <path stroke="#e2bd87" stroke-width="1.6" d="M75 48 52 40 39 44 16 34 M78 63 62 76 49 74 27 89 M162 53 181 42 199 48 222 33 M159 66 178 78 190 74 218 91 M102 66 90 81 96 91 M134 68 147 82 142 89"/>
-   <path fill="#ebc389" d="M64 50l-8 -4 1 7z M44 62l-4 -1 1 4z M81 74l-4 5 5 1z M173 50l7 -4 2 6z M195 62l6 3 -4 2z M165 76l3 4 -5 2z"/>
-  </svg><i></i>`;
-  node.append(root);
-  const svg=root.firstElementChild;
-  svg.animate([{opacity:0,transform:'scale(.65)'},{opacity:1,transform:'scale(1)',offset:.14},{opacity:.86,offset:.48},{opacity:0}],{duration:680,fill:'both'});
-  svg.lastElementChild.animate([{transform:'scale(.7)'},{opacity:1,offset:.16},{transform:'translateY(-13%) scale(1.24)',offset:.52},{transform:'translateY(6%) scale(1.35)',opacity:0}],{duration:315,fill:'both'});
-  root.lastElementChild.animate([{opacity:.76,transform:'scale(.6)'},{transform:'scale(1.08)',opacity:0}],{duration:235,fill:'both'});
-  card.animate([{translate:'0 1px'},{translate:'0 -1px'},{translate:'0 0'}],115);
-  later(root,710);
+  const c=CARDS[a.id],strong=field||c?.kind==='ritual'||!!c?.prev;
+  quake(strong?1.25:1);
+  shock(node,c,strong);
+  card.animate([{filter:'brightness(1.48)'},{filter:'brightness(1)'}],155);
  }
  function drop(a,node){
   if(!node)return;
   if(reduced())return landing(a);
   const face=node.querySelector('.cr>div:nth-child(2)')||node.firstElementChild;
   if(!face)return;
-  const uid=node.dataset.fieldUnit;
+  const uid=node.dataset.fieldUnit,field=a.type==='scenario',duration=field?340:295;
+  const shadow=document.createElement('div');
+  shadow.className='fallShadow';node.append(shadow);
+  shadow.animate([{opacity:.14,transform:'translateY(22%) scale(1.42)'},{opacity:.82,transform:'none'}],
+   {duration,easing:'ease-in',fill:'both'});
+  const flip=a.pi?-1:1;
+  const pose=(z,tilt,yaw,y)=>'perspective(650px) translate3d(0,'+y+'%,'+z+'px) rotateX('+tilt*flip+'deg) rotateY('+yaw*flip+'deg)';
   const fall=face.animate([
-   {transform:'translateY(-38%) scale(1.24) rotate(-2deg)',opacity:.36},
-   {transform:'none',opacity:1}
-  ],{duration:195,easing:'cubic-bezier(.42,0,.85,.48)'});
+   {transform:pose(200,28,-18,-44),opacity:.32,easing:'ease-out'},
+   {transform:pose(230,20,-9,-47),opacity:1,offset:.32,easing:'cubic-bezier(.52,.04,.86,.45)'},
+   {transform:pose(0,0,0,0),opacity:1}
+  ],{duration});
+  fall.oncancel=()=>shadow.remove();
   fall.onfinish=()=>{
-   const current=slot(a.pi,a.s);
-   if(current&&(current===node||uid&&current.dataset.fieldUnit===uid))landing(a);
+   shadow.remove();
+   const current=slot(field?0:a.pi,field?'sc':a.s);
+   if(current&&(current===node||field||uid&&current.dataset.fieldUnit===uid))landing(a);
   };
  }
  function shine(node){
@@ -389,7 +456,7 @@ window.Stage=(()=>{
 
     if(!cinematic)drop(a,d);
    }else if(c.type==='scenario'){
-    if(!a.from||reduced())landing(a);
+    drop(a,slot(0,'sc'));
    }else shine(d);
    if(pi!==1)return;
    if(c.type==='trap')return note('Oponente preparou uma armadilha');
