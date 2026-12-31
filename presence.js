@@ -8,7 +8,7 @@ function pickPair(rows,now){
  const waiting=rows.filter(r=>r.status==='searching'&&!r.reserved).sort((a,b)=>a.since-b.since||a.id.localeCompare(b.id));
  for(const a of waiting){
   const candidates=waiting.filter(b=>b.id!==a.id&&b.profile!==a.profile&&
-   Math.abs(a.rank-b.rank)<=Math.min(6,Math.floor(Math.min(now-a.since,now-b.since)/5000)))
+   Math.abs(a.rank-b.rank)<=Math.min(8,Math.floor(Math.min(now-a.since,now-b.since)/5000)))
    .sort((b,c)=>Math.abs(a.rank-b.rank)-Math.abs(a.rank-c.rank)||
     Number(b.rank>a.rank)-Number(c.rank>a.rank)||b.since-c.since||b.id.localeCompare(c.id));
   if(candidates.length)return [a,candidates[0]];
@@ -37,7 +37,7 @@ function create({version,profile,state,counts,matched}){
  }
  function remove(id,c){if(links.get(id)!==c)return;links.delete(id);rows.delete(id);}
  function accept(id,m){
-  if(!m||m.t!=='presence'||typeof m.profile!=='string'||m.profile.length>64||!validStatus(m.status)||!Number.isInteger(m.rank)||m.rank<0||m.rank>6)return;
+  if(!m||m.t!=='presence'||typeof m.profile!=='string'||m.profile.length>64||!validStatus(m.status)||!Number.isInteger(m.rank)||m.rank<0||m.rank>8)return;
   const now=Date.now(),old=rows.get(id);
   rows.set(id,{id,botRequest:typeof m.botRequest==='string'&&m.botRequest.length<=40?m.botRequest:null,profile:m.profile,status:m.status,rank:m.rank,last:now,since:old?.status==='searching'&&m.status==='searching'?old.since:now,reserved:m.status==='searching'?(old?.reserved||0):0});
  }

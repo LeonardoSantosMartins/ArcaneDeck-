@@ -828,11 +828,11 @@ expCr('elfo_jovem','Lior, Jovem Elfo','arcana',4,0,[M('Flecha Curta',1,'arcana')
 expCr('elfo_construtor','Thalen, Elfo Construtor','arcana',7,1,[M('Martelo Arcano',2,'arcana')],{prev:'elfo_jovem',classifications:['Elfo','Guerreiro'],rar:'super raro',expansionKey:'elfos',expansion:royalExpansions.elfos.name,customArt:'./ilustracoes/Thalen%2C%20Elfo%20Construtor.png',customArtReady:true,ab:{n:'Erguer a Aldeia',d:'Ao evoluir, veja as 5 cartas do topo do seu deck. Convoque especialmente um Elfo Básico de até 5 HP, se houver um e um espaço livre. As demais cartas permanecem na mesma ordem.'}});
 
 const newShopPacks={
-  rubra:['Vigília Lunar',110,4,40],
-  elfos:['Silvavento',100,3,30],
-  mares:['Corte das Marés',100,3,30],
+  rubra:['Vigília Lunar',110,1,40],
+  elfos:['Silvavento',100,5,30],
+  mares:['Corte das Marés',100,1,30],
   rosas:['Reino das Flores',85,2,25],
-  nuvens:['Reino das Nuvens',115,4,40],
+  nuvens:['Reino das Nuvens',115,3,40],
 };
 for(const [key,[name,price,stars,guarantee]] of Object.entries(newShopPacks)){
   crowns[key]=royalExpansions[key].king;

@@ -2007,7 +2007,7 @@ html #map{background:var(--wood-surface);background-size:cover}
 #victoryCache .vcTorn{animation:tear .31s ease-in both}
 @media(prefers-reduced-motion:reduce){#victoryCache .vcFlip{transition:none}#victoryCache .vcTorn{animation:none}}
 
-</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.8.0"></script><script src="./full-art-framing.js"></script><script src="./deck-pdf.js?v=6.8.0"></script><style>
+</style><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./card-finishes.css"><link rel="stylesheet" href="./battle-pass-v2.css"><script src="./stage.js"></script><script src="./card-finishes.js?v=6.8.1"></script><script src="./full-art-framing.js"></script><script src="./deck-pdf.js?v=6.8.1"></script><style>
 .boxTabs,.boxShelf{display:grid;gap:12px;margin:14px auto}
 .boxTabs{grid-template-columns:1fr 1.5fr;max-width:480px;gap:6px}
 .boxTabs button,.boxShelf button{color:#ffedc9;background:linear-gradient(#30223f,#140f20);border:1px solid #9b764e;border-radius:10px;padding:10px;cursor:pointer;font:bold 15px Georgia}
@@ -2062,7 +2062,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
           <div class="entrySeparator" aria-hidden="true"><span>ou</span></div>
           <div class="entryGuest"><button type="button" id="guestLogin">Entrar como convidado</button><small>Progresso salvo neste dispositivo.</small></div>
           <button type="button" id="createCloudAccount">Usar outra conta Google</button>
-        </div><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><footer class="entryFooter"><small>Beta 6.8.0</small></footer></article></section>
+        </div><form id="guestCreate" hidden><h2>Criar duelista</h2><div class="guestCreateGrid"><div><label for="guestName">Nome do personagem</label><input id="guestName" required maxlength="22" placeholder="Seu nome" autocomplete="nickname"><small>Até 22 caracteres. O progresso será salvo apenas neste dispositivo.</small></div><div class="guestPreview"><span data-guest-letter>?</span><strong data-guest-preview>Seu duelista</strong><small>CONVIDADO</small></div></div><button type="submit" class="primary">Criar personagem</button><button type="button" data-quick>Jogar com nome automático</button><button type="button" data-guest-back>Voltar</button></form><button id="accountRetry" hidden>Recarregar e tentar novamente</button><footer class="entryFooter"><small>Beta 6.8.1</small></footer></article></section>
     <div id="accountNotice" hidden><span></span><button id="accountRetrySync">Sincronizar</button></div>
     <div id="menu" class="screen" inert>
       <div class="menuArt" aria-hidden="true"><div class="menuKingSlide"></div><div class="menuKingSlide"></div></div>
@@ -2091,7 +2091,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
       <div class="menuPanel" id="battlePassPage" hidden></div>
       <div class="menuPanel" id="preferences" hidden>
         <header class="settingsHead"><div><small>ARCANE DECK</small><h2>Configurações</h2></div><button type="button" data-page="home">‹ Voltar</button></header>
-        <section id="settingsUpdate" class="settingsUpdate" aria-label="Atualização do jogo"><div><strong id="updateTitle">Versão do jogo</strong><small id="versionInfo" role="status" aria-live="polite">Beta 6.8.0 · Verificação automática</small></div><button id="checkVersion" type="button" disabled>Verificar atualização</button></section>
+        <section id="settingsUpdate" class="settingsUpdate" aria-label="Atualização do jogo"><div><strong id="updateTitle">Versão do jogo</strong><small id="versionInfo" role="status" aria-live="polite">Beta 6.8.1 · Verificação automática</small></div><button id="checkVersion" type="button" disabled>Verificar atualização</button></section>
         <div class="settingsLayout">
           <nav class="settingsTabs" role="tablist" aria-label="Categorias de configurações"><button type="button" role="tab" id="settings-tab-sound" data-settings-tab="sound" aria-controls="settings-sound" aria-selected="true" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z M15 9q4 3 0 6 M18 6q7 6 0 12"/></svg><span>Som</span></button><button type="button" role="tab" id="settings-tab-visual" data-settings-tab="visual" aria-controls="settings-visual" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 4h20v13H2z M8 21h8 M12 17v4"/></svg><span>Animação e qualidade</span></button><button type="button" role="tab" id="settings-tab-controls" data-settings-tab="controls" aria-controls="settings-controls" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 7h10q4 0 5 9 0 4-4 2l-3-3H9l-3 3q-4 2-4-2 1-9 5-9z M7 10v4 M5 12h4 M16 11h.01 M19 14h.01"/></svg><span>Controles</span></button><button type="button" role="tab" id="settings-tab-game" data-settings-tab="game" aria-controls="settings-game" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 3h14v18H4z M8 7h6 M8 11h6 M8 15h4 M18 3h2v16"/></svg><span>Jogo</span></button><button type="button" role="tab" id="settings-tab-account" data-settings-tab="account" aria-controls="settings-account" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3a4 4 0 1 0 0 8 4 4 0 1 0 0-8 M3 21v-2a7 7 0 0 1 7-6h4a7 7 0 0 1 7 6v2z"/></svg><span>Dados da conta</span></button></nav>
           <div class="settingsContent">
@@ -2199,7 +2199,7 @@ html.mobileDevice .boxShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
             <span id="collectionTitle">Coleção</span>
             <label class="availableFilter"><input type="checkbox" id="onlyAvailable" onchange="showCol(1)">Só cartas disponíveis</label>
           </div>
-          <div id="finishHint" class="finish-hint" role="status"></div><details id="craftWallet" hidden><summary>Criação de cartas · Saldos de essências</summary><div class="craftWalletBody"></div><small>Inspecione uma carta para montar ou desmontar. Desmarque “Só cartas disponíveis” para ver cartas que ainda não possui.</small></details><div id="grid"></div>
+          <div id="finishHint" class="finish-hint" role="status"></div><details id="craftWallet" hidden><summary>Essências <button type="button" id="bulkCraft" onclick="event.preventDefault();previewExcess()">Desmontar excedentes</button></summary><div class="craftWalletBody"></div><small>Inspecione uma carta para montar ou desmontar. Desmarque “Só cartas disponíveis” para ver cartas que ainda não possui.</small></details><div id="grid"></div>
         </div>
       </div>
     </div>
@@ -6417,6 +6417,65 @@ function craftChange(data,id,operation,qty,finish){
  return {ok:true,next,removed,amount,removedFinish,createdFinish:operation==='craft'?finish:null};
 }
 
+function excessPlan(data){
+ const rows=[],gains={};
+ let total=0;
+ for(const id of Object.keys(data.col)){
+  const c=CARDS[id],key=craftKind(c);
+  if(!key||data.col[id]<=4)continue;
+  const counts=CardFinishes.copyCounts(data,id);
+  for(const finish of Object.keys(craftMultipliers)){
+   if(counts[finish]<=4)continue;
+   const qty=Math.min(counts[finish]-4,craftCapacity(data,id,finish));
+   if(!qty)continue;
+   rows.push({id,finish,qty});
+   gains[key]=(gains[key]||0)+qty*craftValues[c.rar][0];
+   total+=qty;
+  }
+ }
+ return {rows,gains,total};
+}
+function dismantleExcess(data,plan){
+ if(!plan.total||JSON.stringify(excessPlan(data))!==JSON.stringify(plan))return null;
+ const next=structuredClone(data);
+ CardFinishes.initializeCounts(next);
+ for(const [key,gain] of Object.entries(plan.gains)){
+  const value=craftBalance(next,key)+gain;
+  if(!Number.isSafeInteger(value))return null;
+  (next.craftEssence??={})[key]=value;
+ }
+ // Normal copies are the remainder after special finishes are counted.
+ for(const {id,finish,qty} of plan.rows){
+  if(finish!=='normal')next.cardFinishCounts[id][finish]-=qty;
+  next.col[id]-=qty;
+ }
+ return next;
+}
+function previewExcess(){
+ if(!craftingAllowed()||SAVE.blocked)return;
+ const plan=excessPlan(D);
+ if(!plan.total)return toast('Nenhuma variante desmontável tem mais de 4 cópias.');
+ const dialog=document.createElement('dialog');
+ dialog.id='excessDialog';
+ dialog.innerHTML=`<h2>Desmontar excedentes</h2>
+ <p>Só as cópias acima de 4 por carta e variante serão desmontadas. Esta ação não pode ser desfeita.</p>
+ <div class="excessList">${plan.rows.map(({id,finish,qty})=>`<div>${escDeck(CARDS[id].name)} · ${CardFinishes.labels[finish]} <b>×${qty}</b></div>`).join('')}</div>
+ <p>Essências a receber · ${Object.entries(plan.gains).map(([k,v])=>escDeck(craftName(k))+' +'+v).join(' · ')}</p>
+ <footer><button autofocus>Cancelar</button><button data-confirm>Desmontar ${plan.total}</button></footer>`;
+ document.body.append(dialog);
+ dialog.onclose=()=>dialog.remove();
+ dialog.querySelector('button').onclick=()=>dialog.close();
+ dialog.querySelector('[data-confirm]').onclick=()=>{
+  dialog.close();
+  if(!craftingAllowed()||SAVE.blocked)return;
+  const next=dismantleExcess(D,plan);
+  if(!next)return toast('A coleção mudou. Confira os excedentes novamente.');
+  if(!SAVE.store(next))return toast('Não foi possível salvar.');
+  if(RUN&&RUN===D.run)RUN=next.run;
+  D=next;edRender();toast('Desmontagem concluída · '+plan.total+' cópia(s).');
+ };
+ dialog.showModal();
+}
 function craftName(key){return craftLabels[key]||ENN[key]||key;}
 function craftIcon(key){
  if(EL.includes(key))return chip(key);
@@ -7470,7 +7529,7 @@ function rules() {
     if (G) render();
   };
   openChoice(
-    `<small>Arcane Deck · Beta 6.8.0</small><h2>Manual de regras</h2>
+    `<small>Arcane Deck · Beta 6.8.1</small><h2>Manual de regras</h2>
  <div class="manual">
  <h3>1. Objetivo e preparação</h3>
  <p>Vença ao reduzir o HP do Rei adversário a 0 ou quando o adversário precisar comprar uma carta de um deck vazio. Cada jogador começa com um Rei, um deck de 40 a 60 cartas e 5 cartas na mão. O Rei não ocupa uma vaga do deck. O campo possui 5 colunas por lado e 1 Local compartilhado.</p>
@@ -7495,7 +7554,7 @@ function rules() {
  <h3>8. Online e coleção</h3>
  <p>Monte um deck de 40 a 60 cartas da sua coleção. O deck aceita até 4 cópias por carta, exceto Energias Básicas. O modo Arenas usa seu deck ativo. No Casual Privado, entre por código e escolha um deck da coleção.</p>
  <p>Se a busca nas arenas chegar a 30 segundos sem rival humano, você enfrenta um bot. Adversários mais difíceis aparecem com mais frequência. O resultado contra o bot vale menos troféus em caso de vitória. Uma jogada válida reinicia o relógio de 60 segundos. Se o tempo acabar, o turno passa sem atacar.</p>
- <p>Cada nova arena libera um pacote na loja e aumenta o prêmio por vitória em 5 moedas contra bots e 10 contra jogadores. A recompensa segue a arena após a partida. Pacotes já liberados permanecem disponíveis. A loja vende pacotes de 3 cartas, com garantia para o primeiro Rei da expansão.</p>
+ <p>Vigília Lunar e Corte das Marés começam disponíveis. Cada nova arena libera um pacote na loja e aumenta o prêmio por vitória em 5 moedas contra bots e 10 contra jogadores. A recompensa segue a arena após a partida. Pacotes já liberados permanecem disponíveis. A loja vende pacotes de 3 cartas, com garantia para o primeiro Rei da expansão.</p>
  </div>
  <button id="closeRules">Voltar</button>`,
     cancel,
@@ -7937,10 +7996,10 @@ function aiSupport(id) {
 const TIERS = ['Comum', 'Raro', 'Super Raro', 'Ultra Raro'],
   ODDS = [70, 23, 6, 1];
 const PACKS = {
- howl:{name:'Pacote da Lua Cheia',stars:1,guarantee:20,price:60,tiers:[['c2','c4','c3','totem'],['c9','c7','c5','c1','m1','i1','i2','f1'],['c6','c8','s1','a1']]},
- wild:{name:'Pacote dos Guardiões Selvagens',stars:3,guarantee:30,price:90,tiers:[['menino_selvagem','javali','m2','s2','vitoria_regia','boto_cardume','isca_pesca'],['boto','cuca','rasga','chamas_selva','redemoinho','peixes'],['boitata','chamado','m3','curupira','saci','grande_riacho','iara']]},
+ howl:{name:'Pacote da Lua Cheia',stars:4,guarantee:20,price:60,tiers:[['c2','c4','c3','totem'],['c9','c7','c5','c1','m1','i1','i2','f1'],['c6','c8','s1','a1']]},
+ wild:{name:'Pacote dos Guardiões Selvagens',stars:4,guarantee:30,price:90,tiers:[['menino_selvagem','javali','m2','s2','vitoria_regia','boto_cardume','isca_pesca'],['boto','cuca','rasga','chamas_selva','redemoinho','peixes'],['boitata','chamado','m3','curupira','saci','grande_riacho','iara']]},
  flora:{name:'Pacote do Bosque Primordial',stars:2,guarantee:25,price:75,tiers:[['troca_suprimentos','evolucao_guiada','chamado_criatura','bosque_energizado','raiz_prisao','colheita_selva','oferta_floral','planta_broto','planta_muda'],['grimorio_vivo','renascer_flora','planta_arvore','planta_ancia'],['seiva_ritual','planta_colosso']]},
- serpentes:{name:'Pacote das Presas Venenosas',stars:4,guarantee:40,price:125,tiers:[['troca_estrategica','antidoto','serpente_venenosa','farejar_ferramentas'],['presa_toxica','serpente_alquimista','armadilha_gelida','vento_gelido'],['transfusao_toxica']]},
+ serpentes:{name:'Pacote das Presas Venenosas',stars:3,guarantee:40,price:125,tiers:[['troca_estrategica','antidoto','serpente_venenosa','farejar_ferramentas'],['presa_toxica','serpente_alquimista','armadilha_gelida','vento_gelido'],['transfusao_toxica']]},
  dragoes:{name:'Pacote da Ascensão Dracônica',stars:5,guarantee:50,price:155,tiers:[['reserva_energetica','novo_horizonte','dragao_bebe'],['dragao_brasa','dragao_ventos','dragao_guardiao'],['dragao_prisma','dragao_renascido','e_tripla']]}
 };
 </script><script src="./mares.js"></script><script src="./mares-ai.js"></script><script src="./archetypes.js"></script><script>
@@ -8375,7 +8434,7 @@ function openShop(focusKey=shopEditorReturn?shopTargetPack:null,boxes=false,scro
  <p>Cada pacote contém 3 cartas. Cada região tem sua coleção. A compra avança apenas a garantia do Rei do pacote escolhido. ${devResources()?'Compras DEV não gastam ouro nem geram reembolso por Reis repetidos.':'Cada Rei repetido devolve o valor integral do pacote em moedas. Ganhe moedas ao jogar nas arenas.'}</p></div>
  <section class="dailyPack"><div class="dailyPackIcon" aria-hidden="true">✦<span>?</span>✦</div><div class="dailyPackCopy"><small>RECOMPENSA DIÁRIA</small><h2>Pacote misterioso</h2><p>Uma coleção aleatória · 3 cartas · grátis</p><small>${dailyPackAvailable(D)?'Disponível hoje':'Resgatado hoje · volte amanhã'}</small></div><button type="button" id="dailyPackClaim" ${!dailyPackAvailable(D)||D.purchase||SAVE.blocked?'disabled':''} onclick="claimDailyPack()">${dailyPackAvailable(D)?'Abrir grátis':'Já resgatado'}</button>${devResources()?'<button type="button" class="devPackReset" onclick="resetDailyPackDEV()" '+(dailyPackAvailable(D)||D.purchase||SAVE.blocked?'disabled':'')+'>↻ Resetar espera · DEV</button>':''}</section>
  ${coinBoostControls(true)}
- <div class="shopShelf">${Object.entries(PACKS)
+ <div class="shopShelf">${Object.entries(PACKS).sort(([a],[b])=>window.packArenaIndex(a)-window.packArenaIndex(b))
    .map(([key, p]) => {
      const lock=window.arenaLock(key);
      const deficit = shopCost(p.price) - D.gold;
@@ -9236,8 +9295,8 @@ if (window !== top && location.search==='?referee') {
 
 </script>
   <section hidden id="net"><article></article></section>
-    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.8.0"></script><script src="./deck-shop.js"></script>
-<script src="./battle-pass.js"></script><link rel="stylesheet" href="./lesson.css"><script src="./lesson.js"></script><script src="./account.js?v=6.8.0"></script>
+    <script src="./score.js"></script><script src="./studio.js"></script><script src="./duel.js"></script><script src="./presence.js?v=6.8.1"></script><script src="./deck-shop.js"></script>
+<script src="./battle-pass.js"></script><link rel="stylesheet" href="./lesson.css"><script src="./lesson.js"></script><script src="./account.js?v=6.8.1"></script>
 <link rel="stylesheet" href="./lore.css"><script src="./lore.js"></script>
 <link rel="stylesheet" href="./arena.css"><script src="./arena.js"></script>
 <link rel="stylesheet" href="./special.css"><script src="./summons.js"></script><script src="./events.js"></script>
@@ -9395,6 +9454,16 @@ if (window !== top && location.search==='?referee') {
 html.mobileDevice #game.on ~ #pop.pin.fieldInspect{--pw:min(22dvh,104px);width:clamp(120px,16vw,150px);max-height:76dvh;padding:5px}
 html.mobileDevice #game.on ~ #pop.fieldInspect button{min-height:30px}
 
+#col #bulkCraft{font:600 12px system-ui;padding:6px 8px;margin-left:6px;min-height:32px}
+#excessDialog{box-sizing:border-box;margin:auto;width:min(490px,94vw);max-height:92dvh;background:#20172e;color:#fff1ce;border:1px solid #c59b61;border-radius:12px;padding:14px;font:14px/1.35 system-ui}
+#excessDialog[open]{display:flex;flex-direction:column;gap:8px}
+#excessDialog::backdrop{background:#070511bf}
+#excessDialog :is(h2,p){margin:0}
+#excessDialog .excessList{overflow:auto;min-height:44px;max-height:42dvh}
+#excessDialog .excessList div{display:flex;justify-content:space-between;padding:5px;background:#ffffff09;border-bottom:1px solid #ffffff20}
+#excessDialog footer{display:flex;justify-content:flex-end;gap:8px}
+#excessDialog button{padding:8px;font:600 14px system-ui}
+#excessDialog [data-confirm]{background:#efc378;color:#23142d}
 html.touchPlaying,html.touchPlaying *{-webkit-touch-callout:none;-webkit-user-select:none!important;user-select:none!important}
 html.touchPlaying :is(input,textarea,select,[contenteditable]:not([contenteditable="false"]),[contenteditable]:not([contenteditable="false"]) *){
  -webkit-touch-callout:default;-webkit-user-select:text!important;user-select:text!important

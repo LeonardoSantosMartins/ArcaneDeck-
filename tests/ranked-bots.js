@@ -37,7 +37,7 @@ async function run(){
  `+code+`
  return {pick:n=>{points=n;return pickRankedBot(()=>0)},start:startRankedBot,set:(n,a=true)=>{onlineCount=n;answer=a},stats:()=>[checks,launches].join(',')};
  `)(window,profiles);
- [0,300,800,1500,2400,3500,5000].forEach((n,i)=>check(api.pick(n).id===i,'tier '+i));
+ [0,150,300,550,800,1500,2400,3500,5000].forEach((n,i)=>check(api.pick(n).id===[0,0,1,1,2,3,4,5,6][i],'tier '+i));
  for(const n of [null,0,5,6,100]){api.set(n);await api.start(1);}
  check(api.stats()==='0,0','blocked or unknown');
  api.set(4,false);await api.start(1);check(api.stats()==='1,0','directory denied');

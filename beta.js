@@ -1,6 +1,6 @@
 (()=>{
 if(window!==top && location.search==='?referee')return;
-const version='beta-6.8.0',net=$('#net'),panel=net.firstElementChild;
+const version='beta-6.8.1',net=$('#net'),panel=net.firstElementChild;
 const guestProfile=window.ArcaneAccount.guest?.()===true;
 const key='arcane.beta.nickname.'+window.ArcaneAccount.uid();let token=crypto.getRandomValues(new Uint32Array(4)).join('-');
 let peer,conn,host,code,secret,frame,engine,lastSeen,timeout,phase,seat,roster,deck,match,latest,remote,result,ready,nonce=0,received=0;
@@ -15,14 +15,17 @@ const historyKey='arcane.beta.opponents.'+window.ArcaneAccount.uid();
 const uuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 let profile=D.onlineProfile,historyCache={};
 const seasonRanks=[
- ['Arena 1 · Lua Cheia',0,'howl'],
- ['Arena 2 · Silvavento',300,'elfos'],
- ['Arena 3 · Marés',800,'mares'],
- ['Arena 4 · Dunas',1500,'serpentes'],
- ['Arena 5 · Lua Rubra',2400,'rubra'],
- ['Arena 6 · Nuvens',3500,'nuvens'],
- ['Arena 7 · Dragões',RANK_TROPHY_LIMIT,'dragoes']
+ ['Arena 1 · Maré Lunar',0,'rubra'],
+ ['Arena 2 · Flores',150,'rosas'],
+ ['Arena 3 · Bosque',300,'flora'],
+ ['Arena 4 · Nuvens',550,'nuvens'],
+ ['Arena 5 · Dunas',800,'serpentes'],
+ ['Arena 6 · Lua Cheia',1500,'howl'],
+ ['Arena 7 · Selva',2400,'wild'],
+ ['Arena 8 · Silvavento',3500,'elfos'],
+ ['Arena 9 · Dragões',RANK_TROPHY_LIMIT,'dragoes']
 ];
+
 const seasonKey='arcane.beta.season.1.'+profile;
 const botJournalKey='arcane.beta.bot.'+profile;
 const rankedPoints=n=>Number.isSafeInteger(n)&&n>=0?Math.min(RANK_TROPHY_LIMIT,n):0;
@@ -32,15 +35,16 @@ const rankOutcome=w=>[-1,0,1].includes(w);
 const clampRank=(n,min,max)=>Math.max(min,Math.min(max,n));
 function rankDelta(points,opponentPoints,outcome){
   const level=rankIndex(points),diff=rankIndex(opponentPoints)-level;
-  if(outcome==='win')return clampRank(20-Math.floor(level*5/6)+diff,15,20);
-  if(outcome==='draw')return clampRank(10-Math.floor(level*5/6)+diff,5,10);
-  return -clampRank(5+Math.floor(level*15/6)-diff*2,5,20);
+  if(outcome==='win')return clampRank(20-Math.floor(level*5/8)+diff,15,20);
+  if(outcome==='draw')return clampRank(10-Math.floor(level*5/8)+diff,5,10);
+  return -clampRank(5+Math.floor(level*15/8)-diff*2,5,20);
 }
 function rankedMatchDelta(delta,bot){return !bot?delta:delta<0?delta*2:Math.trunc(delta/2);}
 let rankCache={points:0,results:{}};
 function arenaPeak(){
  return Math.max(rankedPoints(D.arenaBest),rankedPoints(D.rankedSeason?.points));
 }
+window.packArenaIndex=key=>Math.max(0,seasonRanks.findIndex(([, ,pack])=>pack===key));
 window.arenaLock=key=>{
  const tier=seasonRanks.find(([,min,pack])=>pack===key&&min>arenaPeak());
  return tier?arenaLabel(tier):'';
@@ -50,7 +54,9 @@ function readSeason(){rankCache=accountRank(D.rankedSeason);return rankCache;}
 // Distinct vector crests, rendered locally; no external art or downloads.
 const rankCrests=[
  ['#c28b59','#5a392c','<path d="M32 16 46 23v13c0 10-14 17-14 17S18 46 18 36V23Z"/><path d="M32 26v16m-8-8h16"/>'],
+ ['#ffb5cc','#842e50','<path d="M32 50V32m0 8Q10 39 15 22q9 0 17 10 7-10 17-10 4 17-17 18M24 24l8-10 8 10"/>'],
  ['#c8d0d9','#3d4b5e','<path d="M19 17 42 40m3-23L22 40M16 14l3 12 6-6Zm32 0-9 6 6 6Zm-32 30 12-12m20 12L36 32"/><path d="m15 45 4 4m26 0 4-4"/>'],
+ ['#b3f186','#30592e','<path d="M17 46 44 19M23 40Q10 15 47 16q3 37-24 24M32 31v-9m0 9h10"/>'],
  ['#eac16b','#725124','<path d="M32 13 37 25 50 26 40 35 43 48 32 41 21 48 24 35 14 26 27 25Z"/><path d="M32 25v12m-6-6h12"/>'],
  ['#75d5c3','#244c53','<path d="M32 13 49 32 32 51 15 32Z"/><path d="m32 21 9 11-9 11-9-11Z"/><path d="M12 20l-4 12 4 12m40-24 4 12-4 12"/>'],
  ['#a9a9ff','#40396e','<path d="m32 14 8 15-8 21-8-21Z"/><path d="M24 34 12 26l3 14 13 7m12-13 12-8-3 14-13 7"/><path d="M32 24v14"/>'],
@@ -63,7 +69,7 @@ function rankCrest(index){
 }
 window.arcaneLadder=()=>{
  const points=readSeason().points,i=rankIndex(points),next=seasonRanks[i+1],min=seasonRanks[i][1];
- return {i,points,percent:next?Math.floor((points-min)*100/(next[1]-min)):100,tiers:seasonRanks.map(([name,min,key],n)=>({name,min,pack:PACKS[key].name,unlocked:arenaPeak()>=min,gold:rankGoldBase('win',true,n),crest:rankCrest(n)}))};
+ return {i,points,percent:next?Math.floor((points-min)*100/(next[1]-min)):100,tiers:seasonRanks.map(([name,min,key],n)=>({name,min,pack:n?PACKS[key].name:'Vigília Lunar + Corte das Marés',unlocked:arenaPeak()>=min,gold:rankGoldBase('win',true,n),crest:rankCrest(n)}))};
 };
 function seasonBar(){
   const points=readSeason().points,level=rankName(points);
@@ -377,10 +383,10 @@ function finishRankSearch(){
 }
 function pickRankedBot(random=Math.random){
   const tier=rankIndex(readSeason().points);
-  // Arena 5 uses elite decks and Arena 6 uses bosses, both in the fourth AI group.
-  const difficulty=[0,1,2,3,4,4,5][tier];
+  // Arena 7 uses elite decks and Arena 8 uses bosses, both in the fourth AI group.
+  const difficulty=[0,0,1,1,2,3,4,4,5][tier];
   const group=ENEMY_PROFILES.filter(p=>p.rank===difficulty&&
-    (difficulty!==4||(p.role==='Boss')===(tier===5)));
+    (difficulty!==4||(p.role==='Boss')===(tier===7)));
   const profile=group[Math.floor(random()*group.length)];
   return profile&&{...profile,tier};
 }
@@ -1084,7 +1090,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   function watch(w){
    if(!w)return;
    w.addEventListener('statechange',()=>{
-    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!updatePending)notice.textContent='Beta 6.8.0 · Versão atual';},100);
+    if(w.state==='installed')setTimeout(()=>{if(!offer()&&!updatePending)notice.textContent='Beta 6.8.1 · Versão atual';},100);
     if(w.state==='redundant'){
      if(updatePending&&!loading&&!offer()){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Download interrompido. Reconecte e tente novamente.';}
      else if(!updatePending)notice.textContent='Não foi possível baixar a atualização.';
@@ -1095,7 +1101,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
    if(checking||loading||offer())return;
    if(!navigator.onLine){
     if(updatePending){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Reconecte à internet para baixar a atualização obrigatória.';}
-    else{check.textContent='Verificar atualização';check.disabled=false;notice.textContent='Beta 6.8.0 · Sem conexão para verificar atualizações.';}
+    else{check.textContent='Verificar atualização';check.disabled=false;notice.textContent='Beta 6.8.1 · Sem conexão para verificar atualizações.';}
     return;
    }
    checking=true;checked=Date.now();notice.textContent='Verificando atualizações…';
@@ -1104,7 +1110,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
     await reg.update();
     if(!offer()){
      if(updatePending){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Atualização obrigatória ainda não disponível para instalação. Tente novamente.';}
-     else notice.textContent='Beta 6.8.0 · Versão atual';
+     else notice.textContent='Beta 6.8.1 · Versão atual';
     }
    }catch{
     if(updatePending){check.textContent='Tentar novamente';check.disabled=false;notice.textContent='Falha ao verificar. Confira a conexão e tente novamente.';}

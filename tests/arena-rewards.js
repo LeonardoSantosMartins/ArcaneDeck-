@@ -9,8 +9,8 @@ const {recordRank,rankGoldBase}=new Function('D','window',`
  ${part('function rankGoldBase','function rankGoldResult')}
  return {recordRank,rankGoldBase};
 `)(D,window);
-const packs=['elfos','mares','serpentes','rubra','nuvens','dragoes'];
-for(const [i,min] of [0,300,800,1500,2400,3500,5000].entries()){
+const packs=['rosas','flora','nuvens','serpentes','howl','wild','elfos','dragoes'];
+for(const [i,min] of [0,150,300,550,800,1500,2400,3500,5000].entries()){
  D.rankedSeason.points=min;
  assert.equal(packs.filter(k=>!window.arenaLock(k)).length,i);
  assert.equal(rankGoldBase('win',true),25+5*i);
@@ -19,9 +19,9 @@ for(const [i,min] of [0,300,800,1500,2400,3500,5000].entries()){
 D.rankedSeason.points=295;
 const play=(match,winner)=>recordRank({ranked:true,match,result:{winner},botRank:0,seat:0});
 play('match1',0);play('match1',0);
-assert.equal(D.rankedSeason.points,305);
+assert.equal(D.rankedSeason.points,304);
 play('match2',1);
 assert.ok(D.rankedSeason.points<300);
-assert.equal(window.arenaLock('elfos'),'');
-assert.ok(window.arenaLock('mares'));
+assert.equal(window.arenaLock('flora'),'');
+assert.ok(window.arenaLock('nuvens'));
 console.log('Arena rewards: OK');
