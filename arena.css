@@ -1180,3 +1180,26 @@ body .card.back[data-card-back="flowerfest"]{background-image:url('./ilustracoes
 #shop .prestigeBack .backCopy h2{color:#ffdf91}
 #shop .backCopy button .coin{color:inherit}
 #shop .backCopy .devBackFree{display:block;font-size:9px;line-height:1.2;margin-top:3px;opacity:.8}
+
+/* 21 collectible backs from the developer's five supplied images. */
+body .card.back[data-card-back="rubra_priestess"]{background-image:url('./ilustracoes/versos-noite-premium.webp');background-size:300% 100%;background-position:0% 0%;background-repeat:no-repeat}
+body .card.back[data-card-back="cerberus_arcane_night"]{background-image:url('./ilustracoes/versos-noite-premium.webp');background-size:300% 100%;background-position:50% 0%;background-repeat:no-repeat}
+body .card.back[data-card-back="underworld_princess"]{background-image:url('./ilustracoes/versos-noite-premium.webp');background-size:300% 100%;background-position:100% 0%;background-repeat:no-repeat}
+body .card.back[data-card-back="arcane_wordmark"]{background-image:url('./ilustracoes/versos-reinos-tematicos.webp');background-size:500% 200%;background-position:0% 0%;background-repeat:no-repeat}
+body .card.back[data-card-back="arcane_energy"]{background-image:url('./ilustracoes/versos-reinos-tematicos.webp');background-size:500% 200%;background-position:25% 0%;background-repeat:no-repeat}
+body .card.back[data-card-back="arcane_fullmoon"]{background-image:url('./ilustracoes/versos-reinos-tematicos.webp');background-size:500% 200%;background-position:50% 0%;background-repeat:no-repeat}
+body .card.back[data-card-back="lantern_night"]{background-image:url('./ilustracoes/versos-reinos-tematicos.webp');background-size:500% 200%;background-position:75% 0%;background-repeat:no-repeat}
+body .card.back[data-card-back="cerberus_violet"]{background-image:url('./ilustracoes/versos-reinos-tematicos.webp');background-size:500% 200%;background-position:100% 0%;background-repeat:no-repeat}
+body .card.back[data-card-back="ocean_trident"]{background-image:url('./ilustracoes/versos-reinos-tematicos.webp');background-size:500% 200%;background-position:0% 100%;background-repeat:no-repeat}
+body .card.back[data-card-back="forest_lotus"]{background-image:url('./ilustracoes/versos-reinos-tematicos.webp');background-size:500% 200%;background-position:25% 100%;background-repeat:no-repeat}
+body .card.back[data-card-back="desert_sun"]{background-image:url('./ilustracoes/versos-reinos-tematicos.webp');background-size:500% 200%;background-position:50% 100%;background-repeat:no-repeat}
+body .card.back[data-card-back="sky_realm"]{background-image:url('./ilustracoes/versos-reinos-tematicos.webp');background-size:500% 200%;background-position:75% 100%;background-repeat:no-repeat}
+body .card.back[data-card-back="underworld_crown"]{background-image:url('./ilustracoes/versos-reinos-tematicos.webp');background-size:500% 200%;background-position:100% 100%;background-repeat:no-repeat}
+body .card.back[data-card-back="nerissa"]{background-image:url('./ilustracoes/versos-herois.webp');background-size:400% 200%;background-position:0% 0%;background-repeat:no-repeat}
+body .card.back[data-card-back="werewolf"]{background-image:url('./ilustracoes/versos-herois.webp');background-size:400% 200%;background-position:33.333333333333336% 0%;background-repeat:no-repeat}
+body .card.back[data-card-back="floral_guardian"]{background-image:url('./ilustracoes/versos-herois.webp');background-size:400% 200%;background-position:66.66666666666667% 0%;background-repeat:no-repeat}
+body .card.back[data-card-back="saci"]{background-image:url('./ilustracoes/versos-herois.webp');background-size:400% 200%;background-position:100% 0%;background-repeat:no-repeat}
+body .card.back[data-card-back="primordial_colossus"]{background-image:url('./ilustracoes/versos-herois.webp');background-size:400% 200%;background-position:0% 100%;background-repeat:no-repeat}
+body .card.back[data-card-back="nimbelia"]{background-image:url('./ilustracoes/versos-herois.webp');background-size:400% 200%;background-position:33.333333333333336% 100%;background-repeat:no-repeat}
+body .card.back[data-card-back="victoria_regia"]{background-image:url('./ilustracoes/versos-herois.webp');background-size:400% 200%;background-position:66.66666666666667% 100%;background-repeat:no-repeat}
+body .card.back[data-card-back="arcane_monogram"]{background-image:url('./ilustracoes/versos-herois.webp');background-size:400% 200%;background-position:100% 100%;background-repeat:no-repeat}
