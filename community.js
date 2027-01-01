@@ -6,7 +6,9 @@ const root=document.getElementById('communityRoot');
 const en=new URLSearchParams(location.search).get('lang')==='en';
 const t=(pt,eng)=>en?eng:pt;
 const labels={2:'Like Like',1:'Like','-1':'Dislike'};
-const cat=Object.fromEntries(Object.entries(CARDS).filter(([,c])=>!c.token));
+// The website distribution contains static card faces; game source is used only at build time.
+const cat=globalThis.PortalCardCatalog?.cards||Object.fromEntries(Object.entries(CARDS).filter(([,c])=>!c.token));
+const renderNormal=c=>globalThis.PortalCardCatalog?globalThis.PortalCardCatalog.faces[c.id]:cardHTML(c,null,undefined,'normal');
 if(!Object.keys(cat).length)throw Error('Catálogo indisponível.');
 const cfg={apiKey:"AIzaSyAeovRg3xfs8qBvtHI7KMOzpRmZfc3iP1M",authDomain:"arcaedeck.firebaseapp.com",projectId:"arcaedeck",storageBucket:"arcaedeck.firebasestorage.app",messagingSenderId:"677123165759",appId:"1:677123165759:web:388e3fff75c1ce4016728a"};
 const app=initializeApp(cfg,'community'),auth=getAuth(app),db=getFirestore(app);
@@ -46,11 +48,11 @@ const counts=el('p','','coMetric'),kingBox=el('div'),list=el('div',undefined,'co
 const publish=btn(t('Publicar deck','Publish deck'),publishDeck,'coPrimary'),pdf=btn(t('Baixar PDF','Download PDF'),()=>exportPDF(deck)),reset=btn(t('Limpar','Clear'),()=>{if(!confirm(t('Limpar o deck em edição?','Clear this draft?')))return;deck=fresh();renderBuilder()});
 actions.append(publish,pdf,reset);right.append(el('h2',t('Meu deck','My deck')),name,alias,desc,counts,kingBox,list,actions);
 const dialog=el('dialog',undefined,'coPreview');root.append(dialog);
-function face(c){const b=btn('',()=>preview(c));b.className='coFace';b.setAttribute('aria-label',c.name);b.innerHTML=cardHTML(c,null,undefined,'normal');return b}
+function face(c){const b=btn('',()=>preview(c));b.className='coFace';b.setAttribute('aria-label',c.name);b.innerHTML=renderNormal(c);return b}
 const ro=new ResizeObserver(entries=>{for(const x of entries)x.target.style.setProperty('--coScale',String(x.contentRect.width/300))});
 function observeFaces(parent){for(const b of parent.querySelectorAll('.coFace'))ro.observe(b)}
 function cleanFaces(parent){for(const b of parent.querySelectorAll('.coFace'))ro.unobserve(b);parent.replaceChildren()}
-function preview(c){cleanFaces(dialog);const art=el('div',undefined,'coFace');art.innerHTML=cardHTML(c,null,undefined,'normal');dialog.append(el('h3',c.name),art,btn(t('Fechar','Close'),()=>dialog.close()));if(!dialog.open)dialog.showModal();observeFaces(dialog)}
+function preview(c){cleanFaces(dialog);const art=el('div',undefined,'coFace');art.innerHTML=renderNormal(c);dialog.append(el('h3',c.name),art,btn(t('Fechar','Close'),()=>dialog.close()));if(!dialog.open)dialog.showModal();observeFaces(dialog)}
 function size(){return Object.values(deck.cards).reduce((a,b)=>a+b,0)}
 function add(c){if(c.type==='king'){deck.king=c.id}else{const n=deck.cards[c.id]||0;if(size()>=60||n>=(c.type==='energy'&&!c.special?60:4))return;deck.cards[c.id]=n+1}renderSummary();renderCards()}
 function remove(id){if(deck.cards[id]>1)deck.cards[id]--;else delete deck.cards[id];renderSummary();renderCards()}
@@ -95,6 +97,6 @@ async function vote(d,value){if(busy||!profileName||!user||user.uid===d.authorUi
  try{await runTransaction(db,async tx=>{const ds=await tx.get(ref),vs=await tx.get(vr);if(!ds.exists())throw Error('Missing deck');const previous=vs.exists()?vs.data().value:0;if(previous===value)return;tx.update(ref,tally(ds.data(),previous,value));tx.set(vr,{value,updatedAt:serverTimestamp()})});voteCache.set(uid+':'+d.id,Promise.resolve(value));say(t('Voto registrado.','Vote recorded.'))}catch{say(t('Não foi possível registrar o voto.','Could not record vote.'))}finally{busy=false;renderRanking()}
 }
 async function exportPDF(d){if(busy||!d.king||!Object.hasOwn(cat,d.king))return;const rows=[{id:d.king,finish:'normal'}];for(const [id,n] of Object.entries(d.cards)){if(!Object.hasOwn(cat,id)||!Number.isSafeInteger(n)||n<1||n>60)return;for(let i=0;i<n;i++)rows.push({id,finish:'normal'})}
- if(rows.length>61)return;busy=true;renderSummary();try{const blob=await DeckPDF.generate(root,rows,({id})=>cardHTML(cat[id],null,undefined,'normal'),(n,total)=>say(t('Gerando PDF: ','Generating PDF: ')+n+'/'+total));const a=el('a',t('Salvar PDF','Save PDF'),'coButton');a.href=URL.createObjectURL(blob);a.download=(d.name||'Arcane Deck').replace(/[^\p{L}\p{N} _-]/gu,'')+'.pdf';status.replaceChildren(a);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),120000)}catch(e){say(t('Falha na geração do PDF: ','PDF export failed: ')+e.message)}finally{busy=false;renderSummary()}
+ if(rows.length>61)return;busy=true;renderSummary();try{const blob=await DeckPDF.generate(root,rows,({id})=>renderNormal(cat[id]),(n,total)=>say(t('Gerando PDF: ','Generating PDF: ')+n+'/'+total));const a=el('a',t('Salvar PDF','Save PDF'),'coButton');a.href=URL.createObjectURL(blob);a.download=(d.name||'Arcane Deck').replace(/[^\p{L}\p{N} _-]/gu,'')+'.pdf';status.replaceChildren(a);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),120000)}catch(e){say(t('Falha na geração do PDF: ','PDF export failed: ')+e.message)}finally{busy=false;renderSummary()}
 }
 show('ranking');
