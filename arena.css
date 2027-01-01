@@ -1167,3 +1167,16 @@ body .card.back[data-card-back="solar"]{background-image:url("data:image/svg+xml
 .packArt .officialPackBrand .officialGameLogo{width:100%;height:auto;filter:drop-shadow(0 1px 2px #000d)}
 @media(max-width:740px){#accountGate .entryBrand .officialGameLogo{max-height:130px}#menu #home .arenaHero .officialGameLogo{max-height:clamp(90px,19dvh,180px)}}
 @media(max-height:510px) and (orientation:landscape){#menu #home .arenaHero .officialGameLogo{max-height:24dvh}#accountGate .entryBrand .officialGameLogo{max-height:30dvh}}
+
+/* Collectible illustrated card backs: 3 columns × 2 rows, same 5:7 card aspect ratio. */
+body .card.back[data-card-back="cerberus"]{background-image:url('./ilustracoes/versos-colecionaveis.webp');background-size:300% 200%;background-position:0% 0%;background-repeat:no-repeat}
+body .card.back[data-card-back="aelthar"]{background-image:url('./ilustracoes/versos-colecionaveis.webp');background-size:300% 200%;background-position:50% 0%;background-repeat:no-repeat}
+body .card.back[data-card-back="maressa"]{background-image:url('./ilustracoes/versos-colecionaveis.webp');background-size:300% 200%;background-position:100% 0%;background-repeat:no-repeat}
+body .card.back[data-card-back="official"]{background-image:url('./ilustracoes/versos-colecionaveis.webp');background-size:300% 200%;background-position:0% 100%;background-repeat:no-repeat}
+body .card.back[data-card-back="eclipse"]{background-image:url('./ilustracoes/versos-colecionaveis.webp');background-size:300% 200%;background-position:50% 100%;background-repeat:no-repeat}
+body .card.back[data-card-back="flowerfest"]{background-image:url('./ilustracoes/versos-colecionaveis.webp');background-size:300% 200%;background-position:100% 100%;background-repeat:no-repeat}
+#shop .backTile.prestigeBack{border-color:#d9b66c;box-shadow:inset 0 0 0 1px #e9bf6744,0 0 20px #a766d725}
+#shop .prestigeBack .backPreview{background:radial-gradient(ellipse,#633d785e,#110b1b 75%)}
+#shop .prestigeBack .backCopy h2{color:#ffdf91}
+#shop .backCopy button .coin{color:inherit}
+#shop .backCopy .devBackFree{display:block;font-size:9px;line-height:1.2;margin-top:3px;opacity:.8}
