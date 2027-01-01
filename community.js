@@ -22,7 +22,7 @@ const catalog=Object.values(cat).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'
 const fresh=()=>({name:'',description:'',king:'',cards:Object.create(null)});
 let deck=fresh(),user=null,profileName='',busy=false,page=0,feed=[],unsub=()=>{},authRev=0;
 const voteCache=new Map();
-const header=el('header',undefined,'coHeader'),brand=el('div'),logo=el('img');logo.src='./ilustracoes/logo-arcane-deck.webp';logo.alt='Arcane Deck';brand.append(logo,el('h1',t('Comunidade','Community')));
+const header=el('header',undefined,'coHeader'),brand=el('div'),logo=el('img');logo.src=globalThis.PortalCardCatalog?.logo||'./ilustracoes/logo-arcane-deck.webp';logo.alt='Arcane Deck';brand.append(logo,el('h1',t('Comunidade','Community')));
 const authLabel=el('small',t('Visitante','Guest')),authButton=btn(t('Entrar com Google','Sign in with Google'),async()=>{try{if(auth.currentUser)await signOut(auth);else await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){say(t('Não foi possível concluir o login.','Sign-in could not be completed.'))}});
 const home=el('a',t('Voltar ao site','Back to website'),'coButton');home.href='https://arcanedeck.com.br/';
 const suggestions=el('a',t('Sugestões','Suggestions'),'coButton');suggestions.href=en?'./suggestions.html?lang=en':'./suggestions.html';
