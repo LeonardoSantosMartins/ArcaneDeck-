@@ -22,9 +22,10 @@ let deck=fresh(),user=null,profileName='',busy=false,page=0,feed=[],unsub=()=>{}
 const voteCache=new Map();
 const header=el('header',undefined,'coHeader'),brand=el('div'),logo=el('img');logo.src='./ilustracoes/logo-arcane-deck.webp';logo.alt='Arcane Deck';brand.append(logo,el('h1',t('Comunidade','Community')));
 const authLabel=el('small',t('Visitante','Guest')),authButton=btn(t('Entrar com Google','Sign in with Google'),async()=>{try{if(auth.currentUser)await signOut(auth);else await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){say(t('Não foi possível concluir o login.','Sign-in could not be completed.'))}});
-const home=el('a',t('Jogar','Play'),'coButton');home.href='./';
+const home=el('a',t('Voltar ao site','Back to website'),'coButton');home.href='https://arcanedeck.com.br/';
+const suggestions=el('a',t('Sugestões','Suggestions'),'coButton');suggestions.href=en?'./suggestions.html?lang=en':'./suggestions.html';
 const language=el('a',en?'Português':'English','coButton');language.href=en?'./community.html':'./community.html?lang=en';
-const headActions=el('div',undefined,'coActions');headActions.append(authLabel,authButton,language,home);header.append(brand,headActions);
+const headActions=el('div',undefined,'coActions');headActions.append(authLabel,authButton,language,suggestions,home);header.append(brand,headActions);
 const tabs=el('nav',undefined,'coTabs'),editor=el('section'),ranking=el('section'),openEditor=btn(t('Criar deck','Build deck'),()=>show('editor')),openRanking=btn(t('Ranking de decks','Deck ranking'),()=>show('ranking'));
 tabs.append(openRanking,openEditor);root.replaceChildren(header,tabs,status,ranking,editor);
 function show(which){editor.hidden=which!=='editor';ranking.hidden=which!=='ranking';openEditor.setAttribute('aria-pressed',String(!editor.hidden));openRanking.setAttribute('aria-pressed',String(!ranking.hidden));if(which==='ranking')listen();else {unsub();unsub=()=>{};renderBuilder()}}
@@ -38,11 +39,12 @@ const filters=el('div',undefined,'coFilters');filters.append(search,type,rar);
 const grid=el('div',undefined,'coCards'),paging=el('div',undefined,'coActions');left.append(el('h2',t('Catálogo completo','Full catalog')),filters,grid,paging);
 for(const f of [search,type,rar])f.oninput=()=>{page=0;renderCards()};
 const name=field('input',t('Nome do deck','Deck name'));name.placeholder=t('Nome do deck','Deck name');name.maxLength=40;
+const alias=field('input',t('Apelido público','Public nickname'));alias.placeholder=t('Seu apelido público (até 22 caracteres)','Your public nickname (up to 22 characters)');alias.maxLength=22;alias.autocomplete='nickname';alias.oninput=()=>renderSummary();
 const desc=field('textarea',t('Estratégia','Strategy'));desc.placeholder=t('Explique a estratégia (opcional)','Describe the strategy (optional)');desc.maxLength=500;desc.rows=3;
 name.oninput=()=>{deck.name=name.value;renderSummary()};desc.oninput=()=>{deck.description=desc.value};
 const counts=el('p','','coMetric'),kingBox=el('div'),list=el('div',undefined,'coDeckList'),actions=el('div',undefined,'coActions');
 const publish=btn(t('Publicar deck','Publish deck'),publishDeck,'coPrimary'),pdf=btn(t('Baixar PDF','Download PDF'),()=>exportPDF(deck)),reset=btn(t('Limpar','Clear'),()=>{if(!confirm(t('Limpar o deck em edição?','Clear this draft?')))return;deck=fresh();renderBuilder()});
-actions.append(publish,pdf,reset);right.append(el('h2',t('Meu deck','My deck')),name,desc,counts,kingBox,list,actions);
+actions.append(publish,pdf,reset);right.append(el('h2',t('Meu deck','My deck')),name,alias,desc,counts,kingBox,list,actions);
 const dialog=el('dialog',undefined,'coPreview');root.append(dialog);
 function face(c){const b=btn('',()=>preview(c));b.className='coFace';b.setAttribute('aria-label',c.name);b.innerHTML=cardHTML(c,null,undefined,'normal');return b}
 const ro=new ResizeObserver(entries=>{for(const x of entries)x.target.style.setProperty('--coScale',String(x.contentRect.width/300))});
@@ -63,17 +65,15 @@ function renderCards(){cleanFaces(grid);paging.replaceChildren();const q=search.
 }
 function renderSummary(){counts.textContent=fmt(size())+' / 60 '+t('cartas · mínimo 40','cards · minimum 40');kingBox.replaceChildren(el('b',deck.king?cat[deck.king]?.name:t('Escolha um Rei','Choose a king')));list.replaceChildren();
  for(const [id,n] of Object.entries(deck.cards).sort((a,b)=>cat[a[0]].name.localeCompare(cat[b[0]].name,'pt-BR'))){const line=el('div',undefined,'coDeckLine');line.append(el('span',n+' × '+cat[id].name),btn('−',()=>remove(id)),btn('+',()=>add(cat[id])));list.append(line)}
- publish.disabled=busy||!profileName||!validDeck(cat,deck);pdf.disabled=busy||!deck.king||!size();
+ publish.disabled=busy||!profileName||!validAlias(alias.value.trim())||!validDeck(cat,deck);pdf.disabled=busy||!deck.king||!size();
 }
 function renderBuilder(){name.value=deck.name;desc.value=deck.description;renderCards();renderSummary()}
+function validAlias(v){return /^[A-Za-z0-9À-ÖØ-öø-ÿ._ -]{1,22}$/.test(v)&&/[A-Za-z0-9À-ÖØ-öø-ÿ]/.test(v)&&!/^ | $|  /.test(v)}
 function isGoogle(u){return !!u&&u.emailVerified&&u.providerData.some(p=>p.providerId==='google.com')}
-onAuthStateChanged(auth,async u=>{const rev=++authRev;voteCache.clear();user=u;profileName='';authLabel.textContent=u?t('Verificando perfil…','Checking profile…'):t('Visitante','Guest');authButton.textContent=u?t('Sair','Sign out'):t('Entrar com Google','Sign in with Google');renderSummary();renderRanking();
- if(isGoogle(u)){try{const s=await getDoc(doc(db,'players',u.uid));if(rev!==authRev)return;profileName=s.data()?.permanentName||'';authLabel.textContent=profileName||t('Crie seu perfil no jogo primeiro','Create your game profile first')}catch{if(rev===authRev)say(t('Não foi possível ler seu perfil.','Could not read your profile.'))}}
- if(rev===authRev){renderSummary();renderRanking()}
-});
+onAuthStateChanged(auth,u=>{++authRev;voteCache.clear();user=u;profileName=isGoogle(u)?'verified':'';alias.value='';authLabel.textContent=profileName?t('Conta Google verificada','Verified Google account'):t('Visitante','Guest');authButton.textContent=u?t('Sair','Sign out'):t('Entrar com Google','Sign in with Google');renderSummary();renderRanking();});
 let pendingPublication=null;
-async function publishDeck(){if(busy||!user||!profileName||!validDeck(cat,deck))return;const uid=user.uid,authorName=profileName;
- const data={name:deck.name.trim(),description:deck.description,king:deck.king,cards:{...deck.cards}},key=JSON.stringify([uid,data]);if(pendingPublication?.key!==key)pendingPublication={key,id:crypto.randomUUID()};
+async function publishDeck(){if(busy||!user||!profileName||!validAlias(alias.value.trim())||!validDeck(cat,deck))return;const uid=user.uid,authorName=alias.value.trim();
+ const data={name:deck.name.trim(),description:deck.description,king:deck.king,cards:{...deck.cards}},key=JSON.stringify([uid,authorName,data]);if(pendingPublication?.key!==key)pendingPublication={key,id:crypto.randomUUID()};
  const ref=doc(db,'communityDecks',pendingPublication.id);busy=true;renderSummary();
  try{await runTransaction(db,async tx=>{const existing=await tx.get(ref);if(existing.exists()){if(existing.data().authorUid!==uid)throw Error('ID conflict');return}tx.set(ref,{...data,authorUid:uid,authorName,createdAt:serverTimestamp(),doubleLikes:0,likes:0,dislikes:0,score:0})});pendingPublication=null;say(t('Deck publicado!','Deck published!'));show('ranking')}catch{say(t('Falha ao publicar. Tente novamente com a mesma conta.','Could not publish. Retry with the same account.'))}finally{busy=false;renderSummary()}
 }
