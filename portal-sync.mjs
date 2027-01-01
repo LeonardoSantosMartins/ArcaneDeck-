@@ -25,10 +25,11 @@ export function projectPlayer(doc){
  const tiers=[[0,'Maré Lunar'],[150,'Flores'],[300,'Bosque'],[550,'Nuvens'],[800,'Dunas'],[1500,'Lua Cheia'],[2400,'Selva'],[3500,'Silvavento'],[5000,'Dragões']];
  const trophies=Math.min(5000,int(d.rankedSeason?.points)??0),peak=Math.max(trophies,Math.min(5000,int(d.arenaBest)??0));
  const i=tiers.reduce((r,t,j)=>trophies>=t[0]?j:r,0);
- const decks=Array.isArray(d.rogueDecks)?d.rogueDecks.filter(obj).map(x=>({id:str(x.id),name:str(x.name),king:str(x.king),icon:str(x.icon),cards:Object.entries(obj(x.cards)?x.cards:{}).filter(([,n])=>int(n)!==null&&n>0).map(([id,count])=>({id,count}))})):[];
+ const deckList=raw=>Array.isArray(raw)?raw.filter(obj).map(x=>({id:str(x.id),name:str(x.name),king:str(x.king),icon:str(x.icon),cardBack:str(x.cardBack),cards:Object.entries(obj(x.cards)?x.cards:{}).filter(([,n])=>int(n)!==null&&n>0).map(([id,count])=>({id,count}))})):[];
+ const decks=deckList(d.rogueDecks),trainingDecks=deckList(d.trainingDecks);
  const list=x=>Array.isArray(x)?[...new Set(x.filter(v=>typeof v==='string'))]:[];
  const ts=doc.updatedAt?.toMillis?.();
- return {revision:doc.revision,name:str(doc.permanentName)||str(doc.nickname)||str(doc.displayName)||str(d.onlineNickname),gold:d.gold,trophies,arena:{number:i+1,name:tiers[i][1],peak,unlocked:tiers.filter(t=>peak>=t[0]).length},collection:{unique:cards.length,total:cards.reduce((n,c)=>add(n,c.total),0),finishes:totals,cards},decks,cardBacks:list(d.cardBackUnlocks),deckBoxes:list(d.deckBoxUnlocks),updatedAt:Number.isFinite(ts)?ts:null,economyAuthority:'legacy-unverified'};
+ return {revision:doc.revision,name:str(doc.permanentName)||str(doc.nickname)||str(doc.displayName)||str(d.onlineNickname),gold:d.gold,trophies,arena:{number:i+1,name:tiers[i][1],peak,unlocked:tiers.filter(t=>peak>=t[0]).length},collection:{unique:cards.length,total:cards.reduce((n,c)=>add(n,c.total),0),finishes:totals,cards},decks,trainingDecks,activeRogueDeck:str(d.activeRogueDeck),activeTrainingDeck:str(d.activeTrainingDeck),cardBacks:list(d.cardBackUnlocks),deckBoxes:list(d.deckBoxUnlocks),updatedAt:Number.isFinite(ts)?ts:null,economyAuthority:'legacy-unverified'};
 }
 
 // Pass the existing Firebase Auth instance and SDK functions from the portal.
@@ -37,7 +38,7 @@ export function watchPlayer({auth,db,onAuthStateChanged,onSnapshot,doc},emit){
  let closed=false,stopPlayer=()=>{},generation=0;
  const publish=v=>{if(!closed)emit(v)};
  const stopAuth=onAuthStateChanged(auth,user=>{
-  stopPlayer();const current=++generation;
+  stopPlayer();stopPlayer=()=>{};const current=++generation;
   publish({status:user?'loading':'signed-out',profile:null});
   if(!user)return;
   if(!user.providerData?.some(p=>p.providerId==='google.com')){publish({status:'unsupported-account',profile:null});return;}
@@ -49,6 +50,6 @@ export function watchPlayer({auth,db,onAuthStateChanged,onSnapshot,doc},emit){
     publish({status:snap.metadata.fromCache?'cached':snap.metadata.hasPendingWrites?'pending':'synced',profile});
    }catch{publish({status:'invalid-save',profile:null})}
   },()=>{if(!closed&&current===generation)publish({status:'read-error',profile:null})});
- },()=>{stopPlayer();generation++;publish({status:'auth-error',profile:null})});
+ },()=>{stopPlayer();stopPlayer=()=>{};generation++;publish({status:'auth-error',profile:null})});
  return ()=>{closed=true;generation++;stopPlayer();stopAuth()};
 }
