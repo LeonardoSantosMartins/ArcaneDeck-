@@ -17,3 +17,6 @@ exports.purchaseCosmetic=onCall({region:'southamerica-east1',enforceAppCheck:tru
   throw new HttpsError('internal','Não foi possível concluir a compra. Tente novamente com o mesmo identificador.');
  }
 });
+
+// Test endpoints refuse all projects except the explicitly named sandbox.
+Object.assign(exports,require('./pix-test.cjs'));

@@ -1,0 +1,25 @@
+{
+  "hosting": {
+    "public": "pix-test-public",
+    "ignore": [
+      "**/.*"
+    ]
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "functions": [
+    {
+      "source": "economy-server",
+      "codebase": "economy",
+      "ignore": [
+        "node_modules",
+        "*.test.cjs",
+        "catalog.example.json",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "PIX_TEST_SETUP.md"
+      ]
+    }
+  ]
+}
