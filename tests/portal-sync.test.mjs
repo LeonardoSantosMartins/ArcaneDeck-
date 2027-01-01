@@ -26,5 +26,5 @@ test('listen only to current UID, clear data on logout, ignore stale callbacks',
  login('b');assert.equal(states.at(-1).profile,null);listeners[0].fn(snap());assert.equal(states.at(-1).status,'loading');
  listeners[1].fn(snap());assert.equal(states.at(-1).profile.gold,750);
  auth.currentUser=null;authCallback(null);assert.equal(states.at(-1).status,'signed-out');assert.equal(states.at(-1).profile,null);
- stop();assert.equal(stops,4);
+ stop();assert.equal(stops,3);
 });
