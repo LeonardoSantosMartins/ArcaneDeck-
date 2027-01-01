@@ -37,8 +37,8 @@ async function mp(path,body,key){
 }
 function publicOrder(o,p){
  const data=p?.point_of_interaction?.transaction_data||{};
- return {requestId:o.requestId,packId:o.packId,cents:o.cents,coins:o.coins,status:p?.status||o.status,
- credited:o.credited===true,simulation:true,qrCode:typeof data.qr_code==='string'?data.qr_code:null,
+ return {requestId:o.requestId,packId:o.packId,cents:o.cents,coins:o.coins,status:o.reversed?'reversed':o.status,
+ credited:o.credited===true&&!o.reversed,simulation:true,qrCode:typeof data.qr_code==='string'?data.qr_code:null,
  qrBase64:typeof data.qr_code_base64==='string'?data.qr_code_base64:null};
 }
 async function settle(db,ref,p,cfg){
@@ -69,6 +69,7 @@ exports.pixTestCreate=onCall(callOpts,async req=>{
  const data=req.data||{},pack=packFor(data.packId);
  if(!pack||typeof data.requestId!=='string'||!UUID.test(data.requestId)||Object.keys(data).sort().join(',')!=='packId,requestId')err('invalid-argument','Pacote ou identificador inválido.');
  const requestId=data.requestId.toLowerCase(),id=reference(uid,requestId),ref=db.doc('pixTestOrders/'+id);
+ const providerKey=id.slice(0,8)+'-'+id.slice(8,12)+'-4'+id.slice(13,16)+'-8'+id.slice(17,20)+'-'+id.slice(20,32);
  const order=await db.runTransaction(async tx=>{
   const old=await tx.get(ref);
   if(old.exists){const o=old.data();if(o.uid!==uid||o.packId!==data.packId)err('already-exists','Operação já associada a outro pacote.');return o;}
@@ -76,9 +77,10 @@ exports.pixTestCreate=onCall(callOpts,async req=>{
   tx.create(ref,o);return o;
  });
  // Provider idempotency key is stable even if a response is lost.
+ if(!order.paymentId){const seller=await mp('/users/me');if(String(seller.id)!==String(cfg.collectorId))err('failed-precondition','Credencial não corresponde ao vendedor de teste configurado.');}
  const p=order.paymentId?await mp('/v1/payments/'+order.paymentId):
   await mp('/v1/payments',{transaction_amount:order.cents/100,description:'Arcane Deck - teste '+order.packId,
-   payment_method_id:'pix',external_reference:id,payer:{email:cfg.testPayerEmail}},id);
+   payment_method_id:'pix',external_reference:id,payer:{email:cfg.testPayerEmail}},providerKey);
  const saved=await settle(db,ref,p,cfg);
  return {...publicOrder(saved,p),simulatedBalance:saved.simulatedBalance};
 });
