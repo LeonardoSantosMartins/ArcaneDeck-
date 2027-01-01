@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arcane Deck — Loja Pix de teste</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171327;color:#f4e8d4;font:16px system-ui;line-height:1.5}
+main{max-width:760px;margin:auto;padding:28px 18px}header{border-bottom:1px solid #65513d;padding-bottom:16px}
+h1{font:700 32px Georgia;color:#f3cf87}h2{font:700 22px Georgia;color:#f3cf87}
+section{margin:22px 0;padding:18px;border:1px solid #65513d;background:#221c33;border-radius:12px}
+button,input{font:inherit;padding:12px;border-radius:7px;border:1px solid #c7a46b}
+button{background:#e2c18a;color:#22172c;font-weight:700;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
+input{width:100%;background:#171327;color:#fff;margin:6px 0 12px}.packs{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.pack{display:flex;flex-direction:column;gap:8px;text-align:left}#qr{max-width:230px;width:100%;background:white;padding:8px}small{color:#dcc9a7}
+[hidden]{display:none!important}#status{overflow-wrap:anywhere}
+</style></head><body><main>
+<header><small>AMBIENTE ISOLADO · NÃO PAGUE COM DINHEIRO REAL</small><h1>Arcane Deck · Loja Pix</h1><p>Os créditos desta página são apenas simulados.</p></header>
+<section id="setup"><label for="appkey">Chave pública do reCAPTCHA Enterprise do projeto de teste</label><input id="appkey" autocomplete="off"><button id="login">Entrar com Google</button></section>
+<p id="status" role="status">Verificando ambiente…</p>
+<section id="shop" hidden><h2>Pacotes de moedas</h2><div class="packs" id="packs"></div></section>
+<section id="checkout" hidden><h2>Pagamento de teste</h2><p id="order"></p><img id="qr" alt="QR Code de teste" hidden><label for="code" id="codeLabel" hidden>Pix copia e cola de teste</label><input id="code" readonly hidden><button id="copy" hidden>Copiar</button> <button id="refresh">Verificar situação</button> <button id="retry">Repetir criação</button><p id="balance"></p></section>
+</main><script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import {initializeAppCheck,ReCaptchaEnterpriseProvider} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js';
+import {getFunctions,httpsCallable} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-functions.js';
+const el=id=>document.getElementById(id),status=t=>{el('status').textContent=t};
+let app,auth,fn,active,busy=false;
+const money=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n/100);
+const coins=n=>new Intl.NumberFormat('pt-BR').format(n);
+const call=async(name,data)=>(await httpsCallable(fn,name)(data)).data;
+function pendingKey(){return 'arcane.pix.test.'+app.options.projectId+'.'+auth.currentUser.uid}
+function setBusy(v){busy=v;for(const b of document.querySelectorAll('#packs button,#refresh,#retry'))b.disabled=v}
+function show(o){
+ el('checkout').hidden=false;el('order').textContent=money(o.cents)+' · '+coins(o.coins)+' moedas simuladas · '+o.status;
+ el('balance').textContent=Number.isSafeInteger(o.simulatedBalance)?'Saldo de teste: '+coins(o.simulatedBalance):'';
+ const qr=o.qrBase64,code=o.qrCode,ready=typeof qr==='string'&&/^[A-Za-z0-9+/=]+$/.test(qr)&&qr.length<200000;
+ el('qr').hidden=!ready;if(ready)el('qr').src='data:image/png;base64,'+qr;else el('qr').removeAttribute('src');
+ for(const id of ['code','codeLabel','copy'])el(id).hidden=!code;el('code').value=code||'';
+ if(o.credited||['reversed','cancelled','rejected'].includes(o.status)){sessionStorage.removeItem(pendingKey());active=null}
+}
+async function operation(create){
+ if(!active||busy)return;
+ setBusy(true);try{const o=await call(create?'pixTestCreate':'pixTestStatus',create?active:{requestId:active.requestId});show(o);status('Resultado do servidor de teste.');}
+ catch(e){status(e.message+' Repita a mesma operação se necessário.')}finally{setBusy(false)}
+}
+try{
+ const cfg=await fetch('/__/firebase/init.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Configuração Firebase indisponível.');return r.json()});
+ if(!cfg.projectId?.startsWith('arcane-pix-test-'))throw Error('Página bloqueada fora do projeto isolado de teste.');
+ app=initializeApp(cfg);auth=getAuth(app);fn=getFunctions(app,'southamerica-east1');status('Entre com a conta de teste autorizada.');
+ el('login').onclick=async()=>{
+  try{const key=el('appkey').value.trim();if(!key)throw Error('Informe a chave pública App Check.');
+   if(!el('login').dataset.initialized){initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider(key),isTokenAutoRefreshEnabled:true});el('login').dataset.initialized='1'}
+   await signInWithPopup(auth,new GoogleAuthProvider());
+   const catalog=await call('pixTestCatalog',{});
+   el('setup').hidden=true;el('shop').hidden=false;status('Selecione um pacote. Nenhuma moeda real será creditada.');
+   for(const [packId,p] of Object.entries(catalog.packs)){
+    const b=document.createElement('button');b.className='pack';b.textContent=coins(p.coins)+' moedas · '+money(p.cents);
+    b.onclick=()=>{if(busy)return;if(active){status('Conclua ou consulte a operação anterior antes de criar outra.');return}
+      active={packId,requestId:crypto.randomUUID()};sessionStorage.setItem(pendingKey(),JSON.stringify(active));el('checkout').hidden=false;operation(true)};
+    el('packs').append(b)
+   }
+   const saved=sessionStorage.getItem(pendingKey());if(saved){active=JSON.parse(saved);el('checkout').hidden=false;await operation(false)}
+  }catch(e){status(e.message)}
+ };
+ el('refresh').onclick=()=>operation(false);el('retry').onclick=()=>operation(true);
+ el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('code').value);status('Código de teste copiado.')}catch{status('Selecione e copie o código manualmente.')}};
+}catch(e){el('setup').hidden=true;status(e.message)}
+</script></body></html>
