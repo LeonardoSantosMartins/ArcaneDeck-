@@ -92,9 +92,6 @@ service cloud.firestore {
       return request.auth != null && request.auth.token.email_verified == true
         && request.auth.token.firebase.sign_in_provider == 'google.com';
     }
-    function communityProfile() {
-      return communityMember() && validName(get(/databases/$(database)/documents/players/$(request.auth.uid)).data.permanentName);
-    }
     match /communityDecks/{deckId} {
       function votePath() {
         return /databases/$(database)/documents/communityDecks/$(deckId)/votes/$(request.auth.uid);
@@ -180,14 +177,14 @@ service cloud.firestore {
           && d.cards is map && d.cards.size() >= 1 && d.cards.size() <= 60
           && d.cards.values().hasOnly([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60])
           && d.authorUid == request.auth.uid
-          && d.authorName == get(/databases/$(database)/documents/players/$(request.auth.uid)).data.permanentName
+          && validName(d.authorName)
           && d.createdAt == request.time
           && d.doubleLikes == 0 && d.likes == 0 && d.dislikes == 0 && d.score == 0;
       }
       allow get: if true;
       allow list: if request.query.limit != null && request.query.limit <= 50;
-      allow create: if communityProfile() && validCreate(request.resource.data);
-      allow update: if communityProfile() && resource.data.authorUid != request.auth.uid
+      allow create: if communityMember() && validCreate(request.resource.data);
+      allow update: if communityMember() && resource.data.authorUid != request.auth.uid
         && existsAfter(votePath()) && totalsMatch(resource.data, request.resource.data,
           exists(votePath()) ? get(votePath()).data.value : 0, getAfter(votePath()).data.value);
       allow delete: if false;
@@ -197,7 +194,7 @@ service cloud.firestore {
           let next = request.resource.data;
           let before = get(parentPath()).data;
           let after = getAfter(parentPath()).data;
-          return communityProfile() && own(uid) && before.authorUid != uid
+          return communityMember() && own(uid) && before.authorUid != uid
             && next.keys().hasAll(['value','updatedAt']) && next.keys().hasOnly(['value','updatedAt'])
             && next.value is int && voteValue(next.value) && next.updatedAt == request.time
             && totalsMatch(before, after, prior, next.value);
