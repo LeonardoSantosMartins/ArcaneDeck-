@@ -86,6 +86,129 @@ service cloud.firestore {
       allow update: if own(userId) && validUpdate();
       allow delete: if false;
     }
+
+    // Community decks: isolated from saves, inventory and payments.
+    function communityMember() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function communityProfile() {
+      return communityMember() && validName(get(/databases/$(database)/documents/players/$(request.auth.uid)).data.permanentName);
+    }
+    match /communityDecks/{deckId} {
+      function votePath() {
+        return /databases/$(database)/documents/communityDecks/$(deckId)/votes/$(request.auth.uid);
+      }
+      function voteValue(v) { return v in [-1, 1, 2]; }
+      function unit(v, target) { return v == target ? 1 : 0; }
+      function totalsMatch(before, after, prior, next) {
+        return voteValue(next) && prior != next
+          && after.diff(before).affectedKeys().hasOnly(['doubleLikes','likes','dislikes','score'])
+          && after.doubleLikes is int && after.doubleLikes >= 0
+          && after.likes is int && after.likes >= 0
+          && after.dislikes is int && after.dislikes >= 0 && after.score is int
+          && after.doubleLikes == before.doubleLikes + unit(next,2) - unit(prior,2)
+          && after.likes == before.likes + unit(next,1) - unit(prior,1)
+          && after.dislikes == before.dislikes + unit(next,-1) - unit(prior,-1)
+          && after.score == 2 * after.doubleLikes + after.likes - after.dislikes;
+      }
+      function validCreate(d) {
+        return d.keys().hasAll(['name','description','king','cards','authorUid','authorName','createdAt','doubleLikes','likes','dislikes','score'])
+          && d.keys().hasOnly(['name','description','king','cards','authorUid','authorName','createdAt','doubleLikes','likes','dislikes','score'])
+          && deckId.matches('^[0-9a-f-]{36}
+      function paired(uid) {
+        let player = /databases/$(database)/documents/players/$(uid);
+        let n = getAfter(player).data.permanentName;
+        let old = get(player).data;
+        return validName(n) && key == 'n-' + n.lower()
+          && (!('permanentName' in old) || (validName(old.permanentName)
+             && old.permanentName.lower() != n.lower()
+             && !existsAfter(/databases/$(database)/documents/usernames/$('n-' + old.permanentName.lower()))));
+      }
+      allow create: if request.auth != null && request.resource.data.keys().hasOnly(['uid'])
+        && own(request.resource.data.uid) && paired(request.auth.uid);
+      function released(uid) {
+        let player = /databases/$(database)/documents/players/$(uid);
+        let old = get(player).data;
+        let next = getAfter(player).data;
+        return validName(old.permanentName) && key == 'n-' + old.permanentName.lower()
+          && ((!('permanentName' in next) && next.nickname == '' && next.displayName == '')
+              || (validName(next.permanentName) && next.permanentName.lower() != old.permanentName.lower()
+                  && next.nickname == next.permanentName && next.displayName == next.permanentName
+                  && linked(uid,next.permanentName)))
+          && next.revision == old.revision + 1 && next.writer != old.writer
+          && next.activeSession != old.activeSession;
+      }
+      allow delete: if own(resource.data.uid) && released(request.auth.uid);
+      allow read, update: if false;
+    }
+  }
+}
+)
+          && d.name is string && d.name.size() > 0 && d.name.size() <= 40
+          && d.description is string && d.description.size() <= 500
+          && d.king is string && d.king.matches('^[A-Za-z0-9_]{1,80}
+      function paired(uid) {
+        let player = /databases/$(database)/documents/players/$(uid);
+        let n = getAfter(player).data.permanentName;
+        let old = get(player).data;
+        return validName(n) && key == 'n-' + n.lower()
+          && (!('permanentName' in old) || (validName(old.permanentName)
+             && old.permanentName.lower() != n.lower()
+             && !existsAfter(/databases/$(database)/documents/usernames/$('n-' + old.permanentName.lower()))));
+      }
+      allow create: if request.auth != null && request.resource.data.keys().hasOnly(['uid'])
+        && own(request.resource.data.uid) && paired(request.auth.uid);
+      function released(uid) {
+        let player = /databases/$(database)/documents/players/$(uid);
+        let old = get(player).data;
+        let next = getAfter(player).data;
+        return validName(old.permanentName) && key == 'n-' + old.permanentName.lower()
+          && ((!('permanentName' in next) && next.nickname == '' && next.displayName == '')
+              || (validName(next.permanentName) && next.permanentName.lower() != old.permanentName.lower()
+                  && next.nickname == next.permanentName && next.displayName == next.permanentName
+                  && linked(uid,next.permanentName)))
+          && next.revision == old.revision + 1 && next.writer != old.writer
+          && next.activeSession != old.activeSession;
+      }
+      allow delete: if own(resource.data.uid) && released(request.auth.uid);
+      allow read, update: if false;
+    }
+  }
+}
+)
+          && d.cards is map && d.cards.size() >= 1 && d.cards.size() <= 60
+          && d.cards.values().hasOnly([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60])
+          && d.authorUid == request.auth.uid
+          && d.authorName == get(/databases/$(database)/documents/players/$(request.auth.uid)).data.permanentName
+          && d.createdAt == request.time
+          && d.doubleLikes == 0 && d.likes == 0 && d.dislikes == 0 && d.score == 0;
+      }
+      allow get: if true;
+      allow list: if request.query.limit != null && request.query.limit <= 50;
+      allow create: if communityProfile() && validCreate(request.resource.data);
+      allow update: if communityProfile() && resource.data.authorUid != request.auth.uid
+        && existsAfter(votePath()) && totalsMatch(resource.data, request.resource.data,
+          exists(votePath()) ? get(votePath()).data.value : 0, getAfter(votePath()).data.value);
+      allow delete: if false;
+      match /votes/{uid} {
+        function parentPath() { return /databases/$(database)/documents/communityDecks/$(deckId); }
+        function validVote(prior) {
+          let next = request.resource.data;
+          let before = get(parentPath()).data;
+          let after = getAfter(parentPath()).data;
+          return communityProfile() && own(uid) && before.authorUid != uid
+            && next.keys().hasAll(['value','updatedAt']) && next.keys().hasOnly(['value','updatedAt'])
+            && next.value is int && voteValue(next.value) && next.updatedAt == request.time
+            && totalsMatch(before, after, prior, next.value);
+        }
+        allow get: if own(uid);
+        allow list, delete: if false;
+        allow create: if validVote(0);
+        allow update: if validVote(resource.data.value);
+      }
+    }
+
     match /usernames/{key} {
       function paired(uid) {
         let player = /databases/$(database)/documents/players/$(uid);

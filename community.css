@@ -1,0 +1,38 @@
+/* Community page only. Original card styles and PDF renderer are preserved. */
+html:has(body.communityPage),body.communityPage{min-height:100%;height:auto!important;overflow:auto!important;overscroll-behavior:auto;touch-action:auto;background:#15101f;color:#eee4d2}
+body.communityPage{display:block!important;margin:0!important;padding:0!important;background:radial-gradient(ellipse at 25% 0,#30213e 0,transparent 48%),#15101f!important;font:15px/1.5 system-ui}
+body.communityPage > :not(#communityRoot):not(script):not(style):not(link){display:none!important}
+#communityRoot{width:min(1180px,100%);margin:auto;padding:24px 18px 70px;position:relative;z-index:1000;box-sizing:border-box;user-select:auto}
+#communityRoot [hidden]{display:none!important}
+#communityRoot .coHeader{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:1px solid #775d40;padding-bottom:16px}
+#communityRoot .coHeader img{width:min(240px,55vw);height:auto;display:block}
+#communityRoot h1,#communityRoot h2,#communityRoot h3{margin:0;color:#f4d491;font-family:Georgia,serif}
+#communityRoot h1{font-size:clamp(26px,4vw,39px)}#communityRoot h2{font-size:23px}#communityRoot h3{font-size:19px}
+#communityRoot p{margin:6px 0 12px;color:#d4c6b9}
+#communityRoot .coTabs,#communityRoot .coActions,#communityRoot .coFilters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#communityRoot .coTabs{margin:20px 0}
+#communityRoot button:not(.coFace),#communityRoot input,#communityRoot select,#communityRoot textarea,#communityRoot a.coButton{font:inherit;padding:9px 13px;border-radius:7px;border:1px solid #80664b;background:#2a2038;color:#fff1cf;min-height:40px;box-sizing:border-box;max-width:100%}
+#communityRoot button{cursor:pointer}#communityRoot button:disabled{opacity:.5;cursor:not-allowed}
+#communityRoot button.coPrimary,#communityRoot button[aria-pressed=true]{background:#d8b477;color:#24172b;font-weight:700}
+#communityRoot .coPanel{background:#241b30;border:1px solid #55425e;border-radius:12px;padding:16px;margin:12px 0;min-width:0}
+#communityRoot .coColumns{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:15px;align-items:start}
+#communityRoot .coCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:14px}
+#communityRoot .coTile{min-width:0;background:#181321;border:1px solid #5b465f;border-radius:8px;padding:8px;overflow:hidden;display:flex;flex-direction:column;gap:6px}
+#communityRoot .coFace{width:100%;padding:0;border:0;background:none;display:grid;place-items:center;overflow:hidden;aspect-ratio:5/7;position:relative}
+#communityRoot .coFace>.card{pointer-events:none;margin:0!important;width:300px!important;height:420px!important;min-width:300px!important;min-height:420px!important;position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%) scale(var(--coScale,.43))!important;transform-origin:center}
+#communityRoot .coTile small{color:#d2c1a9;overflow-wrap:anywhere}
+#communityRoot .coTile b{overflow-wrap:anywhere;font-size:13px}
+#communityRoot .coDeckLine,#communityRoot .coRankRow{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #ffffff16}
+#communityRoot .coRankRow{align-items:flex-start;flex-wrap:wrap}
+#communityRoot .coRankRow>div:first-child{min-width:0;flex:1 1 240px;overflow-wrap:anywhere}
+#communityRoot .coDeckLine>span{min-width:0;flex:1;overflow-wrap:anywhere}
+#communityRoot .coMetric{color:#e7c284;font-weight:700}
+#communityRoot .coDeckList{max-height:480px;overflow:auto}
+#communityRoot .coStatus{min-height:24px;color:#e7c284}
+#communityRoot .coPreview{max-width:min(390px,95vw);max-height:95dvh;overflow:auto;background:#21182d;color:#fff;border:1px solid #c6a16b;border-radius:10px;margin:auto;padding:14px}
+#communityRoot .coPreview::backdrop{background:#09070cbb}
+#communityRoot .coPreview .coFace{width:min(300px,78vw);margin:auto}
+#communityRoot .coRankRow .coActions button{font-size:13px}
+#communityRoot .coDescription{white-space:pre-wrap;overflow-wrap:anywhere}
+#communityRoot .coDeckLine button{min-width:34px;padding:5px 9px}
+@media(max-width:720px){#communityRoot .coColumns{grid-template-columns:1fr}#communityRoot .coCards{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}#communityRoot{padding:16px 10px 45px}}

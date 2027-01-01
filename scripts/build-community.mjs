@@ -1,0 +1,10 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+const source=readFileSync('index.html','utf8');
+const anchor='// The authenticated account bootstrap loads and migrates the save before opening the menu.';
+const i=source.indexOf(anchor);
+if(i<0||source.indexOf(anchor,i+1)>=0)throw Error('Revisar marcador de inicialização');
+const end=source.indexOf('</script>',i)+9;
+let html=source.slice(0,end).replace('<title>Arcane Deck</title>','<title>Arcane Deck · Comunidade</title>').replace('<body>','<body class="communityPage">').replace('</head>','<link rel="stylesheet" href="./community.css">\n</head>');
+if(!html.includes('class="communityPage"')||!html.includes('href="./community.css"'))throw Error('Revisar estrutura HTML');
+html+='\n<!-- Community uses the existing card renderer, never the account/save bootstrap. -->\n<main id="communityRoot"><p>Carregando o catálogo de cartas…</p></main>\n<script> SAVE.blocked=true; SAVE.store=()=>false; </script>\n<script src="./community.js" type="module"></script>\n</body></html>\n';
+writeFileSync('community.html',html);
